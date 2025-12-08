@@ -1,140 +1,248 @@
-import { getUser } from '@/lib/actions/auth'
-import { getLessonPlans, getRecentLessonPlans } from '@/lib/actions/lesson-plans'
-import { StatsCard } from '@/components/dashboard/stats-card'
+// app/(dashboard)/dashboard/page.tsx
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/link'
+import StatsCard from '@/components/dashboard/stats-card'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Calendar, FileText, BookOpen, Plus } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import {
+  Calendar,
+  BookOpen,
+  FileText,
+  Plus,
+  Eye,
+  Trash2,
+} from 'lucide-react'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
+import { getRecentLessonPlans } from '@/lib/actions/get-lesson-plan'
+import { checkRateLimit } from '@/lib/actions/rate-limit'
 
 export default async function DashboardPage() {
-  const user = await getUser()
-  
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
   if (!user) {
     redirect('/login')
   }
 
-  const allPlans = await getLessonPlans(user.id)
+  // Fetch user's profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
+
+  // Get stats
+  const { count: totalPlans } = await supabase
+    .from('lesson_plans')
+    .select('*', { count: 'only', head: true })
+    .eq('user_id', user.id)
+
+  const { count: thisWeekPlans } = await supabase
+    .from('lesson_plans')
+    .select('*', { count: 'only', head: true })
+    .eq('user_id', user.id)
+    .gte('created_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
+
+  const { count: totalResources } = await supabase
+    .from('printable_resources')
+    .select('*', { count: 'only', head: true })
+    .eq('user_id', user.id)
+
+  // Get recent lesson plans
   const recentPlans = await getRecentLessonPlans(user.id, 5)
 
-  const thisWeekPlans = allPlans.filter(plan => {
-    const planDate = new Date(plan.week_start_date)
-    const today = new Date()
-    const weekStart = new Date(today.setDate(today.getDate() - today.getDay() + 1))
-    const weekEnd = new Date(weekStart)
-    weekEnd.setDate(weekEnd.getDate() + 6)
-    return planDate >= weekStart && planDate <= weekEnd
-  })
+  // Check rate limit
+  const rateLimitStatus = await checkRateLimit(user.id)
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">
-            Welcome back, {user.user_metadata?.full_name?.split(' ')[0] || 'Teacher'}
-          </h2>
-          <p className="text-muted-foreground">
-            Here's what's happening with your lesson plans
-          </p>
-        </div>
-        <Link href="/week-planner">
-          <Button size="lg">
-            <Plus className="mr-2 h-5 w-5" />
-            New Week Plan
-          </Button>
-        </Link>
+    <div className="space-y-8">
+      {/* Welcome Section */}
+      <div>
+        <h1 className="text-3xl font-bold text-white">
+          Welcome back, {profile?.full_name || 'Teacher'}!
+        </h1>
+        <p className="text-gray-400 mt-2">
+          Here's what's happening with your lesson plans today.
+        </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      {/* Rate Limit Warning */}
+      {!rateLimitStatus.allowed && (
+        <Card className="bg-yellow-900/20 border-yellow-700 p-4">
+          <p className="text-yellow-400">
+            ⚠️ You've reached your free plan limit ({rateLimitStatus.count}/
+            {rateLimitStatus.limit} this month). Upgrade to create unlimited plans!
+          </p>
+        </Card>
+      )}
+
+      {/* Stats Cards */}
+      <div className="grid gap-6 md:grid-cols-3">
         <StatsCard
-          title="Total Lesson Plans"
-          value={allPlans.length}
+          title="Total Plans"
+          value={totalPlans || 0}
           description="All time"
-          icon={FileText}
+          icon={BookOpen}
         />
         <StatsCard
-          title="This Week's Plans"
-          value={thisWeekPlans.length}
-          description="Current week"
+          title="This Week"
+          value={thisWeekPlans || 0}
+          description="Last 7 days"
           icon={Calendar}
         />
         <StatsCard
-          title="Resources Created"
-          value="0"
-          description="Coming soon"
-          icon={BookOpen}
+          title="Resources"
+          value={totalResources || 0}
+          description="Printables"
+          icon={FileText}
         />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Lesson Plans</CardTitle>
-            <CardDescription>Your most recently created plans</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {recentPlans.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <FileText className="mx-auto h-12 w-12 mb-4 opacity-50" />
-                <p className="mb-4">No lesson plans yet</p>
-                <Link href="/week-planner">
-                  <Button>Create Your First Plan</Button>
-                </Link>
+      {/* Quick Actions */}
+      <div>
+        <h2 className="text-xl font-semibold text-white mb-4">Quick Actions</h2>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Link href="/week-planner">
+            <Card className="bg-gray-800 border-gray-700 p-6 hover:bg-gray-700 transition-colors cursor-pointer">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-blue-600 rounded-lg">
+                  <Plus className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white">New Week Plan</h3>
+                  <p className="text-sm text-gray-400">
+                    Generate a new lesson plan
+                  </p>
+                </div>
               </div>
-            ) : (
-              <div className="space-y-4">
-                {recentPlans.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className="flex items-center justify-between rounded-lg border p-4"
-                  >
-                    <div>
-                      <p className="font-medium">
-                        Week of {new Date(plan.week_start_date).toLocaleDateString()}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Grade {plan.grade_level} • {plan.status}
-                      </p>
+            </Card>
+          </Link>
+
+          <Card className="bg-gray-800 border-gray-700 p-6 opacity-50">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-green-600 rounded-lg">
+                <FileText className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white">Browse Resources</h3>
+                <p className="text-sm text-gray-400">Coming soon</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="bg-gray-800 border-gray-700 p-6 opacity-50">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-purple-600 rounded-lg">
+                <Calendar className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white">View Calendar</h3>
+                <p className="text-sm text-gray-400">Coming soon</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Recent Lesson Plans */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold text-white">
+            Recent Lesson Plans
+          </h2>
+          {totalPlans > 5 && (
+            <Button variant="outline" size="sm">
+              View All
+            </Button>
+          )}
+        </div>
+
+        {recentPlans.length === 0 ? (
+          <Card className="bg-gray-800 border-gray-700 p-8 text-center">
+            <BookOpen className="h-12 w-12 text-gray-600 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-white mb-2">
+              No lesson plans yet
+            </h3>
+            <p className="text-gray-400 mb-4">
+              Create your first lesson plan to get started
+            </p>
+            <Link href="/week-planner">
+              <Button>Create Lesson Plan</Button>
+            </Link>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {recentPlans.map((plan) => (
+              <Card
+                key={plan.id}
+                className="bg-gray-800 border-gray-700 p-4 hover:bg-gray-700 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-white">{plan.title}</h3>
+                    <div className="flex items-center gap-3 mt-1 text-sm text-gray-400">
+                      <span>Grade {plan.grade_level}</span>
+                      <span>•</span>
+                      <span>
+                        {new Date(plan.week_start_date).toLocaleDateString(
+                          'en-US',
+                          {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          }
+                        )}
+                      </span>
+                      <span>•</span>
+                      <span>
+                        {new Date(plan.created_at).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </span>
                     </div>
-                    <Link href={`/daily-view?plan=${plan.id}`}>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link href={`/plans/${plan.id}`}>
                       <Button variant="outline" size="sm">
+                        <Eye className="h-4 w-4 mr-2" />
                         View
                       </Button>
                     </Link>
+                    <Button variant="ghost" size="sm" className="text-red-400">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common tasks to get you started</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Link href="/week-planner">
-              <Button variant="outline" className="w-full justify-start">
-                <Calendar className="mr-2 h-4 w-4" />
-                Plan a New Week
-              </Button>
-            </Link>
-            <Link href="/daily-view">
-              <Button variant="outline" className="w-full justify-start">
-                <FileText className="mr-2 h-4 w-4" />
-                View Today's Plan
-              </Button>
-            </Link>
-            <Link href="/resources">
-              <Button variant="outline" className="w-full justify-start">
-                <BookOpen className="mr-2 h-4 w-4" />
-                Browse Resources
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Generation Counter */}
+      <Card className="bg-gray-800 border-gray-700 p-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-gray-400">Plans Generated This Month</p>
+            <p className="text-2xl font-bold text-white mt-1">
+              {rateLimitStatus.count} / {rateLimitStatus.limit}
+            </p>
+          </div>
+          {rateLimitStatus.allowed ? (
+            <div className="text-green-400 text-sm">
+              {rateLimitStatus.limit - rateLimitStatus.count} remaining
+            </div>
+          ) : (
+            <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+              Upgrade Now
+            </Button>
+          )}
+        </div>
+      </Card>
     </div>
   )
 }
