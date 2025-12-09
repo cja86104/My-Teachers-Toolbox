@@ -20,20 +20,23 @@ export default async function OnboardingPage() {
     .eq('id', user.id)
     .single()
 
-  // If already completed onboarding, go to dashboard
   if (profile?.onboarding_completed) {
     redirect('/dashboard')
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-950 via-rose-950 to-purple-950 p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <div className="flex justify-center mb-4">
-            <BookOpen className="h-12 w-12 text-primary" />
+            <div className="p-3 rounded-lg bg-gradient-to-br from-orange-500 to-purple-600">
+              <BookOpen className="h-12 w-12 text-white" />
+            </div>
           </div>
-          <h1 className="text-3xl font-bold">Welcome to My Teachers Toolbox!</h1>
-          <p className="text-muted-foreground mt-2">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-300 to-rose-300 bg-clip-text text-transparent">
+            Welcome to My Teachers Toolbox!
+          </h1>
+          <p className="text-orange-100/80 mt-2">
             Let's get your classroom set up. This will only take a minute.
           </p>
         </div>

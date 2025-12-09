@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { BookOpen, Calendar, Users, Zap, AlertCircle, MessageSquare, Sparkles, CheckCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
@@ -6,6 +7,11 @@ import { createClient } from '@/lib/supabase/server'
 export default async function HomePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+
+  // If user is logged in, redirect to dashboard
+  if (user) {
+    redirect('/dashboard')
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-950 via-rose-950 to-purple-950">
@@ -21,25 +27,12 @@ export default async function HomePage() {
             </span>
           </div>
           <div className="flex gap-3">
-            {user ? (
-              <>
-                <Button variant="ghost" asChild className="hover:bg-orange-900/20 text-orange-100">
-                  <Link href="/dashboard">Dashboard</Link>
-                </Button>
-                <form action="/api/auth/signout" method="POST">
-                  <Button variant="ghost" type="submit" className="hover:bg-orange-900/20 text-orange-100">Sign Out</Button>
-                </form>
-              </>
-            ) : (
-              <>
-                <Button variant="ghost" asChild className="hover:bg-orange-900/20 text-orange-100">
-                  <Link href="/login">Login</Link>
-                </Button>
-                <Button asChild className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white">
-                  <Link href="/signup">Get Started Free</Link>
-                </Button>
-              </>
-            )}
+            <Button variant="ghost" asChild className="hover:bg-orange-900/20 text-orange-100">
+              <Link href="/login">Login</Link>
+            </Button>
+            <Button asChild className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white">
+              <Link href="/signup">Get Started Free</Link>
+            </Button>
           </div>
         </div>
       </nav>

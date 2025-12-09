@@ -33,41 +33,73 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Detailed validation with specific messages
+    const missing: string[] = []
+    if (!fullName.trim()) missing.push('Full Name')
+    if (!gradeLevel) missing.push('Grade Level')
+    if (!schoolName.trim()) missing.push('School Name')
+    if (!state.trim()) missing.push('State')
+    
+    if (missing.length > 0) {
+      toast({
+        title: 'Missing Required Fields',
+        description: `Please fill out: ${missing.join(', ')}`,
+        variant: 'destructive',
+      })
+      return
+    }
+
+    if (!profile?.id) {
+      toast({
+        title: 'Error',
+        description: 'Profile ID is missing. Please try logging out and back in.',
+        variant: 'destructive',
+      })
+      return
+    }
+
     setLoading(true)
 
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .update({
-          full_name: fullName,
+          full_name: fullName.trim(),
           grade_level: gradeLevel,
-          school_name: schoolName,
-          district_name: districtName,
-          state: state,
+          school_name: schoolName.trim(),
+          district_name: districtName.trim() || null,
+          state: state.trim(),
           onboarding_completed: true,
+          updated_at: new Date().toISOString(),
         })
-        .eq('id', profile?.id)
+        .eq('id', profile.id)
+        .select()
 
       if (error) {
+        console.error('Supabase error:', error)
         toast({
           title: 'Error',
-          description: error.message,
+          description: error.message || 'Failed to update profile',
           variant: 'destructive',
         })
         return
       }
 
       toast({
-        title: 'Success',
-        description: 'Your profile is set up!',
+        title: 'Success!',
+        description: 'Your classroom is ready. Welcome!',
       })
 
-      router.push('/dashboard')
-      router.refresh()
+      setTimeout(() => {
+        router.refresh()
+        router.push('/dashboard')
+      }, 500)
     } catch (error) {
+      console.error('Unexpected error:', error)
       toast({
         title: 'Error',
-        description: 'An unexpected error occurred',
+        description: 'Something went wrong. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -76,24 +108,24 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg border">
+    <form onSubmit={handleSubmit} className="space-y-4 bg-gradient-to-br from-slate-900/60 to-slate-900/40 p-6 rounded-lg border border-orange-500/30 backdrop-blur-sm">
       <div className="space-y-2">
-        <Label htmlFor="fullName">Full Name *</Label>
+        <Label htmlFor="fullName" className="text-orange-100">Full Name *</Label>
         <Input
           id="fullName"
           type="text"
           placeholder="Jane Smith"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          required
           disabled={loading}
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="gradeLevel">Grade Level *</Label>
-        <Select value={gradeLevel} onValueChange={setGradeLevel} required disabled={loading}>
-          <SelectTrigger>
+        <Label htmlFor="gradeLevel" className="text-orange-100">Grade Level *</Label>
+        <Select value={gradeLevel} onValueChange={setGradeLevel} disabled={loading}>
+          <SelectTrigger className="bg-slate-950/50 border-orange-500/20 text-orange-50">
             <SelectValue placeholder="Select grade level" />
           </SelectTrigger>
           <SelectContent>
@@ -108,20 +140,20 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="schoolName">School Name *</Label>
+        <Label htmlFor="schoolName" className="text-orange-100">School Name *</Label>
         <Input
           id="schoolName"
           type="text"
           placeholder="Pine Elementary School"
           value={schoolName}
           onChange={(e) => setSchoolName(e.target.value)}
-          required
           disabled={loading}
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="districtName">School District</Label>
+        <Label htmlFor="districtName" className="text-orange-100">School District</Label>
         <Input
           id="districtName"
           type="text"
@@ -129,24 +161,29 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={districtName}
           onChange={(e) => setDistrictName(e.target.value)}
           disabled={loading}
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="state">State *</Label>
+        <Label htmlFor="state" className="text-orange-100">State *</Label>
         <Input
           id="state"
           type="text"
           placeholder="Virginia"
           value={state}
           onChange={(e) => setState(e.target.value)}
-          required
           disabled={loading}
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
         />
       </div>
 
-      <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? 'Setting up...' : 'Complete Setup'}
+      <Button 
+        type="submit" 
+        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white" 
+        disabled={loading}
+      >
+        {loading ? 'Setting up your classroom...' : 'Complete Setup'}
       </Button>
     </form>
   )
