@@ -8,3 +8,5 @@ export async function POST() {
   revalidatePath('/', 'layout')
   return NextResponse.redirect(new URL('/login', process.env.NEXT_PUBLIC_APP_URL))
 }
+```
+

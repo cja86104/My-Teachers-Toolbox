@@ -1,17 +1,7 @@
-git init
-```
-
-### Step 2: Create .gitignore file
-
-**NEW File 50: .gitignore**
-```
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
 .pnp.js
-.yarn/install-state.gz
 
 # testing
 /coverage
@@ -42,6 +32,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# supabase
-.supabase

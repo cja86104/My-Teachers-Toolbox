@@ -1,74 +1,1 @@
-'use client'
-
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { cn } from '@/lib/utils'
-import { 
-  BookOpen, 
-  Calendar, 
-  FileText, 
-  Home, 
-  Settings,
-  LogOut
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { signOut } from '@/lib/actions/auth'
-
-const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: Home },
-  { name: 'Week Planner', href: '/week-planner', icon: Calendar },
-  { name: 'Daily View', href: '/daily-view', icon: FileText },
-  { name: 'Resources', href: '/resources', icon: BookOpen },
-  { name: 'Settings', href: '/settings', icon: Settings },
-]
-
-export function Sidebar() {
-  const pathname = usePathname()
-
-  async function handleSignOut() {
-    await signOut()
-  }
-
-  return (
-    <div className="flex h-full w-64 flex-col border-r bg-card">
-      <div className="flex h-16 items-center border-b px-6">
-        <BookOpen className="h-6 w-6 text-primary" />
-        <span className="ml-2 text-lg font-bold">Teachers Toolbox</span>
-      </div>
-
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {navigation.map((item) => {
-          const isActive = pathname === item.href
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-              )}
-            >
-              <item.icon className="h-5 w-5" />
-              {item.name}
-            </Link>
-          )
-        })}
-      </nav>
-
-      <div className="border-t p-4">
-        <form action={handleSignOut}>
-          <Button
-            type="submit"
-            variant="ghost"
-            className="w-full justify-start"
-          >
-            <LogOut className="mr-3 h-5 w-5" />
-            Sign Out
-          </Button>
-        </form>
-      </div>
-    </div>
-  )
-}
+'use client'import Link from 'next/link'import { usePathname } from 'next/navigation'import { cn } from '@/lib/utils/cn'import {  BookOpen,  Calendar,  Library,  AlertCircle,  Users,  Settings,  FileText,  MessageSquare,  ClipboardList,  BookMarked,  BarChart,  Video,} from 'lucide-react'const navigation = [  { name: 'Dashboard', href: '/dashboard', icon: BarChart },  { name: 'Week Planner', href: '/planner', icon: Calendar },  { name: 'Activity Library', href: '/activities', icon: Library },  { name: 'Emergency Tools', href: '/emergency', icon: AlertCircle },  { name: 'Management', href: '/management', icon: ClipboardList },  { name: 'Communication', href: '/communication', icon: MessageSquare },  { name: 'Standards', href: '/standards', icon: BookMarked },  { name: 'Documents', href: '/documents', icon: FileText },  { name: 'Team', href: '/team', icon: Users },  { name: 'Tutorials', href: '/tutorials', icon: Video },  { name: 'Settings', href: '/settings', icon: Settings },]export function Sidebar() {  const pathname = usePathname()  return (    <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">      <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r bg-card px-6 pb-4">        <div className="flex h-16 shrink-0 items-center gap-2">          <BookOpen className="h-8 w-8 text-primary" />          <span className="font-bold text-xl">My Teachers Toolbox</span>        </div>        <nav className="flex flex-1 flex-col">          <ul role="list" className="flex flex-1 flex-col gap-y-7">            <li>              <ul role="list" className="-mx-2 space-y-1">                {navigation.map((item) => {                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/')                  return (                    <li key={item.name}>                      <Link                        href={item.href}                        className={cn(                          'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition-colors',                          isActive                            ? 'bg-primary text-primary-foreground'                            : 'text-muted-foreground hover:text-foreground hover:bg-muted'                        )}                      >                        <item.icon                          className={cn(                            'h-6 w-6 shrink-0',                            isActive ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-foreground'                          )}                        />                        {item.name}                      </Link>                    </li>                  )                })}              </ul>            </li>          </ul>        </nav>      </div>    </div>  )}

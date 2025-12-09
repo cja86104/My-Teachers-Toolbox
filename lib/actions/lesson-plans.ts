@@ -29,12 +29,7 @@ export async function getLessonPlanById(planId: string) {
       *,
       daily_lessons (
         *,
-        subject_lessons (*),
-        bell_ringers (*),
-        morning_circle_activities (*),
-        closing_circle_activities (*),
-        brain_breaks (*),
-        transition_activities (*)
+        subject_lessons (*)
       )
     `)
     .eq('id', planId)
