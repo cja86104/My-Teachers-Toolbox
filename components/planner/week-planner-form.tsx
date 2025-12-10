@@ -33,7 +33,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
   const router = useRouter()
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
-  const [nextId, setNextId] = useState(2)
+  const [nextId, setNextId] = useState(0)
   
   const getNextMonday = () => {
     const today = new Date()
@@ -45,26 +45,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
   }
 
   const [weekStartDate, setWeekStartDate] = useState(getNextMonday())
-  const [subjects, setSubjects] = useState<Subject[]>([
-    {
-      id: 'subject-0',
-      name: 'Reading/ELA',
-      duration: 90,
-      days: 5,
-      standards: '',
-      objectives: '',
-      notes: '',
-    },
-    {
-      id: 'subject-1',
-      name: 'Math',
-      duration: 60,
-      days: 5,
-      standards: '',
-      objectives: '',
-      notes: '',
-    },
-  ])
+  const [subjects, setSubjects] = useState<Subject[]>([])
 
   const addSubject = () => {
     setSubjects([
@@ -83,14 +64,6 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
   }
 
   const removeSubject = (id: string) => {
-    if (subjects.length <= 1) {
-      toast({
-        title: 'Cannot Remove',
-        description: 'You must have at least one subject',
-        variant: 'destructive',
-      })
-      return
-    }
     setSubjects(subjects.filter((s) => s.id !== id))
   }
 
@@ -103,6 +76,15 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
     
     const missingFields: string[] = []
     if (!weekStartDate) missingFields.push('Week Start Date')
+    
+    if (subjects.length === 0) {
+      toast({
+        title: 'No Subjects Added',
+        description: 'Please add at least one subject to generate a lesson plan',
+        variant: 'destructive',
+      })
+      return
+    }
     
     subjects.forEach((subject, index) => {
       if (!subject.name.trim()) missingFields.push(`Subject ${index + 1} Name`)
@@ -207,10 +189,16 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         <CardHeader>
           <CardTitle className="text-slate-900">Subjects</CardTitle>
           <CardDescription className="text-slate-600">
-            Add any subjects - each can have 1-5 days of lessons
+            Add the subjects you want to teach this week - each can have 1-5 days
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {subjects.length === 0 && (
+            <div className="text-center py-8 text-slate-600">
+              <p className="mb-4">No subjects added yet. Click below to add your first subject.</p>
+            </div>
+          )}
+          
           {subjects.map((subject, index) => (
             <SubjectInput
               key={subject.id}
@@ -230,7 +218,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
             className="w-full border-rose-300/50 hover:bg-rose-100/50 text-slate-900"
           >
             <Plus className="h-4 w-4 mr-2" />
-            Add Another Subject
+            Add Subject
           </Button>
         </CardContent>
       </Card>
@@ -247,7 +235,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         </Button>
         <Button
           type="submit"
-          disabled={loading}
+          disabled={loading || subjects.length === 0}
           className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white px-8"
         >
           {loading ? (

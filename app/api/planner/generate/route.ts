@@ -7,7 +7,6 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
     
-    // Get authenticated user
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -16,11 +15,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Parse request body
     const body = await request.json()
     const { week_start_date, grade_level, subjects } = body
 
-    // Validation
     if (!week_start_date || !grade_level || !subjects || subjects.length === 0) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -28,7 +25,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check rate limit
     const { count } = await supabase
       .from('lesson_plans')
       .select('*', { count: 'exact', head: true })
@@ -50,7 +46,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Build the prompt
     const prompt = buildWeekPlannerPrompt({
       grade_level,
       week_start_date,
@@ -59,7 +54,6 @@ export async function POST(request: NextRequest) {
 
     console.log('Generating lesson plan with Claude API...')
 
-    // Call Claude API
     const response = await generateWithClaude(prompt, user.id)
 
     console.log('Claude API response received:', {
@@ -68,12 +62,21 @@ export async function POST(request: NextRequest) {
       cacheTokens: response.usage.cache_read_input_tokens,
     })
 
-    // Parse the JSON response from Claude
     let lessonPlanData
     try {
-      // Claude returns text, we need to extract the JSON
       const textContent = response.content.find((c: any) => c.type === 'text')?.text || ''
-      lessonPlanData = JSON.parse(textContent)
+      
+      console.log('Raw Claude response (first 1000 chars):', textContent.substring(0, 1000))
+      
+      let jsonText = textContent.trim()
+      if (jsonText.startsWith('```json')) {
+        jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
+      } else if (jsonText.startsWith('```')) {
+        jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
+      }
+      
+      lessonPlanData = JSON.parse(jsonText)
+      console.log('Successfully parsed JSON. Days count:', lessonPlanData.days?.length)
     } catch (parseError) {
       console.error('Failed to parse Claude response:', parseError)
       return NextResponse.json(
@@ -84,8 +87,6 @@ export async function POST(request: NextRequest) {
 
     console.log('Parsed lesson plan data, saving to database...')
 
-    // Save to database - Start transaction
-    // 1. Create lesson plan
     const { data: lessonPlan, error: lessonPlanError } = await supabase
       .from('lesson_plans')
       .insert({
@@ -105,7 +106,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // 2. Save daily lessons
     const dailyLessonsPromises = lessonPlanData.days.map((day: any) =>
       supabase.from('daily_lessons').insert({
         lesson_plan_id: lessonPlan.id,
@@ -118,11 +118,9 @@ export async function POST(request: NextRequest) {
 
     const dailyLessonsResults = await Promise.all(dailyLessonsPromises)
     
-    // Check for errors
     const dailyError = dailyLessonsResults.find(r => r.error)
     if (dailyError) {
       console.error('Error creating daily lessons:', dailyError.error)
-      // Clean up - delete the lesson plan
       await supabase.from('lesson_plans').delete().eq('id', lessonPlan.id)
       return NextResponse.json(
         { error: 'Failed to save daily lessons' },
@@ -132,30 +130,49 @@ export async function POST(request: NextRequest) {
 
     const dailyLessons = dailyLessonsResults.map(r => r.data!)
 
-    // 3. Save subject lessons for each day
     const subjectLessonsPromises: Promise<any>[] = []
     
+    console.log('Days in response:', lessonPlanData.days.length)
     lessonPlanData.days.forEach((day: any, dayIndex: number) => {
-      day.subjects.forEach((subject: any) => {
-        subjectLessonsPromises.push(
-          supabase.from('subject_lessons').insert({
-            daily_lesson_id: dailyLessons[dayIndex].id,
-            subject: subject.subject,
-            duration_minutes: subject.duration_minutes,
-            standards: subject.standards || null,
-            objectives: subject.objectives || [],
-            materials: subject.materials || [],
-            lesson_flow: subject.lesson_flow || [],
-            differentiation: subject.differentiation || null,
-            assessment: subject.assessment || null,
-            homework: subject.homework || null,
-            notes: subject.notes || null,
-          })
-        )
-      })
+      console.log(`Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`)
+      if (day.subjects && day.subjects.length > 0) {
+        console.log('First subject sample:', JSON.stringify(day.subjects[0], null, 2))
+      }
+    })
+    
+    lessonPlanData.days.forEach((day: any, dayIndex: number) => {
+      if (day.subjects && Array.isArray(day.subjects)) {
+        day.subjects.forEach((subject: any) => {
+          subjectLessonsPromises.push(
+            supabase.from('subject_lessons').insert({
+              daily_lesson_id: dailyLessons[dayIndex].id,
+              subject: subject.subject,
+              duration_minutes: subject.duration_minutes,
+              standards: subject.standards || null,
+              objectives: subject.objectives || [],
+              materials: subject.materials || [],
+              lesson_flow: subject.lesson_flow || [],
+              differentiation: subject.differentiation || null,
+              assessment: subject.assessment || null,
+              homework: subject.homework || null,
+              notes: subject.notes || null,
+            })
+          )
+        })
+      }
     })
 
-    await Promise.all(subjectLessonsPromises)
+    console.log('Total subject lessons to save:', subjectLessonsPromises.length)
+
+    if (subjectLessonsPromises.length > 0) {
+      const subjectResults = await Promise.all(subjectLessonsPromises)
+      const subjectError = subjectResults.find(r => r.error)
+      if (subjectError) {
+        console.error('Error saving subject lessons:', subjectError.error)
+      }
+    } else {
+      console.warn('WARNING: No subject lessons to save! Claude may not have generated subjects.')
+    }
 
     console.log('Lesson plan saved successfully:', lessonPlan.id)
 
