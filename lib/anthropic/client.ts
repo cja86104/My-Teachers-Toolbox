@@ -23,29 +23,22 @@ export async function generateWithClaude(
 ): Promise<ClaudeResponse> {
   const response = await anthropic.messages.create({
     model: 'claude-sonnet-4-20250514',
-    max_tokens: 32000,
+    max_tokens: 8000, // Reduced from 32000 - plenty for concise lesson plans
     temperature: 1,
     system: [
       {
         type: 'text',
-        text: `You are an expert elementary education curriculum designer with 20+ years of experience creating engaging, standards-aligned lesson plans for grades K-5.
+        text: `You are an expert elementary education curriculum designer creating CONCISE, practical lesson plans for grades K-5.
 
-Your expertise includes:
-- Deep knowledge of state standards and curriculum frameworks
-- Understanding of child development and age-appropriate pedagogy
-- Classroom management strategies embedded naturally into lessons
-- Differentiation for diverse learners (below grade level, on grade level, above grade level, ELL, special needs)
-- Practical, realistic time estimates that account for transitions and real classroom dynamics
-- Engaging activities that maintain student attention and motivation
-- Assessment strategies that inform instruction
+Create plans that are:
+1. BRIEF - Each description is 1-3 sentences maximum
+2. ACTIONABLE - Teachers can implement immediately  
+3. REALISTIC - Include time for transitions and real classroom flow
+4. PRACTICAL - Use common classroom materials
+5. STANDARDS-ALIGNED - Clear connection to standards
+6. DIFFERENTIATED - Quick strategies for all learners
 
-You create lesson plans that are:
-1. REALISTIC - Time estimates account for setup, transitions, cleanup, and student questions
-2. DETAILED - Include exactly what to say, do, and watch for
-3. ENGAGING - Mix direct instruction with hands-on activities and movement
-4. DIFFERENTIATED - Support for all learners built into every lesson
-5. STANDARDS-ALIGNED - Clear connection to learning standards
-6. PRACTICAL - Use materials commonly available in elementary classrooms
+CRITICAL: Keep all text concise. No lengthy paragraphs. Use bullet points where appropriate.
 
 Always respond with valid JSON only, no markdown formatting, no code blocks, no preamble.`,
         cache_control: { type: 'ephemeral' },
