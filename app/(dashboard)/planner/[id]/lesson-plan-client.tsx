@@ -8,6 +8,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/use-toast'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 interface LessonPlan {
   id: string
@@ -46,7 +52,6 @@ interface LessonPlanClientProps {
   userId: string
 }
 
-// Day order mapping for proper sorting
 const DAY_ORDER: Record<string, number> = {
   'Monday': 1,
   'Tuesday': 2,
@@ -61,7 +66,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   const router = useRouter()
   const { toast } = useToast()
   
-  // Sort days properly by day of week
   const sortedDailyLessons = [...dailyLessons].sort((a, b) => {
     return DAY_ORDER[a.day_of_week] - DAY_ORDER[b.day_of_week]
   })
@@ -99,21 +103,24 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     setExpandedSubjects(new Set())
   }
 
-  const handleDownload = async () => {
+  const handleDownload = async (format: string) => {
     toast({
       title: 'Download Starting',
-      description: 'Preparing your lesson plan for download...',
+      description: `Preparing your lesson plan as ${format.toUpperCase()}...`,
     })
 
     try {
-      const response = await fetch(`/api/planner/download/${lessonPlan.id}`)
+      const response = await fetch(`/api/planner/export/${lessonPlan.id}?format=${format}`)
       if (!response.ok) throw new Error('Download failed')
 
       const blob = await response.blob()
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `lesson-plan-${lessonPlan.week_start_date}.pdf`
+      
+      const weekDate = new Date(lessonPlan.week_start_date).toISOString().split('T')[0]
+      a.download = `lesson-plan-${weekDate}.${format}`
+      
       document.body.appendChild(a)
       a.click()
       window.URL.revokeObjectURL(url)
@@ -121,7 +128,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
       toast({
         title: 'Download Complete',
-        description: 'Your lesson plan has been downloaded',
+        description: `Your lesson plan has been downloaded as ${format.toUpperCase()}`,
       })
     } catch (error) {
       toast({
@@ -142,7 +149,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg shadow-md">
@@ -183,14 +189,39 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
             <Printer className="h-4 w-4 mr-2" />
             Print
           </Button>
-          <Button
-            variant="outline"
-            onClick={handleDownload}
-            className="border-slate-300 bg-white text-slate-900"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Download
-          </Button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="border-slate-300 bg-white text-slate-900"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Download
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => handleDownload('txt')}>
+                Plain Text (.txt)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('md')}>
+                Markdown (.md)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('html')}>
+                HTML (.html)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('pdf')}>
+                PDF Document (.pdf)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('docx')}>
+                Word Document (.docx)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('json')}>
+                JSON Data (.json)
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
           <Button
             onClick={() => router.push(`/planner/${lessonPlan.id}/edit`)}
             className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
@@ -201,7 +232,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         </div>
       </div>
 
-      {/* Daily Lessons */}
       <div className="space-y-4">
         {sortedDailyLessons.map((day) => (
           <Card 
@@ -241,7 +271,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
             {expandedDays.has(day.day_of_week) && (
               <CardContent className="space-y-4">
-                {/* Morning Routine */}
                 {day.morning_routine && (
                   <div className="bg-orange-50/50 rounded-lg p-4 print:break-inside-avoid">
                     <h4 className="font-semibold text-slate-900 mb-2">☀️ Morning Routine</h4>
@@ -249,7 +278,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                   </div>
                 )}
 
-                {/* Subject Lessons */}
                 <div className="space-y-3">
                   {day.subjects.map((subject) => (
                     <Card 
@@ -279,7 +307,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
                       {expandedSubjects.has(subject.id) && (
                         <CardContent className="space-y-4">
-                          {/* Standards */}
                           {subject.standards && subject.standards.length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">📚 Standards</h5>
@@ -293,7 +320,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {/* Objectives */}
                           {subject.objectives && subject.objectives.length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">🎯 Learning Objectives</h5>
@@ -305,7 +331,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {/* Materials */}
                           {subject.materials && subject.materials.length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">🛠️ Materials Needed</h5>
@@ -321,7 +346,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
                           <Separator />
 
-                          {/* Lesson Flow */}
                           {subject.lesson_flow && subject.lesson_flow.length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-3">📖 Lesson Flow</h5>
@@ -361,7 +385,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {/* Differentiation */}
                           {subject.differentiation && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-3">🎨 Differentiation</h5>
@@ -400,7 +423,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {/* Assessment */}
                           {subject.assessment && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">✅ Assessment</h5>
@@ -408,7 +430,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {/* Homework */}
                           {subject.homework && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">📝 Homework</h5>
@@ -416,7 +437,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {/* Notes */}
                           {subject.notes && (
                             <div className="bg-amber-50 rounded-lg p-3">
                               <h5 className="font-semibold text-amber-900 mb-2">💭 Teacher Notes</h5>
@@ -429,7 +449,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                   ))}
                 </div>
 
-                {/* Closing Routine */}
                 {day.closing_routine && (
                   <div className="bg-purple-50/50 rounded-lg p-4 print:break-inside-avoid">
                     <h4 className="font-semibold text-slate-900 mb-2">🌙 Closing Routine</h4>
