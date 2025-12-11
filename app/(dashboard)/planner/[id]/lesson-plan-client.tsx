@@ -46,9 +46,26 @@ interface LessonPlanClientProps {
   userId: string
 }
 
+// Day order mapping for proper sorting
+const DAY_ORDER: Record<string, number> = {
+  'Monday': 1,
+  'Tuesday': 2,
+  'Wednesday': 3,
+  'Thursday': 4,
+  'Friday': 5,
+  'Saturday': 6,
+  'Sunday': 7
+}
+
 export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: LessonPlanClientProps) {
   const router = useRouter()
   const { toast } = useToast()
+  
+  // Sort days properly by day of week
+  const sortedDailyLessons = [...dailyLessons].sort((a, b) => {
+    return DAY_ORDER[a.day_of_week] - DAY_ORDER[b.day_of_week]
+  })
+  
   const [expandedDays, setExpandedDays] = useState<Set<string>>(new Set(['Monday']))
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set())
 
@@ -73,8 +90,8 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   }
 
   const expandAll = () => {
-    setExpandedDays(new Set(dailyLessons.map(d => d.day_of_week)))
-    setExpandedSubjects(new Set(dailyLessons.flatMap(d => d.subjects.map(s => s.id))))
+    setExpandedDays(new Set(sortedDailyLessons.map(d => d.day_of_week)))
+    setExpandedSubjects(new Set(sortedDailyLessons.flatMap(d => d.subjects.map(s => s.id))))
   }
 
   const collapseAll = () => {
@@ -139,7 +156,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                 year: 'numeric'
               })}
             </h1>
-            <p className="text-slate-700">Grade {lessonPlan.grade_level} • {dailyLessons.length} Days</p>
+            <p className="text-slate-700">Grade {lessonPlan.grade_level} • {sortedDailyLessons.length} Days</p>
           </div>
         </div>
 
@@ -147,21 +164,21 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           <Button
             variant="outline"
             onClick={expandAll}
-            className="border-slate-300"
+            className="border-slate-300 bg-white text-slate-900"
           >
             Expand All
           </Button>
           <Button
             variant="outline"
             onClick={collapseAll}
-            className="border-slate-300"
+            className="border-slate-300 bg-white text-slate-900"
           >
             Collapse All
           </Button>
           <Button
             variant="outline"
             onClick={handlePrint}
-            className="border-slate-300"
+            className="border-slate-300 bg-white text-slate-900"
           >
             <Printer className="h-4 w-4 mr-2" />
             Print
@@ -169,14 +186,14 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           <Button
             variant="outline"
             onClick={handleDownload}
-            className="border-slate-300"
+            className="border-slate-300 bg-white text-slate-900"
           >
             <Download className="h-4 w-4 mr-2" />
             Download
           </Button>
           <Button
             onClick={() => router.push(`/planner/${lessonPlan.id}/edit`)}
-            className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+            className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
           >
             <Edit className="h-4 w-4 mr-2" />
             Edit
@@ -186,10 +203,10 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
       {/* Daily Lessons */}
       <div className="space-y-4">
-        {dailyLessons.map((day) => (
+        {sortedDailyLessons.map((day) => (
           <Card 
             key={day.id}
-            className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg print:break-inside-avoid"
+            className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg overflow-hidden print:break-inside-avoid"
           >
             <CardHeader 
               className="cursor-pointer hover:bg-orange-50/50 transition-colors print:cursor-default"
@@ -197,62 +214,58 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <CardTitle className="text-slate-900 text-xl">
-                    {day.day_of_week}
-                  </CardTitle>
-                  <Badge variant="secondary" className="bg-orange-100 text-orange-800">
-                    {new Date(day.date).toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric' 
-                    })}
+                  <div className="text-2xl font-bold text-slate-900">{day.day_of_week}</div>
+                  <Badge variant="outline" className="bg-orange-100 border-orange-300 text-orange-900">
+                    {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </Badge>
-                  <div className="flex items-center gap-1 text-sm text-slate-600">
-                    <Clock className="h-4 w-4" />
-                    {getTotalMinutes(day)} min
-                  </div>
-                  <div className="flex items-center gap-1 text-sm text-slate-600">
-                    <BookOpen className="h-4 w-4" />
-                    {day.subjects.length} subjects
-                  </div>
                 </div>
-                <div className="print:hidden">
-                  {expandedDays.has(day.day_of_week) ? (
-                    <ChevronUp className="h-5 w-5 text-slate-600" />
-                  ) : (
-                    <ChevronDown className="h-5 w-5 text-slate-600" />
-                  )}
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                    <Clock className="h-4 w-4" />
+                    <span>{getTotalMinutes(day)} min</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-slate-600">
+                    <BookOpen className="h-4 w-4" />
+                    <span>{day.subjects.length} subjects</span>
+                  </div>
+                  <div className="print:hidden">
+                    {expandedDays.has(day.day_of_week) ? (
+                      <ChevronUp className="h-6 w-6 text-slate-600" />
+                    ) : (
+                      <ChevronDown className="h-6 w-6 text-slate-600" />
+                    )}
+                  </div>
                 </div>
               </div>
             </CardHeader>
 
             {expandedDays.has(day.day_of_week) && (
-              <CardContent className="space-y-6">
+              <CardContent className="space-y-4">
                 {/* Morning Routine */}
                 {day.morning_routine && (
-                  <div className="bg-blue-50/50 rounded-lg p-4 print:break-inside-avoid">
-                    <h4 className="font-semibold text-slate-900 mb-2">🌅 Morning Routine</h4>
+                  <div className="bg-orange-50/50 rounded-lg p-4 print:break-inside-avoid">
+                    <h4 className="font-semibold text-slate-900 mb-2">☀️ Morning Routine</h4>
                     <p className="text-slate-700 whitespace-pre-line">{day.morning_routine}</p>
                   </div>
                 )}
 
-                {/* Subjects */}
-                <div className="space-y-4">
+                {/* Subject Lessons */}
+                <div className="space-y-3">
                   {day.subjects.map((subject) => (
                     <Card 
                       key={subject.id}
                       className="bg-white border-rose-300/50 print:break-inside-avoid"
                     >
                       <CardHeader 
-                        className="cursor-pointer hover:bg-rose-50/50 transition-colors print:cursor-default"
+                        className="cursor-pointer hover:bg-rose-50/30 transition-colors print:cursor-default"
                         onClick={() => toggleSubject(subject.id)}
                       >
                         <div className="flex items-center justify-between">
-                          <div>
-                            <CardTitle className="text-lg text-slate-900">{subject.subject}</CardTitle>
-                            <CardDescription className="flex items-center gap-2 mt-1">
-                              <Clock className="h-3 w-3" />
-                              {subject.duration_minutes} minutes
-                            </CardDescription>
+                          <div className="flex items-center gap-3">
+                            <h4 className="text-lg font-semibold text-slate-900">{subject.subject}</h4>
+                            <Badge variant="outline" className="bg-rose-100 border-rose-300 text-rose-900">
+                              {subject.duration_minutes} min
+                            </Badge>
                           </div>
                           <div className="print:hidden">
                             {expandedSubjects.has(subject.id) ? (
@@ -272,7 +285,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                               <h5 className="font-semibold text-slate-900 mb-2">📚 Standards</h5>
                               <div className="flex flex-wrap gap-2">
                                 {subject.standards.map((standard, idx) => (
-                                  <Badge key={idx} variant="outline" className="bg-purple-50 border-purple-300">
+                                  <Badge key={idx} variant="outline" className="bg-purple-50 border-purple-300 text-purple-900">
                                     {standard}
                                   </Badge>
                                 ))}
@@ -298,7 +311,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                               <h5 className="font-semibold text-slate-900 mb-2">🛠️ Materials Needed</h5>
                               <div className="flex flex-wrap gap-2">
                                 {subject.materials.map((material, idx) => (
-                                  <Badge key={idx} variant="secondary" className="bg-slate-100">
+                                  <Badge key={idx} variant="secondary" className="bg-slate-100 text-slate-900 border-slate-300">
                                     {material}
                                   </Badge>
                                 ))}
@@ -317,7 +330,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                   <div key={idx} className="bg-slate-50 rounded-lg p-4">
                                     <div className="flex items-center justify-between mb-2">
                                       <h6 className="font-semibold text-slate-900">{section.section}</h6>
-                                      <Badge variant="outline" className="bg-white">
+                                      <Badge variant="outline" className="bg-white text-slate-900 border-slate-300">
                                         {section.duration_minutes} min
                                       </Badge>
                                     </div>
@@ -357,6 +370,12 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                   <div className="bg-blue-50 rounded-lg p-3">
                                     <p className="text-sm font-semibold text-blue-900 mb-1">Below Grade Level:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.below_grade_level}</p>
+                                  </div>
+                                )}
+                                {subject.differentiation.on_grade_level && (
+                                  <div className="bg-slate-50 rounded-lg p-3">
+                                    <p className="text-sm font-semibold text-slate-900 mb-1">On Grade Level:</p>
+                                    <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.on_grade_level}</p>
                                   </div>
                                 )}
                                 {subject.differentiation.above_grade_level && (

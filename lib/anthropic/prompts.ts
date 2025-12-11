@@ -1,173 +1,152 @@
+interface SubjectInput {
+  name: string
+  duration: number
+  standards?: string
+  objectives?: string
+  notes?: string
+}
+
+interface DayInput {
+  day_of_week: string
+  date: string
+  subjects: SubjectInput[]
+}
+
 interface WeekPlannerInput {
   grade_level: string
   week_start_date: string
-  subjects: Array<{
-    name: string
-    duration: number
-    days: number
-    standards?: string
-    objectives?: string
-    notes?: string
-  }>
+  days: DayInput[]
 }
 
 export function buildWeekPlannerPrompt(input: WeekPlannerInput): string {
-  const { grade_level, week_start_date, subjects } = input
+  const { grade_level, week_start_date, days } = input
 
-  // Calculate dates for the week (Monday-Friday)
-  const startDate = new Date(week_start_date)
-  const dates = Array.from({ length: 5 }, (_, i) => {
-    const date = new Date(startDate)
-    date.setDate(startDate.getDate() + i)
-    return date.toISOString().split('T')[0]
-  })
+  // Build detailed day-by-day context
+  const daysContext = days
+    .map((day) => {
+      const subjectsText = day.subjects
+        .map((subject) => {
+          let subjectInfo = `    - ${subject.name} (${subject.duration} minutes)`
+          if (subject.standards) subjectInfo += `\n      Standards: ${subject.standards}`
+          if (subject.objectives) subjectInfo += `\n      Objectives: ${subject.objectives}`
+          if (subject.notes) subjectInfo += `\n      Focus: ${subject.notes}`
+          return subjectInfo
+        })
+        .join('\n')
 
-  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-
-  // Build subject descriptions with day requirements
-  const subjectsDescription = subjects
-    .map(s => {
-      const parts = [
-        `- ${s.name}: ${s.duration} minutes per day, teach on ${s.days} days this week`,
-        s.standards ? `  Standards: ${s.standards}` : null,
-        s.objectives ? `  Learning Goals: ${s.objectives}` : null,
-        s.notes ? `  Teacher Notes: ${s.notes}` : null,
-      ]
-      return parts.filter(Boolean).join('\n')
+      return `  ${day.day_of_week} (${day.date}):\n${subjectsText || '    No subjects planned'}`
     })
     .join('\n\n')
 
-  return `Generate a weekly lesson plan for Grade ${grade_level}, week starting ${week_start_date}.
+  return `Generate a complete weekly lesson plan for Grade ${grade_level}.
 
-SUBJECTS TO TEACH:
-${subjectsDescription}
+**Week Starting:** ${week_start_date}
 
-IMPORTANT INSTRUCTIONS:
-- Only generate lessons for the days specified for each subject (if Reading is 3 days, only include it on 3 days)
-- Distribute subjects across the week logically
-- Keep ALL descriptions concise (2-3 sentences max per field)
-- Be practical and actionable
+**Daily Schedule:**
+${daysContext}
 
-For EACH day, provide:
-1. Morning routine (2-3 sentences)
-2. For EACH subject scheduled that day:
-   - Learning objectives (2-3 clear goals)
-   - Relevant standards
-   - Materials list (5-8 items)
-   - Lesson flow with 4-5 sections:
-     * Opening/Hook
-     * Mini-Lesson/Direct Instruction
-     * Guided Practice
-     * Independent Practice
-     * Closing/Assessment
-   - Each section needs: duration, brief description (2-3 sentences), teacher actions (2-3 sentences), student actions (2-3 sentences), management tip (1 sentence)
-   - Differentiation (1-2 sentences per category)
-   - Assessment method (2-3 sentences)
-   - Homework if appropriate
-   - Quick teacher note
-3. Closing routine (2-3 sentences)
+**IMPORTANT INSTRUCTIONS:**
 
-Return ONLY valid JSON with this structure (no markdown, no code blocks):
+1. **Generate ONLY the days and subjects specified above.** If a day has no subjects, set subjects to an empty array.
+
+2. **For each subject on each day:**
+   - Create a complete, detailed lesson plan specifically for what the teacher requested for THAT day
+   - Use the provided standards, objectives, and focus areas for that specific day
+   - Make each day's lesson DISTINCT and focused on that day's specific goals
+   - Do NOT repeat the same content across multiple days
+
+3. **Response Format:** Return ONLY valid JSON with this exact structure (no markdown, no code blocks):
 
 {
   "days": [
     {
       "day_of_week": "Monday",
-      "date": "${dates[0]}",
-      "morning_routine": "Brief 2-3 sentence morning routine",
+      "date": "2025-01-13",
+      "morning_routine": "Brief description of morning routine and setup",
       "subjects": [
         {
-          "subject": "Reading/ELA",
-          "duration_minutes": 90,
-          "standards": ["CCSS.ELA-LITERACY.RL.${grade_level}.1", "CCSS.ELA-LITERACY.RL.${grade_level}.3"],
-          "objectives": ["Clear objective 1", "Clear objective 2", "Clear objective 3"],
-          "materials": ["Item 1", "Item 2", "Item 3", "Item 4", "Item 5"],
+          "subject": "Math",
+          "duration_minutes": 60,
+          "standards": ["CCSS.MATH.3.NBT.A.2"],
+          "objectives": [
+            "Students will add two-digit numbers with regrouping",
+            "Students will explain their reasoning using place value"
+          ],
+          "materials": [
+            "Base-ten blocks",
+            "Whiteboard and markers",
+            "Student math journals"
+          ],
           "lesson_flow": [
             {
               "section": "Opening/Hook",
-              "duration_minutes": 10,
-              "description": "2-3 sentence activity description",
-              "teacher_actions": "2-3 sentences on what teacher does",
-              "student_actions": "2-3 sentences on what students do",
-              "management_tips": "1 sentence classroom management tip"
+              "duration_minutes": 8,
+              "description": "Engaging introduction to the lesson",
+              "teacher_actions": "What the teacher does during this section",
+              "student_actions": "What students do during this section",
+              "management_tips": "Classroom management strategies for this section"
             },
             {
               "section": "Mini-Lesson",
-              "duration_minutes": 20,
-              "description": "2-3 sentence description",
-              "teacher_actions": "2-3 sentences",
-              "student_actions": "2-3 sentences",
-              "management_tips": "1 sentence tip"
+              "duration_minutes": 12,
+              "description": "Direct instruction on the concept",
+              "teacher_actions": "Teaching actions",
+              "student_actions": "Student actions",
+              "management_tips": "Management tips"
             },
             {
               "section": "Guided Practice",
-              "duration_minutes": 25,
-              "description": "2-3 sentence description",
-              "teacher_actions": "2-3 sentences",
-              "student_actions": "2-3 sentences",
-              "management_tips": "1 sentence tip"
+              "duration_minutes": 15,
+              "description": "Teacher-supported practice",
+              "teacher_actions": "Teaching actions",
+              "student_actions": "Student actions",
+              "management_tips": "Management tips"
             },
             {
               "section": "Independent Practice",
-              "duration_minutes": 25,
-              "description": "2-3 sentence description",
-              "teacher_actions": "2-3 sentences",
-              "student_actions": "2-3 sentences",
-              "management_tips": "1 sentence tip"
+              "duration_minutes": 18,
+              "description": "Students work independently",
+              "teacher_actions": "Teaching actions",
+              "student_actions": "Student actions",
+              "management_tips": "Management tips"
             },
             {
               "section": "Closing",
-              "duration_minutes": 10,
-              "description": "2-3 sentence wrap-up",
-              "teacher_actions": "2-3 sentences",
-              "student_actions": "2-3 sentences",
-              "management_tips": "1 sentence tip"
+              "duration_minutes": 7,
+              "description": "Wrap up and review",
+              "teacher_actions": "Teaching actions",
+              "student_actions": "Student actions",
+              "management_tips": "Management tips"
             }
           ],
           "differentiation": {
-            "below_grade_level": "1-2 sentence support strategy",
-            "on_grade_level": "1 sentence core instruction note",
-            "above_grade_level": "1-2 sentence extension activity",
-            "ell_support": "1-2 sentence language scaffold",
-            "special_needs": "1-2 sentence accommodation"
+            "below_grade_level": "Support strategies for struggling students",
+            "on_grade_level": "Strategies for on-level students",
+            "above_grade_level": "Extension activities for advanced students",
+            "ell_support": "Support for English Language Learners",
+            "special_needs": "Accommodations for students with special needs"
           },
-          "assessment": "2-3 sentences describing how to check understanding",
-          "homework": "Brief homework description or null if none appropriate",
-          "notes": "2-3 sentence teacher tip or common misconception to watch for"
+          "assessment": "How you will assess student learning",
+          "homework": "Optional homework assignment or null",
+          "notes": "Important teacher notes or reminders"
         }
       ],
-      "closing_routine": "Brief 2-3 sentence end-of-day routine"
-    },
-    {
-      "day_of_week": "Tuesday",
-      "date": "${dates[1]}",
-      "morning_routine": "...",
-      "subjects": [...],
-      "closing_routine": "..."
-    },
-    {
-      "day_of_week": "Wednesday", 
-      "date": "${dates[2]}",
-      "morning_routine": "...",
-      "subjects": [...],
-      "closing_routine": "..."
-    },
-    {
-      "day_of_week": "Thursday",
-      "date": "${dates[3]}",
-      "morning_routine": "...",
-      "subjects": [...],
-      "closing_routine": "..."
-    },
-    {
-      "day_of_week": "Friday",
-      "date": "${dates[4]}",
-      "morning_routine": "...",
-      "subjects": [...],
-      "closing_routine": "..."
+      "closing_routine": "Brief description of end-of-day routine"
     }
   ]
 }
 
-Generate complete lesson plans following this structure. Be concise but thorough.`
+4. **Time Management:**
+   - Ensure lesson_flow sections add up to the specified duration_minutes
+   - Use realistic time estimates for elementary students
+   - Account for transitions between activities
+
+5. **Quality Standards:**
+   - Each lesson should be detailed, practical, and classroom-ready
+   - Include specific examples and concrete activities
+   - Provide actionable teacher and student actions
+   - Include meaningful differentiation strategies
+   - Keep management tips practical and specific
+
+Generate the complete lesson plan now as valid JSON only.`
 }

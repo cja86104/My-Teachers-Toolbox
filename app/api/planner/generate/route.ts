@@ -16,43 +16,67 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { week_start_date, grade_level, subjects } = body
+    const { week_start_date, grade_level, days } = body
 
-    if (!week_start_date || !grade_level || !subjects || subjects.length === 0) {
+    if (!week_start_date || !grade_level || !days || !Array.isArray(days)) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
       )
     }
 
-    const { count } = await supabase
-      .from('lesson_plans')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', user.id)
-      .gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString())
+    // Validate that at least one day has subjects
+    const hasSubjects = days.some(day => day.subjects && day.subjects.length > 0)
+    if (!hasSubjects) {
+      return NextResponse.json(
+        { error: 'At least one day must have subjects' },
+        { status: 400 }
+      )
+    }
 
+    // Get user profile
     const { data: profile } = await supabase
       .from('profiles')
       .select('subscription_status')
       .eq('id', user.id)
       .single()
 
-    const isFree = !profile?.subscription_status || profile.subscription_status === 'free'
-    
-    if (isFree && (count || 0) >= 5) {
-      return NextResponse.json(
-        { error: 'Free tier limit reached (5 plans per month)' },
-        { status: 403 }
-      )
+    const subscriptionStatus = profile?.subscription_status || 'free'
+    const isAdmin = subscriptionStatus === 'admin'
+    const isPaid = subscriptionStatus === 'paid' || subscriptionStatus === 'premium'
+    const isFree = subscriptionStatus === 'free'
+
+    // Check rate limits (skip for admin)
+    if (!isAdmin) {
+      const { count } = await supabase
+        .from('lesson_plans')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString())
+
+      if (isFree && (count || 0) >= 2) {
+        return NextResponse.json(
+          { error: 'Free tier limit reached (2 plans per month). Upgrade to create unlimited plans!' },
+          { status: 403 }
+        )
+      }
+
+      if (isPaid && (count || 0) >= 50) {
+        return NextResponse.json(
+          { error: 'Monthly plan limit reached (50 plans). Contact support for enterprise pricing.' },
+          { status: 403 }
+        )
+      }
     }
 
     const prompt = buildWeekPlannerPrompt({
       grade_level,
       week_start_date,
-      subjects,
+      days,
     })
 
     console.log('Generating lesson plan with Claude API...')
+    console.log('Days with subjects:', days.filter(d => d.subjects.length > 0).length)
 
     const response = await generateWithClaude(prompt, user.id)
 
@@ -135,12 +159,7 @@ export async function POST(request: NextRequest) {
     console.log('Days in response:', lessonPlanData.days.length)
     lessonPlanData.days.forEach((day: any, dayIndex: number) => {
       console.log(`Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`)
-      if (day.subjects && day.subjects.length > 0) {
-        console.log('First subject sample:', JSON.stringify(day.subjects[0], null, 2))
-      }
-    })
-    
-    lessonPlanData.days.forEach((day: any, dayIndex: number) => {
+      
       if (day.subjects && Array.isArray(day.subjects)) {
         day.subjects.forEach((subject: any) => {
           subjectLessonsPromises.push(
@@ -171,7 +190,7 @@ export async function POST(request: NextRequest) {
         console.error('Error saving subject lessons:', subjectError.error)
       }
     } else {
-      console.warn('WARNING: No subject lessons to save! Claude may not have generated subjects.')
+      console.warn('WARNING: No subject lessons to save!')
     }
 
     console.log('Lesson plan saved successfully:', lessonPlan.id)
