@@ -3,12 +3,11 @@ import { redirect, notFound } from 'next/navigation'
 import LessonPlanClient from './lesson-plan-client'
 
 interface PageProps {
-  params: {
-    id: string
-  }
+  params: Promise<{ id: string }>
 }
 
 export default async function LessonPlanPage({ params }: PageProps) {
+  const { id } = await params
   const supabase = await createClient()
   
   const {
@@ -19,28 +18,24 @@ export default async function LessonPlanPage({ params }: PageProps) {
     redirect('/login')
   }
 
-  // Fetch lesson plan with all related data
   const { data: lessonPlan, error: planError } = await supabase
     .from('lesson_plans')
     .select('*')
-    .eq('id', params.id)
+    .eq('id', id)
     .single()
 
   if (planError || !lessonPlan) {
     notFound()
   }
 
-  // Check authorization
   if (lessonPlan.user_id !== user.id) {
-    // TODO: Check if user is team member with access
     notFound()
   }
 
-  // Fetch daily lessons
   const { data: dailyLessons, error: dailyError } = await supabase
     .from('daily_lessons')
     .select('*')
-    .eq('lesson_plan_id', params.id)
+    .eq('lesson_plan_id', id)
     .order('day_of_week', { ascending: true })
 
   if (dailyError) {
@@ -48,7 +43,6 @@ export default async function LessonPlanPage({ params }: PageProps) {
     notFound()
   }
 
-  // Fetch subject lessons for each daily lesson
   const dailyLessonIds = dailyLessons?.map(dl => dl.id) || []
   const { data: subjectLessons, error: subjectError } = await supabase
     .from('subject_lessons')
@@ -61,7 +55,6 @@ export default async function LessonPlanPage({ params }: PageProps) {
     notFound()
   }
 
-  // Organize subject lessons by daily lesson
   const lessonsByDay = dailyLessons?.map(day => ({
     ...day,
     subjects: subjectLessons?.filter(s => s.daily_lesson_id === day.id) || []
