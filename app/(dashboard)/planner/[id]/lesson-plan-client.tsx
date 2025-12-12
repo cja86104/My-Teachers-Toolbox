@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Calendar, Download, Edit, Printer, ChevronDown, ChevronUp, Clock, BookOpen } from 'lucide-react'
+import { Calendar, Download, Edit, ChevronDown, ChevronUp, Clock, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +14,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { PrintSettingsDialog, PrintSettings } from './print-settings-dialog'
+import { CloudSaveDialog } from './cloud-save-dialog'
 
 interface LessonPlan {
   id: string
@@ -72,6 +74,12 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   
   const [expandedDays, setExpandedDays] = useState<Set<string>>(new Set(['Monday']))
   const [expandedSubjects, setExpandedSubjects] = useState<Set<string>>(new Set())
+  const [printSettings, setPrintSettings] = useState<PrintSettings>({
+    blackAndWhite: false,
+    compactMode: false,
+    showPageNumbers: true,
+    showHeader: true,
+  })
 
   const toggleDay = (day: string) => {
     const newExpanded = new Set(expandedDays)
@@ -139,8 +147,15 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     }
   }
 
-  const handlePrint = () => {
-    window.print()
+  const handlePrint = (settings: PrintSettings) => {
+    setPrintSettings(settings)
+    
+    setExpandedDays(new Set(sortedDailyLessons.map(d => d.day_of_week)))
+    setExpandedSubjects(new Set(sortedDailyLessons.flatMap(d => d.subjects.map(s => s.id))))
+    
+    setTimeout(() => {
+      window.print()
+    }, 100)
   }
 
   const getTotalMinutes = (day: DailyLesson) => {
@@ -149,7 +164,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between print:hidden">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg shadow-md">
             <Calendar className="h-6 w-6 text-white" />
@@ -166,7 +181,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           </div>
         </div>
 
-        <div className="flex gap-2 print:hidden">
+        <div className="flex gap-2">
           <Button
             variant="outline"
             onClick={expandAll}
@@ -181,14 +196,13 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           >
             Collapse All
           </Button>
-          <Button
-            variant="outline"
-            onClick={handlePrint}
-            className="border-slate-300 bg-white text-slate-900"
-          >
-            <Printer className="h-4 w-4 mr-2" />
-            Print
-          </Button>
+          
+          <PrintSettingsDialog onPrint={handlePrint} />
+          
+          <CloudSaveDialog 
+            lessonPlanId={lessonPlan.id}
+            weekDate={new Date(lessonPlan.week_start_date).toISOString().split('T')[0]}
+          />
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -232,20 +246,33 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         </div>
       </div>
 
+      {printSettings.showHeader && (
+        <div className="hidden print:block print-header">
+          <h1 className="text-2xl font-bold">
+            Week of {new Date(lessonPlan.week_start_date).toLocaleDateString()} - Grade {lessonPlan.grade_level}
+          </h1>
+          <hr className="my-2" />
+        </div>
+      )}
+
       <div className="space-y-4">
         {sortedDailyLessons.map((day) => (
           <Card 
             key={day.id}
-            className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg overflow-hidden print:break-inside-avoid"
+            className={`bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg overflow-hidden print:break-inside-avoid print:shadow-none print:border print:border-gray-300 ${
+              printSettings.blackAndWhite ? 'print-bw' : ''
+            } ${
+              printSettings.compactMode ? 'print-compact' : ''
+            }`}
           >
             <CardHeader 
-              className="cursor-pointer hover:bg-orange-50/50 transition-colors print:cursor-default"
+              className="cursor-pointer hover:bg-orange-50/50 transition-colors print:cursor-default print:hover:bg-transparent"
               onClick={() => toggleDay(day.day_of_week)}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="text-2xl font-bold text-slate-900">{day.day_of_week}</div>
-                  <Badge variant="outline" className="bg-orange-100 border-orange-300 text-orange-900">
+                  <Badge variant="outline" className="bg-orange-100 border-orange-300 text-orange-900 print:bg-transparent print:border-gray-400">
                     {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </Badge>
                 </div>
@@ -269,10 +296,10 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
               </div>
             </CardHeader>
 
-            {expandedDays.has(day.day_of_week) && (
-              <CardContent className="space-y-4">
+            {(expandedDays.has(day.day_of_week) || true) && (
+              <CardContent className="space-y-4 print:block">
                 {day.morning_routine && (
-                  <div className="bg-orange-50/50 rounded-lg p-4 print:break-inside-avoid">
+                  <div className="bg-orange-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
                     <h4 className="font-semibold text-slate-900 mb-2">☀️ Morning Routine</h4>
                     <p className="text-slate-700 whitespace-pre-line">{day.morning_routine}</p>
                   </div>
@@ -282,16 +309,16 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                   {day.subjects.map((subject) => (
                     <Card 
                       key={subject.id}
-                      className="bg-white border-rose-300/50 print:break-inside-avoid"
+                      className="bg-white border-rose-300/50 print:break-inside-avoid print:border print:border-gray-300"
                     >
                       <CardHeader 
-                        className="cursor-pointer hover:bg-rose-50/30 transition-colors print:cursor-default"
+                        className="cursor-pointer hover:bg-rose-50/30 transition-colors print:cursor-default print:hover:bg-transparent"
                         onClick={() => toggleSubject(subject.id)}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <h4 className="text-lg font-semibold text-slate-900">{subject.subject}</h4>
-                            <Badge variant="outline" className="bg-rose-100 border-rose-300 text-rose-900">
+                            <Badge variant="outline" className="bg-rose-100 border-rose-300 text-rose-900 print:bg-transparent print:border-gray-400">
                               {subject.duration_minutes} min
                             </Badge>
                           </div>
@@ -305,14 +332,14 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                         </div>
                       </CardHeader>
 
-                      {expandedSubjects.has(subject.id) && (
-                        <CardContent className="space-y-4">
+                      {(expandedSubjects.has(subject.id) || true) && (
+                        <CardContent className="space-y-4 print:block">
                           {subject.standards && subject.standards.length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">📚 Standards</h5>
                               <div className="flex flex-wrap gap-2">
                                 {subject.standards.map((standard, idx) => (
-                                  <Badge key={idx} variant="outline" className="bg-purple-50 border-purple-300 text-purple-900">
+                                  <Badge key={idx} variant="outline" className="bg-purple-50 border-purple-300 text-purple-900 print:bg-transparent print:border-gray-400">
                                     {standard}
                                   </Badge>
                                 ))}
@@ -336,7 +363,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                               <h5 className="font-semibold text-slate-900 mb-2">🛠️ Materials Needed</h5>
                               <div className="flex flex-wrap gap-2">
                                 {subject.materials.map((material, idx) => (
-                                  <Badge key={idx} variant="secondary" className="bg-slate-100 text-slate-900 border-slate-300">
+                                  <Badge key={idx} variant="secondary" className="bg-slate-100 text-slate-900 border-slate-300 print:bg-transparent print:border-gray-400">
                                     {material}
                                   </Badge>
                                 ))}
@@ -344,17 +371,17 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          <Separator />
+                          <Separator className="print:border-gray-300" />
 
                           {subject.lesson_flow && subject.lesson_flow.length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-3">📖 Lesson Flow</h5>
                               <div className="space-y-4">
                                 {subject.lesson_flow.map((section: any, idx: number) => (
-                                  <div key={idx} className="bg-slate-50 rounded-lg p-4">
+                                  <div key={idx} className="bg-slate-50 rounded-lg p-4 print:bg-transparent print:border print:border-gray-300">
                                     <div className="flex items-center justify-between mb-2">
                                       <h6 className="font-semibold text-slate-900">{section.section}</h6>
-                                      <Badge variant="outline" className="bg-white text-slate-900 border-slate-300">
+                                      <Badge variant="outline" className="bg-white text-slate-900 border-slate-300 print:bg-transparent print:border-gray-400">
                                         {section.duration_minutes} min
                                       </Badge>
                                     </div>
@@ -363,19 +390,19 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                     )}
                                     {section.teacher_actions && (
                                       <div className="mb-2">
-                                        <p className="text-sm font-semibold text-blue-800">Teacher Actions:</p>
+                                        <p className="text-sm font-semibold text-blue-800 print:text-black">Teacher Actions:</p>
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.teacher_actions}</p>
                                       </div>
                                     )}
                                     {section.student_actions && (
                                       <div className="mb-2">
-                                        <p className="text-sm font-semibold text-green-800">Student Actions:</p>
+                                        <p className="text-sm font-semibold text-green-800 print:text-black">Student Actions:</p>
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.student_actions}</p>
                                       </div>
                                     )}
                                     {section.management_tips && (
-                                      <div className="bg-yellow-50 rounded p-2 mt-2">
-                                        <p className="text-sm font-semibold text-yellow-800">💡 Management Tip:</p>
+                                      <div className="bg-yellow-50 rounded p-2 mt-2 print:bg-transparent print:border print:border-gray-300">
+                                        <p className="text-sm font-semibold text-yellow-800 print:text-black">💡 Management Tip:</p>
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.management_tips}</p>
                                       </div>
                                     )}
@@ -390,32 +417,32 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                               <h5 className="font-semibold text-slate-900 mb-3">🎨 Differentiation</h5>
                               <div className="grid gap-3">
                                 {subject.differentiation.below_grade_level && (
-                                  <div className="bg-blue-50 rounded-lg p-3">
-                                    <p className="text-sm font-semibold text-blue-900 mb-1">Below Grade Level:</p>
+                                  <div className="bg-blue-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                                    <p className="text-sm font-semibold text-blue-900 mb-1 print:text-black">Below Grade Level:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.below_grade_level}</p>
                                   </div>
                                 )}
                                 {subject.differentiation.on_grade_level && (
-                                  <div className="bg-slate-50 rounded-lg p-3">
+                                  <div className="bg-slate-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
                                     <p className="text-sm font-semibold text-slate-900 mb-1">On Grade Level:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.on_grade_level}</p>
                                   </div>
                                 )}
                                 {subject.differentiation.above_grade_level && (
-                                  <div className="bg-purple-50 rounded-lg p-3">
-                                    <p className="text-sm font-semibold text-purple-900 mb-1">Above Grade Level:</p>
+                                  <div className="bg-purple-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                                    <p className="text-sm font-semibold text-purple-900 mb-1 print:text-black">Above Grade Level:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.above_grade_level}</p>
                                   </div>
                                 )}
                                 {subject.differentiation.ell_support && (
-                                  <div className="bg-green-50 rounded-lg p-3">
-                                    <p className="text-sm font-semibold text-green-900 mb-1">ELL Support:</p>
+                                  <div className="bg-green-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                                    <p className="text-sm font-semibold text-green-900 mb-1 print:text-black">ELL Support:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.ell_support}</p>
                                   </div>
                                 )}
                                 {subject.differentiation.special_needs && (
-                                  <div className="bg-orange-50 rounded-lg p-3">
-                                    <p className="text-sm font-semibold text-orange-900 mb-1">Special Needs:</p>
+                                  <div className="bg-orange-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                                    <p className="text-sm font-semibold text-orange-900 mb-1 print:text-black">Special Needs:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.special_needs}</p>
                                   </div>
                                 )}
@@ -438,8 +465,8 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           )}
 
                           {subject.notes && (
-                            <div className="bg-amber-50 rounded-lg p-3">
-                              <h5 className="font-semibold text-amber-900 mb-2">💭 Teacher Notes</h5>
+                            <div className="bg-amber-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                              <h5 className="font-semibold text-amber-900 mb-2 print:text-black">💭 Teacher Notes</h5>
                               <p className="text-slate-700 whitespace-pre-line">{subject.notes}</p>
                             </div>
                           )}
@@ -450,7 +477,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                 </div>
 
                 {day.closing_routine && (
-                  <div className="bg-purple-50/50 rounded-lg p-4 print:break-inside-avoid">
+                  <div className="bg-purple-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
                     <h4 className="font-semibold text-slate-900 mb-2">🌙 Closing Routine</h4>
                     <p className="text-slate-700 whitespace-pre-line">{day.closing_routine}</p>
                   </div>
@@ -461,20 +488,74 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         ))}
       </div>
 
+      {printSettings.showPageNumbers && (
+        <div className="hidden print:block print-footer">
+          <hr className="my-2" />
+          <p className="text-sm text-center">Page <span className="page-number"></span></p>
+        </div>
+      )}
+
       <style jsx global>{`
         @media print {
           body {
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
           }
+          
           .print\\:hidden {
             display: none !important;
           }
+          
+          .print\\:block {
+            display: block !important;
+          }
+          
           .print\\:break-inside-avoid {
             break-inside: avoid;
           }
-          .print\\:cursor-default {
-            cursor: default !important;
+          
+          .print-header {
+            position: running(header);
+            margin-bottom: 20px;
+          }
+          
+          .print-footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+          }
+          
+          .print-bw * {
+            background: white !important;
+            color: black !important;
+            border-color: black !important;
+          }
+          
+          .print-compact {
+            font-size: 0.9em;
+          }
+          
+          .print-compact .space-y-4 > * + * {
+            margin-top: 0.5rem !important;
+          }
+          
+          .print-compact .p-4 {
+            padding: 0.5rem !important;
+          }
+          
+          .print-compact .p-3 {
+            padding: 0.4rem !important;
+          }
+          
+          .page-number::after {
+            counter-increment: page;
+            content: counter(page);
+          }
+          
+          @page {
+            margin: 1cm;
+            size: letter;
           }
         }
       `}</style>
