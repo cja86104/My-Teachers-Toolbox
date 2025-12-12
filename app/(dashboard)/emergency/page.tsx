@@ -1,1 +1,23 @@
-import { createClient } from '@/lib/supabase/server'import { redirect } from 'next/navigation'import { PageHeader } from '@/components/shared/page-header'import { EmergencyScenarios } from '@/components/emergency/emergency-scenarios'import { AlertCircle } from 'lucide-react'export default async function EmergencyPage() {  const supabase = await createClient()    const {    data: { user },  } = await supabase.auth.getUser()  if (!user) {    redirect('/login')  }  const { data: profile } = await supabase    .from('profiles')    .select('grade_level')    .eq('id', user.id)    .single()  return (    <div className="space-y-6">      <PageHeader        icon={AlertCircle}        title="Emergency Tools"        description="Quick solutions for classroom challenges"      />      <EmergencyScenarios         userId={user.id}        gradeLevel={profile?.grade_level}      />    </div>  )}
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { EmergencyClient } from './emergency-client'
+
+export default async function EmergencyPage() {
+  const supabase = await createClient()
+  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
+
+  return <EmergencyClient profile={profile} />
+}
