@@ -1,1 +1,23 @@
-import { createClient } from '@/lib/supabase/server'import { redirect } from 'next/navigation'import { PageHeader } from '@/components/shared/page-header'import { ActivitySearch } from '@/components/activities/activity-search'import { Library } from 'lucide-react'export default async function ActivitiesPage() {  const supabase = await createClient()    const {    data: { user },  } = await supabase.auth.getUser()  if (!user) {    redirect('/login')  }  const { data: profile } = await supabase    .from('profiles')    .select('grade_level')    .eq('id', user.id)    .single()  return (    <div className="space-y-6">      <PageHeader        icon={Library}        title="Activity Library"        description="500+ ready-to-use activities for your classroom"      />      <ActivitySearch         userId={user.id}        defaultGradeLevel={profile?.grade_level}      />    </div>  )}
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { ActivitiesClient } from './activities-client'
+
+export default async function ActivitiesPage() {
+  const supabase = await createClient()
+  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
+
+  return <ActivitiesClient profile={profile} />
+}

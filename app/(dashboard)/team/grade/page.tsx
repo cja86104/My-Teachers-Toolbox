@@ -1,36 +1,23 @@
-import { createClient } from "@/lib/supabase/server"
-import { getCurrentTeacher } from "@/lib/teachers"
-import PrivacyBadge from "@/components/teams/PrivacyBadge"
+import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
+import { GradeTeamClient } from './grade-team-client'
 
 export default async function GradeTeamPage() {
   const supabase = await createClient()
-  const teacher = await getCurrentTeacher()
+  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
-  const { data: items } = await supabase
-    .from("shared_items")
-    .select("*")
-    .eq("scope", "GRADE_TEAM")
-    .order("created_at", { ascending: false })
+  if (!user) {
+    redirect('/login')
+  }
 
-  return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-3xl font-bold">Grade Team</h1>
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
 
-      <div className="grid grid-cols-1 gap-4">
-        {items?.map((item) => (
-          
-            key={item.id}
-            href={`/team/item/${item.id}`}
-            className="p-4 bg-white border shadow rounded-xl hover:bg-gray-50"
-          >
-            <div className="flex justify-between">
-              <h2 className="text-xl font-semibold">{item.title}</h2>
-              <PrivacyBadge scope={item.scope} />
-            </div>
-            <p className="text-sm text-gray-600">{item.type}</p>
-          </a>
-        ))}
-      </div>
-    </div>
-  )
+  return <GradeTeamClient profile={profile} userId={user.id} />
 }
