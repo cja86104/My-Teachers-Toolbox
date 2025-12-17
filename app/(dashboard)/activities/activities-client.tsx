@@ -257,7 +257,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g., Fractions, Main idea, States of matter"
                   rows={3}
-                  className="bg-white/60 border-purple-300/50"
+                  className="bg-white/60 border-purple-300/50 text-slate-900"
                 />
               </div>
 
@@ -322,22 +322,22 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
               <CardContent className="space-y-4">
                 <div>
                   <h3 className="font-semibold text-slate-900 mb-2">📝 Instructions:</h3>
-                  <p className="text-slate-700 whitespace-pre-line">{generatedActivity.instructions}</p>
+                  <p className="text-slate-800 whitespace-pre-line">{generatedActivity.instructions}</p>
                 </div>
 
                 <div>
                   <h3 className="font-semibold text-slate-900 mb-2">📦 Materials:</h3>
-                  <p className="text-slate-700 whitespace-pre-line">{generatedActivity.materials}</p>
+                  <p className="text-slate-800 whitespace-pre-line">{generatedActivity.materials}</p>
                 </div>
 
                 <div>
                   <h3 className="font-semibold text-slate-900 mb-2">✅ Assessment:</h3>
-                  <p className="text-slate-700 whitespace-pre-line">{generatedActivity.assessment}</p>
+                  <p className="text-slate-800 whitespace-pre-line">{generatedActivity.assessment}</p>
                 </div>
 
                 <div>
                   <h3 className="font-semibold text-slate-900 mb-2">🎯 Differentiation:</h3>
-                  <p className="text-slate-700 whitespace-pre-line">{generatedActivity.differentiation}</p>
+                  <p className="text-slate-800 whitespace-pre-line">{generatedActivity.differentiation}</p>
                 </div>
               </CardContent>
             </Card>
@@ -383,7 +383,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
                       </div>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-sm text-slate-700 line-clamp-3">{activity.instructions}</p>
+                      <p className="text-sm text-slate-800 line-clamp-3">{activity.instructions}</p>
                     </CardContent>
                   </Card>
                 ))}

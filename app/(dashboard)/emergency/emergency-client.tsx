@@ -1,208 +1,127 @@
 'use client'
 
-import Link from 'next/link'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { useRouter } from 'next/navigation'
 import {
-  UserCheck,
-  AlertTriangle,
-  CalendarClock,
-  Briefcase,
-  Activity,
-  CheckSquare,
-  Mail,
+  Clipboard,
   Heart,
+  Calendar,
+  Lightbulb,
+  Users,
+  ClipboardCheck,
+  MessageSquare,
+  Smile,
   Package,
-  Zap
+  Clock,
 } from 'lucide-react'
 
-interface Profile {
-  id: string
-  grade_level: string | null
-  school_name: string | null
-}
-
-interface EmergencyClientProps {
-  profile: Profile
-}
-
-const toolCategories = [
+const categories = [
   {
     title: 'Sub Readiness',
-    icon: UserCheck,
-    color: 'from-orange-500 to-rose-500',
-    description: 'Everything a substitute needs at a glance',
+    description: 'Emergency sub plans, seating charts, and quick lesson templates',
+    icon: Clipboard,
     href: '/emergency/sub-readiness',
-    urgent: true,
-    tools: ['Class Snapshot', 'Day at a Glance', 'Sub Feedback Form']
+    color: 'from-blue-500 to-cyan-500',
   },
   {
     title: 'Student Safety & Medical',
-    icon: AlertTriangle,
-    color: 'from-red-500 to-orange-500',
-    description: 'Incident logs, emergency procedures, allergy cards',
+    description: 'Incident logs, medical trackers, and emergency protocols',
+    icon: Heart,
     href: '/emergency/safety',
-    urgent: true,
-    tools: ['Incident Log', 'Emergency Procedures', 'Allergy/Medical Cards']
+    color: 'from-red-500 to-pink-500',
   },
   {
     title: 'Coverage & Schedule',
-    icon: CalendarClock,
-    color: 'from-blue-500 to-cyan-500',
-    description: 'Last-minute coverage, indoor recess, schedule changes',
+    description: 'Schedule swaps, coverage tracking, and daily schedules',
+    icon: Calendar,
     href: '/emergency/coverage',
-    tools: ['Coverage Organizer', 'Indoor Recess Bank', 'Schedule Board']
+    color: 'from-purple-500 to-indigo-500',
   },
   {
     title: 'Planning Triage',
-    icon: Briefcase,
-    color: 'from-purple-500 to-pink-500',
-    description: 'Pacing guide help, sub bundles, standards mapping',
+    description: 'Pacing guides, curriculum shortcuts, and priority planners',
+    icon: Lightbulb,
     href: '/emergency/planning',
-    tools: ['Pacing Triage', 'Sub Bundle Generator', 'Standards Filler']
+    color: 'from-yellow-500 to-orange-500',
   },
   {
     title: 'Classroom Management',
-    icon: Activity,
-    color: 'from-green-500 to-emerald-500',
-    description: 'Reset toolkit, behavior plans, positive contact tracking',
+    description: 'Reset toolkit, behavior plans, and parent contact tracker',
+    icon: Users,
     href: '/emergency/management',
-    tools: ['Reset Toolkit', 'Behavior Plans', 'Contact Tracker']
+    color: 'from-orange-500 to-red-500',
   },
   {
     title: 'Assessment Crunch',
-    icon: CheckSquare,
-    color: 'from-indigo-500 to-purple-500',
-    description: 'Quick rubrics, grade entry, data meeting packs',
+    description: 'Quick rubrics, grade entry, and data meeting prep',
+    icon: ClipboardCheck,
     href: '/emergency/assessment',
-    tools: ['Rubric Builder', 'Grade Helper', 'Data Pack Generator']
+    color: 'from-green-500 to-teal-500',
   },
   {
     title: 'Parent Communication',
-    icon: Mail,
-    color: 'from-pink-500 to-rose-500',
-    description: 'Email templates, conference kits, translation-ready notes',
-    href: '/emergency/parent-comm',
-    tools: ['Email Response Bank', 'Conference Kit', 'Translation Templates']
+    description: 'Email templates, conference kits, and translation tools',
+    icon: MessageSquare,
+    href: '/emergency/communication',
+    color: 'from-blue-500 to-purple-500',
   },
   {
     title: 'SEL & Student Support',
-    icon: Heart,
-    color: 'from-rose-500 to-pink-500',
-    description: 'Calming corner, energy checks, check-in/check-out forms',
+    description: 'Check-in tools, calming strategies, and referral templates',
+    icon: Smile,
     href: '/emergency/sel',
-    tools: ['Calming Corner Menu', 'Energy Check', 'Check-In Forms']
+    color: 'from-pink-500 to-rose-500',
   },
   {
     title: 'Logistics & Materials',
+    description: 'Supply lists, room reset checklists, and inventory trackers',
     icon: Package,
-    color: 'from-amber-500 to-orange-500',
-    description: 'Supply tracker, tech troubleshooting, early finisher boards',
     href: '/emergency/logistics',
-    tools: ['Supply Tracker', 'Tech Flowcharts', 'Choice Boards']
+    color: 'from-slate-500 to-gray-500',
   },
   {
     title: 'Time Savers',
-    icon: Zap,
-    color: 'from-yellow-500 to-amber-500',
-    description: '10-minute activities, task prioritizer, batch printing',
-    href: '/emergency/time-savers',
-    tools: ['Micro-Activities', 'Task Prioritizer', 'Batch Print']
+    description: 'Automated reminders, batch tasks, and quick win strategies',
+    icon: Clock,
+    href: '/emergency/timesavers',
+    color: 'from-cyan-500 to-blue-500',
   },
 ]
 
-export function EmergencyClient({ profile }: EmergencyClientProps) {
+export function EmergencyClient() {
+  const router = useRouter()
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-4xl font-bold text-slate-900">Emergency Tools</h1>
-          <p className="text-slate-600 mt-2 text-lg">
-            Quick solutions for classroom emergencies and last-minute needs
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-red-600 mt-0.5" />
-          <div>
-            <h3 className="font-semibold text-red-900">Most Urgent Tools</h3>
-            <p className="text-sm text-red-800 mt-1">
-              Sub Readiness and Student Safety tools are marked for quick access during emergencies
-            </p>
-          </div>
-        </div>
+      <div>
+        <h1 className="text-4xl font-bold text-slate-900">Emergency Tools</h1>
+        <p className="text-slate-600 mt-2 text-lg">
+          Quick solutions for every "oh no" moment in your teaching day
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {toolCategories.map((category) => {
-          const IconComponent = category.icon
+        {categories.map((category) => {
+          const Icon = category.icon
           return (
-            <Link key={category.title} href={category.href}>
-              <Card
-                className={`cursor-pointer hover:shadow-xl transition-all duration-200 bg-white/80 backdrop-blur-sm border-2 h-full ${
-                  category.urgent ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200'
-                }`}
-              >
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className={`p-3 rounded-lg bg-gradient-to-br ${category.color}`}>
-                      <IconComponent className="h-6 w-6 text-white" />
-                    </div>
-                    {category.urgent && (
-                      <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full">
-                        URGENT
-                      </span>
-                    )}
-                  </div>
-                  <CardTitle className="text-xl text-slate-900 mt-4">
-                    {category.title}
-                  </CardTitle>
-                  <CardDescription className="text-slate-600">
-                    {category.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-slate-700">Includes:</p>
-                    <ul className="space-y-1">
-                      {category.tools.map((tool) => (
-                        <li key={tool} className="text-sm text-slate-600 flex items-center gap-2">
-                          <div className="h-1.5 w-1.5 rounded-full bg-slate-400" />
-                          {tool}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <Card
+              key={category.href}
+              className="cursor-pointer hover:shadow-lg transition-all bg-white/60 backdrop-blur-sm border-slate-200 hover:scale-105"
+              onClick={() => router.push(category.href)}
+            >
+              <CardHeader>
+                <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${category.color} flex items-center justify-center mb-3`}>
+                  <Icon className="h-6 w-6 text-white" />
+                </div>
+                <CardTitle className="text-slate-900">{category.title}</CardTitle>
+                <CardDescription className="text-slate-600">
+                  {category.description}
+                </CardDescription>
+              </CardHeader>
+            </Card>
           )
         })}
       </div>
-
-      <Card className="bg-gradient-to-br from-slate-50 to-slate-100 border-slate-300">
-        <CardHeader>
-          <CardTitle className="text-slate-900">💡 How to Use Emergency Tools</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-slate-700">
-          <p>
-            <strong>When calling in sick:</strong> Use Sub Readiness to generate everything a substitute needs in under 5 minutes.
-          </p>
-          <p>
-            <strong>When a student is hurt:</strong> Log it immediately in Student Safety with timestamps and photos.
-          </p>
-          <p>
-            <strong>When your schedule changes:</strong> Use Coverage & Schedule to track last-minute changes.
-          </p>
-          <p>
-            <strong>When you need parent communication fast:</strong> Use pre-written templates you can customize in seconds.
-          </p>
-          <p>
-            <strong>When you have 10 minutes left:</strong> Pull from Time Savers for quick, meaningful activities.
-          </p>
-        </CardContent>
-      </Card>
     </div>
   )
 }
