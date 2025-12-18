@@ -126,13 +126,13 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
             Back to Teams
           </Button>
           <h1 className="text-4xl font-bold text-slate-900">Grade Team</h1>
-          <p className="text-slate-600 mt-2 text-lg">
+          <p className="text-slate-900 mt-2 text-lg">
             Share resources and collaborate with your grade-level colleagues
           </p>
         </div>
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white">
+            <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900">
               <Plus className="h-4 w-4 mr-2" />
               Create Team
             </Button>
@@ -146,7 +146,7 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Team Name *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Team Name *</Label>
                 <Input
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
@@ -154,7 +154,7 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
                 />
               </div>
               <div className="space-y-2">
-                <Label>Grade Level *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Grade Level *</Label>
                 <Select value={gradeLevel} onValueChange={setGradeLevel}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select grade" />
@@ -171,7 +171,7 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>School Name</Label>
+                <Label className="text-slate-900" className="text-slate-900">School Name</Label>
                 <Input
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
@@ -179,7 +179,7 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
                 />
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
+                <Label className="text-slate-900" className="text-slate-900">Description</Label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -197,19 +197,19 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
 
       {loading ? (
         <div className="text-center py-12">
-          <p className="text-slate-600">Loading teams...</p>
+          <p className="text-slate-900">Loading teams...</p>
         </div>
       ) : teams.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
           <CardContent className="py-12 text-center">
             <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Grade Teams Yet</h3>
-            <p className="text-slate-600 mb-4">
+            <p className="text-slate-900 mb-4">
               Create a team to start sharing resources with your colleagues
             </p>
             <Button
               onClick={() => setCreateDialogOpen(true)}
-              className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+              className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
             >
               <Plus className="h-4 w-4 mr-2" />
               Create Your First Team
@@ -221,14 +221,14 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
           {teams.map((team) => (
             <Card
               key={team.id}
-              className="bg-white/60 backdrop-blur-sm border-blue-200 hover:shadow-lg transition-all cursor-pointer"
+              className="bg-white/60 backdrop-blur-sm border-blue-200 hover:shadow-lg transition-all cursor-pointer text-slate-900"
               onClick={() => router.push(`/team/grade/${team.id}`)}
             >
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div>
                     <CardTitle className="text-xl text-slate-900">{team.name}</CardTitle>
-                    <p className="text-sm text-slate-600 mt-1">
+                    <p className="text-sm text-slate-900 mt-1">
                       Grade {team.grade_level}
                       {team.school_name && ` • ${team.school_name}`}
                     </p>
@@ -237,14 +237,14 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
               </CardHeader>
               <CardContent className="space-y-3">
                 {team.description && (
-                  <p className="text-sm text-slate-700">{team.description}</p>
+                  <p className="text-sm text-slate-900">{team.description}</p>
                 )}
                 <div className="flex items-center gap-4 text-sm">
-                  <div className="flex items-center gap-1 text-slate-600">
+                  <div className="flex items-center gap-1 text-slate-900">
                     <Users className="h-4 w-4" />
                     <span>{team.member_count} members</span>
                   </div>
-                  <div className="flex items-center gap-1 text-slate-600">
+                  <div className="flex items-center gap-1 text-slate-900">
                     <Share2 className="h-4 w-4" />
                     <span>{team.resource_count} resources</span>
                   </div>

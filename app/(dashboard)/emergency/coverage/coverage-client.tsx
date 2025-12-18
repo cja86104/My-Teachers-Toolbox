@@ -1,102 +1,133 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Users, CloudRain, Calendar } from 'lucide-react'
-import { CoverageOrganizer } from './coverage-organizer'
-import { IndoorRecessBank } from './indoor-recess-bank'
-import { ScheduleBoard } from './schedule-board'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { UserCheck, Calendar, ClipboardList } from 'lucide-react'
+import { CoverageRequest } from './coverage-request'
 
 interface Profile {
   id: string
   grade_level: string | null
-  school_name: string | null
 }
 
-interface CoverageClientProps {
-  profile: Profile
-}
+export function CoverageClient({ profile }: { profile: Profile }) {
+  const scheduleTemplate = [
+    { time: "8:00 - 8:30", subject: "Morning Meeting / SEL" },
+    { time: "8:30 - 9:30", subject: "ELA Block 1" },
+    { time: "9:30 - 10:15", subject: "ELA Block 2" },
+    { time: "10:15 - 10:30", subject: "Snack / Brain Break" },
+    { time: "10:30 - 11:30", subject: "Math" },
+    { time: "11:30 - 12:00", subject: "Lunch" },
+    { time: "12:00 - 12:30", subject: "Recess" },
+    { time: "12:30 - 1:15", subject: "Science / Social Studies" },
+    { time: "1:15 - 2:00", subject: "Specials (Art/Music/PE)" },
+    { time: "2:00 - 2:30", subject: "Independent Reading / Centers" },
+    { time: "2:30 - 2:45", subject: "Pack Up / Dismissal" },
+  ]
 
-export function CoverageClient({ profile }: CoverageClientProps) {
-  const router = useRouter()
-  const [activeTab, setActiveTab] = useState('coverage')
+  const dutySchedule = [
+    { day: "Monday", duty: "Morning Bus Duty", time: "7:45 - 8:00 AM", location: "Front entrance" },
+    { day: "Tuesday", duty: "Lunch Duty", time: "11:30 AM - 12:00 PM", location: "Cafeteria" },
+    { day: "Wednesday", duty: "Recess Duty", time: "12:00 - 12:30 PM", location: "Playground" },
+    { day: "Thursday", duty: "No Duty", time: "-", location: "-" },
+    { day: "Friday", duty: "Dismissal Duty", time: "2:30 - 2:45 PM", location: "Car line" },
+  ]
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Coverage & Schedule</h1>
-          <p className="text-slate-600 mt-1">
-            Last-minute coverage, indoor recess ideas, and schedule changes
-          </p>
-        </div>
-        <Button
-          onClick={() => router.push('/emergency')}
-          variant="outline"
-          className="border-slate-300 bg-white text-slate-900"
-        >
-          Back to Emergency Tools
-        </Button>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <div>
+        <h1 className="text-4xl font-bold text-slate-900">Coverage & Schedule</h1>
+        <p className="text-slate-900 mt-2 text-lg">
+          Request coverage and manage scheduling needs
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Users className="h-5 w-5 text-blue-600" />
-              Coverage Organizer
-            </CardTitle>
-            <CardDescription>
-              Track who is covering which class, room, or duty when schedules change
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-cyan-50 to-teal-50 border-cyan-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <CloudRain className="h-5 w-5 text-cyan-600" />
-              Indoor Recess Bank
-            </CardTitle>
-            <CardDescription>
-              Activities organized by noise level, materials needed, and time
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-teal-50 to-green-50 border-teal-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Calendar className="h-5 w-5 text-teal-600" />
-              Schedule Board
-            </CardTitle>
-            <CardDescription>
-              Quick view of specials, assemblies, and testing schedule changes
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs defaultValue="request" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="coverage">Coverage Organizer</TabsTrigger>
-          <TabsTrigger value="recess">Indoor Recess</TabsTrigger>
-          <TabsTrigger value="schedule">Schedule Board</TabsTrigger>
+          <TabsTrigger value="request" className="text-slate-900">
+            <UserCheck className="h-4 w-4 mr-2" />
+            Coverage Request
+          </TabsTrigger>
+          <TabsTrigger value="schedule" className="text-slate-900">
+            <Calendar className="h-4 w-4 mr-2" />
+            My Schedule
+          </TabsTrigger>
+          <TabsTrigger value="duties" className="text-slate-900">
+            <ClipboardList className="h-4 w-4 mr-2" />
+            Duty Schedule
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="coverage" className="space-y-4">
-          <CoverageOrganizer profile={profile} />
+        <TabsContent value="request">
+          <CoverageRequest profile={profile} />
         </TabsContent>
 
-        <TabsContent value="recess" className="space-y-4">
-          <IndoorRecessBank profile={profile} />
+        <TabsContent value="schedule">
+          <div className="space-y-6">
+            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+              <CardHeader>
+                <CardTitle className="text-slate-900">Daily Schedule Template</CardTitle>
+                <CardDescription className="text-slate-900">
+                  Your typical daily schedule (customize as needed)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {scheduleTemplate.map((item, index) => (
+                    <div key={index} className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                      <span className="font-mono text-sm text-slate-900 w-32">{item.time}</span>
+                      <span className="text-slate-900 font-medium">{item.subject}</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
-        <TabsContent value="schedule" className="space-y-4">
-          <ScheduleBoard profile={profile} />
+        <TabsContent value="duties">
+          <div className="space-y-6">
+            <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
+              <CardHeader>
+                <CardTitle className="text-slate-900">Weekly Duty Schedule</CardTitle>
+                <CardDescription className="text-slate-900">
+                  Your assigned duties for the week
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-slate-200">
+                        <th className="text-left p-3 text-slate-900 font-semibold">Day</th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">Duty</th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">Time</th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">Location</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {dutySchedule.map((duty, index) => (
+                        <tr key={index} className="border-b border-slate-100">
+                          <td className="p-3 text-slate-900 font-medium">{duty.day}</td>
+                          <td className="p-3 text-slate-900">{duty.duty}</td>
+                          <td className="p-3 text-slate-900">{duty.time}</td>
+                          <td className="p-3 text-slate-900">{duty.location}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-yellow-50 border-yellow-300">
+              <CardContent className="pt-6">
+                <p className="text-slate-900">
+                  <strong>Note:</strong> If you need to swap a duty, contact the office or use the Coverage Request form above to find a replacement.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

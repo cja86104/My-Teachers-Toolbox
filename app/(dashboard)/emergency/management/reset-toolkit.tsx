@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
-import { Sparkles } from 'lucide-react'
+import { RotateCcw, Loader2, Copy } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -19,7 +19,7 @@ interface Profile {
   grade_level: string | null
 }
 
-interface ResetStrategy {
+interface ResetStrategies {
   immediate: string[]
   thisWeek: string[]
   longTerm: string[]
@@ -28,15 +28,15 @@ interface ResetStrategy {
 export function ResetToolkit({ profile }: { profile: Profile }) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
-  const [issue, setIssue] = useState('behavior')
+  const [issue, setIssue] = useState('')
   const [description, setDescription] = useState('')
-  const [strategies, setStrategies] = useState<ResetStrategy | null>(null)
+  const [strategies, setStrategies] = useState<ResetStrategies | null>(null)
 
   const handleGenerate = async () => {
-    if (!description) {
+    if (!issue || !description) {
       toast({
         title: 'Missing Information',
-        description: 'Please describe what needs resetting',
+        description: 'Please select an issue and describe the situation',
         variant: 'destructive',
       })
       return
@@ -50,7 +50,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || 'Elementary',
           issue,
           description,
         }),
@@ -62,13 +62,13 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
       setStrategies(data.strategies)
 
       toast({
-        title: 'Reset Plan Generated!',
-        description: 'Review your classroom reset strategies',
+        title: 'Reset Strategies Generated!',
+        description: 'Action plan ready to implement',
       })
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to generate reset plan',
+        description: 'Failed to generate strategies. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -76,41 +76,64 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
     }
   }
 
+  const copyToClipboard = () => {
+    if (!strategies) return
+
+    let text = `CLASSROOM RESET PLAN\n\n`
+    text += `IMMEDIATE - Do This NOW:\n`
+    strategies.immediate.forEach((item, i) => {
+      text += `${i + 1}. ${item}\n`
+    })
+    text += `\nTHIS WEEK:\n`
+    strategies.thisWeek.forEach((item, i) => {
+      text += `${i + 1}. ${item}\n`
+    })
+    text += `\nLONG-TERM CHANGES:\n`
+    strategies.longTerm.forEach((item, i) => {
+      text += `${i + 1}. ${item}\n`
+    })
+
+    navigator.clipboard.writeText(text)
+    toast({ title: 'Copied!', description: 'Reset plan copied to clipboard' })
+  }
+
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Classroom Reset Toolkit</CardTitle>
-          <CardDescription>
-            Get strategies to reset behavior, routines, or classroom culture
+          <CardDescription className="text-slate-900">
+            Get actionable strategies when things aren't working
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">What needs resetting?</Label>
+            <Label className="text-slate-900">What's Not Working? *</Label>
             <Select value={issue} onValueChange={setIssue}>
-              <SelectTrigger className="bg-white/60 border-orange-300/50">
-                <SelectValue />
+              <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectValue placeholder="Select the issue" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="behavior">Behavior/Discipline</SelectItem>
-                <SelectItem value="routines">Routines/Procedures</SelectItem>
+                <SelectItem value="behavior">Overall Behavior</SelectItem>
                 <SelectItem value="transitions">Transitions</SelectItem>
-                <SelectItem value="engagement">Student Engagement</SelectItem>
-                <SelectItem value="respect">Respect/Community</SelectItem>
-                <SelectItem value="workhabits">Work Habits</SelectItem>
+                <SelectItem value="attention">Attention/Focus</SelectItem>
+                <SelectItem value="respect">Respect/Tone</SelectItem>
+                <SelectItem value="routines">Routines Not Working</SelectItem>
+                <SelectItem value="engagement">Low Engagement</SelectItem>
+                <SelectItem value="noise">Noise Level</SelectItem>
+                <SelectItem value="work">Work Completion</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Describe the situation</Label>
+            <Label className="text-slate-900">Describe the Situation *</Label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Students are talking during independent work time, not following transition signals..."
-              rows={4}
-              className="bg-white/60 border-orange-300/50"
+              placeholder="What's happening? When does it occur? How long has this been going on? What have you already tried?"
+              rows={5}
+              className="bg-white/60 border-orange-300/50 text-slate-900"
             />
           </div>
 
@@ -120,11 +143,14 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
             className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
           >
             {loading ? (
-              <>Generating Reset Plan...</>
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Generating Strategies...
+              </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 mr-2" />
-                Generate Reset Strategies
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Generate Reset Plan
               </>
             )}
           </Button>
@@ -132,55 +158,62 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
       </Card>
 
       {strategies && (
-        <div className="grid md:grid-cols-3 gap-6">
-          <Card className="bg-white/60 backdrop-blur-sm border-red-200">
+        <div className="space-y-6">
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={copyToClipboard}>
+              <Copy className="h-4 w-4 mr-2" />
+              Copy All
+            </Button>
+          </div>
+
+          <Card className="bg-gradient-to-r from-red-50 to-orange-50 border-red-300">
             <CardHeader>
-              <CardTitle className="text-slate-900 flex items-center gap-2">
-                🚨 Do This NOW
-              </CardTitle>
+              <CardTitle className="text-slate-900">🚨 IMMEDIATE - Do This NOW</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
-                {strategies.immediate.map((strategy, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-red-600 font-bold">•</span>
-                    <span className="text-slate-800 text-sm">{strategy}</span>
+                {strategies.immediate.map((item, index) => (
+                  <li key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border border-red-200">
+                    <span className="bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      {index + 1}
+                    </span>
+                    <span className="text-slate-900">{item}</span>
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-orange-200">
+          <Card className="bg-gradient-to-r from-orange-50 to-yellow-50 border-orange-300">
             <CardHeader>
-              <CardTitle className="text-slate-900 flex items-center gap-2">
-                📅 This Week
-              </CardTitle>
+              <CardTitle className="text-slate-900">📅 THIS WEEK</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
-                {strategies.thisWeek.map((strategy, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-orange-600 font-bold">•</span>
-                    <span className="text-slate-800 text-sm">{strategy}</span>
+                {strategies.thisWeek.map((item, index) => (
+                  <li key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border border-orange-200">
+                    <span className="bg-orange-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      {index + 1}
+                    </span>
+                    <span className="text-slate-900">{item}</span>
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-green-200">
+          <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-300">
             <CardHeader>
-              <CardTitle className="text-slate-900 flex items-center gap-2">
-                🌱 Long-Term
-              </CardTitle>
+              <CardTitle className="text-slate-900">🎯 LONG-TERM CHANGES</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
-                {strategies.longTerm.map((strategy, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-green-600 font-bold">•</span>
-                    <span className="text-slate-800 text-sm">{strategy}</span>
+                {strategies.longTerm.map((item, index) => (
+                  <li key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border border-green-200">
+                    <span className="bg-green-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      {index + 1}
+                    </span>
+                    <span className="text-slate-900">{item}</span>
                   </li>
                 ))}
               </ul>

@@ -38,7 +38,7 @@ export function Sidebar() {
       <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-orange-300/50 bg-gradient-to-b from-orange-100 to-rose-100 px-6 pb-4">
         <div className="flex h-16 shrink-0 items-center gap-2">
           <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-purple-600">
-            <BookOpen className="h-6 w-6 text-white" />
+            <BookOpen className="h-6 w-6 text-slate-900" />
           </div>
           <span className="font-bold text-lg bg-gradient-to-r from-orange-600 to-purple-600 bg-clip-text text-transparent">
             My Teachers Toolbox
@@ -58,13 +58,13 @@ export function Sidebar() {
                           'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition-colors',
                           isActive
                             ? 'bg-gradient-to-r from-orange-300 to-rose-300 text-slate-900 shadow-sm'
-                            : 'text-slate-700 hover:text-slate-900 hover:bg-orange-200/50'
+                            : 'text-slate-900 hover:text-slate-900 hover:bg-orange-200/50'
                         )}
                       >
                         <item.icon
                           className={cn(
                             'h-6 w-6 shrink-0',
-                            isActive ? 'text-slate-900' : 'text-slate-600 group-hover:text-slate-900'
+                            isActive ? 'text-slate-900' : 'text-slate-900 group-hover:text-slate-900'
                           )}
                         />
                         {item.name}

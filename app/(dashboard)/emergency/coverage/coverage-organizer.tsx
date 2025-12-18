@@ -119,11 +119,11 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Coverage Organizer</h2>
-          <p className="text-slate-600 mt-1">Track last-minute coverage assignments</p>
+          <p className="text-slate-900 mt-1">Track last-minute coverage assignments</p>
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+          className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
         >
           {showForm ? (
             <>
@@ -140,80 +140,80 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">Coverage Assignment</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900">Date *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Date *</Label>
                 <Input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="bg-white/60 border-blue-300/50"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">Time/Period</Label>
+                <Label className="text-slate-900" className="text-slate-900">Time/Period</Label>
                 <Input
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   placeholder="8:00 AM or Period 3"
-                  className="bg-white/60 border-blue-300/50"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">Period/Block</Label>
+                <Label className="text-slate-900" className="text-slate-900">Period/Block</Label>
                 <Input
                   value={period}
                   onChange={(e) => setPeriod(e.target.value)}
                   placeholder="Planning, Lunch duty, etc."
-                  className="bg-white/60 border-blue-300/50"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900">Covering Teacher *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Covering Teacher *</Label>
                 <Input
                   value={coveringTeacher}
                   onChange={(e) => setCoveringTeacher(e.target.value)}
                   placeholder="Who is providing coverage"
-                  className="bg-white/60 border-blue-300/50"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">Absent Teacher *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Absent Teacher *</Label>
                 <Input
                   value={absentTeacher}
                   onChange={(e) => setAbsentTeacher(e.target.value)}
                   placeholder="Who is being covered for"
-                  className="bg-white/60 border-blue-300/50"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Room/Location</Label>
+              <Label className="text-slate-900" className="text-slate-900">Room/Location</Label>
               <Input
                 value={room}
                 onChange={(e) => setRoom(e.target.value)}
                 placeholder="Room 205, Cafeteria, etc."
-                className="bg-white/60 border-blue-300/50"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Notes</Label>
+              <Label className="text-slate-900" className="text-slate-900">Notes</Label>
               <Textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Special instructions, materials needed, student concerns"
                 rows={3}
-                className="bg-white/60 border-blue-300/50"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -221,7 +221,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+                className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
               >
                 {loading ? (
                   <>Saving...</>
@@ -238,16 +238,16 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
       ) : (
         <div className="space-y-4">
           {assignments.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
               <CardContent className="py-12 text-center">
                 <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">No Coverage Assignments</h3>
-                <p className="text-slate-600 mb-4">
+                <p className="text-slate-900 mb-4">
                   Coverage assignments will appear here once logged
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
                 >
                   Log First Assignment
                 </Button>
@@ -255,14 +255,14 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
             </Card>
           ) : (
             assignments.map((assignment) => (
-              <Card key={assignment.id} className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+              <Card key={assignment.id} className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="text-slate-900">
                         {assignment.covering_teacher} → {assignment.absent_teacher}
                       </CardTitle>
-                      <p className="text-sm text-slate-600 mt-1">
+                      <p className="text-sm text-slate-900 mt-1">
                         {new Date(assignment.date).toLocaleDateString()} 
                         {assignment.time && ` at ${assignment.time}`}
                         {assignment.period && ` • ${assignment.period}`}
@@ -277,7 +277,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
                 </CardHeader>
                 {assignment.notes && (
                   <CardContent>
-                    <p className="text-sm text-slate-700 whitespace-pre-line">{assignment.notes}</p>
+                    <p className="text-sm text-slate-900 whitespace-pre-line">{assignment.notes}</p>
                   </CardContent>
                 )}
               </Card>

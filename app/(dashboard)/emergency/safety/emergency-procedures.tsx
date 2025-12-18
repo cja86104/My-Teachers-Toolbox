@@ -68,7 +68,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Emergency Procedures</h2>
-        <p className="text-slate-600 mt-1">Quick-reference cards for critical situations</p>
+        <p className="text-slate-900 mt-1">Quick-reference cards for critical situations</p>
       </div>
 
       <div className="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-lg p-4">
@@ -83,7 +83,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-red-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Flame className="h-5 w-5 text-red-600" />
@@ -91,17 +91,17 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900">Fire Drill / Fire Emergency Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">Fire Drill / Fire Emergency Procedure</Label>
           <Textarea
             value={fireProcedure}
             onChange={(e) => setFireProcedure(e.target.value)}
             rows={6}
-            className="bg-white/60 border-red-300/50 font-mono text-sm"
+            className="bg-white/60 border-red-300/50 font-mono text-sm text-slate-900"
           />
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Lock className="h-5 w-5 text-orange-600" />
@@ -109,17 +109,17 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900">Lockdown Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">Lockdown Procedure</Label>
           <Textarea
             value={lockdownProcedure}
             onChange={(e) => setLockdownProcedure(e.target.value)}
             rows={6}
-            className="bg-white/60 border-orange-300/50 font-mono text-sm"
+            className="bg-white/60 border-orange-300/50 font-mono text-sm text-slate-900"
           />
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <HeartPulse className="h-5 w-5 text-pink-600" />
@@ -127,17 +127,17 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900">Medical Emergency Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">Medical Emergency Procedure</Label>
           <Textarea
             value={medicalEmergency}
             onChange={(e) => setMedicalEmergency(e.target.value)}
             rows={6}
-            className="bg-white/60 border-pink-300/50 font-mono text-sm"
+            className="bg-white/60 border-pink-300/50 font-mono text-sm text-slate-900"
           />
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <AlertCircle className="h-5 w-5 text-purple-600" />
@@ -145,12 +145,12 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900">Severe Allergic Reaction Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">Severe Allergic Reaction Procedure</Label>
           <Textarea
             value={allergyReaction}
             onChange={(e) => setAllergyReaction(e.target.value)}
             rows={6}
-            className="bg-white/60 border-purple-300/50 font-mono text-sm"
+            className="bg-white/60 border-purple-300/50 font-mono text-sm text-slate-900"
           />
         </CardContent>
       </Card>
@@ -159,7 +159,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
         <Button
           onClick={handleGenerate}
           disabled={loading}
-          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
         >
           {loading ? (
             <>Generating...</>

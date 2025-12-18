@@ -92,7 +92,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg border">
       <div className="space-y-2">
-        <Label htmlFor="fullName">Full Name *</Label>
+        <Label className="text-slate-900" htmlFor="fullName">Full Name *</Label>
         <Input
           id="fullName"
           type="text"
@@ -105,7 +105,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="gradeLevel">Grade Level *</Label>
+        <Label className="text-slate-900" htmlFor="gradeLevel">Grade Level *</Label>
         <Select value={gradeLevel} onValueChange={setGradeLevel} required disabled={loading}>
           <SelectTrigger>
             <SelectValue placeholder="Select grade level" />
@@ -122,7 +122,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="schoolName">School Name *</Label>
+        <Label className="text-slate-900" htmlFor="schoolName">School Name *</Label>
         <Input
           id="schoolName"
           type="text"
@@ -135,7 +135,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="districtName">School District</Label>
+        <Label className="text-slate-900" htmlFor="districtName">School District</Label>
         <Input
           id="districtName"
           type="text"
@@ -147,7 +147,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="state">State *</Label>
+        <Label className="text-slate-900" htmlFor="state">State *</Label>
         <Input
           id="state"
           type="text"

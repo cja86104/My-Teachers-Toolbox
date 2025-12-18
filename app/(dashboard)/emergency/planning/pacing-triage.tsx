@@ -84,7 +84,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Pacing Guide Triage</h2>
-        <p className="text-slate-600 mt-1">Get AI suggestions on what to prioritize, combine, or cut</p>
+        <p className="text-slate-900 mt-1">Get AI suggestions on what to prioritize, combine, or cut</p>
       </div>
 
       <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-lg p-4">
@@ -99,16 +99,16 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Current Situation</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900">Subject *</Label>
+              <Label className="text-slate-900" className="text-slate-900">Subject *</Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger className="bg-white/60 border-purple-300/50">
+                <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -121,63 +121,63 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900">Unit/Topic *</Label>
+              <Label className="text-slate-900" className="text-slate-900">Unit/Topic *</Label>
               <Input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 placeholder="e.g., Fractions, Westward Expansion"
-                className="bg-white/60 border-purple-300/50"
+                className="bg-white/60 border-purple-300/50 text-slate-900"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900">Days Until Assessment *</Label>
+              <Label className="text-slate-900" className="text-slate-900">Days Until Assessment *</Label>
               <Input
                 type="number"
                 value={daysRemaining}
                 onChange={(e) => setDaysRemaining(e.target.value)}
                 placeholder="5"
-                className="bg-white/60 border-purple-300/50"
+                className="bg-white/60 border-purple-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900">Current Lesson</Label>
+              <Label className="text-slate-900" className="text-slate-900">Current Lesson</Label>
               <Input
                 value={currentLesson}
                 onChange={(e) => setCurrentLesson(e.target.value)}
                 placeholder="Lesson 7"
-                className="bg-white/60 border-purple-300/50"
+                className="bg-white/60 border-purple-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900">Lessons Left to Cover *</Label>
+              <Label className="text-slate-900" className="text-slate-900">Lessons Left to Cover *</Label>
               <Input
                 type="number"
                 value={lessonsLeft}
                 onChange={(e) => setLessonsLeft(e.target.value)}
                 placeholder="8"
-                className="bg-white/60 border-purple-300/50"
+                className="bg-white/60 border-purple-300/50 text-slate-900"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Specific Challenges (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">Specific Challenges (Optional)</Label>
             <Textarea
               value={challenges}
               onChange={(e) => setChallenges(e.target.value)}
               placeholder="Students struggling with word problems, lost 2 days to assembly, need extra practice on..."
               rows={3}
-              className="bg-white/60 border-purple-300/50"
+              className="bg-white/60 border-purple-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900"
           >
             {loading ? (
               <>Generating...</>
@@ -192,13 +192,13 @@ export function PacingTriage({ profile }: { profile: Profile }) {
       </Card>
 
       {suggestions && (
-        <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">📋 Pacing Recommendations</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="prose prose-slate max-w-none">
-              <div className="whitespace-pre-line text-slate-700">{suggestions}</div>
+              <div className="whitespace-pre-line text-slate-900">{suggestions}</div>
             </div>
           </CardContent>
         </Card>

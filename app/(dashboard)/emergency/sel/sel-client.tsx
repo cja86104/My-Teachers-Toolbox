@@ -16,22 +16,22 @@ export function SELClient({ profile }: { profile: Profile }) {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-4xl font-bold text-slate-900">SEL & Student Support</h1>
-        <p className="text-slate-600 mt-2 text-lg">
-          Tools for emotional check-ins, calming strategies, and student referrals
+        <p className="text-slate-900 mt-2 text-lg">
+          Social-emotional learning tools and student support resources
         </p>
       </div>
 
       <Tabs defaultValue="checkin" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="checkin">
+          <TabsTrigger value="checkin" className="text-slate-900">
             <Heart className="h-4 w-4 mr-2" />
             Check-In Tools
           </TabsTrigger>
-          <TabsTrigger value="calming">
+          <TabsTrigger value="calming" className="text-slate-900">
             <Wind className="h-4 w-4 mr-2" />
             Calming Strategies
           </TabsTrigger>
-          <TabsTrigger value="referral">
+          <TabsTrigger value="referral" className="text-slate-900">
             <FileText className="h-4 w-4 mr-2" />
             Referral Templates
           </TabsTrigger>

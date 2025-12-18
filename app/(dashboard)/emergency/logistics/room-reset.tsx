@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
-import { ListChecks, Download } from 'lucide-react'
+import { ListChecks, Loader2, Download } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -40,7 +40,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || 'Elementary',
           reset_type: resetType,
         }),
       })
@@ -57,7 +57,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to generate checklist',
+        description: 'Failed to generate checklist. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -84,15 +84,15 @@ export function RoomReset({ profile }: { profile: Profile }) {
       <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Room Reset Checklist</CardTitle>
-          <CardDescription>
+          <CardDescription className="text-slate-900">
             Step-by-step checklists to reset your classroom
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">Reset Type</Label>
+            <Label className="text-slate-900">Reset Type *</Label>
             <Select value={resetType} onValueChange={setResetType}>
-              <SelectTrigger className="bg-white/60 border-green-300/50">
+              <SelectTrigger className="bg-white/60 border-green-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -112,7 +112,10 @@ export function RoomReset({ profile }: { profile: Profile }) {
             className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white"
           >
             {loading ? (
-              <>Generating Checklist...</>
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Generating Checklist...
+              </>
             ) : (
               <>
                 <ListChecks className="h-4 w-4 mr-2" />
@@ -137,7 +140,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-sm text-slate-600 mt-2">
+              <p className="text-sm text-slate-900 mt-2">
                 {completedCount} of {totalTasks} tasks completed
               </p>
             </CardContent>
@@ -166,8 +169,8 @@ export function RoomReset({ profile }: { profile: Profile }) {
                             className="mt-1 h-5 w-5 rounded border-slate-300 text-green-600 focus:ring-green-500"
                           />
                           <span
-                            className={`text-slate-800 ${
-                              isCompleted ? 'line-through text-slate-500' : ''
+                            className={`text-slate-900 ${
+                              isCompleted ? 'line-through opacity-60' : ''
                             }`}
                           >
                             {task}

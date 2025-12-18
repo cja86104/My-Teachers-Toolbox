@@ -83,28 +83,28 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Sub Bundle Generator</h2>
-        <p className="text-slate-600 mt-1">Generate a complete one-day sub plan in seconds</p>
+        <p className="text-slate-900 mt-1">Generate a complete one-day sub plan in seconds</p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Plan Details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900">Date</Label>
+              <Label className="text-slate-900" className="text-slate-900">Date</Label>
               <Input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="bg-white/60 border-pink-300/50"
+                className="bg-white/60 border-pink-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900">Subject Focus (Optional)</Label>
+              <Label className="text-slate-900" className="text-slate-900">Subject Focus (Optional)</Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger className="bg-white/60 border-pink-300/50">
+                <SelectTrigger className="bg-white/60 border-pink-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -120,41 +120,41 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Topic/Unit (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">Topic/Unit (Optional)</Label>
             <Input
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g., Multiplication, Reading Comprehension, States of Matter"
-              className="bg-white/60 border-pink-300/50"
+              className="bg-white/60 border-pink-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Available Materials (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">Available Materials (Optional)</Label>
             <Textarea
               value={materials}
               onChange={(e) => setMaterials(e.target.value)}
               placeholder="Worksheets on desk, manipulatives in bin, chromebooks available, etc."
               rows={3}
-              className="bg-white/60 border-pink-300/50"
+              className="bg-white/60 border-pink-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Special Instructions (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">Special Instructions (Optional)</Label>
             <Textarea
               value={specialInstructions}
               onChange={(e) => setSpecialInstructions(e.target.value)}
               placeholder="Students go to PE at 10:00, lunch at 11:30, avoid group work, etc."
               rows={3}
-              className="bg-white/60 border-pink-300/50"
+              className="bg-white/60 border-pink-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+            className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
           >
             {loading ? (
               <>Generating...</>
@@ -169,7 +169,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
       </Card>
 
       {bundle && (
-        <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">📦 Complete Sub Bundle</CardTitle>
@@ -186,7 +186,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </CardHeader>
           <CardContent>
             <div className="prose prose-slate max-w-none">
-              <pre className="whitespace-pre-wrap text-sm text-slate-700 font-sans bg-slate-50 p-4 rounded-lg">
+              <pre className="whitespace-pre-wrap text-sm text-slate-900 font-sans bg-slate-50 p-4 rounded-lg text-slate-900">
                 {bundle}
               </pre>
             </div>

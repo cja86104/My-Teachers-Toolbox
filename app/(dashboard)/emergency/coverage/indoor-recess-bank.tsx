@@ -200,29 +200,29 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
           <CloudRain className="h-6 w-6 text-cyan-600" />
           Indoor Recess Activity Bank
         </h2>
-        <p className="text-slate-600 mt-1">Quick activities organized by noise level and time needed</p>
+        <p className="text-slate-900 mt-1">Quick activities organized by noise level and time needed</p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-cyan-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-cyan-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Filter Activities</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-900">Search</label>
+              <Label className="text-slate-900" className="text-sm font-medium text-slate-900">Search</label>
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search activities..."
-                className="bg-white/60 border-cyan-300/50"
+                className="bg-white/60 border-cyan-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-900">Noise Level</label>
+              <Label className="text-slate-900" className="text-sm font-medium text-slate-900">Noise Level</label>
               <Select value={noiseFilter} onValueChange={setNoiseFilter}>
-                <SelectTrigger className="bg-white/60 border-cyan-300/50">
+                <SelectTrigger className="bg-white/60 border-cyan-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -235,9 +235,9 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-900">Duration</label>
+              <Label className="text-slate-900" className="text-sm font-medium text-slate-900">Duration</label>
               <Select value={durationFilter} onValueChange={setDurationFilter}>
-                <SelectTrigger className="bg-white/60 border-cyan-300/50">
+                <SelectTrigger className="bg-white/60 border-cyan-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -254,7 +254,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredActivities.map((activity) => (
-          <Card key={activity.id} className="bg-white/60 backdrop-blur-sm border-cyan-300/50 hover:shadow-lg transition-shadow">
+          <Card key={activity.id} className="bg-white/60 backdrop-blur-sm border-cyan-300/50 hover:shadow-lg transition-shadow text-slate-900">
             <CardHeader>
               <div className="flex justify-between items-start">
                 <CardTitle className="text-lg text-slate-900">{activity.name}</CardTitle>
@@ -276,7 +276,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-slate-700">{activity.description}</p>
+              <p className="text-sm text-slate-900">{activity.description}</p>
               
               <div>
                 <p className="text-sm font-semibold text-slate-900 flex items-center gap-1 mb-2">
@@ -285,7 +285,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {activity.materials.map((material, idx) => (
-                    <Badge key={idx} variant="secondary" className="bg-slate-100 text-slate-900 border-slate-300">
+                    <Badge key={idx} variant="secondary" className="bg-slate-100 text-slate-900 border-slate-300 text-slate-900">
                       {material}
                     </Badge>
                   ))}
@@ -297,11 +297,11 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
       </div>
 
       {filteredActivities.length === 0 && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
           <CardContent className="py-12 text-center">
             <CloudRain className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Activities Found</h3>
-            <p className="text-slate-600">Try adjusting your filters</p>
+            <p className="text-slate-900">Try adjusting your filters</p>
           </CardContent>
         </Card>
       )}

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
-import { Sparkles, Download } from 'lucide-react'
+import { Grid3X3, Loader2, Copy, Download } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -20,7 +20,7 @@ interface Profile {
   grade_level: string | null
 }
 
-interface RubricCriteria {
+interface RubricCriterion {
   category: string
   level4: string
   level3: string
@@ -30,22 +30,22 @@ interface RubricCriteria {
 
 interface Rubric {
   title: string
-  criteria: RubricCriteria[]
+  criteria: RubricCriterion[]
 }
 
 export function RubricGenerator({ profile }: { profile: Profile }) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
-  const [assignmentType, setAssignmentType] = useState('writing')
+  const [assignmentType, setAssignmentType] = useState('')
   const [assignmentTitle, setAssignmentTitle] = useState('')
   const [focusAreas, setFocusAreas] = useState('')
   const [rubric, setRubric] = useState<Rubric | null>(null)
 
   const handleGenerate = async () => {
-    if (!assignmentTitle) {
+    if (!assignmentType || !assignmentTitle) {
       toast({
         title: 'Missing Information',
-        description: 'Please provide assignment title',
+        description: 'Please fill in assignment type and title',
         variant: 'destructive',
       })
       return
@@ -59,7 +59,7 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || 'Elementary',
           assignment_type: assignmentType,
           assignment_title: assignmentTitle,
           focus_areas: focusAreas,
@@ -73,12 +73,12 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
 
       toast({
         title: 'Rubric Generated!',
-        description: 'Review and customize as needed',
+        description: 'Your grading rubric is ready',
       })
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to generate rubric',
+        description: 'Failed to generate rubric. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -86,30 +86,48 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
     }
   }
 
+  const copyToClipboard = () => {
+    if (!rubric) return
+
+    let text = `${rubric.title}\n\n`
+    rubric.criteria.forEach((c) => {
+      text += `${c.category}\n`
+      text += `  4 - Exemplary: ${c.level4}\n`
+      text += `  3 - Proficient: ${c.level3}\n`
+      text += `  2 - Developing: ${c.level2}\n`
+      text += `  1 - Beginning: ${c.level1}\n\n`
+    })
+
+    navigator.clipboard.writeText(text)
+    toast({ title: 'Copied!', description: 'Rubric copied to clipboard' })
+  }
+
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Quick Rubric Generator</CardTitle>
-          <CardDescription>
-            Generate a 4-point rubric in seconds for any assignment
+          <CardTitle className="text-slate-900">Rubric Generator</CardTitle>
+          <CardDescription className="text-slate-900">
+            Create detailed grading rubrics for any assignment
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900">Assignment Type</Label>
+              <Label className="text-slate-900">Assignment Type *</Label>
               <Select value={assignmentType} onValueChange={setAssignmentType}>
-                <SelectTrigger className="bg-white/60 border-purple-300/50">
-                  <SelectValue />
+                <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="writing">Writing Assignment</SelectItem>
-                  <SelectItem value="project">Project/Presentation</SelectItem>
-                  <SelectItem value="math">Math Problem Solving</SelectItem>
+                  <SelectItem value="project">Project</SelectItem>
+                  <SelectItem value="presentation">Presentation</SelectItem>
+                  <SelectItem value="math">Math Assignment</SelectItem>
                   <SelectItem value="science">Science Lab/Experiment</SelectItem>
-                  <SelectItem value="reading">Reading Comprehension</SelectItem>
                   <SelectItem value="art">Art Project</SelectItem>
+                  <SelectItem value="reading">Reading Response</SelectItem>
+                  <SelectItem value="research">Research Project</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -120,7 +138,7 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
                 value={assignmentTitle}
                 onChange={(e) => setAssignmentTitle(e.target.value)}
                 placeholder="e.g., Persuasive Essay, Science Fair Project"
-                className="bg-white/60 border-purple-300/50"
+                className="bg-white/60 border-purple-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -130,9 +148,9 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
             <Textarea
               value={focusAreas}
               onChange={(e) => setFocusAreas(e.target.value)}
-              placeholder="e.g., Grammar, organization, evidence, creativity"
+              placeholder="What specific skills or elements should be assessed? Leave blank for standard criteria."
               rows={3}
-              className="bg-white/60 border-purple-300/50"
+              className="bg-white/60 border-purple-300/50 text-slate-900"
             />
           </div>
 
@@ -142,10 +160,13 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
             className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
           >
             {loading ? (
-              <>Generating Rubric...</>
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Generating Rubric...
+              </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 mr-2" />
+                <Grid3X3 className="h-4 w-4 mr-2" />
                 Generate Rubric
               </>
             )}
@@ -154,63 +175,50 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
       </Card>
 
       {rubric && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
-          <CardHeader>
-            <div className="flex justify-between items-center">
+        <div className="space-y-6">
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={copyToClipboard}>
+              <Copy className="h-4 w-4 mr-2" />
+              Copy All
+            </Button>
+            <Button variant="outline">
+              <Download className="h-4 w-4 mr-2" />
+              Export PDF
+            </Button>
+          </div>
+
+          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <CardHeader>
               <CardTitle className="text-slate-900">{rubric.title}</CardTitle>
-              <Button size="sm" variant="outline">
-                <Download className="h-4 w-4 mr-2" />
-                Export PDF
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-slate-100">
-                    <th className="border border-slate-300 p-3 text-left font-semibold text-slate-900">
-                      Criteria
-                    </th>
-                    <th className="border border-slate-300 p-3 text-center font-semibold text-slate-900">
-                      4 - Exemplary
-                    </th>
-                    <th className="border border-slate-300 p-3 text-center font-semibold text-slate-900">
-                      3 - Proficient
-                    </th>
-                    <th className="border border-slate-300 p-3 text-center font-semibold text-slate-900">
-                      2 - Developing
-                    </th>
-                    <th className="border border-slate-300 p-3 text-center font-semibold text-slate-900">
-                      1 - Beginning
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rubric.criteria.map((criterion, index) => (
-                    <tr key={index}>
-                      <td className="border border-slate-300 p-3 font-semibold text-slate-900 bg-slate-50">
-                        {criterion.category}
-                      </td>
-                      <td className="border border-slate-300 p-3 text-sm text-slate-800">
-                        {criterion.level4}
-                      </td>
-                      <td className="border border-slate-300 p-3 text-sm text-slate-800">
-                        {criterion.level3}
-                      </td>
-                      <td className="border border-slate-300 p-3 text-sm text-slate-800">
-                        {criterion.level2}
-                      </td>
-                      <td className="border border-slate-300 p-3 text-sm text-slate-800">
-                        {criterion.level1}
-                      </td>
+            </CardHeader>
+            <CardContent>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr>
+                      <th className="border border-slate-300 bg-slate-100 p-3 text-left text-slate-900 font-semibold">Criteria</th>
+                      <th className="border border-slate-300 bg-green-100 p-3 text-center text-slate-900 font-semibold">4 - Exemplary</th>
+                      <th className="border border-slate-300 bg-blue-100 p-3 text-center text-slate-900 font-semibold">3 - Proficient</th>
+                      <th className="border border-slate-300 bg-yellow-100 p-3 text-center text-slate-900 font-semibold">2 - Developing</th>
+                      <th className="border border-slate-300 bg-red-100 p-3 text-center text-slate-900 font-semibold">1 - Beginning</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                  </thead>
+                  <tbody>
+                    {rubric.criteria.map((criterion, index) => (
+                      <tr key={index}>
+                        <td className="border border-slate-300 bg-slate-50 p-3 font-semibold text-slate-900">{criterion.category}</td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level4}</td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level3}</td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level2}</td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level1}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   )

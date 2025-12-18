@@ -228,17 +228,17 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6 pb-24">
       {/* Basic Info */}
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg">
+      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Basic Information</CardTitle>
-          <CardDescription className="text-slate-600">
+          <CardDescription className="text-slate-900" className="text-slate-900">
             Set up your week and grade level
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="weekStart" className="text-slate-900">
+              <Label className="text-slate-900" htmlFor="weekStart" className="text-slate-900">
                 Week Start Date (Monday) *
               </Label>
               <Input
@@ -247,11 +247,11 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 value={weekStartDate}
                 onChange={(e) => handleWeekStartChange(e.target.value)}
                 disabled={loading}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-orange-300/50 text-slate-900 text-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="gradeLevel" className="text-slate-900">
+              <Label className="text-slate-900" htmlFor="gradeLevel" className="text-slate-900">
                 Grade Level
               </Label>
               <Input
@@ -259,7 +259,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 type="text"
                 value={`Grade ${profile.grade_level}`}
                 disabled
-                className="bg-white/40 border-orange-300/50 text-slate-600"
+                className="bg-white/40 border-orange-300/50 text-slate-900 text-slate-900"
               />
             </div>
           </div>
@@ -271,7 +271,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         {dayPlans.map((dayPlan, dayIndex) => (
           <Card 
             key={dayPlan.day}
-            className="bg-white/60 backdrop-blur-sm border-rose-300/50 shadow-lg"
+            className="bg-white/60 backdrop-blur-sm border-rose-300/50 shadow-lg text-slate-900"
           >
             <CardHeader 
               className="cursor-pointer hover:bg-rose-50/30 transition-colors"
@@ -281,7 +281,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 <div className="flex items-center gap-3">
                   <div>
                     <CardTitle className="text-slate-900">{dayPlan.day}</CardTitle>
-                    <CardDescription className="text-slate-600">
+                    <CardDescription className="text-slate-900" className="text-slate-900">
                       {new Date(dayPlan.date).toLocaleDateString('en-US', { 
                         month: 'short', 
                         day: 'numeric' 
@@ -302,16 +302,16 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                         }
                       }}
                       disabled={loading}
-                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white"
+                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-slate-900"
                     >
                       <Plus className="h-4 w-4 mr-1" />
                       Add Subject
                     </Button>
                   )}
                   {dayPlan.expanded ? (
-                    <ChevronUp className="h-5 w-5 text-slate-600" />
+                    <ChevronUp className="h-5 w-5 text-slate-900" />
                   ) : (
-                    <ChevronDown className="h-5 w-5 text-slate-600" />
+                    <ChevronDown className="h-5 w-5 text-slate-900" />
                   )}
                 </div>
               </div>
@@ -320,13 +320,13 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
             {dayPlan.expanded && (
               <CardContent className="space-y-4">
                 {dayPlan.subjects.length === 0 && (
-                  <div className="text-center py-6 text-slate-600">
+                  <div className="text-center py-6 text-slate-900">
                     <p className="mb-3">No subjects added for {dayPlan.day} yet</p>
                     <Button
                       type="button"
                       onClick={() => addSubject(dayIndex)}
                       disabled={loading}
-                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white"
+                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-slate-900"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Add Subject to {dayPlan.day}
@@ -335,7 +335,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 )}
 
                 {dayPlan.subjects.map((subject, subjectIndex) => (
-                  <Card key={subject.id} className="bg-white border-pink-300/50">
+                  <Card key={subject.id} className="bg-white border-pink-300/50 text-slate-900">
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg text-slate-900">
@@ -356,17 +356,17 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                     <CardContent className="space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label className="text-slate-900">Subject Name *</Label>
+                          <Label className="text-slate-900" className="text-slate-900">Subject Name *</Label>
                           <Input
                             value={subject.name}
                             onChange={(e) => updateSubject(dayIndex, subject.id, 'name', e.target.value)}
                             placeholder="e.g., Math, Reading, Science"
                             disabled={loading}
-                            className="bg-white/60 border-pink-300/50 text-slate-900"
+                            className="bg-white/60 border-pink-300/50 text-slate-900 text-slate-900"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label className="text-slate-900">Duration (minutes) *</Label>
+                          <Label className="text-slate-900" className="text-slate-900">Duration (minutes) *</Label>
                           <Input
                             type="number"
                             min={15}
@@ -378,43 +378,43 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                               updateSubject(dayIndex, subject.id, 'duration', val === '' ? 0 : parseInt(val))
                             }}
                             disabled={loading}
-                            className="bg-white/60 border-pink-300/50 text-slate-900"
+                            className="bg-white/60 border-pink-300/50 text-slate-900 text-slate-900"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-slate-900">Standards (optional)</Label>
+                        <Label className="text-slate-900" className="text-slate-900">Standards (optional)</Label>
                         <Input
                           value={subject.standards}
                           onChange={(e) => updateSubject(dayIndex, subject.id, 'standards', e.target.value)}
                           placeholder="e.g., CCSS.MATH.3.NBT.A.2"
                           disabled={loading}
-                          className="bg-white/60 border-pink-300/50 text-slate-900"
+                          className="bg-white/60 border-pink-300/50 text-slate-900 text-slate-900"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-slate-900">Learning Objectives for {dayPlan.day} (optional)</Label>
+                        <Label className="text-slate-900" className="text-slate-900">Learning Objectives for {dayPlan.day} (optional)</Label>
                         <Textarea
                           value={subject.objectives}
                           onChange={(e) => updateSubject(dayIndex, subject.id, 'objectives', e.target.value)}
                           placeholder="What specific skills or concepts should students learn on this day?"
                           rows={3}
                           disabled={loading}
-                          className="bg-white/60 border-pink-300/50 text-slate-900 resize-none"
+                          className="bg-white/60 border-pink-300/50 text-slate-900 resize-none text-slate-900"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-slate-900">Notes / Focus Areas (optional)</Label>
+                        <Label className="text-slate-900" className="text-slate-900">Notes / Focus Areas (optional)</Label>
                         <Textarea
                           value={subject.notes}
                           onChange={(e) => updateSubject(dayIndex, subject.id, 'notes', e.target.value)}
                           placeholder="Any special considerations, accommodations, or areas to emphasize?"
                           rows={2}
                           disabled={loading}
-                          className="bg-white/60 border-pink-300/50 text-slate-900 resize-none"
+                          className="bg-white/60 border-pink-300/50 text-slate-900 resize-none text-slate-900"
                         />
                       </div>
                     </CardContent>
@@ -426,7 +426,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                     type="button"
                     onClick={() => addSubject(dayIndex)}
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-md"
+                    className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900 shadow-md"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Another Subject to {dayPlan.day}
@@ -445,14 +445,14 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
           variant="outline"
           onClick={() => router.push('/dashboard')}
           disabled={loading}
-          className="bg-white/80 hover:bg-white text-slate-900 border border-slate-300 shadow-md"
+          className="bg-white/80 hover:bg-white text-slate-900 border border-slate-300 shadow-md text-slate-900"
         >
           Cancel
         </Button>
         <Button
           type="submit"
           disabled={loading}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white px-8 shadow-md"
+          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900 px-8 shadow-md"
         >
           {loading ? (
             <>Generating with AI...</>

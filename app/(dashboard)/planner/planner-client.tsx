@@ -59,14 +59,14 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
           {lessonPlans.map((plan) => (
             <Card 
               key={plan.id}
-              className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+              className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg hover:shadow-xl transition-shadow cursor-pointer text-slate-900"
               onClick={() => handleViewPlan(plan.id)}
             >
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg">
-                      <Calendar className="h-5 w-5 text-white" />
+                      <Calendar className="h-5 w-5 text-slate-900" />
                     </div>
                     <div>
                       <CardTitle className="text-slate-900">
@@ -76,7 +76,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
                           year: 'numeric'
                         })}
                       </CardTitle>
-                      <CardDescription className="text-slate-600">
+                      <CardDescription className="text-slate-900" className="text-slate-900">
                         Grade {plan.grade_level}
                       </CardDescription>
                     </div>
@@ -94,7 +94,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center gap-4 text-sm text-slate-600">
+                <div className="flex items-center gap-4 text-sm text-slate-900">
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
                     <span>Created {new Date(plan.created_at).toLocaleDateString()}</span>

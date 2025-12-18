@@ -19,11 +19,5 @@ export default async function SubReadinessPage() {
     .eq('id', user.id)
     .single()
 
-  const { data: subPlans } = await supabase
-    .from('sub_plans')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-
-  return <SubReadinessClient profile={profile} existingPlans={subPlans || []} />
+  return <SubReadinessClient profile={profile} />
 }

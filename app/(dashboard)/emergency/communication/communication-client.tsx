@@ -1,7 +1,7 @@
 'use client'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Mail, Briefcase, Languages } from 'lucide-react'
+import { Mail, Users, Languages } from 'lucide-react'
 import { EmailTemplates } from './email-templates'
 import { ConferenceKit } from './conference-kit'
 import { TranslationHelper } from './translation-helper'
@@ -16,22 +16,22 @@ export function CommunicationClient({ profile }: { profile: Profile }) {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-4xl font-bold text-slate-900">Parent Communication</h1>
-        <p className="text-slate-600 mt-2 text-lg">
-          Templates, conference prep, and translation tools for effective parent partnerships
+        <p className="text-slate-900 mt-2 text-lg">
+          Professional emails, conference prep, and translation tools
         </p>
       </div>
 
       <Tabs defaultValue="email" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="email">
+          <TabsTrigger value="email" className="text-slate-900">
             <Mail className="h-4 w-4 mr-2" />
-            Email Templates
+            Email Generator
           </TabsTrigger>
-          <TabsTrigger value="conference">
-            <Briefcase className="h-4 w-4 mr-2" />
+          <TabsTrigger value="conference" className="text-slate-900">
+            <Users className="h-4 w-4 mr-2" />
             Conference Kit
           </TabsTrigger>
-          <TabsTrigger value="translate">
+          <TabsTrigger value="translate" className="text-slate-900">
             <Languages className="h-4 w-4 mr-2" />
             Translation Helper
           </TabsTrigger>
@@ -46,7 +46,7 @@ export function CommunicationClient({ profile }: { profile: Profile }) {
         </TabsContent>
 
         <TabsContent value="translate">
-          <TranslationHelper />
+          <TranslationHelper profile={profile} />
         </TabsContent>
       </Tabs>
     </div>

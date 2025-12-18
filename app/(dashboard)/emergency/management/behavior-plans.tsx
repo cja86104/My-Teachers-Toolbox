@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
-import { FileText } from 'lucide-react'
+import { ClipboardList, Loader2, Copy, Download } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -34,15 +34,15 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [studentName, setStudentName] = useState('')
-  const [behavior, setBehavior] = useState('talking')
+  const [behavior, setBehavior] = useState('')
   const [context, setContext] = useState('')
   const [plan, setPlan] = useState<BehaviorPlan | null>(null)
 
   const handleGenerate = async () => {
-    if (!studentName || !context) {
+    if (!studentName || !behavior || !context) {
       toast({
         title: 'Missing Information',
-        description: 'Please provide student name and context',
+        description: 'Please fill in all required fields',
         variant: 'destructive',
       })
       return
@@ -56,7 +56,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || 'Elementary',
           student_name: studentName,
           behavior,
           context,
@@ -69,13 +69,13 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
       setPlan(data.plan)
 
       toast({
-        title: 'Behavior Plan Created!',
-        description: 'Review and customize as needed',
+        title: 'Behavior Plan Generated!',
+        description: 'Review and customize for your student',
       })
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to create behavior plan',
+        description: 'Failed to generate behavior plan. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -83,53 +83,75 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
     }
   }
 
+  const copyToClipboard = () => {
+    if (!plan) return
+
+    let text = `BEHAVIOR INTERVENTION PLAN - ${studentName}\n\n`
+    text += `TARGET BEHAVIOR:\n${plan.targetBehavior}\n\n`
+    text += `REPLACEMENT BEHAVIOR:\n${plan.replacement}\n\n`
+    text += `TRIGGERS/ANTECEDENTS:\n${plan.triggers}\n\n`
+    text += `TEACHING STRATEGIES:\n`
+    plan.strategies.forEach((s, i) => {
+      text += `${i + 1}. ${s}\n`
+    })
+    text += `\nREINFORCEMENT PLAN:\n${plan.rewards}\n\n`
+    text += `CONSEQUENCE PLAN:\n${plan.consequences}\n\n`
+    text += `DATA TRACKING:\n${plan.dataTracking}\n`
+
+    navigator.clipboard.writeText(text)
+    toast({ title: 'Copied!', description: 'Behavior plan copied to clipboard' })
+  }
+
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Individual Behavior Plan</CardTitle>
-          <CardDescription>
-            Create a targeted intervention plan for a specific student behavior
+          <CardTitle className="text-slate-900">Behavior Intervention Plan Generator</CardTitle>
+          <CardDescription className="text-slate-900">
+            Create targeted behavior intervention plans for individual students
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900">Student Name (or initials)</Label>
+              <Label className="text-slate-900">Student Name *</Label>
               <Input
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
-                placeholder="e.g., Student A, JD"
-                className="bg-white/60 border-blue-300/50"
+                placeholder="Student's first name"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Primary Behavior</Label>
+              <Label className="text-slate-900">Behavior Concern *</Label>
               <Select value={behavior} onValueChange={setBehavior}>
-                <SelectTrigger className="bg-white/60 border-blue-300/50">
-                  <SelectValue />
+                <SelectTrigger className="bg-white/60 border-blue-300/50 text-slate-900">
+                  <SelectValue placeholder="Select behavior" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="talking">Excessive talking</SelectItem>
-                  <SelectItem value="disruption">Disruption/attention seeking</SelectItem>
-                  <SelectItem value="noncompliance">Non-compliance</SelectItem>
-                  <SelectItem value="aggression">Aggression/physical</SelectItem>
-                  <SelectItem value="offtask">Off-task behavior</SelectItem>
-                  <SelectItem value="outofarea">Out of seat/area</SelectItem>
+                  <SelectItem value="talking">Excessive Talking</SelectItem>
+                  <SelectItem value="disruption">Class Disruption</SelectItem>
+                  <SelectItem value="noncompliance">Non-Compliance</SelectItem>
+                  <SelectItem value="aggression">Physical Aggression</SelectItem>
+                  <SelectItem value="offtask">Off-Task Behavior</SelectItem>
+                  <SelectItem value="outofarea">Out of Seat/Area</SelectItem>
+                  <SelectItem value="defiance">Defiance</SelectItem>
+                  <SelectItem value="attention">Attention-Seeking</SelectItem>
+                  <SelectItem value="avoidance">Work Avoidance</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Context & Details</Label>
+            <Label className="text-slate-900">Context & Details *</Label>
             <Textarea
               value={context}
               onChange={(e) => setContext(e.target.value)}
-              placeholder="When does this happen? What triggers it? What have you tried?"
-              rows={4}
-              className="bg-white/60 border-blue-300/50"
+              placeholder="Describe when/where the behavior happens, what triggers it, how often it occurs, what you've already tried..."
+              rows={5}
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -139,10 +161,13 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
             className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
           >
             {loading ? (
-              <>Creating Plan...</>
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Generating Plan...
+              </>
             ) : (
               <>
-                <FileText className="h-4 w-4 mr-2" />
+                <ClipboardList className="h-4 w-4 mr-2" />
                 Generate Behavior Plan
               </>
             )}
@@ -151,56 +176,92 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
       </Card>
 
       {plan && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
-          <CardHeader>
-            <CardTitle className="text-slate-900">Behavior Intervention Plan: {studentName}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-2">🎯 Target Behavior</h3>
-              <p className="text-slate-800">{plan.targetBehavior}</p>
-            </div>
+        <div className="space-y-6">
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={copyToClipboard}>
+              <Copy className="h-4 w-4 mr-2" />
+              Copy All
+            </Button>
+            <Button variant="outline">
+              <Download className="h-4 w-4 mr-2" />
+              Export PDF
+            </Button>
+          </div>
 
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-2">✅ Replacement Behavior</h3>
-              <p className="text-slate-800">{plan.replacement}</p>
-            </div>
+          <Card className="bg-white/60 backdrop-blur-sm border-red-200">
+            <CardHeader>
+              <CardTitle className="text-slate-900">🎯 Target Behavior</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-900 whitespace-pre-wrap">{plan.targetBehavior}</p>
+            </CardContent>
+          </Card>
 
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-2">⚠️ Triggers & Antecedents</h3>
-              <p className="text-slate-800">{plan.triggers}</p>
-            </div>
+          <Card className="bg-white/60 backdrop-blur-sm border-green-200">
+            <CardHeader>
+              <CardTitle className="text-slate-900">✅ Replacement Behavior</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-900 whitespace-pre-wrap">{plan.replacement}</p>
+            </CardContent>
+          </Card>
 
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-2">🛠️ Teaching Strategies</h3>
+          <Card className="bg-white/60 backdrop-blur-sm border-yellow-200">
+            <CardHeader>
+              <CardTitle className="text-slate-900">⚡ Triggers & Antecedents</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-900 whitespace-pre-wrap">{plan.triggers}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+            <CardHeader>
+              <CardTitle className="text-slate-900">📚 Teaching Strategies</CardTitle>
+            </CardHeader>
+            <CardContent>
               <ul className="space-y-2">
                 {plan.strategies.map((strategy, index) => (
-                  <li key={index} className="flex items-start gap-2">
-                    <span className="text-blue-600 font-bold">•</span>
-                    <span className="text-slate-800">{strategy}</span>
+                  <li key={index} className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                    <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      {index + 1}
+                    </span>
+                    <span className="text-slate-900">{strategy}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </CardContent>
+          </Card>
 
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">🌟 Reinforcement</h3>
-                <p className="text-slate-800">{plan.rewards}</p>
-              </div>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
+              <CardHeader>
+                <CardTitle className="text-slate-900">🏆 Reinforcement Plan</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-900 whitespace-pre-wrap">{plan.rewards}</p>
+              </CardContent>
+            </Card>
 
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">⚖️ Consequences</h3>
-                <p className="text-slate-800">{plan.consequences}</p>
-              </div>
-            </div>
+            <Card className="bg-white/60 backdrop-blur-sm border-orange-200">
+              <CardHeader>
+                <CardTitle className="text-slate-900">⚖️ Consequence Plan</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-900 whitespace-pre-wrap">{plan.consequences}</p>
+              </CardContent>
+            </Card>
+          </div>
 
-            <div>
-              <h3 className="font-semibold text-slate-900 mb-2">📊 Data Collection</h3>
-              <p className="text-slate-800">{plan.dataTracking}</p>
-            </div>
-          </CardContent>
-        </Card>
+          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <CardHeader>
+              <CardTitle className="text-slate-900">📊 Data Tracking Method</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-900 whitespace-pre-wrap">{plan.dataTracking}</p>
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   )

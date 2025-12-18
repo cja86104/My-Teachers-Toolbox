@@ -90,7 +90,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Student Information</CardTitle>
         </CardHeader>
@@ -99,21 +99,21 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
             <div key={student.id} className="flex gap-3 items-start">
               <div className="flex-1 grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Student Name</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Student Name</Label>
                   <Input
                     value={student.name}
                     onChange={(e) => updateStudent(student.id, 'name', e.target.value)}
                     placeholder="Full name"
-                    className="bg-white/60 border-orange-300/50"
+                    className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Quick Notes</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Quick Notes</Label>
                   <Input
                     value={student.notes}
                     onChange={(e) => updateStudent(student.id, 'notes', e.target.value)}
                     placeholder="Allergies, needs, helper role, etc."
-                    className="bg-white/60 border-orange-300/50"
+                    className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
               </div>
@@ -142,52 +142,52 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Classroom Details</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">Classroom Helpers</Label>
+            <Label className="text-slate-900" className="text-slate-900">Classroom Helpers</Label>
             <Textarea
               value={classroomHelpers}
               onChange={(e) => setClassroomHelpers(e.target.value)}
               placeholder="Line leader, door holder, paper passer, etc."
               rows={3}
-              className="bg-white/60 border-rose-300/50"
+              className="bg-white/60 border-rose-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Seating Chart Notes</Label>
+            <Label className="text-slate-900" className="text-slate-900">Seating Chart Notes</Label>
             <Textarea
               value={seatingChart}
               onChange={(e) => setSeatingChart(e.target.value)}
               placeholder="Table groups, special seating arrangements, behavior considerations"
               rows={3}
-              className="bg-white/60 border-rose-300/50"
+              className="bg-white/60 border-rose-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Key Routines</Label>
+            <Label className="text-slate-900" className="text-slate-900">Key Routines</Label>
             <Textarea
               value={keyRoutines}
               onChange={(e) => setKeyRoutines(e.target.value)}
               placeholder="Morning routine, bathroom breaks, dismissal, attention signals"
               rows={4}
-              className="bg-white/60 border-rose-300/50"
+              className="bg-white/60 border-rose-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900">Emergency Contacts</Label>
+            <Label className="text-slate-900" className="text-slate-900">Emergency Contacts</Label>
             <Textarea
               value={emergencyContacts}
               onChange={(e) => setEmergencyContacts(e.target.value)}
               placeholder="Principal, nurse, neighboring teacher, office extension"
               rows={3}
-              className="bg-white/60 border-rose-300/50"
+              className="bg-white/60 border-rose-300/50 text-slate-900"
             />
           </div>
         </CardContent>
@@ -197,7 +197,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         <Button
           onClick={handleGenerate}
           disabled={loading || students.filter(s => s.name.trim()).length === 0}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
         >
           {loading ? (
             <>Generating...</>

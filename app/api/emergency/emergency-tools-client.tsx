@@ -116,7 +116,7 @@ export function EmergencyToolsClient({ profile }: EmergencyToolsClientProps) {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-bold text-slate-900">Emergency Tools</h1>
-          <p className="text-slate-600 mt-2 text-lg">
+          <p className="text-slate-900 mt-2 text-lg">
             Quick solutions for classroom emergencies and last-minute needs
           </p>
         </div>
@@ -147,7 +147,7 @@ export function EmergencyToolsClient({ profile }: EmergencyToolsClientProps) {
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className={`p-3 rounded-lg bg-gradient-to-br ${category.color}`}>
-                      <IconComponent className="h-6 w-6 text-white" />
+                      <IconComponent className="h-6 w-6 text-slate-900" />
                     </div>
                     {category.urgent && (
                       <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full">
@@ -158,17 +158,17 @@ export function EmergencyToolsClient({ profile }: EmergencyToolsClientProps) {
                   <CardTitle className="text-xl text-slate-900 mt-4">
                     {category.title}
                   </CardTitle>
-                  <CardDescription className="text-slate-600">
+                  <CardDescription className="text-slate-900" className="text-slate-900">
                     {category.description}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
-                    <p className="text-sm font-medium text-slate-700">Includes:</p>
+                    <p className="text-sm font-medium text-slate-900">Includes:</p>
                     <ul className="space-y-1">
                       {category.tools.map((tool) => (
-                        <li key={tool} className="text-sm text-slate-600 flex items-center gap-2">
-                          <div className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                        <li key={tool} className="text-sm text-slate-900 flex items-center gap-2">
+                          <div className="h-1.5 w-1.5 rounded-full bg-slate-400 text-slate-900" />
                           {tool}
                         </li>
                       ))}
@@ -185,7 +185,7 @@ export function EmergencyToolsClient({ profile }: EmergencyToolsClientProps) {
         <CardHeader>
           <CardTitle className="text-slate-900">💡 How to Use Emergency Tools</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 text-slate-700">
+        <CardContent className="space-y-3 text-slate-900">
           <p>
             <strong>When calling in sick:</strong> Use Sub Readiness to generate everything a substitute needs in under 5 minutes.
           </p>

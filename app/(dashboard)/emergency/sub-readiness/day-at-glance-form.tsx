@@ -91,7 +91,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -100,44 +100,44 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">Date</Label>
+            <Label className="text-slate-900" className="text-slate-900">Date</Label>
             <Input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-white/60 border-orange-300/50"
+              className="bg-white/60 border-orange-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-3">
-            <Label className="text-slate-900 font-semibold">Daily Schedule</Label>
+            <Label className="text-slate-900" className="text-slate-900 font-semibold">Daily Schedule</Label>
             {scheduleBlocks.map((block) => (
               <div key={block.id} className="grid grid-cols-3 gap-3 items-start">
                 <div className="space-y-2">
-                  <Label className="text-sm text-slate-700">Time</Label>
+                  <Label className="text-slate-900" className="text-sm text-slate-900">Time</Label>
                   <Input
                     value={block.time}
                     onChange={(e) => updateScheduleBlock(block.id, 'time', e.target.value)}
                     placeholder="8:00 AM"
-                    className="bg-white/60 border-orange-300/50"
+                    className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm text-slate-700">Activity</Label>
+                  <Label className="text-slate-900" className="text-sm text-slate-900">Activity</Label>
                   <Input
                     value={block.activity}
                     onChange={(e) => updateScheduleBlock(block.id, 'activity', e.target.value)}
                     placeholder="Subject/Activity"
-                    className="bg-white/60 border-orange-300/50"
+                    className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm text-slate-700">Notes</Label>
+                  <Label className="text-slate-900" className="text-sm text-slate-900">Notes</Label>
                   <Input
                     value={block.notes}
                     onChange={(e) => updateScheduleBlock(block.id, 'notes', e.target.value)}
                     placeholder="Room number, helpers, etc."
-                    className="bg-white/60 border-orange-300/50"
+                    className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
               </div>
@@ -146,55 +146,55 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Emergency Procedures</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">Quick Reference (Fire, Lockdown, Medical)</Label>
+            <Label className="text-slate-900" className="text-slate-900">Quick Reference (Fire, Lockdown, Medical)</Label>
             <Textarea
               value={emergencyProcedures}
               onChange={(e) => setEmergencyProcedures(e.target.value)}
               placeholder="Fire: Line up at door, walk to field. Lockdown: Lock door, lights off, quiet corner. Medical: Call office (ext 100), send runner if needed."
               rows={5}
-              className="bg-white/60 border-rose-300/50"
+              className="bg-white/60 border-rose-300/50 text-slate-900"
             />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Backup Lesson Plan</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">Generic Backup Activity</Label>
+            <Label className="text-slate-900" className="text-slate-900">Generic Backup Activity</Label>
             <Textarea
               value={backupLesson}
               onChange={(e) => setBackupLesson(e.target.value)}
               placeholder="If plans run short: Silent reading for 20 min, then partner share favorite part. Math: Fact practice on whiteboards. Writing: Journal prompt on board."
               rows={5}
-              className="bg-white/60 border-pink-300/50"
+              className="bg-white/60 border-pink-300/50 text-slate-900"
             />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Important Contacts</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900">Who to Call for Help</Label>
+            <Label className="text-slate-900" className="text-slate-900">Who to Call for Help</Label>
             <Textarea
               value={importantContacts}
               onChange={(e) => setImportantContacts(e.target.value)}
               placeholder="Office: ext 100. Nurse: ext 105. Principal: Mrs. Smith, ext 110. Neighboring teacher: Mr. Jones, Room 203."
               rows={4}
-              className="bg-white/60 border-purple-300/50"
+              className="bg-white/60 border-purple-300/50 text-slate-900"
             />
           </div>
         </CardContent>
@@ -204,7 +204,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         <Button
           onClick={handleGenerate}
           disabled={loading}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
         >
           {loading ? (
             <>Generating...</>

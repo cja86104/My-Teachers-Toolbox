@@ -117,11 +117,11 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Schedule Board</h2>
-          <p className="text-slate-600 mt-1">Track specials, assemblies, and testing changes</p>
+          <p className="text-slate-900 mt-1">Track specials, assemblies, and testing changes</p>
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white"
+          className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-slate-900"
         >
           {showForm ? (
             <>
@@ -138,25 +138,25 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-teal-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-teal-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">Schedule Change</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900">Date *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Date *</Label>
                 <Input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="bg-white/60 border-teal-300/50"
+                  className="bg-white/60 border-teal-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">Change Type</Label>
+                <Label className="text-slate-900" className="text-slate-900">Change Type</Label>
                 <Select value={changeType} onValueChange={setChangeType}>
-                  <SelectTrigger className="bg-white/60 border-teal-300/50">
+                  <SelectTrigger className="bg-white/60 border-teal-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -174,53 +174,53 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900">Original Activity *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Original Activity *</Label>
                 <Input
                   value={originalActivity}
                   onChange={(e) => setOriginalActivity(e.target.value)}
                   placeholder="PE, Music, Library, etc."
-                  className="bg-white/60 border-teal-300/50"
+                  className="bg-white/60 border-teal-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">New Activity</Label>
+                <Label className="text-slate-900" className="text-slate-900">New Activity</Label>
                 <Input
                   value={newActivity}
                   onChange={(e) => setNewActivity(e.target.value)}
                   placeholder="What's happening instead"
-                  className="bg-white/60 border-teal-300/50"
+                  className="bg-white/60 border-teal-300/50 text-slate-900"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900">Time</Label>
+                <Label className="text-slate-900" className="text-slate-900">Time</Label>
                 <Input
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   placeholder="9:00 AM or Period 3"
-                  className="bg-white/60 border-teal-300/50"
+                  className="bg-white/60 border-teal-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">Location</Label>
+                <Label className="text-slate-900" className="text-slate-900">Location</Label>
                 <Input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Gym, Auditorium, etc."
-                  className="bg-white/60 border-teal-300/50"
+                  className="bg-white/60 border-teal-300/50 text-slate-900"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Notes</Label>
+              <Label className="text-slate-900" className="text-slate-900">Notes</Label>
               <Input
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Additional details"
-                className="bg-white/60 border-teal-300/50"
+                className="bg-white/60 border-teal-300/50 text-slate-900"
               />
             </div>
 
@@ -228,7 +228,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white"
+                className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-slate-900"
               >
                 {loading ? (
                   <>Saving...</>
@@ -245,16 +245,16 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
       ) : (
         <div className="space-y-4">
           {changes.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
               <CardContent className="py-12 text-center">
                 <Calendar className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">No Schedule Changes</h3>
-                <p className="text-slate-600 mb-4">
+                <p className="text-slate-900 mb-4">
                   Schedule changes will appear here once logged
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white"
+                  className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-slate-900"
                 >
                   Log First Change
                 </Button>
@@ -262,7 +262,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
             </Card>
           ) : (
             changes.map((change) => (
-              <Card key={change.id} className="bg-white/60 backdrop-blur-sm border-teal-300/50">
+              <Card key={change.id} className="bg-white/60 backdrop-blur-sm border-teal-300/50 text-slate-900">
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
@@ -270,7 +270,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                         {change.original_activity}
                         {change.new_activity && ` → ${change.new_activity}`}
                       </CardTitle>
-                      <p className="text-sm text-slate-600 mt-1">
+                      <p className="text-sm text-slate-900 mt-1">
                         {new Date(change.date).toLocaleDateString()} 
                         {change.time && ` at ${change.time}`}
                         {change.location && ` • ${change.location}`}
@@ -288,7 +288,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                 </CardHeader>
                 {change.notes && (
                   <CardContent>
-                    <p className="text-sm text-slate-700">{change.notes}</p>
+                    <p className="text-sm text-slate-900">{change.notes}</p>
                   </CardContent>
                 )}
               </Card>

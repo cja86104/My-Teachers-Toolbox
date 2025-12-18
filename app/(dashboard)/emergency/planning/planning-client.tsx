@@ -1,102 +1,305 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ListChecks, Package, Target } from 'lucide-react'
-import { PacingTriage } from './pacing-triage'
-import { SubBundleGenerator } from './sub-bundle-generator'
-import { StandardsFiller } from './standards-filler'
+import { Calendar, Target, Clock, Copy, Loader2 } from 'lucide-react'
+import { PacingGuide } from './pacing-guide'
+import { PriorityPlanner } from './priority-planner'
+import { useState } from 'react'
+import { useToast } from '@/components/ui/use-toast'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 interface Profile {
   id: string
   grade_level: string | null
-  school_name: string | null
 }
 
-interface PlanningClientProps {
-  profile: Profile
-}
+export function PlanningClient({ profile }: { profile: Profile }) {
+  const { toast } = useToast()
+  const [loading, setLoading] = useState(false)
+  const [subject, setSubject] = useState('')
+  const [duration, setDuration] = useState('30')
+  const [objective, setObjective] = useState('')
+  const [quickPlan, setQuickPlan] = useState<any>(null)
 
-export function PlanningClient({ profile }: PlanningClientProps) {
-  const router = useRouter()
-  const [activeTab, setActiveTab] = useState('pacing')
+  const handleGenerateQuickPlan = async () => {
+    if (!subject || !objective) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please select a subject and enter an objective',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    setLoading(true)
+    setQuickPlan(null)
+
+    try {
+      const response = await fetch('/api/emergency/sub-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          grade_level: profile.grade_level || 'Elementary',
+          subjects: subject,
+          notes: `Quick ${duration}-minute lesson. Objective: ${objective}`,
+        }),
+      })
+
+      if (!response.ok) throw new Error('Failed to generate')
+
+      const data = await response.json()
+      setQuickPlan(data.plans)
+
+      toast({
+        title: 'Quick Plan Generated!',
+        description: 'Your emergency lesson plan is ready',
+      })
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to generate quick plan. Please try again.',
+        variant: 'destructive',
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const quickPlanTemplates = [
+    {
+      title: "Review Game",
+      duration: "20-30 min",
+      description: "Turn any content into a quick review game. Students love competition!",
+      steps: [
+        "Write 10-15 review questions on the board or have them ready",
+        "Divide class into 2-4 teams",
+        "Ask questions, award points for correct answers",
+        "Bonus points for explaining WHY an answer is correct",
+        "Winning team gets small prize or privilege"
+      ]
+    },
+    {
+      title: "Gallery Walk",
+      duration: "25-35 min",
+      description: "Get students moving while reviewing content",
+      steps: [
+        "Post 4-6 questions or topics around the room",
+        "Put students in small groups",
+        "Groups rotate to each station (3-5 min each)",
+        "Groups discuss and write responses at each station",
+        "Debrief as whole class"
+      ]
+    },
+    {
+      title: "Think-Pair-Share",
+      duration: "15-20 min",
+      description: "Simple but effective discussion structure",
+      steps: [
+        "Pose a thought-provoking question",
+        "THINK: Students think independently (2 min)",
+        "PAIR: Students discuss with partner (3-5 min)",
+        "SHARE: Pairs share with whole class",
+        "Teacher summarizes key points"
+      ]
+    },
+    {
+      title: "Exit Ticket Lesson",
+      duration: "15-20 min",
+      description: "Quick check for understanding",
+      steps: [
+        "Brief review of concept (5 min)",
+        "Students complete 3-question exit ticket",
+        "Questions: 1 easy, 1 medium, 1 challenging",
+        "Collect and quickly sort into 3 piles",
+        "Use data to plan tomorrow's instruction"
+      ]
+    }
+  ]
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Planning Triage</h1>
-          <p className="text-slate-600 mt-1">
-            Prioritize pacing, generate sub plans, and fill standards gaps
-          </p>
-        </div>
-        <Button
-          onClick={() => router.push('/emergency')}
-          variant="outline"
-          className="border-slate-300 bg-white text-slate-900"
-        >
-          Back to Emergency Tools
-        </Button>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <div>
+        <h1 className="text-4xl font-bold text-slate-900">Planning Triage</h1>
+        <p className="text-slate-900 mt-2 text-lg">
+          Get back on track when you're behind on planning
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <ListChecks className="h-5 w-5 text-purple-600" />
-              Pacing Guide Triage
-            </CardTitle>
-            <CardDescription>
-              Identify what to cut, combine, or condense when behind schedule
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-pink-50 to-rose-50 border-pink-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Package className="h-5 w-5 text-pink-600" />
-              Sub Bundle Generator
-            </CardTitle>
-            <CardDescription>
-              One-day sub plan with activities, schedules, and instructions
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-rose-50 to-red-50 border-rose-200">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Target className="h-5 w-5 text-rose-600" />
-              Standards Filler
-            </CardTitle>
-            <CardDescription>
-              Quick activity suggestions mapped to standards you need to cover
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs defaultValue="priority" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="pacing">Pacing Triage</TabsTrigger>
-          <TabsTrigger value="sub-bundle">Sub Bundle</TabsTrigger>
-          <TabsTrigger value="standards">Standards Filler</TabsTrigger>
+          <TabsTrigger value="priority" className="text-slate-900">
+            <Target className="h-4 w-4 mr-2" />
+            Priority Planner
+          </TabsTrigger>
+          <TabsTrigger value="pacing" className="text-slate-900">
+            <Calendar className="h-4 w-4 mr-2" />
+            Pacing Guide
+          </TabsTrigger>
+          <TabsTrigger value="quickplan" className="text-slate-900">
+            <Clock className="h-4 w-4 mr-2" />
+            Quick Plans
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="pacing" className="space-y-4">
-          <PacingTriage profile={profile} />
+        <TabsContent value="priority">
+          <PriorityPlanner profile={profile} />
         </TabsContent>
 
-        <TabsContent value="sub-bundle" className="space-y-4">
-          <SubBundleGenerator profile={profile} />
+        <TabsContent value="pacing">
+          <PacingGuide profile={profile} />
         </TabsContent>
 
-        <TabsContent value="standards" className="space-y-4">
-          <StandardsFiller profile={profile} />
+        <TabsContent value="quickplan">
+          <div className="space-y-6">
+            <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+              <CardHeader>
+                <CardTitle className="text-slate-900">AI Quick Plan Generator</CardTitle>
+                <CardDescription className="text-slate-900">
+                  Generate an emergency lesson plan in seconds
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-slate-900">Subject *</Label>
+                    <Select value={subject} onValueChange={setSubject}>
+                      <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                        <SelectValue placeholder="Select subject" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="math">Math</SelectItem>
+                        <SelectItem value="ela">ELA / Reading</SelectItem>
+                        <SelectItem value="science">Science</SelectItem>
+                        <SelectItem value="social_studies">Social Studies</SelectItem>
+                        <SelectItem value="writing">Writing</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-slate-900">Duration *</Label>
+                    <Select value={duration} onValueChange={setDuration}>
+                      <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="15">15 minutes</SelectItem>
+                        <SelectItem value="30">30 minutes</SelectItem>
+                        <SelectItem value="45">45 minutes</SelectItem>
+                        <SelectItem value="60">60 minutes</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-slate-900">Learning Objective *</Label>
+                  <Textarea
+                    value={objective}
+                    onChange={(e) => setObjective(e.target.value)}
+                    placeholder="What should students learn or be able to do? e.g., 'Students will identify the main idea of a text'"
+                    rows={2}
+                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                  />
+                </div>
+
+                <Button
+                  onClick={handleGenerateQuickPlan}
+                  disabled={loading}
+                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Generating Quick Plan...
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="h-4 w-4 mr-2" />
+                      Generate Quick Plan
+                    </>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {quickPlan && (
+              <Card className="bg-white/60 backdrop-blur-sm border-green-300">
+                <CardHeader>
+                  <CardTitle className="text-slate-900">Your Quick Plan</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {quickPlan.lessonPlans && quickPlan.lessonPlans.map((lesson: any, index: number) => (
+                    <div key={index} className="space-y-4">
+                      <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                        <h4 className="font-semibold text-slate-900">{lesson.subject}</h4>
+                        <p className="text-sm text-slate-900 mt-1"><strong>Objective:</strong> {lesson.objective}</p>
+                        <p className="text-sm text-slate-900 mt-1"><strong>Duration:</strong> {lesson.duration}</p>
+                      </div>
+                      <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <h4 className="font-semibold text-slate-900 mb-2">Instructions:</h4>
+                        <p className="text-sm text-slate-900 whitespace-pre-line">{lesson.instructions}</p>
+                      </div>
+                      <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <h4 className="font-semibold text-slate-900 mb-2">Materials:</h4>
+                        <p className="text-sm text-slate-900">{lesson.materials}</p>
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+
+            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+              <CardHeader>
+                <CardTitle className="text-slate-900">Quick Plan Templates</CardTitle>
+                <CardDescription className="text-slate-900">
+                  No-prep activities you can use with any content
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {quickPlanTemplates.map((template, index) => (
+                    <Card key={index} className="border-slate-200">
+                      <CardHeader>
+                        <div className="flex justify-between items-start">
+                          <CardTitle className="text-slate-900 text-lg">{template.title}</CardTitle>
+                          <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-semibold rounded">
+                            {template.duration}
+                          </span>
+                        </div>
+                        <CardDescription className="text-slate-900">
+                          {template.description}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <ol className="space-y-1">
+                          {template.steps.map((step, stepIndex) => (
+                            <li key={stepIndex} className="text-sm text-slate-900 flex items-start gap-2">
+                              <span className="bg-orange-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">
+                                {stepIndex + 1}
+                              </span>
+                              {step}
+                            </li>
+                          ))}
+                        </ol>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

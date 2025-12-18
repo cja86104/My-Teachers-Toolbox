@@ -95,7 +95,7 @@ export function EmergencyClient() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-4xl font-bold text-slate-900">Emergency Tools</h1>
-        <p className="text-slate-600 mt-2 text-lg">
+        <p className="text-slate-900 mt-2 text-lg">
           Quick solutions for every "oh no" moment in your teaching day
         </p>
       </div>
@@ -106,15 +106,15 @@ export function EmergencyClient() {
           return (
             <Card
               key={category.href}
-              className="cursor-pointer hover:shadow-lg transition-all bg-white/60 backdrop-blur-sm border-slate-200 hover:scale-105"
+              className="cursor-pointer hover:shadow-lg transition-all bg-white/60 backdrop-blur-sm border-slate-200 hover:scale-105 text-slate-900"
               onClick={() => router.push(category.href)}
             >
               <CardHeader>
                 <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${category.color} flex items-center justify-center mb-3`}>
-                  <Icon className="h-6 w-6 text-white" />
+                  <Icon className="h-6 w-6 text-slate-900" />
                 </div>
                 <CardTitle className="text-slate-900">{category.title}</CardTitle>
-                <CardDescription className="text-slate-600">
+                <CardDescription className="text-slate-900" className="text-slate-900">
                   {category.description}
                 </CardDescription>
               </CardHeader>

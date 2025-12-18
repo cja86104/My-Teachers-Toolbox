@@ -6,7 +6,7 @@ interface PrivacyBadgeProps {
 
 export default function PrivacyBadge({ scope }: PrivacyBadgeProps) {
   const styles: Record<Scope, string> = {
-    PRIVATE: "bg-gray-200 text-gray-700",
+    PRIVATE: "bg-gray-200 text-slate-900",
     STUDENT_TEAM: "bg-yellow-200 text-yellow-900",
     GRADE_TEAM: "bg-blue-200 text-blue-900",
   }

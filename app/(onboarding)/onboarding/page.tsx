@@ -30,7 +30,7 @@ export default async function OnboardingPage() {
         <div className="text-center">
           <div className="flex justify-center mb-4">
             <div className="p-3 rounded-lg bg-gradient-to-br from-orange-500 to-purple-600">
-              <BookOpen className="h-12 w-12 text-white" />
+              <BookOpen className="h-12 w-12 text-slate-900" />
             </div>
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-300 to-rose-300 bg-clip-text text-transparent">

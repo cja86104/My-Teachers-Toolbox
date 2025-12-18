@@ -132,11 +132,11 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Incident Log</h2>
-          <p className="text-slate-600 mt-1">Document all student incidents with timestamps</p>
+          <p className="text-slate-900 mt-1">Document all student incidents with timestamps</p>
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
         >
           {showForm ? (
             <>
@@ -154,25 +154,25 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
 
       {showForm ? (
         <div className="space-y-6">
-          <Card className="bg-white/60 backdrop-blur-sm border-red-300/50">
+          <Card className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900">
             <CardHeader>
               <CardTitle className="text-slate-900">Incident Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Student Name *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Student Name *</Label>
                   <Input
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="Full name"
-                    className="bg-white/60 border-red-300/50"
+                    className="bg-white/60 border-red-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Incident Type *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Incident Type *</Label>
                   <Select value={incidentType} onValueChange={setIncidentType}>
-                    <SelectTrigger className="bg-white/60 border-red-300/50">
+                    <SelectTrigger className="bg-white/60 border-red-300/50 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -188,63 +188,63 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Date *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Date *</Label>
                   <Input
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="bg-white/60 border-red-300/50"
+                    className="bg-white/60 border-red-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Time *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Time *</Label>
                   <Input
                     type="time"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className="bg-white/60 border-red-300/50"
+                    className="bg-white/60 border-red-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Location</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Location</Label>
                   <Input
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="Classroom, playground, etc."
-                    className="bg-white/60 border-red-300/50"
+                    className="bg-white/60 border-red-300/50 text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900">Description *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Description *</Label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What happened? Be specific and factual."
                   rows={4}
-                  className="bg-white/60 border-red-300/50"
+                  className="bg-white/60 border-red-300/50 text-slate-900"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900">Action Taken</Label>
+                <Label className="text-slate-900" className="text-slate-900">Action Taken</Label>
                 <Textarea
                   value={actionTaken}
                   onChange={(e) => setActionTaken(e.target.value)}
                   placeholder="Ice pack applied, sent to nurse, called parent, etc."
                   rows={3}
-                  className="bg-white/60 border-red-300/50"
+                  className="bg-white/60 border-red-300/50 text-slate-900"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900">Witnesses</Label>
+                <Label className="text-slate-900" className="text-slate-900">Witnesses</Label>
                 <Input
                   value={witnesses}
                   onChange={(e) => setWitnesses(e.target.value)}
                   placeholder="Names of adults or students who saw the incident"
-                  className="bg-white/60 border-red-300/50"
+                  className="bg-white/60 border-red-300/50 text-slate-900"
                 />
               </div>
 
@@ -257,7 +257,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                     onChange={(e) => setParentContacted(e.target.checked)}
                     className="h-4 w-4 rounded border-red-300"
                   />
-                  <Label htmlFor="parent" className="text-slate-900 cursor-pointer">
+                  <Label className="text-slate-900" htmlFor="parent" className="text-slate-900 cursor-pointer">
                     Parent Contacted
                   </Label>
                 </div>
@@ -269,7 +269,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                     onChange={(e) => setFollowUpNeeded(e.target.checked)}
                     className="h-4 w-4 rounded border-red-300"
                   />
-                  <Label htmlFor="followup" className="text-slate-900 cursor-pointer">
+                  <Label className="text-slate-900" htmlFor="followup" className="text-slate-900 cursor-pointer">
                     Follow-up Needed
                   </Label>
                 </div>
@@ -281,7 +281,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
             <Button
               onClick={handleSubmit}
               disabled={loading}
-              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
             >
               {loading ? (
                 <>Saving...</>
@@ -297,16 +297,16 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
       ) : (
         <div className="space-y-4">
           {incidents.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
               <CardContent className="py-12 text-center">
                 <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">No Incidents Logged</h3>
-                <p className="text-slate-600 mb-4">
+                <p className="text-slate-900 mb-4">
                   Incident reports will appear here once logged
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+                  className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
                 >
                   Log First Incident
                 </Button>
@@ -314,12 +314,12 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
             </Card>
           ) : (
             incidents.map((incident) => (
-              <Card key={incident.id} className="bg-white/60 backdrop-blur-sm border-red-300/50">
+              <Card key={incident.id} className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900">
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="text-slate-900">{incident.student_name}</CardTitle>
-                      <p className="text-sm text-slate-600 mt-1">
+                      <p className="text-sm text-slate-900 mt-1">
                         {new Date(incident.date).toLocaleDateString()} at {incident.time}
                         {incident.location && ` • ${incident.location}`}
                       </p>
@@ -337,18 +337,18 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                 <CardContent className="space-y-3">
                   <div>
                     <p className="text-sm font-semibold text-slate-900">Description:</p>
-                    <p className="text-sm text-slate-700 whitespace-pre-line">{incident.description}</p>
+                    <p className="text-sm text-slate-900 whitespace-pre-line">{incident.description}</p>
                   </div>
                   {incident.action_taken && (
                     <div>
                       <p className="text-sm font-semibold text-slate-900">Action Taken:</p>
-                      <p className="text-sm text-slate-700 whitespace-pre-line">{incident.action_taken}</p>
+                      <p className="text-sm text-slate-900 whitespace-pre-line">{incident.action_taken}</p>
                     </div>
                   )}
                   {incident.witnesses && (
                     <div>
                       <p className="text-sm font-semibold text-slate-900">Witnesses:</p>
-                      <p className="text-sm text-slate-700">{incident.witnesses}</p>
+                      <p className="text-sm text-slate-900">{incident.witnesses}</p>
                     </div>
                   )}
                   <div className="flex gap-4 text-sm">

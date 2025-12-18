@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import Anthropic from '@anthropic-ai/sdk'
+
+const anthropic = new Anthropic({
+  apiKey: process.env.ANTHROPIC_API_KEY,
+})
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,67 +18,43 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { grade_level, meeting_type, data_type, data_points, context } = body
 
-    // Algorithm-based data analysis (no AI cost)
-    // Parse data points for patterns
-    const hasPercentages = data_points.match(/\d+%/g)
-    const hasNumbers = data_points.match(/\d+/g)
-    const hasImprovement = data_points.toLowerCase().includes('up from') || 
-                          data_points.toLowerCase().includes('improved') ||
-                          data_points.toLowerCase().includes('increased')
-    const hasConcern = data_points.toLowerCase().includes('below') || 
-                       data_points.toLowerCase().includes('struggling') ||
-                       data_points.toLowerCase().includes('decreased')
+    const prompt = `Analyze this data for a ${grade_level} ${meeting_type} meeting.
 
-    const summary = {
-      keyFindings: [
-        hasImprovement 
-          ? 'Data shows positive growth trends in key areas'
-          : 'Current performance levels have been assessed',
-        hasPercentages 
-          ? `Achievement rates measured: ${hasPercentages.slice(0, 3).join(', ')}`
-          : 'Quantitative data collected across focus areas',
-        'Gaps between expected and actual performance identified',
-      ],
-      concernAreas: hasConcern ? [
-        'Some students performing below grade-level expectations',
-        'Achievement gaps present in specific skill areas',
-        'Intervention needed for identified struggling students',
-      ] : [
-        'Monitor progress to maintain current achievement levels',
-        'Continue differentiation for diverse learner needs',
-        'Watch for any emerging skill gaps',
-      ],
-      successAreas: hasImprovement ? [
-        'Notable improvement in targeted skill areas',
-        'Effective instructional strategies showing impact',
-        'Majority of students meeting or exceeding benchmarks',
-      ] : [
-        'Students demonstrating grade-appropriate skills',
-        'Consistent performance across assessed areas',
-        'Foundational skills in place for continued growth',
-      ],
-      nextSteps: [
-        'Identify specific students needing additional support',
-        meeting_type === 'iep' 
-          ? 'Review and adjust IEP goals based on current data'
-          : 'Form intervention groups based on common needs',
-        'Schedule progress monitoring checkpoints',
-        'Communicate findings and action plan with stakeholders',
-        meeting_type === 'parent'
-          ? 'Develop home-school partnership strategies'
-          : 'Align team resources and responsibilities',
-      ],
-      discussionQuestions: [
-        'What patterns do we see across students?',
-        'Which instructional strategies are working best?',
-        'What resources or support do we need?',
-        meeting_type === 'gradelevel'
-          ? 'How can we share successful practices across classrooms?'
-          : 'What are realistic goals for the next assessment period?',
-        'How will we measure progress toward our action steps?',
-      ],
+Data Type: ${data_type}
+Data Points: ${data_points}
+Additional Context: ${context || 'None provided'}
+
+Create a comprehensive data meeting preparation packet with:
+
+1. Key Findings (3-5 main takeaways from the data)
+2. Areas of Concern (3-5 specific concerns with evidence from the data)
+3. Success Areas (3-5 bright spots with evidence from the data)
+4. Recommended Next Steps (4-6 concrete, specific action items)
+5. Discussion Questions (5-7 questions to guide the meeting)
+
+ANALYZE THE ACTUAL DATA PROVIDED. Reference specific numbers, percentages, or trends mentioned. Don't give generic responses.
+
+Format as JSON:
+{
+  "keyFindings": ["finding 1 with specific data", "finding 2 with specific data", ...],
+  "concernAreas": ["concern 1 with evidence", "concern 2 with evidence", ...],
+  "successAreas": ["success 1 with evidence", "success 2 with evidence", ...],
+  "nextSteps": ["specific action 1", "specific action 2", ...],
+  "discussionQuestions": ["question 1", "question 2", ...]
+}`
+
+    const message = await anthropic.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 3000,
+      messages: [{ role: 'user', content: prompt }],
+    })
+
+    const content = message.content[0]
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type')
     }
 
+    const summary = JSON.parse(content.text)
     return NextResponse.json({ summary })
   } catch (error) {
     console.error('Data meeting prep error:', error)

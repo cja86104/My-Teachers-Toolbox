@@ -141,18 +141,18 @@ export function ContactTracker() {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-green-300/50 text-slate-900">
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
               <CardTitle className="text-slate-900">Parent Contact Log</CardTitle>
-              <CardDescription>
+              <CardDescription className="text-slate-900" className="text-slate-900">
                 Track all parent communication for documentation and follow-up
               </CardDescription>
             </div>
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white">
+                <Button className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-slate-900">
                   <Plus className="h-4 w-4 mr-2" />
                   Log Contact
                 </Button>
@@ -166,7 +166,7 @@ export function ContactTracker() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Student Name *</Label>
+                    <Label className="text-slate-900" className="text-slate-900">Student Name *</Label>
                     <Input
                       value={studentName}
                       onChange={(e) => setStudentName(e.target.value)}
@@ -175,7 +175,7 @@ export function ContactTracker() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Parent/Guardian Name *</Label>
+                    <Label className="text-slate-900" className="text-slate-900">Parent/Guardian Name *</Label>
                     <Input
                       value={parentName}
                       onChange={(e) => setParentName(e.target.value)}
@@ -185,7 +185,7 @@ export function ContactTracker() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Contact Type *</Label>
+                      <Label className="text-slate-900" className="text-slate-900">Contact Type *</Label>
                       <Select value={contactType} onValueChange={setContactType}>
                         <SelectTrigger>
                           <SelectValue />
@@ -200,7 +200,7 @@ export function ContactTracker() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Date *</Label>
+                      <Label className="text-slate-900" className="text-slate-900">Date *</Label>
                       <Input
                         type="date"
                         value={contactDate}
@@ -210,7 +210,7 @@ export function ContactTracker() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Reason for Contact *</Label>
+                    <Label className="text-slate-900" className="text-slate-900">Reason for Contact *</Label>
                     <Textarea
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
@@ -220,7 +220,7 @@ export function ContactTracker() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Outcome/Notes</Label>
+                    <Label className="text-slate-900" className="text-slate-900">Outcome/Notes</Label>
                     <Textarea
                       value={outcome}
                       onChange={(e) => setOutcome(e.target.value)}
@@ -237,7 +237,7 @@ export function ContactTracker() {
                       onChange={(e) => setFollowUpNeeded(e.target.checked)}
                       className="h-4 w-4 rounded border-slate-300"
                     />
-                    <Label htmlFor="followup" className="cursor-pointer">
+                    <Label className="text-slate-900" htmlFor="followup" className="cursor-pointer">
                       Follow-up needed
                     </Label>
                   </div>
@@ -252,10 +252,10 @@ export function ContactTracker() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="text-center py-8 text-slate-600">Loading contacts...</p>
+            <p className="text-center py-8 text-slate-900">Loading contacts...</p>
           ) : contacts.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-slate-600 mb-4">No parent contacts logged yet</p>
+              <p className="text-slate-900 mb-4">No parent contacts logged yet</p>
               <Button onClick={() => setDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Log First Contact
@@ -269,7 +269,7 @@ export function ContactTracker() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <h4 className="font-semibold text-slate-900">{contact.student_name}</h4>
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-slate-900">
                           {contact.parent_name} • {new Date(contact.contact_date).toLocaleDateString()}
                         </p>
                       </div>
@@ -294,12 +294,12 @@ export function ContactTracker() {
                     </div>
                     <div className="space-y-2">
                       <div>
-                        <p className="text-xs font-semibold text-slate-700 mb-1">Reason:</p>
+                        <p className="text-xs font-semibold text-slate-900 mb-1">Reason:</p>
                         <p className="text-sm text-slate-800">{contact.reason}</p>
                       </div>
                       {contact.outcome && (
                         <div>
-                          <p className="text-xs font-semibold text-slate-700 mb-1">Outcome:</p>
+                          <p className="text-xs font-semibold text-slate-900 mb-1">Outcome:</p>
                           <p className="text-sm text-slate-800">{contact.outcome}</p>
                         </div>
                       )}

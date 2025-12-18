@@ -1,9 +1,9 @@
 'use client'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { FileCheck, Hash, BarChart3 } from 'lucide-react'
+import { Grid3X3, Calculator, BarChart3 } from 'lucide-react'
 import { RubricGenerator } from './rubric-generator'
-import { GradeEntry } from './grade-entry'
+import { GradeCalculator } from './grade-calculator'
 import { DataMeetingPrep } from './data-meeting-prep'
 
 interface Profile {
@@ -16,22 +16,22 @@ export function AssessmentClient({ profile }: { profile: Profile }) {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-4xl font-bold text-slate-900">Assessment Crunch</h1>
-        <p className="text-slate-600 mt-2 text-lg">
-          Quick tools for grading, rubrics, and data analysis when you're pressed for time
+        <p className="text-slate-900 mt-2 text-lg">
+          Quick grading tools and data meeting preparation
         </p>
       </div>
 
       <Tabs defaultValue="rubric" className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="rubric">
-            <FileCheck className="h-4 w-4 mr-2" />
+          <TabsTrigger value="rubric" className="text-slate-900">
+            <Grid3X3 className="h-4 w-4 mr-2" />
             Rubric Generator
           </TabsTrigger>
-          <TabsTrigger value="grades">
-            <Hash className="h-4 w-4 mr-2" />
-            Grade Entry
+          <TabsTrigger value="calculator" className="text-slate-900">
+            <Calculator className="h-4 w-4 mr-2" />
+            Grade Calculator
           </TabsTrigger>
-          <TabsTrigger value="data">
+          <TabsTrigger value="datameeting" className="text-slate-900">
             <BarChart3 className="h-4 w-4 mr-2" />
             Data Meeting Prep
           </TabsTrigger>
@@ -41,11 +41,11 @@ export function AssessmentClient({ profile }: { profile: Profile }) {
           <RubricGenerator profile={profile} />
         </TabsContent>
 
-        <TabsContent value="grades">
-          <GradeEntry />
+        <TabsContent value="calculator">
+          <GradeCalculator profile={profile} />
         </TabsContent>
 
-        <TabsContent value="data">
+        <TabsContent value="datameeting">
           <DataMeetingPrep profile={profile} />
         </TabsContent>
       </Tabs>

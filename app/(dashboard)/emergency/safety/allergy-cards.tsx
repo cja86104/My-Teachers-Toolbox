@@ -124,7 +124,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Allergy & Medical Cards</h2>
-        <p className="text-slate-600 mt-1">Critical student medical information at a glance</p>
+        <p className="text-slate-900 mt-1">Critical student medical information at a glance</p>
       </div>
 
       <div className="bg-gradient-to-r from-amber-50 to-yellow-50 border-l-4 border-amber-500 rounded-lg p-4">
@@ -141,7 +141,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
 
       <div className="space-y-4">
         {students.map((student, index) => (
-          <Card key={student.id} className="bg-white/60 backdrop-blur-sm border-amber-300/50">
+          <Card key={student.id} className="bg-white/60 backdrop-blur-sm border-amber-300/50 text-slate-900">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <CardTitle className="text-slate-900">Student {index + 1}</CardTitle>
@@ -160,21 +160,21 @@ export function AllergyCards({ profile }: { profile: Profile }) {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Student Name *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Student Name *</Label>
                   <Input
                     value={student.name}
                     onChange={(e) => updateStudent(student.id, 'name', e.target.value)}
                     placeholder="Full name"
-                    className="bg-white/60 border-amber-300/50"
+                    className="bg-white/60 border-amber-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Severity Level *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Severity Level *</Label>
                   <Select 
                     value={student.severity} 
                     onValueChange={(value) => updateStudent(student.id, 'severity', value)}
                   >
-                    <SelectTrigger className="bg-white/60 border-amber-300/50">
+                    <SelectTrigger className="bg-white/60 border-amber-300/50 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -187,54 +187,54 @@ export function AllergyCards({ profile }: { profile: Profile }) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900">Allergies *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Allergies *</Label>
                 <Input
                   value={student.allergies}
                   onChange={(e) => updateStudent(student.id, 'allergies', e.target.value)}
                   placeholder="Peanuts, tree nuts, eggs, dairy, etc."
-                  className="bg-white/60 border-amber-300/50"
+                  className="bg-white/60 border-amber-300/50 text-slate-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Emergency Contact</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Emergency Contact</Label>
                   <Input
                     value={student.emergency_contact}
                     onChange={(e) => updateStudent(student.id, 'emergency_contact', e.target.value)}
                     placeholder="Parent/Guardian name"
-                    className="bg-white/60 border-amber-300/50"
+                    className="bg-white/60 border-amber-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900">Emergency Phone</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Emergency Phone</Label>
                   <Input
                     value={student.emergency_phone}
                     onChange={(e) => updateStudent(student.id, 'emergency_phone', e.target.value)}
                     placeholder="(555) 123-4567"
-                    className="bg-white/60 border-amber-300/50"
+                    className="bg-white/60 border-amber-300/50 text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900">Medications/EpiPen Location</Label>
+                <Label className="text-slate-900" className="text-slate-900">Medications/EpiPen Location</Label>
                 <Input
                   value={student.medications}
                   onChange={(e) => updateStudent(student.id, 'medications', e.target.value)}
                   placeholder="EpiPen in nurse's office, Benadryl as needed"
-                  className="bg-white/60 border-amber-300/50"
+                  className="bg-white/60 border-amber-300/50 text-slate-900"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900">Special Instructions</Label>
+                <Label className="text-slate-900" className="text-slate-900">Special Instructions</Label>
                 <Textarea
                   value={student.special_instructions}
                   onChange={(e) => updateStudent(student.id, 'special_instructions', e.target.value)}
                   placeholder="Cannot be near peanut products, check all food labels, keep EpiPen within reach during lunch"
                   rows={3}
-                  className="bg-white/60 border-amber-300/50"
+                  className="bg-white/60 border-amber-300/50 text-slate-900"
                 />
               </div>
             </CardContent>
@@ -256,7 +256,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
         <Button
           onClick={handleGenerate}
           disabled={loading}
-          className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+          className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-900"
         >
           {loading ? (
             <>Generating...</>

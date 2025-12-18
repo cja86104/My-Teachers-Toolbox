@@ -1,0 +1,80 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import Anthropic from '@anthropic-ai/sdk'
+
+const anthropic = new Anthropic({
+  apiKey: process.env.ANTHROPIC_API_KEY,
+})
+
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { student_name, grade_level, incident_type, symptoms, actions_taken, parent_contacted, notes } = body
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user.id)
+      .single()
+
+    const teacherName = profile?.full_name || 'Teacher'
+    const timestamp = new Date().toLocaleString()
+
+    const prompt = `Create a professional medical/health log entry for school records.
+
+Student: ${student_name}
+Grade: ${grade_level}
+Incident Type: ${incident_type}
+Symptoms/Observations: ${symptoms}
+Actions Taken: ${actions_taken}
+Parent Contacted: ${parent_contacted ? 'Yes' : 'No'}
+Additional Notes: ${notes || 'None'}
+Reporting Teacher: ${teacherName}
+Date/Time: ${timestamp}
+
+Generate a complete, professional medical log entry with:
+
+1. Incident Summary (concise overview)
+2. Student Presentation (detailed observation of symptoms/condition)
+3. Actions Taken (step-by-step what was done)
+4. Parent Communication (details of contact or why not contacted)
+5. Follow-Up Required (what needs to happen next)
+6. Recommendations (any suggestions for monitoring or accommodations)
+
+Use professional, objective medical documentation language. Be specific and factual.
+
+Format as JSON:
+{
+  "summary": "brief incident summary",
+  "studentPresentation": "detailed observation",
+  "actionsTaken": "what was done step by step",
+  "parentCommunication": "parent contact details",
+  "followUpRequired": "next steps needed",
+  "recommendations": "monitoring or accommodation suggestions"
+}`
+
+    const message = await anthropic.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 2500,
+      messages: [{ role: 'user', content: prompt }],
+    })
+
+    const content = message.content[0]
+    if (content.type !== 'text') {
+      throw new Error('Unexpected response type')
+    }
+
+    const log = JSON.parse(content.text)
+    return NextResponse.json({ log })
+  } catch (error) {
+    console.error('Medical log error:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}

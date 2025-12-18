@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
-import { Package, Download, Copy } from 'lucide-react'
+import { Package, Loader2, Download, Copy } from 'lucide-react'
 import {
   Select,
   SelectContent,
@@ -18,7 +18,7 @@ interface Profile {
   grade_level: string | null
 }
 
-interface SupplyList {
+interface SupplyCategory {
   category: string
   items: string[]
 }
@@ -28,7 +28,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
   const [loading, setLoading] = useState(false)
   const [listType, setListType] = useState('classroom')
   const [specificNeed, setSpecificNeed] = useState('general')
-  const [supplyList, setSupplyList] = useState<SupplyList[]>([])
+  const [supplyList, setSupplyList] = useState<SupplyCategory[]>([])
 
   const handleGenerate = async () => {
     setLoading(true)
@@ -39,7 +39,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || 'Elementary',
           list_type: listType,
           specific_need: specificNeed,
         }),
@@ -57,7 +57,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to generate supply list',
+        description: 'Failed to generate supply list. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -81,16 +81,16 @@ export function SupplyLists({ profile }: { profile: Profile }) {
       <Card className="bg-white/60 backdrop-blur-sm border-amber-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Supply List Generator</CardTitle>
-          <CardDescription>
+          <CardDescription className="text-slate-900">
             Create comprehensive supply lists for any need
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900">List Type</Label>
+              <Label className="text-slate-900">List Type *</Label>
               <Select value={listType} onValueChange={setListType}>
-                <SelectTrigger className="bg-white/60 border-amber-300/50">
+                <SelectTrigger className="bg-white/60 border-amber-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -106,9 +106,9 @@ export function SupplyLists({ profile }: { profile: Profile }) {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Specific Need</Label>
+              <Label className="text-slate-900">Specific Need *</Label>
               <Select value={specificNeed} onValueChange={setSpecificNeed}>
-                <SelectTrigger className="bg-white/60 border-amber-300/50">
+                <SelectTrigger className="bg-white/60 border-amber-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,7 +128,10 @@ export function SupplyLists({ profile }: { profile: Profile }) {
             className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
           >
             {loading ? (
-              <>Generating List...</>
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Generating List...
+              </>
             ) : (
               <>
                 <Package className="h-4 w-4 mr-2" />
@@ -171,7 +174,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                             type="checkbox"
                             className="mt-1 h-4 w-4 rounded border-slate-300"
                           />
-                          <span className="text-sm text-slate-800">{item}</span>
+                          <span className="text-sm text-slate-900">{item}</span>
                         </li>
                       ))}
                     </ul>
@@ -182,36 +185,6 @@ export function SupplyLists({ profile }: { profile: Profile }) {
           </CardContent>
         </Card>
       )}
-
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
-        <CardHeader>
-          <CardTitle className="text-slate-900">Quick Shopping Links</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Button variant="outline" className="h-auto py-4 flex flex-col gap-2">
-              <Package className="h-6 w-6 text-blue-600" />
-              <span className="text-sm font-semibold">Amazon</span>
-              <span className="text-xs text-slate-600">Prime shipping</span>
-            </Button>
-            <Button variant="outline" className="h-auto py-4 flex flex-col gap-2">
-              <Package className="h-6 w-6 text-red-600" />
-              <span className="text-sm font-semibold">Target</span>
-              <span className="text-xs text-slate-600">Teacher discount</span>
-            </Button>
-            <Button variant="outline" className="h-auto py-4 flex flex-col gap-2">
-              <Package className="h-6 w-6 text-green-600" />
-              <span className="text-sm font-semibold">Lakeshore</span>
-              <span className="text-xs text-slate-600">Education focus</span>
-            </Button>
-            <Button variant="outline" className="h-auto py-4 flex flex-col gap-2">
-              <Package className="h-6 w-6 text-purple-600" />
-              <span className="text-sm font-semibold">Oriental Trading</span>
-              <span className="text-xs text-slate-600">Bulk deals</span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }

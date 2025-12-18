@@ -16,15 +16,12 @@ export async function GET() {
       .eq('user_id', user.id)
       .order('contact_date', { ascending: false })
 
-    if (error) {
-      console.error('Error fetching contacts:', error)
-      return NextResponse.json({ error: 'Failed to fetch contacts' }, { status: 500 })
-    }
+    if (error) throw error
 
     return NextResponse.json(data || [])
   } catch (error) {
-    console.error('Parent contacts GET error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Parent contacts fetch error:', error)
+    return NextResponse.json({ error: 'Failed to fetch contacts' }, { status: 500 })
   }
 }
 
@@ -40,9 +37,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { student_name, parent_name, contact_type, reason, outcome, follow_up_needed, contact_date } = body
 
-    if (!student_name || !parent_name || !reason) {
+    if (!student_name || !contact_type || !reason) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: 'Student name, contact type, and reason are required' },
         { status: 400 }
       )
     }
@@ -52,24 +49,21 @@ export async function POST(request: NextRequest) {
       .insert({
         user_id: user.id,
         student_name,
-        parent_name,
+        parent_name: parent_name || null,
         contact_type,
         reason,
-        outcome,
+        outcome: outcome || null,
         follow_up_needed: follow_up_needed || false,
         contact_date: contact_date || new Date().toISOString().split('T')[0],
       })
       .select()
       .single()
 
-    if (error) {
-      console.error('Error creating contact:', error)
-      return NextResponse.json({ error: 'Failed to create contact' }, { status: 500 })
-    }
+    if (error) throw error
 
     return NextResponse.json(data)
   } catch (error) {
-    console.error('Parent contacts POST error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Parent contact create error:', error)
+    return NextResponse.json({ error: 'Failed to create contact' }, { status: 500 })
   }
 }

@@ -17,15 +17,12 @@ export async function GET() {
       .order('category', { ascending: true })
       .order('item_name', { ascending: true })
 
-    if (error) {
-      console.error('Error fetching inventory:', error)
-      return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 })
-    }
+    if (error) throw error
 
     return NextResponse.json(data || [])
   } catch (error) {
-    console.error('Inventory GET error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Inventory fetch error:', error)
+    return NextResponse.json({ error: 'Failed to fetch inventory' }, { status: 500 })
   }
 }
 
@@ -41,9 +38,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { item_name, category, quantity, low_stock_threshold, location, notes } = body
 
-    if (!item_name || quantity === undefined || low_stock_threshold === undefined) {
+    if (!item_name || !category) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: 'Item name and category are required' },
         { status: 400 }
       )
     }
@@ -54,22 +51,19 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         item_name,
         category,
-        quantity,
-        low_stock_threshold,
-        location: location || '',
-        notes,
+        quantity: quantity || 0,
+        low_stock_threshold: low_stock_threshold || 5,
+        location: location || null,
+        notes: notes || null,
       })
       .select()
       .single()
 
-    if (error) {
-      console.error('Error creating inventory item:', error)
-      return NextResponse.json({ error: 'Failed to create item' }, { status: 500 })
-    }
+    if (error) throw error
 
     return NextResponse.json(data)
   } catch (error) {
-    console.error('Inventory POST error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Inventory create error:', error)
+    return NextResponse.json({ error: 'Failed to create inventory item' }, { status: 500 })
   }
 }

@@ -110,7 +110,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-gradient-to-br from-slate-900/60 to-slate-900/40 p-6 rounded-lg border border-orange-500/30 backdrop-blur-sm">
       <div className="space-y-2">
-        <Label htmlFor="fullName" className="text-orange-100">Full Name *</Label>
+        <Label className="text-slate-900" htmlFor="fullName" className="text-orange-100">Full Name *</Label>
         <Input
           id="fullName"
           type="text"
@@ -118,14 +118,14 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="gradeLevel" className="text-orange-100">Grade Level *</Label>
+        <Label className="text-slate-900" htmlFor="gradeLevel" className="text-orange-100">Grade Level *</Label>
         <Select value={gradeLevel} onValueChange={setGradeLevel} disabled={loading}>
-          <SelectTrigger className="bg-slate-950/50 border-orange-500/20 text-orange-50">
+          <SelectTrigger className="bg-slate-950/50 border-orange-500/20 text-orange-50 text-slate-900">
             <SelectValue placeholder="Select grade level" />
           </SelectTrigger>
           <SelectContent>
@@ -140,7 +140,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="schoolName" className="text-orange-100">School Name *</Label>
+        <Label className="text-slate-900" htmlFor="schoolName" className="text-orange-100">School Name *</Label>
         <Input
           id="schoolName"
           type="text"
@@ -148,12 +148,12 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={schoolName}
           onChange={(e) => setSchoolName(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="districtName" className="text-orange-100">School District</Label>
+        <Label className="text-slate-900" htmlFor="districtName" className="text-orange-100">School District</Label>
         <Input
           id="districtName"
           type="text"
@@ -161,12 +161,12 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={districtName}
           onChange={(e) => setDistrictName(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="state" className="text-orange-100">State *</Label>
+        <Label className="text-slate-900" htmlFor="state" className="text-orange-100">State *</Label>
         <Input
           id="state"
           type="text"
@@ -174,13 +174,13 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={state}
           onChange={(e) => setState(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40"
+          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
         />
       </div>
 
       <Button 
         type="submit" 
-        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white" 
+        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900" 
         disabled={loading}
       >
         {loading ? 'Setting up your classroom...' : 'Complete Setup'}

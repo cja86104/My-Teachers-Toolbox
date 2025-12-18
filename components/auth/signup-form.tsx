@@ -76,7 +76,7 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="fullName">Full Name</Label>
+        <Label className="text-slate-900" htmlFor="fullName">Full Name</Label>
         <Input
           id="fullName"
           type="text"
@@ -88,7 +88,7 @@ export function SignupForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label className="text-slate-900" htmlFor="email">Email</Label>
         <Input
           id="email"
           type="email"
@@ -100,7 +100,7 @@ export function SignupForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <Label className="text-slate-900" htmlFor="password">Password</Label>
         <Input
           id="password"
           type="password"

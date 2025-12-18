@@ -23,11 +23,11 @@ export function EmptyState({
         <Icon className="h-8 w-8 text-orange-600" />
       </div>
       <h3 className="text-lg font-semibold text-slate-900 mb-2">{title}</h3>
-      <p className="text-slate-600 max-w-md mb-6">{description}</p>
+      <p className="text-slate-900 max-w-md mb-6">{description}</p>
       {action && (
         <Button 
           onClick={action.onClick}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
         >
           {action.label}
         </Button>

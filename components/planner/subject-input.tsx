@@ -40,12 +40,12 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
   }
 
   return (
-    <Card className="bg-white/40 border-slate-300/50">
+    <Card className="bg-white/40 border-slate-300/50 text-slate-900">
       <CardContent className="pt-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor={`subject-${subject.id}-name`} className="text-slate-900">
+              <Label className="text-slate-900" htmlFor={`subject-${subject.id}-name`} className="text-slate-900">
                 Subject Name *
               </Label>
               <Input
@@ -55,11 +55,11 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
                 value={subject.name}
                 onChange={(e) => onUpdate(subject.id, 'name', e.target.value)}
                 disabled={disabled}
-                className="bg-white/60 border-slate-300/50 text-slate-900"
+                className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`subject-${subject.id}-duration`} className="text-slate-900">
+              <Label className="text-slate-900" htmlFor={`subject-${subject.id}-duration`} className="text-slate-900">
                 Duration (minutes) *
               </Label>
               <Input
@@ -71,11 +71,11 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
                 value={subject.duration || ''}
                 onChange={handleDurationChange}
                 disabled={disabled}
-                className="bg-white/60 border-slate-300/50 text-slate-900"
+                className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`subject-${subject.id}-days`} className="text-slate-900">
+              <Label className="text-slate-900" htmlFor={`subject-${subject.id}-days`} className="text-slate-900">
                 Days Per Week *
               </Label>
               <Select 
@@ -83,7 +83,7 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
                 onValueChange={(value) => onUpdate(subject.id, 'days', parseInt(value))}
                 disabled={disabled}
               >
-                <SelectTrigger className="bg-white/60 border-slate-300/50 text-slate-900">
+                <SelectTrigger className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -109,7 +109,7 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor={`subject-${subject.id}-standards`} className="text-slate-900">
+          <Label className="text-slate-900" htmlFor={`subject-${subject.id}-standards`} className="text-slate-900">
             Standards (optional)
           </Label>
           <Input
@@ -119,12 +119,12 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
             value={subject.standards}
             onChange={(e) => onUpdate(subject.id, 'standards', e.target.value)}
             disabled={disabled}
-            className="bg-white/60 border-slate-300/50 text-slate-900"
+            className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor={`subject-${subject.id}-objectives`} className="text-slate-900">
+          <Label className="text-slate-900" htmlFor={`subject-${subject.id}-objectives`} className="text-slate-900">
             Learning Objectives (optional)
           </Label>
           <Textarea
@@ -134,12 +134,12 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
             onChange={(e) => onUpdate(subject.id, 'objectives', e.target.value)}
             disabled={disabled}
             rows={2}
-            className="bg-white/60 border-slate-300/50 text-slate-900"
+            className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor={`subject-${subject.id}-notes`} className="text-slate-900">
+          <Label className="text-slate-900" htmlFor={`subject-${subject.id}-notes`} className="text-slate-900">
             Notes / Focus Areas (optional)
           </Label>
           <Textarea
@@ -149,7 +149,7 @@ export function SubjectInput({ subject, index, onUpdate, onRemove, disabled }: S
             onChange={(e) => onUpdate(subject.id, 'notes', e.target.value)}
             disabled={disabled}
             rows={2}
-            className="bg-white/60 border-slate-300/50 text-slate-900"
+            className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
           />
         </div>
       </CardContent>

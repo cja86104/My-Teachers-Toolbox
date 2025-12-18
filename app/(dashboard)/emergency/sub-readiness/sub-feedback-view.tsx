@@ -111,11 +111,11 @@ export function SubFeedbackView() {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Sub Feedback Forms</h2>
-          <p className="text-slate-600 mt-1">Quick reports from substitute teachers</p>
+          <p className="text-slate-900 mt-1">Quick reports from substitute teachers</p>
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+          className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
         >
           {showForm ? (
             <>
@@ -132,36 +132,36 @@ export function SubFeedbackView() {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">Submit Sub Feedback</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900">Substitute Name *</Label>
+                <Label className="text-slate-900" className="text-slate-900">Substitute Name *</Label>
                 <Input
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
                   placeholder="Full name"
-                  className="bg-white/60 border-pink-300/50"
+                  className="bg-white/60 border-pink-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900">Date</Label>
+                <Label className="text-slate-900" className="text-slate-900">Date</Label>
                 <Input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="bg-white/60 border-pink-300/50"
+                  className="bg-white/60 border-pink-300/50 text-slate-900"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Overall Class Behavior</Label>
+              <Label className="text-slate-900" className="text-slate-900">Overall Class Behavior</Label>
               <Select value={overallBehavior} onValueChange={setOverallBehavior}>
-                <SelectTrigger className="bg-white/60 border-pink-300/50">
+                <SelectTrigger className="bg-white/60 border-pink-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -174,35 +174,35 @@ export function SubFeedbackView() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Work Completed</Label>
+              <Label className="text-slate-900" className="text-slate-900">Work Completed</Label>
               <Textarea
                 value={completedWork}
                 onChange={(e) => setCompletedWork(e.target.value)}
                 placeholder="Which lessons/activities were completed? What wasn't finished?"
                 rows={3}
-                className="bg-white/60 border-pink-300/50"
+                className="bg-white/60 border-pink-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Issues or Concerns</Label>
+              <Label className="text-slate-900" className="text-slate-900">Issues or Concerns</Label>
               <Textarea
                 value={issues}
                 onChange={(e) => setIssues(e.target.value)}
                 placeholder="Any behavior issues, student concerns, or problems that arose?"
                 rows={3}
-                className="bg-white/60 border-pink-300/50"
+                className="bg-white/60 border-pink-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900">Positive Notes</Label>
+              <Label className="text-slate-900" className="text-slate-900">Positive Notes</Label>
               <Textarea
                 value={positiveNotes}
                 onChange={(e) => setPositiveNotes(e.target.value)}
                 placeholder="Students who were especially helpful, positive moments, etc."
                 rows={3}
-                className="bg-white/60 border-pink-300/50"
+                className="bg-white/60 border-pink-300/50 text-slate-900"
               />
             </div>
 
@@ -217,7 +217,7 @@ export function SubFeedbackView() {
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+                className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
               >
                 {loading ? (
                   <>Submitting...</>
@@ -234,16 +234,16 @@ export function SubFeedbackView() {
       ) : (
         <div className="space-y-4">
           {feedbackList.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
               <CardContent className="py-12 text-center">
                 <MessageSquare className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">No Feedback Yet</h3>
-                <p className="text-slate-600 mb-4">
+                <p className="text-slate-900 mb-4">
                   Substitute feedback will appear here once submitted
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+                  className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
                 >
                   Create First Feedback Form
                 </Button>
@@ -251,12 +251,12 @@ export function SubFeedbackView() {
             </Card>
           ) : (
             feedbackList.map((feedback) => (
-              <Card key={feedback.id} className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+              <Card key={feedback.id} className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="text-slate-900">{feedback.sub_name}</CardTitle>
-                      <p className="text-sm text-slate-600 mt-1">
+                      <p className="text-sm text-slate-900 mt-1">
                         {new Date(feedback.date).toLocaleDateString('en-US', {
                           weekday: 'long',
                           month: 'long',
@@ -279,19 +279,19 @@ export function SubFeedbackView() {
                   {feedback.completed_work && (
                     <div>
                       <p className="text-sm font-semibold text-slate-900">Work Completed:</p>
-                      <p className="text-sm text-slate-700 whitespace-pre-line">{feedback.completed_work}</p>
+                      <p className="text-sm text-slate-900 whitespace-pre-line">{feedback.completed_work}</p>
                     </div>
                   )}
                   {feedback.issues && (
                     <div>
                       <p className="text-sm font-semibold text-red-900">Issues:</p>
-                      <p className="text-sm text-slate-700 whitespace-pre-line">{feedback.issues}</p>
+                      <p className="text-sm text-slate-900 whitespace-pre-line">{feedback.issues}</p>
                     </div>
                   )}
                   {feedback.positive_notes && (
                     <div>
                       <p className="text-sm font-semibold text-green-900">Positive Notes:</p>
-                      <p className="text-sm text-slate-700 whitespace-pre-line">{feedback.positive_notes}</p>
+                      <p className="text-sm text-slate-900 whitespace-pre-line">{feedback.positive_notes}</p>
                     </div>
                   )}
                 </CardContent>

@@ -128,13 +128,13 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
             Back to Teams
           </Button>
           <h1 className="text-4xl font-bold text-slate-900">Student Team</h1>
-          <p className="text-slate-600 mt-2 text-lg">
+          <p className="text-slate-900 mt-2 text-lg">
             Collaborate with co-teachers and specialists on shared students
           </p>
         </div>
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white">
+            <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900">
               <Plus className="h-4 w-4 mr-2" />
               Add Student
             </Button>
@@ -149,7 +149,7 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>First Name *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">First Name *</Label>
                   <Input
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
@@ -157,7 +157,7 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Last Name *</Label>
+                  <Label className="text-slate-900" className="text-slate-900">Last Name *</Label>
                   <Input
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
@@ -166,7 +166,7 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Student ID (Optional)</Label>
+                <Label className="text-slate-900" className="text-slate-900">Student ID (Optional)</Label>
                 <Input
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
@@ -174,7 +174,7 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
                 />
               </div>
               <div className="space-y-2">
-                <Label>Grade Level</Label>
+                <Label className="text-slate-900" className="text-slate-900">Grade Level</Label>
                 <Select value={gradeLevel} onValueChange={setGradeLevel}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select grade" />
@@ -200,19 +200,19 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
 
       {loading ? (
         <div className="text-center py-12">
-          <p className="text-slate-600">Loading students...</p>
+          <p className="text-slate-900">Loading students...</p>
         </div>
       ) : students.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
           <CardContent className="py-12 text-center">
             <UserCheck className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Students Yet</h3>
-            <p className="text-slate-600 mb-4">
+            <p className="text-slate-900 mb-4">
               Add students to start collaborating with your team
             </p>
             <Button
               onClick={() => setCreateDialogOpen(true)}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Your First Student
@@ -224,19 +224,19 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
           {students.map((student) => (
             <Card
               key={student.id}
-              className="bg-white/60 backdrop-blur-sm border-purple-200 hover:shadow-lg transition-all cursor-pointer"
+              className="bg-white/60 backdrop-blur-sm border-purple-200 hover:shadow-lg transition-all cursor-pointer text-slate-900"
               onClick={() => router.push(`/team/students/${student.id}`)}
             >
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-white font-bold text-lg">
+                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-slate-900 font-bold text-lg">
                     {student.first_name.charAt(0)}{student.last_name.charAt(0)}
                   </div>
                   <div className="flex-1">
                     <CardTitle className="text-xl text-slate-900">
                       {student.first_name} {student.last_name}
                     </CardTitle>
-                    <p className="text-sm text-slate-600 mt-1">
+                    <p className="text-sm text-slate-900 mt-1">
                       Grade {student.grade_level}
                       {student.student_id && ` • ID: ${student.student_id}`}
                     </p>
@@ -245,7 +245,7 @@ export function StudentTeamClient({ profile, userId }: { profile: Profile; userI
               </CardHeader>
               <CardContent className="space-y-2">
                 <div className="flex items-center gap-4 text-sm">
-                  <div className="flex items-center gap-1 text-slate-600">
+                  <div className="flex items-center gap-1 text-slate-900">
                     <Users className="h-4 w-4" />
                     <span>{student.team_member_count} team members</span>
                   </div>

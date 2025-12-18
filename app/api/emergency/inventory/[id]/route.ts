@@ -6,6 +6,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -13,34 +14,25 @@ export async function PUT(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { id } = await params
     const body = await request.json()
-    const { item_name, category, quantity, low_stock_threshold, location, notes } = body
 
     const { data, error } = await supabase
       .from('classroom_inventory')
       .update({
-        item_name,
-        category,
-        quantity,
-        low_stock_threshold,
-        location,
-        notes,
+        ...body,
+        updated_at: new Date().toISOString(),
       })
       .eq('id', id)
       .eq('user_id', user.id)
       .select()
       .single()
 
-    if (error) {
-      console.error('Error updating inventory:', error)
-      return NextResponse.json({ error: 'Failed to update item' }, { status: 500 })
-    }
+    if (error) throw error
 
     return NextResponse.json(data)
   } catch (error) {
-    console.error('Inventory PUT error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Inventory update error:', error)
+    return NextResponse.json({ error: 'Failed to update inventory item' }, { status: 500 })
   }
 }
 
@@ -49,6 +41,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -56,22 +49,17 @@ export async function DELETE(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { id } = await params
-
     const { error } = await supabase
       .from('classroom_inventory')
       .delete()
       .eq('id', id)
       .eq('user_id', user.id)
 
-    if (error) {
-      console.error('Error deleting inventory:', error)
-      return NextResponse.json({ error: 'Failed to delete item' }, { status: 500 })
-    }
+    if (error) throw error
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('Inventory DELETE error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error('Inventory delete error:', error)
+    return NextResponse.json({ error: 'Failed to delete inventory item' }, { status: 500 })
   }
 }

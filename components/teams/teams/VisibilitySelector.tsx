@@ -3,7 +3,7 @@
 export default function VisibilitySelector({ value, onChange }) {
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium">Share with</label>
+      <Label className="text-slate-900" className="block text-sm font-medium">Share with</label>
 
       <select
         className="border rounded p-2 w-full"
@@ -17,3 +17,4 @@ export default function VisibilitySelector({ value, onChange }) {
     </div>
   );
 }
+
