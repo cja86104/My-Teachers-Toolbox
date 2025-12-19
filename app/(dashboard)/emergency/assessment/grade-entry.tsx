@@ -1,109 +1,118 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
-import { Calculator, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
+import { Calculator, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface GradeCalculation {
-  letterGrade: string
-  percentage: number
-  points: string
+  letterGrade: string;
+  percentage: number;
+  points: string;
 }
 
 export function GradeEntry() {
-  const { toast } = useToast()
-  const [calculationMode, setCalculationMode] = useState('percentage')
-  const [totalPoints, setTotalPoints] = useState('')
-  const [earnedPoints, setEarnedPoints] = useState('')
-  const [percentage, setPercentage] = useState('')
-  const [result, setResult] = useState<GradeCalculation | null>(null)
+  const { toast } = useToast();
+  const [calculationMode, setCalculationMode] = useState("percentage");
+  const [totalPoints, setTotalPoints] = useState("");
+  const [earnedPoints, setEarnedPoints] = useState("");
+  const [percentage, setPercentage] = useState("");
+  const [result, setResult] = useState<GradeCalculation | null>(null);
 
   // Batch grading
-  const [batchScores, setBatchScores] = useState('')
-  const [batchTotal, setBatchTotal] = useState('')
-  const [batchResults, setBatchResults] = useState<string>('')
+  const [batchScores, setBatchScores] = useState("");
+  const [batchTotal, setBatchTotal] = useState("");
+  const [batchResults, setBatchResults] = useState<string>("");
 
   const calculateGrade = (percent: number): string => {
-    if (percent >= 90) return 'A'
-    if (percent >= 80) return 'B'
-    if (percent >= 70) return 'C'
-    if (percent >= 60) return 'D'
-    return 'F'
-  }
+    if (percent >= 90) return "A";
+    if (percent >= 80) return "B";
+    if (percent >= 70) return "C";
+    if (percent >= 60) return "D";
+    return "F";
+  };
 
   const handleCalculate = () => {
-    if (calculationMode === 'percentage' && percentage) {
-      const percent = parseFloat(percentage)
+    if (calculationMode === "percentage" && percentage) {
+      const percent = parseFloat(percentage);
       setResult({
         letterGrade: calculateGrade(percent),
         percentage: percent,
-        points: 'N/A',
-      })
-    } else if (calculationMode === 'points' && earnedPoints && totalPoints) {
-      const earned = parseFloat(earnedPoints)
-      const total = parseFloat(totalPoints)
-      const percent = (earned / total) * 100
+        points: "N/A",
+      });
+    } else if (calculationMode === "points" && earnedPoints && totalPoints) {
+      const earned = parseFloat(earnedPoints);
+      const total = parseFloat(totalPoints);
+      const percent = (earned / total) * 100;
       setResult({
         letterGrade: calculateGrade(percent),
         percentage: Math.round(percent * 10) / 10,
         points: `${earned}/${total}`,
-      })
+      });
     } else {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      })
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   const handleBatchCalculate = () => {
     if (!batchScores || !batchTotal) {
       toast({
-        title: 'Missing Information',
-        description: 'Please enter scores and total points',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please enter scores and total points",
+        variant: "destructive",
+      });
+      return;
     }
 
-    const total = parseFloat(batchTotal)
-    const scores = batchScores.split(/[\n,]/).map(s => s.trim()).filter(s => s)
-    
-    const results = scores.map(score => {
-      const earned = parseFloat(score)
-      if (isNaN(earned)) return `${score}: Invalid`
-      const percent = Math.round((earned / total) * 1000) / 10
-      const letter = calculateGrade(percent)
-      return `${earned}/${total} = ${percent}% (${letter})`
-    })
+    const total = parseFloat(batchTotal);
+    const scores = batchScores
+      .split(/[\n,]/)
+      .map((s) => s.trim())
+      .filter((s) => s);
 
-    setBatchResults(results.join('\n'))
+    const results = scores.map((score) => {
+      const earned = parseFloat(score);
+      if (isNaN(earned)) return `${score}: Invalid`;
+      const percent = Math.round((earned / total) * 1000) / 10;
+      const letter = calculateGrade(percent);
+      return `${earned}/${total} = ${percent}% (${letter})`;
+    });
+
+    setBatchResults(results.join("\n"));
 
     toast({
-      title: 'Batch Calculated!',
+      title: "Batch Calculated!",
       description: `Processed ${results.length} grades`,
-    })
-  }
+    });
+  };
 
   const copyBatchResults = () => {
-    navigator.clipboard.writeText(batchResults)
+    navigator.clipboard.writeText(batchResults);
     toast({
-      title: 'Copied!',
-      description: 'Results copied to clipboard',
-    })
-  }
+      title: "Copied!",
+      description: "Results copied to clipboard",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -111,15 +120,25 @@ export function GradeEntry() {
         {/* Single Grade Calculator */}
         <Card className="bg-white/60 backdrop-blur-sm border-green-300/50 text-slate-900">
           <CardHeader>
-            <CardTitle className="text-slate-900">Quick Grade Calculator</CardTitle>
-            <CardDescription className="text-slate-900" className="text-slate-900">
+            <CardTitle className="text-slate-900">
+              Quick Grade Calculator
+            </CardTitle>
+            <CardDescription
+              className="text-slate-900"
+              className="text-slate-900"
+            >
               Calculate letter grades from points or percentages
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Calculation Mode</Label>
-              <Select value={calculationMode} onValueChange={setCalculationMode}>
+              <Label className="text-slate-900" className="text-slate-900">
+                Calculation Mode
+              </Label>
+              <Select
+                value={calculationMode}
+                onValueChange={setCalculationMode}
+              >
                 <SelectTrigger className="bg-white/60 border-green-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
@@ -130,9 +149,11 @@ export function GradeEntry() {
               </Select>
             </div>
 
-            {calculationMode === 'percentage' ? (
+            {calculationMode === "percentage" ? (
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Percentage</Label>
+                <Label className="text-slate-900" className="text-slate-900">
+                  Percentage
+                </Label>
                 <Input
                   type="number"
                   value={percentage}
@@ -144,7 +165,9 @@ export function GradeEntry() {
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">Points Earned</Label>
+                  <Label className="text-slate-900" className="text-slate-900">
+                    Points Earned
+                  </Label>
                   <Input
                     type="number"
                     value={earnedPoints}
@@ -154,7 +177,9 @@ export function GradeEntry() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">Total Points</Label>
+                  <Label className="text-slate-900" className="text-slate-900">
+                    Total Points
+                  </Label>
                   <Input
                     type="number"
                     value={totalPoints}
@@ -184,7 +209,7 @@ export function GradeEntry() {
                     <p className="text-2xl text-slate-900 mb-1">
                       {result.percentage}%
                     </p>
-                    {result.points !== 'N/A' && (
+                    {result.points !== "N/A" && (
                       <p className="text-sm text-slate-900">
                         {result.points} points
                       </p>
@@ -200,13 +225,18 @@ export function GradeEntry() {
         <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">Batch Grade Entry</CardTitle>
-            <CardDescription className="text-slate-900" className="text-slate-900">
+            <CardDescription
+              className="text-slate-900"
+              className="text-slate-900"
+            >
               Enter multiple scores at once (comma or line separated)
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Total Points Possible</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Total Points Possible
+              </Label>
               <Input
                 type="number"
                 value={batchTotal}
@@ -217,7 +247,9 @@ export function GradeEntry() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Student Scores</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Student Scores
+              </Label>
               <textarea
                 value={batchScores}
                 onChange={(e) => setBatchScores(e.target.value)}
@@ -238,8 +270,14 @@ export function GradeEntry() {
             {batchResults && (
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-slate-900" className="text-slate-900">Results</Label>
-                  <Button size="sm" variant="outline" onClick={copyBatchResults}>
+                  <Label className="text-slate-900" className="text-slate-900">
+                    Results
+                  </Label>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={copyBatchResults}
+                  >
                     <Copy className="h-4 w-4 mr-1" />
                     Copy
                   </Button>
@@ -259,7 +297,9 @@ export function GradeEntry() {
       {/* Quick Reference */}
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
         <CardHeader>
-          <CardTitle className="text-slate-900">Grade Scale Reference</CardTitle>
+          <CardTitle className="text-slate-900">
+            Grade Scale Reference
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -287,5 +327,5 @@ export function GradeEntry() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

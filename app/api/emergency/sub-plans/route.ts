@@ -1,52 +1,20 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
-import { handleAPIError, parseAIResponse } from '@/lib/api-utils'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are an expert substitute teacher plan creator for elementary classrooms.
 
-export async function POST(request: NextRequest) {
-  try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+Your role is to create DETAILED, ACTIONABLE substitute teacher plans that allow any substitute to successfully run a classroom without additional guidance.
 
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+Your plans must include:
+1. Morning Routine - detailed step-by-step for first 30 minutes
+2. Lesson Plans - for each subject with objectives, instructions, materials, timing, and assessment
+3. Transitions - tips for moving between activities
+4. Afternoon Routine - detailed end-of-day procedures
+5. Sub Tips - helpful information about the grade level
 
-    const body = await request.json()
-    const { grade_level, subjects, notes } = body
-
-    if (!subjects) {
-      return NextResponse.json(
-        { error: 'Subjects are required' },
-        { status: 400 }
-      )
-    }
-
-    const prompt = `You are creating emergency substitute teacher plans for a ${grade_level} classroom.
-
-Subjects to cover: ${subjects}
-Additional context: ${notes || 'None provided'}
-
-Create detailed, ready-to-use substitute plans that include:
-
-1. Morning Routine (detailed step-by-step for first 30 minutes)
-2. For EACH subject in ${subjects}:
-   - Lesson objective
-   - Detailed activity instructions (step-by-step)
-   - Materials needed
-   - Time allocation
-   - Assessment/completion criteria
-3. Transition tips between activities
-4. Afternoon routine
-5. Helpful tips for the substitute about this grade level
-
-Make it SPECIFIC, DETAILED, and ACTIONABLE. A substitute should be able to run the entire day from these plans without any additional information.
-
-Format your response as JSON:
+Output format: Return ONLY valid JSON with this structure:
 {
   "morningRoutine": "detailed text",
   "lessonPlans": [
@@ -64,23 +32,45 @@ Format your response as JSON:
   "subTips": "helpful information for the substitute"
 }
 
-Return ONLY valid JSON, no other text.`
+Be SPECIFIC and PRACTICAL. Include actual activities, real time estimates, and concrete instructions.`;
 
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 4000,
-      messages: [{ role: 'user', content: prompt }],
-    })
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type from AI')
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const plans = parseAIResponse(content.text)
+    const body = await request.json();
+    const { grade_level, subjects, notes } = body;
 
-    return NextResponse.json({ plans })
+    if (!subjects) {
+      return NextResponse.json(
+        { error: "Subjects are required" },
+        { status: 400 },
+      );
+    }
+
+    const userMessage = `Create substitute teacher plans for:
+
+Grade Level: ${grade_level}
+Subjects to Cover: ${subjects}
+${notes ? `Additional Context: ${notes}` : ""}
+
+Generate complete, ready-to-use plans.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
+    const plans = parseAIResponse(response.content);
+
+    return NextResponse.json({
+      plans,
+      usage: response.usage,
+    });
   } catch (error) {
-    return handleAPIError(error)
+    return handleAPIError(error);
   }
 }

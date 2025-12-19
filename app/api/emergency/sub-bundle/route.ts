@@ -1,121 +1,172 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+
+const SYSTEM_PROMPT = `You are an expert substitute teacher plan creator. Create COMPLETE, DETAILED sub plans that a substitute teacher can follow minute-by-minute without any confusion.
+
+Your plans must include:
+1. Quick reference information (attention signal, bathroom procedure, contacts)
+2. Detailed schedule with step-by-step instructions
+3. Complete lesson plans with procedures and timing
+4. Classroom management strategies
+5. Backup activities for extra time
+6. End of day procedures
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "header": {
+    "date": "formatted date",
+    "grade": "grade level",
+    "teacher_name": "[Teacher Name]",
+    "room_number": "[Room #]"
+  },
+  "quick_reference": {
+    "attention_signal": "Specific signal to use",
+    "bathroom_procedure": "How students request bathroom",
+    "voice_levels": "0-3 scale explanation",
+    "emergency_contacts": [
+      {"role": "Office", "extension": "100"},
+      {"role": "Nurse", "extension": "105"}
+    ]
+  },
+  "schedule": [
+    {
+      "time": "8:00 - 8:30",
+      "activity": "Morning Arrival",
+      "detailed_instructions": ["Step 1", "Step 2"],
+      "materials_needed": ["item1"],
+      "tips": "Helpful hint"
+    }
+  ],
+  "lesson_plans": [
+    {
+      "subject": "Subject Name",
+      "time": "Time block",
+      "objective": "What students will learn",
+      "materials": ["materials"],
+      "procedure": [
+        {"step": 1, "duration": "5 min", "instruction": "Detailed instruction"}
+      ],
+      "early_finishers": "What to do if students finish early",
+      "struggling_students": "How to help",
+      "assessment": "How to check understanding"
+    }
+  ],
+  "classroom_management": {
+    "positive_reinforcement": "How to reward",
+    "redirection_strategies": ["Strategy 1"],
+    "if_behavior_escalates": "What to do"
+  },
+  "end_of_day": {
+    "pack_up_procedure": ["Step 1"],
+    "dismissal_groups": ["Bus riders", "Car riders"],
+    "dismissal_procedure": "How dismissal works"
+  },
+  "backup_activities": [
+    {
+      "name": "Activity name",
+      "duration": "15-20 min",
+      "materials": "What's needed",
+      "instructions": "How to run it"
+    }
+  ],
+  "sub_feedback_request": ["Question for sub to answer"],
+  "thank_you_note": "Personalized thank you"
+}
+
+Make plans EXTREMELY DETAILED. A substitute should run the entire day successfully using only this document.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, date, subject, topic, materials, special_instructions } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      date,
+      subjects,
+      topics,
+      school_start,
+      school_end,
+      lunch_time,
+      recess_time,
+      specials_time,
+      specials_type,
+      materials,
+      special_instructions,
+      behavior_system,
+      attention_signal,
+    } = body;
 
-    let bundle = `SUB PLAN - ${new Date(date).toLocaleDateString()}\n`
-    bundle += `Grade: ${grade_level}\n`
-    if (topic) bundle += `Topic: ${topic}\n`
-    bundle += `\n${'='.repeat(60)}\n\n`
-
-    bundle += `MORNING ARRIVAL (8:00-8:30)\n`
-    bundle += `- Students unpack and complete morning work on board\n`
-    bundle += `- Take attendance using folder on desk\n`
-    bundle += `- Collect homework in bin labeled "Turn In"\n\n`
-
-    bundle += `MORNING MEETING/CALENDAR (8:30-8:45)\n`
-    bundle += `- Greeting: Students wave to each other\n`
-    bundle += `- Review schedule on board\n`
-    bundle += `- Share: "What's one thing you're looking forward to today?"\n\n`
-
-    bundle += `LESSON BLOCK 1 (8:45-10:00)\n`
-    if (subject === 'math') {
-      bundle += `MATH: ${topic || 'Review Day'}\n`
-      bundle += `1. Warm-up (10 min): Math problems on board\n`
-      bundle += `2. Instruction (20 min): Use worksheet packet on desk\n`
-      bundle += `3. Practice (30 min): Students complete problems 1-15\n`
-      bundle += `4. Exit ticket (5 min): Last problem to turn in\n`
-    } else if (subject === 'reading') {
-      bundle += `READING: ${topic || 'Independent Reading & Comprehension'}\n`
-      bundle += `1. Read aloud (15 min): Chapter book on desk\n`
-      bundle += `2. Independent reading (20 min): Students choose books\n`
-      bundle += `3. Comprehension questions (20 min): Worksheet provided\n`
-      bundle += `4. Share (5 min): One student shares favorite part\n`
-    } else {
-      bundle += `LESSON: ${topic || 'Review & Practice'}\n`
-      bundle += `1. Introduction (10 min): Review key concepts\n`
-      bundle += `2. Activity (30 min): Worksheets on desk\n`
-      bundle += `3. Discussion (15 min): Review answers together\n`
-      bundle += `4. Exit ticket (5 min): Quick check for understanding\n`
-    }
-    bundle += `\n`
-
-    bundle += `SPECIALS/BREAK (10:00-10:45)\n`
-    bundle += `- See master schedule for specials rotation\n`
-    bundle += `- Line up quietly, walk students to specials teacher\n\n`
-
-    bundle += `LESSON BLOCK 2 (10:45-11:30)\n`
-    bundle += `WRITING/LANGUAGE ARTS:\n`
-    bundle += `1. Mini-lesson (10 min): Grammar or writing skill\n`
-    bundle += `2. Independent writing (25 min): Journal or paragraph\n`
-    bundle += `3. Share (10 min): 2-3 volunteers read their work\n\n`
-
-    bundle += `LUNCH & RECESS (11:30-12:30)\n`
-    bundle += `- Walk students to cafeteria\n`
-    bundle += `- Duty schedule on wall if you have lunch duty\n`
-    bundle += `- Pick up from playground at 12:25\n\n`
-
-    bundle += `QUIET TIME (12:30-12:45)\n`
-    bundle += `- Students read silently at desks\n`
-    bundle += `- Calm music (optional)\n`
-    bundle += `- Use this time for bathroom breaks (2 at a time)\n\n`
-
-    bundle += `AFTERNOON BLOCK (12:45-2:00)\n`
-    bundle += `SCIENCE/SOCIAL STUDIES:\n`
-    bundle += `1. Video (20 min): Educational video on topic\n`
-    bundle += `2. Discussion (10 min): What did we learn?\n`
-    bundle += `3. Activity (30 min): Drawing, writing response, or worksheet\n`
-    bundle += `4. Gallery walk (15 min): Students view each other's work\n\n`
-
-    bundle += `PACK UP & DISMISSAL (2:00-2:30)\n`
-    bundle += `- Clean up classroom (desks, floor, materials)\n`
-    bundle += `- Pack backpacks with homework folder\n`
-    bundle += `- Review behavior and give compliments\n`
-    bundle += `- Dismissal procedures posted on wall\n\n`
-
-    bundle += `${'='.repeat(60)}\n\n`
-
-    bundle += `CLASSROOM MANAGEMENT:\n`
-    bundle += `- Attention signal: Raise hand and count down from 5\n`
-    bundle += `- Volume levels: 0=silent, 1=whisper, 2=table talk, 3=outside voice\n`
-    bundle += `- Bathroom: Sign out sheet on clipboard\n`
-    bundle += `- Behavior: Use class system (chart on wall)\n\n`
-
-    if (materials) {
-      bundle += `MATERIALS AVAILABLE:\n${materials}\n\n`
+    if (!grade_level || !date) {
+      return NextResponse.json(
+        { error: "Missing required fields: grade_level, date" },
+        { status: 400 },
+      );
     }
 
-    if (special_instructions) {
-      bundle += `SPECIAL NOTES:\n${special_instructions}\n\n`
-    }
+    const userMessage = `Create substitute teacher plans:
 
-    bundle += `EMERGENCY CONTACTS:\n`
-    bundle += `- Office: Extension 100\n`
-    bundle += `- Nurse: Extension 105\n`
-    bundle += `- Principal: Extension 110\n`
-    bundle += `- Neighboring teacher: Check door placard\n\n`
+Grade Level: ${grade_level}
+Date: ${new Date(date).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+School Hours: ${school_start || "8:00 AM"} to ${school_end || "3:00 PM"}
+Lunch: ${lunch_time || "11:30 AM - 12:00 PM"}
+Recess: ${recess_time || "10:15 AM - 10:30 AM"}
+Specials: ${specials_time || "1:00 PM - 1:45 PM"} (${specials_type || "Check schedule"})
+${subjects ? `Subjects: ${subjects}` : ""}
+${topics ? `Topics: ${topics}` : ""}
+${materials ? `Materials: ${materials}` : ""}
+${special_instructions ? `Special Instructions: ${special_instructions}` : ""}
+${behavior_system ? `Behavior System: ${behavior_system}` : ""}
+${attention_signal ? `Attention Signal: ${attention_signal}` : ""}
 
-    bundle += `Please leave a note about:\n`
-    bundle += `- Overall behavior\n`
-    bundle += `- Work completed\n`
-    bundle += `- Any concerns or student issues\n`
-    bundle += `- Positive notes about helpful students\n\n`
+Create a complete, minute-by-minute sub plan.`;
 
-    bundle += `Thank you for covering my class!\n`
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 6000);
+    const subPlan = parseAIResponse(response.content);
 
-    return NextResponse.json({ bundle })
+    // Generate formatted text version
+    let bundle = `SUBSTITUTE TEACHER PLANS\n${"=".repeat(60)}\n`;
+    bundle += `Date: ${subPlan.header.date}\nGrade: ${subPlan.header.grade}\n`;
+    bundle += `${"=".repeat(60)}\n\n`;
+
+    bundle += `⚡ QUICK REFERENCE\n${"─".repeat(40)}\n`;
+    bundle += `Attention Signal: ${subPlan.quick_reference.attention_signal}\n`;
+    bundle += `Bathroom: ${subPlan.quick_reference.bathroom_procedure}\n`;
+    bundle += `Voice Levels: ${subPlan.quick_reference.voice_levels}\n\n`;
+
+    bundle += `📅 DAILY SCHEDULE\n${"─".repeat(40)}\n`;
+    subPlan.schedule.forEach((block: any) => {
+      bundle += `\n${block.time} - ${block.activity}\n`;
+      block.detailed_instructions.forEach((instruction: string, i: number) => {
+        bundle += `  ${i + 1}. ${instruction}\n`;
+      });
+    });
+
+    bundle += `\n📚 LESSON PLANS\n${"─".repeat(40)}\n`;
+    subPlan.lesson_plans.forEach((lesson: any) => {
+      bundle += `\n${lesson.subject} (${lesson.time})\nObjective: ${lesson.objective}\n`;
+      lesson.procedure.forEach((step: any) => {
+        bundle += `  ${step.step}. (${step.duration}) ${step.instruction}\n`;
+      });
+    });
+
+    bundle += `\n${"=".repeat(60)}\n${subPlan.thank_you_note}\n`;
+
+    return NextResponse.json({
+      bundle,
+      structured_plan: subPlan,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Sub bundle error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

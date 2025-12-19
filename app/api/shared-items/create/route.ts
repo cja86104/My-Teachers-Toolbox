@@ -8,16 +8,20 @@ export async function POST(req: Request) {
 
   const body = await req.json();
 
-  const { data, error } = await supabase.from("shared_items").insert([
-    {
-      title: body.title,
-      type: body.type,
-      content: body.content,
-      scope: body.scope,
-      owner_id: teacher.id,
-      grade_team_id: body.gradeTeamId ?? null
-    }
-  ]).select("*").single();
+  const { data, error } = await supabase
+    .from("shared_items")
+    .insert([
+      {
+        title: body.title,
+        type: body.type,
+        content: body.content,
+        scope: body.scope,
+        owner_id: teacher.id,
+        grade_team_id: body.gradeTeamId ?? null,
+      },
+    ])
+    .select("*")
+    .single();
 
   return Response.json(data);
 }

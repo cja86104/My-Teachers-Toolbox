@@ -1,71 +1,109 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are an expert curriculum pacing specialist for elementary education.
+
+Your role is to create detailed pacing guides that help teachers:
+1. Map out curriculum over available time
+2. Identify key standards and priorities
+3. Build in assessment checkpoints
+4. Allow flexibility for reteaching
+5. Align with school calendars and testing windows
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "pacingOverview": {
+    "subject": "Subject area",
+    "unit": "Unit/topic name",
+    "totalDays": "Number of instructional days",
+    "startDate": "When to begin",
+    "endDate": "Target completion"
+  },
+  "weekByWeek": [
+    {
+      "week": 1,
+      "dates": "Date range",
+      "focus": "Main topic/standard",
+      "lessons": ["Lesson 1", "Lesson 2"],
+      "assessment": "How to check understanding",
+      "materials": ["Material 1", "Material 2"],
+      "flexDay": "Built-in catch-up day if needed"
+    }
+  ],
+  "keyStandards": [
+    {
+      "standard": "Standard code/name",
+      "priority": "essential|important|supplemental",
+      "daysNeeded": "Estimated days"
+    }
+  ],
+  "assessmentSchedule": [
+    {
+      "type": "formative|summative",
+      "timing": "When",
+      "purpose": "What it measures"
+    }
+  ],
+  "differentiationNotes": {
+    "struggling": "Accommodations for below-level",
+    "advanced": "Extensions for above-level"
+  },
+  "contingencyPlan": "What to do if behind schedule"
+}
+
+Be REALISTIC about timing. Include buffer days for the unexpected.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, subject, time_period, current_unit } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      subject,
+      unit,
+      start_date,
+      end_date,
+      standards,
+      constraints,
+    } = body;
 
-    const prompt = `Create a realistic pacing guide for a ${grade_level} ${subject} class.
-
-Time Period: ${time_period}
-Current Unit/Topic: ${current_unit}
-
-Create a detailed pacing guide that includes:
-
-1. Weekly Breakdown (what to cover each week)
-2. For each week:
-   - Main topics/skills
-   - Estimated time allocation
-   - Key standards addressed
-   - Assessment checkpoints
-3. Catch-up time built in
-4. Adjustment suggestions for if you fall behind
-
-Make it realistic for actual classroom pacing, accounting for assemblies, testing, and real-world interruptions.
-
-Format as JSON:
-{
-  "weeklyBreakdown": [
-    {
-      "week": "Week 1",
-      "topics": ["topic 1", "topic 2"],
-      "timeAllocation": "description",
-      "standards": ["standard codes"],
-      "assessments": ["assessment types"]
-    }
-  ],
-  "catchUpTime": "when and how to build in catch-up time",
-  "adjustmentTips": "what to do if behind schedule"
-}`
-
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 3000,
-      messages: [{ role: 'user', content: prompt }],
-    })
-
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    if (!subject) {
+      return NextResponse.json(
+        { error: "Subject is required" },
+        { status: 400 },
+      );
     }
 
-    const guide = JSON.parse(content.text)
-    return NextResponse.json({ guide })
+    const userMessage = `Create a pacing guide for:
+
+Grade Level: ${grade_level}
+Subject: ${subject}
+${unit ? `Unit/Topic: ${unit}` : ""}
+${start_date ? `Start Date: ${start_date}` : ""}
+${end_date ? `End Date: ${end_date}` : ""}
+${standards ? `Standards to Cover: ${standards}` : ""}
+${constraints ? `Constraints/Notes: ${constraints}` : ""}
+
+Generate a detailed, realistic pacing guide.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
+    const guide = parseAIResponse(response.content);
+
+    return NextResponse.json({
+      guide,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Pacing guide error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

@@ -1,58 +1,110 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are a classroom management expert helping teachers reset and refocus their classroom environment.
+
+Your role is to provide:
+1. Immediate strategies to regain classroom control
+2. Procedures to rebuild routines
+3. Activities to reset classroom culture
+4. Scripts for addressing behavior issues
+5. Plans for preventing future problems
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "immediateActions": [
+    {
+      "action": "What to do right now",
+      "script": "Exact words to say",
+      "timing": "How long this takes"
+    }
+  ],
+  "classroomResetPlan": {
+    "day1": {
+      "focus": "Main goal",
+      "activities": ["Activity 1", "Activity 2"],
+      "scripts": ["What to say about expectations"]
+    },
+    "day2": {
+      "focus": "Main goal",
+      "activities": ["Activity 1", "Activity 2"]
+    },
+    "day3": {
+      "focus": "Main goal",
+      "activities": ["Activity 1", "Activity 2"]
+    }
+  },
+  "proceduresToReteach": [
+    {
+      "procedure": "Procedure name",
+      "steps": ["Step 1", "Step 2"],
+      "practiceActivity": "How to practice it"
+    }
+  ],
+  "positiveReinforcement": {
+    "individualStrategies": ["Strategy 1", "Strategy 2"],
+    "wholeClassStrategies": ["Strategy 1", "Strategy 2"],
+    "celebrationIdeas": ["Idea 1", "Idea 2"]
+  },
+  "consequenceSystem": {
+    "minorBehaviors": "How to handle",
+    "majorBehaviors": "How to handle",
+    "documentation": "What to track"
+  },
+  "selfRegulationTools": ["Tool for students to use"],
+  "parentCommunication": "Message template about classroom reset",
+  "maintenancePlan": "How to keep improvements going"
+}
+
+Be POSITIVE and SOLUTION-FOCUSED. Help teachers feel empowered, not defeated.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, issue, description } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      current_challenges,
+      specific_behaviors,
+      what_worked_before,
+      classroom_setup,
+    } = body;
 
-    const prompt = `You're helping a ${grade_level} teacher reset their classroom.
-
-Issue Type: ${issue}
-Situation: ${description}
-
-Provide a three-tiered action plan:
-
-1. IMMEDIATE (Do This NOW) - 3-5 actions to take in the next 5 minutes to stabilize
-2. THIS WEEK - 3-5 strategies to implement this week to improve the situation
-3. LONG-TERM - 3-5 systemic changes to prevent this from happening again
-
-Be SPECIFIC to the situation described. Reference the actual details provided. Give concrete, actionable steps, not generic advice.
-
-Format as JSON:
-{
-  "immediate": ["action 1", "action 2", "action 3"],
-  "thisWeek": ["strategy 1", "strategy 2", "strategy 3"],
-  "longTerm": ["change 1", "change 2", "change 3"]
-}`
-
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 2000,
-      messages: [{ role: 'user', content: prompt }],
-    })
-
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    if (!current_challenges) {
+      return NextResponse.json(
+        { error: "Current challenges description is required" },
+        { status: 400 },
+      );
     }
 
-    const strategies = JSON.parse(content.text)
-    return NextResponse.json({ strategies })
+    const userMessage = `Help me reset my classroom:
+
+Grade Level: ${grade_level}
+Current Challenges: ${current_challenges}
+${specific_behaviors ? `Specific Behaviors: ${specific_behaviors}` : ""}
+${what_worked_before ? `What Has Worked Before: ${what_worked_before}` : ""}
+${classroom_setup ? `Classroom Setup: ${classroom_setup}` : ""}
+
+Create a complete classroom reset plan.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
+    const toolkit = parseAIResponse(response.content);
+
+    return NextResponse.json({
+      toolkit,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Reset toolkit error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

@@ -1,19 +1,19 @@
-import { createClient } from "./supabase/server"
+import { createClient } from "./supabase/server";
 
 export async function getCurrentTeacher() {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
   const {
-    data: { user }
-  } = await supabase.auth.getUser()
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  if (!user) return null
+  if (!user) return null;
 
   const { data: teacher } = await supabase
     .from("teachers")
     .select("*")
     .eq("user_id", user.id)
-    .single()
+    .single();
 
-  return teacher
+  return teacher;
 }

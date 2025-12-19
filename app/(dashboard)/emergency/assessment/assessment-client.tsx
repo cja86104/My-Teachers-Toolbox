@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Grid3X3, Calculator, BarChart3 } from 'lucide-react'
-import { RubricGenerator } from './rubric-generator'
-import { GradeCalculator } from './grade-calculator'
-import { DataMeetingPrep } from './data-meeting-prep'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Grid3X3, Calculator, BarChart3 } from "lucide-react";
+import { RubricGenerator } from "./rubric-generator";
+import { GradeCalculator } from "./grade-calculator";
+import { DataMeetingPrep } from "./data-meeting-prep";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function AssessmentClient({ profile }: { profile: Profile }) {
@@ -50,5 +50,5 @@ export function AssessmentClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

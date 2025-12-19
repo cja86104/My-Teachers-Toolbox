@@ -1,91 +1,99 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Mail, Loader2, Copy } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Mail, Loader2, Copy } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 export function EmailTemplates({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [emailType, setEmailType] = useState('')
-  const [studentName, setStudentName] = useState('')
-  const [specificDetails, setSpecificDetails] = useState('')
-  const [tone, setTone] = useState('warm')
-  const [email, setEmail] = useState<string | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [emailType, setEmailType] = useState("");
+  const [studentName, setStudentName] = useState("");
+  const [specificDetails, setSpecificDetails] = useState("");
+  const [tone, setTone] = useState("warm");
+  const [email, setEmail] = useState<string | null>(null);
 
   const handleGenerate = async () => {
     if (!emailType || !studentName) {
       toast({
-        title: 'Missing Information',
-        description: 'Please select email type and enter student name',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please select email type and enter student name",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setEmail(null)
+    setLoading(true);
+    setEmail(null);
 
     try {
-      const response = await fetch('/api/emergency/parent-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/parent-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           email_type: emailType,
           student_name: studentName,
           specific_details: specificDetails,
           tone,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setEmail(data.email)
+      const data = await response.json();
+      setEmail(data.email);
 
       toast({
-        title: 'Email Generated!',
-        description: 'Review and customize before sending',
-      })
+        title: "Email Generated!",
+        description: "Review and customize before sending",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate email. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate email. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!email) return
-    navigator.clipboard.writeText(email)
-    toast({ title: 'Copied!', description: 'Email copied to clipboard' })
-  }
+    if (!email) return;
+    navigator.clipboard.writeText(email);
+    toast({ title: "Copied!", description: "Email copied to clipboard" });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Parent Email Generator</CardTitle>
+          <CardTitle className="text-slate-900">
+            Parent Email Generator
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Generate professional, personalized parent emails in seconds
           </CardDescription>
@@ -104,8 +112,12 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
                   <SelectItem value="academic">Academic Concern</SelectItem>
                   <SelectItem value="missing">Missing Work</SelectItem>
                   <SelectItem value="conference">Conference Request</SelectItem>
-                  <SelectItem value="attendance">Attendance Follow-up</SelectItem>
-                  <SelectItem value="introduction">Introduction/Welcome</SelectItem>
+                  <SelectItem value="attendance">
+                    Attendance Follow-up
+                  </SelectItem>
+                  <SelectItem value="introduction">
+                    Introduction/Welcome
+                  </SelectItem>
                   <SelectItem value="progress">Progress Update</SelectItem>
                 </SelectContent>
               </Select>
@@ -119,9 +131,13 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="warm">Warm & Friendly</SelectItem>
-                  <SelectItem value="professional">Professional & Formal</SelectItem>
+                  <SelectItem value="professional">
+                    Professional & Formal
+                  </SelectItem>
                   <SelectItem value="direct">Direct & Clear</SelectItem>
-                  <SelectItem value="empathetic">Empathetic & Supportive</SelectItem>
+                  <SelectItem value="empathetic">
+                    Empathetic & Supportive
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -189,5 +205,5 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
         </Card>
       )}
     </div>
-  )
+  );
 }

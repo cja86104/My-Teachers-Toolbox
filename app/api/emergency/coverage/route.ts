@@ -1,30 +1,39 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import Anthropic from "@anthropic-ai/sdk";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
-})
+});
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, coverage_type, date, time_needed, reason, special_instructions } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      coverage_type,
+      date,
+      time_needed,
+      reason,
+      special_instructions,
+    } = body;
 
     const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', user.id)
-      .single()
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .single();
 
-    const teacherName = profile?.full_name || 'Teacher'
+    const teacherName = profile?.full_name || "Teacher";
 
     const prompt = `Create a professional coverage request for a ${grade_level} teacher.
 
@@ -35,7 +44,7 @@ Coverage Details:
 - Date: ${date}
 - Time Needed: ${time_needed}
 - Reason: ${reason}
-- Special Instructions: ${special_instructions || 'None'}
+- Special Instructions: ${special_instructions || "None"}
 
 Generate a complete, professional coverage request with:
 
@@ -56,23 +65,26 @@ Format as JSON:
   "lessonPlans": "what students will be doing",
   "specialNotes": "important notes for covering teacher",
   "emergencyContact": "contact information"
-}`
+}`;
 
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: "claude-sonnet-4-20250514",
       max_tokens: 2500,
-      messages: [{ role: 'user', content: prompt }],
-    })
+      messages: [{ role: "user", content: prompt }],
+    });
 
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    const content = message.content[0];
+    if (content.type !== "text") {
+      throw new Error("Unexpected response type");
     }
 
-    const request_data = JSON.parse(content.text)
-    return NextResponse.json({ coverage: request_data })
+    const request_data = JSON.parse(content.text);
+    return NextResponse.json({ coverage: request_data });
   } catch (error) {
-    console.error('Coverage request error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Coverage request error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

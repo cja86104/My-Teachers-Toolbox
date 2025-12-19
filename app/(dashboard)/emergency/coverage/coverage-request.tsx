@@ -1,113 +1,125 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { UserCheck, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { UserCheck, Loader2, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface CoverageRequest {
-  summary: string
-  scheduleDetails: string
-  classInfo: string
-  lessonPlans: string
-  specialNotes: string
-  emergencyContact: string
+  summary: string;
+  scheduleDetails: string;
+  classInfo: string;
+  lessonPlans: string;
+  specialNotes: string;
+  emergencyContact: string;
 }
 
 export function CoverageRequest({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [coverageType, setCoverageType] = useState('')
-  const [date, setDate] = useState('')
-  const [timeNeeded, setTimeNeeded] = useState('')
-  const [reason, setReason] = useState('')
-  const [specialInstructions, setSpecialInstructions] = useState('')
-  const [coverage, setCoverage] = useState<CoverageRequest | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [coverageType, setCoverageType] = useState("");
+  const [date, setDate] = useState("");
+  const [timeNeeded, setTimeNeeded] = useState("");
+  const [reason, setReason] = useState("");
+  const [specialInstructions, setSpecialInstructions] = useState("");
+  const [coverage, setCoverage] = useState<CoverageRequest | null>(null);
 
   const handleGenerate = async () => {
     if (!coverageType || !date || !timeNeeded || !reason) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setCoverage(null)
+    setLoading(true);
+    setCoverage(null);
 
     try {
-      const response = await fetch('/api/emergency/coverage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/coverage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           coverage_type: coverageType,
           date,
           time_needed: timeNeeded,
           reason,
           special_instructions: specialInstructions,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setCoverage(data.coverage)
+      const data = await response.json();
+      setCoverage(data.coverage);
 
       toast({
-        title: 'Coverage Request Generated!',
-        description: 'Review and submit to administration',
-      })
+        title: "Coverage Request Generated!",
+        description: "Review and submit to administration",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate coverage request. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate coverage request. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!coverage) return
+    if (!coverage) return;
 
-    let text = `COVERAGE REQUEST\n\n`
-    text += `SUMMARY:\n${coverage.summary}\n\n`
-    text += `SCHEDULE DETAILS:\n${coverage.scheduleDetails}\n\n`
-    text += `CLASS INFORMATION:\n${coverage.classInfo}\n\n`
-    text += `LESSON PLANS:\n${coverage.lessonPlans}\n\n`
-    text += `SPECIAL NOTES:\n${coverage.specialNotes}\n\n`
-    text += `EMERGENCY CONTACT:\n${coverage.emergencyContact}\n`
+    let text = `COVERAGE REQUEST\n\n`;
+    text += `SUMMARY:\n${coverage.summary}\n\n`;
+    text += `SCHEDULE DETAILS:\n${coverage.scheduleDetails}\n\n`;
+    text += `CLASS INFORMATION:\n${coverage.classInfo}\n\n`;
+    text += `LESSON PLANS:\n${coverage.lessonPlans}\n\n`;
+    text += `SPECIAL NOTES:\n${coverage.specialNotes}\n\n`;
+    text += `EMERGENCY CONTACT:\n${coverage.emergencyContact}\n`;
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Coverage request copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: "Coverage request copied to clipboard",
+    });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Coverage Request Generator</CardTitle>
+          <CardTitle className="text-slate-900">
+            Coverage Request Generator
+          </CardTitle>
           <CardDescription className="text-slate-900">
-            Create professional coverage requests for meetings, appointments, or absences
+            Create professional coverage requests for meetings, appointments, or
+            absences
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -119,8 +131,12 @@ export function CoverageRequest({ profile }: { profile: Profile }) {
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="meeting">Meeting/Professional Development</SelectItem>
-                  <SelectItem value="appointment">Personal Appointment</SelectItem>
+                  <SelectItem value="meeting">
+                    Meeting/Professional Development
+                  </SelectItem>
+                  <SelectItem value="appointment">
+                    Personal Appointment
+                  </SelectItem>
                   <SelectItem value="absence">Full Day Absence</SelectItem>
                   <SelectItem value="emergency">Emergency Coverage</SelectItem>
                   <SelectItem value="duty">Duty Coverage</SelectItem>
@@ -206,28 +222,40 @@ export function CoverageRequest({ profile }: { profile: Profile }) {
 
           <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📋 Request Summary</CardTitle>
+              <CardTitle className="text-slate-900">
+                📋 Request Summary
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{coverage.summary}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {coverage.summary}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📅 Schedule Details</CardTitle>
+              <CardTitle className="text-slate-900">
+                📅 Schedule Details
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{coverage.scheduleDetails}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {coverage.scheduleDetails}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-green-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">👥 Class Information</CardTitle>
+              <CardTitle className="text-slate-900">
+                👥 Class Information
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{coverage.classInfo}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {coverage.classInfo}
+              </p>
             </CardContent>
           </Card>
 
@@ -236,7 +264,9 @@ export function CoverageRequest({ profile }: { profile: Profile }) {
               <CardTitle className="text-slate-900">📚 Lesson Plans</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{coverage.lessonPlans}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {coverage.lessonPlans}
+              </p>
             </CardContent>
           </Card>
 
@@ -245,20 +275,26 @@ export function CoverageRequest({ profile }: { profile: Profile }) {
               <CardTitle className="text-slate-900">📝 Special Notes</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{coverage.specialNotes}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {coverage.specialNotes}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-red-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📞 Emergency Contact</CardTitle>
+              <CardTitle className="text-slate-900">
+                📞 Emergency Contact
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{coverage.emergencyContact}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {coverage.emergencyContact}
+              </p>
             </CardContent>
           </Card>
         </div>
       )}
     </div>
-  )
+  );
 }

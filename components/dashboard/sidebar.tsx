@@ -1,8 +1,8 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { cn } from '@/lib/utils'
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 import {
   BookOpen,
   Calendar,
@@ -15,23 +15,23 @@ import {
   BookMarked,
   BarChart,
   Video,
-} from 'lucide-react'
+} from "lucide-react";
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: BarChart },
-  { name: 'Week Planner', href: '/planner', icon: Calendar },
-  { name: 'Activity Library', href: '/activities', icon: Library },
-  { name: 'Emergency Tools', href: '/emergency', icon: AlertCircle },
-  { name: 'Communication', href: '/communication', icon: MessageSquare },
-  { name: 'Standards', href: '/standards', icon: BookMarked },
-  { name: 'Documents', href: '/documents', icon: FileText },
-  { name: 'Team', href: '/team', icon: Users },
-  { name: 'Tutorials', href: '/tutorials', icon: Video },
-  { name: 'Settings', href: '/settings', icon: Settings },
-]
+  { name: "Dashboard", href: "/dashboard", icon: BarChart },
+  { name: "Week Planner", href: "/planner", icon: Calendar },
+  { name: "Activity Library", href: "/activities", icon: Library },
+  { name: "Emergency Tools", href: "/emergency", icon: AlertCircle },
+  { name: "Communication", href: "/communication", icon: MessageSquare },
+  { name: "Standards", href: "/standards", icon: BookMarked },
+  { name: "Documents", href: "/documents", icon: FileText },
+  { name: "Team", href: "/team", icon: Users },
+  { name: "Tutorials", href: "/tutorials", icon: Video },
+  { name: "Settings", href: "/settings", icon: Settings },
+];
 
 export function Sidebar() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   return (
     <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col">
@@ -49,28 +49,32 @@ export function Sidebar() {
             <li>
               <ul role="list" className="-mx-2 space-y-1">
                 {navigation.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
+                  const isActive =
+                    pathname === item.href ||
+                    pathname.startsWith(item.href + "/");
                   return (
                     <li key={item.name}>
                       <Link
                         href={item.href}
                         className={cn(
-                          'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition-colors',
+                          "group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition-colors",
                           isActive
-                            ? 'bg-gradient-to-r from-orange-300 to-rose-300 text-slate-900 shadow-sm'
-                            : 'text-slate-900 hover:text-slate-900 hover:bg-orange-200/50'
+                            ? "bg-gradient-to-r from-orange-300 to-rose-300 text-slate-900 shadow-sm"
+                            : "text-slate-900 hover:text-slate-900 hover:bg-orange-200/50",
                         )}
                       >
                         <item.icon
                           className={cn(
-                            'h-6 w-6 shrink-0',
-                            isActive ? 'text-slate-900' : 'text-slate-900 group-hover:text-slate-900'
+                            "h-6 w-6 shrink-0",
+                            isActive
+                              ? "text-slate-900"
+                              : "text-slate-900 group-hover:text-slate-900",
                           )}
                         />
                         {item.name}
                       </Link>
                     </li>
-                  )
+                  );
                 })}
               </ul>
             </li>
@@ -78,5 +82,5 @@ export function Sidebar() {
         </nav>
       </div>
     </div>
-  )
+  );
 }

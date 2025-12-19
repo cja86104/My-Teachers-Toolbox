@@ -1,60 +1,60 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Target, Sparkles } from 'lucide-react'
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Target, Sparkles } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 interface ActivitySuggestion {
-  title: string
-  description: string
-  duration: string
-  materials: string
-  alignment: string
+  title: string;
+  description: string;
+  duration: string;
+  materials: string;
+  alignment: string;
 }
 
 export function StandardsFiller({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [subject, setSubject] = useState('math')
-  const [standard, setStandard] = useState('')
-  const [timeAvailable, setTimeAvailable] = useState('30')
-  const [constraints, setConstraints] = useState('')
-  const [suggestions, setSuggestions] = useState<ActivitySuggestion[]>([])
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [subject, setSubject] = useState("math");
+  const [standard, setStandard] = useState("");
+  const [timeAvailable, setTimeAvailable] = useState("30");
+  const [constraints, setConstraints] = useState("");
+  const [suggestions, setSuggestions] = useState<ActivitySuggestion[]>([]);
 
   const handleGenerate = async () => {
     if (!standard) {
       toast({
-        title: 'Missing Information',
-        description: 'Please enter a standard or skill to cover',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please enter a standard or skill to cover",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setSuggestions([])
+    setLoading(true);
+    setSuggestions([]);
 
     try {
-      const response = await fetch('/api/emergency/standards-filler', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/standards-filler", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           grade_level: profile.grade_level,
           subject,
@@ -62,33 +62,35 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
           time_available: parseInt(timeAvailable),
           constraints,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setSuggestions(data.suggestions)
+      const data = await response.json();
+      setSuggestions(data.suggestions);
 
       toast({
-        title: 'Activities Generated',
+        title: "Activities Generated",
         description: `${data.suggestions.length} activity suggestions ready`,
-      })
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate activity suggestions',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate activity suggestions",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-slate-900">Standards Filler</h2>
-        <p className="text-slate-900 mt-1">Get quick activity ideas aligned to standards you need to cover</p>
+        <p className="text-slate-900 mt-1">
+          Get quick activity ideas aligned to standards you need to cover
+        </p>
       </div>
 
       <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
@@ -98,7 +100,9 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Subject *</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Subject *
+              </Label>
               <Select value={subject} onValueChange={setSubject}>
                 <SelectTrigger className="bg-white/60 border-rose-300/50 text-slate-900">
                   <SelectValue />
@@ -112,7 +116,9 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Time Available (minutes)</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Time Available (minutes)
+              </Label>
               <Input
                 type="number"
                 value={timeAvailable}
@@ -124,7 +130,9 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Standard or Skill *</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Standard or Skill *
+            </Label>
             <Textarea
               value={standard}
               onChange={(e) => setStandard(e.target.value)}
@@ -135,7 +143,9 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Constraints (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Constraints (Optional)
+            </Label>
             <Textarea
               value={constraints}
               onChange={(e) => setConstraints(e.target.value)}
@@ -164,11 +174,18 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
 
       {suggestions.length > 0 && (
         <div className="space-y-4">
-          <h3 className="text-xl font-bold text-slate-900">🎯 Activity Suggestions</h3>
+          <h3 className="text-xl font-bold text-slate-900">
+            🎯 Activity Suggestions
+          </h3>
           {suggestions.map((activity, index) => (
-            <Card key={index} className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900">
+            <Card
+              key={index}
+              className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900"
+            >
               <CardHeader>
-                <CardTitle className="text-lg text-slate-900">{activity.title}</CardTitle>
+                <CardTitle className="text-lg text-slate-900">
+                  {activity.title}
+                </CardTitle>
                 <div className="flex gap-3 mt-2">
                   <span className="px-2 py-1 bg-red-100 text-red-800 text-xs font-semibold rounded">
                     {activity.duration}
@@ -180,12 +197,20 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">Activity:</p>
-                  <p className="text-sm text-slate-900 mt-1">{activity.description}</p>
+                  <p className="text-sm font-semibold text-slate-900">
+                    Activity:
+                  </p>
+                  <p className="text-sm text-slate-900 mt-1">
+                    {activity.description}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">Standards Alignment:</p>
-                  <p className="text-sm text-slate-900 mt-1">{activity.alignment}</p>
+                  <p className="text-sm font-semibold text-slate-900">
+                    Standards Alignment:
+                  </p>
+                  <p className="text-sm text-slate-900 mt-1">
+                    {activity.alignment}
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -193,5 +218,5 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
         </div>
       )}
     </div>
-  )
+  );
 }

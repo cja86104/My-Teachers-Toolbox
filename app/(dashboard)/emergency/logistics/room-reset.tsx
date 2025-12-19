@@ -1,83 +1,93 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
-import { ListChecks, Loader2, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
+import { ListChecks, Loader2, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface ChecklistSection {
-  title: string
-  tasks: string[]
+  title: string;
+  tasks: string[];
 }
 
 export function RoomReset({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [resetType, setResetType] = useState('daily')
-  const [checklist, setChecklist] = useState<ChecklistSection[]>([])
-  const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set())
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [resetType, setResetType] = useState("daily");
+  const [checklist, setChecklist] = useState<ChecklistSection[]>([]);
+  const [completedTasks, setCompletedTasks] = useState<Set<string>>(new Set());
 
   const handleGenerate = async () => {
-    setLoading(true)
-    setChecklist([])
-    setCompletedTasks(new Set())
+    setLoading(true);
+    setChecklist([]);
+    setCompletedTasks(new Set());
 
     try {
-      const response = await fetch('/api/emergency/room-reset', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/room-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           reset_type: resetType,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setChecklist(data.checklist)
+      const data = await response.json();
+      setChecklist(data.checklist);
 
       toast({
-        title: 'Checklist Generated!',
-        description: 'Start checking off tasks',
-      })
+        title: "Checklist Generated!",
+        description: "Start checking off tasks",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate checklist. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate checklist. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const toggleTask = (taskId: string) => {
-    const newCompleted = new Set(completedTasks)
+    const newCompleted = new Set(completedTasks);
     if (newCompleted.has(taskId)) {
-      newCompleted.delete(taskId)
+      newCompleted.delete(taskId);
     } else {
-      newCompleted.add(taskId)
+      newCompleted.add(taskId);
     }
-    setCompletedTasks(newCompleted)
-  }
+    setCompletedTasks(newCompleted);
+  };
 
-  const totalTasks = checklist.reduce((sum, section) => sum + section.tasks.length, 0)
-  const completedCount = completedTasks.size
-  const progress = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0
+  const totalTasks = checklist.reduce(
+    (sum, section) => sum + section.tasks.length,
+    0,
+  );
+  const completedCount = completedTasks.size;
+  const progress =
+    totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
 
   return (
     <div className="space-y-6">
@@ -132,7 +142,9 @@ export function RoomReset({ profile }: { profile: Profile }) {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold text-slate-900">Progress</h3>
-                <span className="text-2xl font-bold text-green-700">{progress}%</span>
+                <span className="text-2xl font-bold text-green-700">
+                  {progress}%
+                </span>
               </div>
               <div className="w-full bg-green-200 rounded-full h-4">
                 <div
@@ -148,7 +160,10 @@ export function RoomReset({ profile }: { profile: Profile }) {
 
           <div className="space-y-4">
             {checklist.map((section, sectionIndex) => (
-              <Card key={sectionIndex} className="bg-white/60 backdrop-blur-sm border-slate-200">
+              <Card
+                key={sectionIndex}
+                className="bg-white/60 backdrop-blur-sm border-slate-200"
+              >
                 <CardHeader>
                   <CardTitle className="text-slate-900 flex items-center gap-2">
                     <ListChecks className="h-5 w-5 text-green-600" />
@@ -158,8 +173,8 @@ export function RoomReset({ profile }: { profile: Profile }) {
                 <CardContent>
                   <ul className="space-y-3">
                     {section.tasks.map((task, taskIndex) => {
-                      const taskId = `${sectionIndex}-${taskIndex}`
-                      const isCompleted = completedTasks.has(taskId)
+                      const taskId = `${sectionIndex}-${taskIndex}`;
+                      const isCompleted = completedTasks.has(taskId);
                       return (
                         <li key={taskIndex} className="flex items-start gap-3">
                           <input
@@ -170,13 +185,13 @@ export function RoomReset({ profile }: { profile: Profile }) {
                           />
                           <span
                             className={`text-slate-900 ${
-                              isCompleted ? 'line-through opacity-60' : ''
+                              isCompleted ? "line-through opacity-60" : ""
                             }`}
                           >
                             {task}
                           </span>
                         </li>
-                      )
+                      );
                     })}
                   </ul>
                 </CardContent>
@@ -200,5 +215,5 @@ export function RoomReset({ profile }: { profile: Profile }) {
         </>
       )}
     </div>
-  )
+  );
 }

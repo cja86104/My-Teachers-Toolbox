@@ -1,44 +1,44 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Package, Sparkles, FileDown } from 'lucide-react'
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Package, Sparkles, FileDown } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function SubBundleGenerator({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
-  const [subject, setSubject] = useState('any')
-  const [topic, setTopic] = useState('')
-  const [materials, setMaterials] = useState('')
-  const [specialInstructions, setSpecialInstructions] = useState('')
-  const [bundle, setBundle] = useState('')
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [subject, setSubject] = useState("any");
+  const [topic, setTopic] = useState("");
+  const [materials, setMaterials] = useState("");
+  const [specialInstructions, setSpecialInstructions] = useState("");
+  const [bundle, setBundle] = useState("");
 
   const handleGenerate = async () => {
-    setLoading(true)
-    setBundle('')
+    setLoading(true);
+    setBundle("");
 
     try {
-      const response = await fetch('/api/emergency/sub-bundle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/sub-bundle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           grade_level: profile.grade_level,
           date,
@@ -47,43 +47,47 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           materials,
           special_instructions: specialInstructions,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setBundle(data.bundle)
+      const data = await response.json();
+      setBundle(data.bundle);
 
       toast({
-        title: 'Sub Bundle Generated',
-        description: 'Review the plan below',
-      })
+        title: "Sub Bundle Generated",
+        description: "Review the plan below",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate sub bundle',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate sub bundle",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleDownload = () => {
-    const element = document.createElement('a')
-    const file = new Blob([bundle], { type: 'text/plain' })
-    element.href = URL.createObjectURL(file)
-    element.download = `sub-plan-${date}.txt`
-    document.body.appendChild(element)
-    element.click()
-    document.body.removeChild(element)
-  }
+    const element = document.createElement("a");
+    const file = new Blob([bundle], { type: "text/plain" });
+    element.href = URL.createObjectURL(file);
+    element.download = `sub-plan-${date}.txt`;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Sub Bundle Generator</h2>
-        <p className="text-slate-900 mt-1">Generate a complete one-day sub plan in seconds</p>
+        <h2 className="text-2xl font-bold text-slate-900">
+          Sub Bundle Generator
+        </h2>
+        <p className="text-slate-900 mt-1">
+          Generate a complete one-day sub plan in seconds
+        </p>
       </div>
 
       <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
@@ -93,7 +97,9 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Date</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Date
+              </Label>
               <Input
                 type="date"
                 value={date}
@@ -102,7 +108,9 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Subject Focus (Optional)</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Subject Focus (Optional)
+              </Label>
               <Select value={subject} onValueChange={setSubject}>
                 <SelectTrigger className="bg-white/60 border-pink-300/50 text-slate-900">
                   <SelectValue />
@@ -120,7 +128,9 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Topic/Unit (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Topic/Unit (Optional)
+            </Label>
             <Input
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -130,7 +140,9 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Available Materials (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Available Materials (Optional)
+            </Label>
             <Textarea
               value={materials}
               onChange={(e) => setMaterials(e.target.value)}
@@ -141,7 +153,9 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Special Instructions (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Special Instructions (Optional)
+            </Label>
             <Textarea
               value={specialInstructions}
               onChange={(e) => setSpecialInstructions(e.target.value)}
@@ -172,7 +186,9 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
           <CardHeader>
             <div className="flex justify-between items-center">
-              <CardTitle className="text-slate-900">📦 Complete Sub Bundle</CardTitle>
+              <CardTitle className="text-slate-900">
+                📦 Complete Sub Bundle
+              </CardTitle>
               <Button
                 onClick={handleDownload}
                 variant="outline"
@@ -194,5 +210,5 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         </Card>
       )}
     </div>
-  )
+  );
 }

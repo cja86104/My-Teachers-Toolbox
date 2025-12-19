@@ -1,92 +1,101 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Plus, Trash2, FileDown } from 'lucide-react'
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Plus, Trash2, FileDown } from "lucide-react";
 
 interface Student {
-  id: string
-  name: string
-  notes: string
+  id: string;
+  name: string;
+  notes: string;
 }
 
 interface ClassSnapshotFormProps {
   profile: {
-    id: string
-    grade_level: string | null
-  }
+    id: string;
+    grade_level: string | null;
+  };
 }
 
 export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
   const [students, setStudents] = useState<Student[]>([
-    { id: '1', name: '', notes: '' }
-  ])
-  const [classroomHelpers, setClassroomHelpers] = useState('')
-  const [seatingChart, setSeatingChart] = useState('')
-  const [keyRoutines, setKeyRoutines] = useState('')
-  const [emergencyContacts, setEmergencyContacts] = useState('')
+    { id: "1", name: "", notes: "" },
+  ]);
+  const [classroomHelpers, setClassroomHelpers] = useState("");
+  const [seatingChart, setSeatingChart] = useState("");
+  const [keyRoutines, setKeyRoutines] = useState("");
+  const [emergencyContacts, setEmergencyContacts] = useState("");
 
   const addStudent = () => {
-    setStudents([...students, { id: Date.now().toString(), name: '', notes: '' }])
-  }
+    setStudents([
+      ...students,
+      { id: Date.now().toString(), name: "", notes: "" },
+    ]);
+  };
 
   const removeStudent = (id: string) => {
-    setStudents(students.filter(s => s.id !== id))
-  }
+    setStudents(students.filter((s) => s.id !== id));
+  };
 
-  const updateStudent = (id: string, field: 'name' | 'notes', value: string) => {
-    setStudents(students.map(s => s.id === id ? { ...s, [field]: value } : s))
-  }
+  const updateStudent = (
+    id: string,
+    field: "name" | "notes",
+    value: string,
+  ) => {
+    setStudents(
+      students.map((s) => (s.id === id ? { ...s, [field]: value } : s)),
+    );
+  };
 
   const handleGenerate = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch('/api/emergency/class-snapshot', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/class-snapshot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           grade_level: profile.grade_level,
-          students: students.filter(s => s.name.trim()),
+          students: students.filter((s) => s.name.trim()),
           classroom_helpers: classroomHelpers,
           seating_chart: seatingChart,
           key_routines: keyRoutines,
           emergency_contacts: emergencyContacts,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `class-snapshot-${new Date().toISOString().split('T')[0]}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `class-snapshot-${new Date().toISOString().split("T")[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
 
       toast({
-        title: 'Success!',
-        description: 'Class snapshot generated and downloaded',
-      })
+        title: "Success!",
+        description: "Class snapshot generated and downloaded",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate class snapshot',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate class snapshot",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -99,19 +108,27 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
             <div key={student.id} className="flex gap-3 items-start">
               <div className="flex-1 grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">Student Name</Label>
+                  <Label className="text-slate-900" className="text-slate-900">
+                    Student Name
+                  </Label>
                   <Input
                     value={student.name}
-                    onChange={(e) => updateStudent(student.id, 'name', e.target.value)}
+                    onChange={(e) =>
+                      updateStudent(student.id, "name", e.target.value)
+                    }
                     placeholder="Full name"
                     className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">Quick Notes</Label>
+                  <Label className="text-slate-900" className="text-slate-900">
+                    Quick Notes
+                  </Label>
                   <Input
                     value={student.notes}
-                    onChange={(e) => updateStudent(student.id, 'notes', e.target.value)}
+                    onChange={(e) =>
+                      updateStudent(student.id, "notes", e.target.value)
+                    }
                     placeholder="Allergies, needs, helper role, etc."
                     className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
@@ -148,7 +165,9 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Classroom Helpers</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Classroom Helpers
+            </Label>
             <Textarea
               value={classroomHelpers}
               onChange={(e) => setClassroomHelpers(e.target.value)}
@@ -159,7 +178,9 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Seating Chart Notes</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Seating Chart Notes
+            </Label>
             <Textarea
               value={seatingChart}
               onChange={(e) => setSeatingChart(e.target.value)}
@@ -170,7 +191,9 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Key Routines</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Key Routines
+            </Label>
             <Textarea
               value={keyRoutines}
               onChange={(e) => setKeyRoutines(e.target.value)}
@@ -181,7 +204,9 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Emergency Contacts</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Emergency Contacts
+            </Label>
             <Textarea
               value={emergencyContacts}
               onChange={(e) => setEmergencyContacts(e.target.value)}
@@ -196,7 +221,9 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
       <div className="flex justify-end gap-3">
         <Button
           onClick={handleGenerate}
-          disabled={loading || students.filter(s => s.name.trim()).length === 0}
+          disabled={
+            loading || students.filter((s) => s.name.trim()).length === 0
+          }
           className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
         >
           {loading ? (
@@ -210,5 +237,5 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         </Button>
       </div>
     </div>
-  )
+  );
 }

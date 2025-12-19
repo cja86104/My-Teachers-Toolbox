@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Calendar, Save, X, RefreshCw, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Calendar, Save, X, RefreshCw, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,119 +18,159 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 
 interface LessonPlan {
-  id: string
-  week_start_date: string
-  grade_level: string
-  status: string
+  id: string;
+  week_start_date: string;
+  grade_level: string;
+  status: string;
 }
 
 interface SubjectLesson {
-  id: string
-  subject: string
-  duration_minutes: number
-  standards: string[] | null
-  objectives: string[] | null
-  materials: string[] | null
-  lesson_flow: any[] | null
-  differentiation: any | null
-  assessment: string | null
-  homework: string | null
-  notes: string | null
+  id: string;
+  subject: string;
+  duration_minutes: number;
+  standards: string[] | null;
+  objectives: string[] | null;
+  materials: string[] | null;
+  lesson_flow: any[] | null;
+  differentiation: any | null;
+  assessment: string | null;
+  homework: string | null;
+  notes: string | null;
 }
 
 interface DailyLesson {
-  id: string
-  day_of_week: string
-  date: string
-  morning_routine: string | null
-  closing_routine: string | null
-  subjects: SubjectLesson[]
+  id: string;
+  day_of_week: string;
+  date: string;
+  morning_routine: string | null;
+  closing_routine: string | null;
+  subjects: SubjectLesson[];
 }
 
 interface EditLessonPlanClientProps {
-  lessonPlan: LessonPlan
-  dailyLessons: DailyLesson[]
+  lessonPlan: LessonPlan;
+  dailyLessons: DailyLesson[];
 }
 
 const DAY_ORDER: Record<string, number> = {
-  'Monday': 1, 'Tuesday': 2, 'Wednesday': 3, 'Thursday': 4, 'Friday': 5
-}
+  Monday: 1,
+  Tuesday: 2,
+  Wednesday: 3,
+  Thursday: 4,
+  Friday: 5,
+};
 
-export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPlanClientProps) {
-  const router = useRouter()
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false)
-  const [regenerateTarget, setRegenerateTarget] = useState<{ type: 'day' | 'subject', id: string } | null>(null)
-  
-  const sortedDailyLessons = [...dailyLessons].sort((a, b) => 
-    DAY_ORDER[a.day_of_week] - DAY_ORDER[b.day_of_week]
-  )
-  
-  const [editedLessons, setEditedLessons] = useState(sortedDailyLessons)
+export function EditLessonPlanClient({
+  lessonPlan,
+  dailyLessons,
+}: EditLessonPlanClientProps) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
+  const [regenerateTarget, setRegenerateTarget] = useState<{
+    type: "day" | "subject";
+    id: string;
+  } | null>(null);
+
+  const sortedDailyLessons = [...dailyLessons].sort(
+    (a, b) => DAY_ORDER[a.day_of_week] - DAY_ORDER[b.day_of_week],
+  );
+
+  const [editedLessons, setEditedLessons] = useState(sortedDailyLessons);
 
   const updateMorningRoutine = (dayId: string, value: string) => {
-    setEditedLessons(editedLessons.map(day => 
-      day.id === dayId ? { ...day, morning_routine: value } : day
-    ))
-  }
+    setEditedLessons(
+      editedLessons.map((day) =>
+        day.id === dayId ? { ...day, morning_routine: value } : day,
+      ),
+    );
+  };
 
   const updateClosingRoutine = (dayId: string, value: string) => {
-    setEditedLessons(editedLessons.map(day => 
-      day.id === dayId ? { ...day, closing_routine: value } : day
-    ))
-  }
+    setEditedLessons(
+      editedLessons.map((day) =>
+        day.id === dayId ? { ...day, closing_routine: value } : day,
+      ),
+    );
+  };
 
-  const updateSubjectField = (dayId: string, subjectId: string, field: keyof SubjectLesson, value: any) => {
-    setEditedLessons(editedLessons.map(day => 
-      day.id === dayId ? {
-        ...day,
-        subjects: day.subjects.map(subject =>
-          subject.id === subjectId ? { ...subject, [field]: value } : subject
-        )
-      } : day
-    ))
-  }
+  const updateSubjectField = (
+    dayId: string,
+    subjectId: string,
+    field: keyof SubjectLesson,
+    value: any,
+  ) => {
+    setEditedLessons(
+      editedLessons.map((day) =>
+        day.id === dayId
+          ? {
+              ...day,
+              subjects: day.subjects.map((subject) =>
+                subject.id === subjectId
+                  ? { ...subject, [field]: value }
+                  : subject,
+              ),
+            }
+          : day,
+      ),
+    );
+  };
 
-  const updateLessonFlowSection = (dayId: string, subjectId: string, sectionIndex: number, field: string, value: string) => {
-    setEditedLessons(editedLessons.map(day => 
-      day.id === dayId ? {
-        ...day,
-        subjects: day.subjects.map(subject =>
-          subject.id === subjectId ? {
-            ...subject,
-            lesson_flow: subject.lesson_flow?.map((section, idx) =>
-              idx === sectionIndex ? { ...section, [field]: value } : section
-            ) || []
-          } : subject
-        )
-      } : day
-    ))
-  }
+  const updateLessonFlowSection = (
+    dayId: string,
+    subjectId: string,
+    sectionIndex: number,
+    field: string,
+    value: string,
+  ) => {
+    setEditedLessons(
+      editedLessons.map((day) =>
+        day.id === dayId
+          ? {
+              ...day,
+              subjects: day.subjects.map((subject) =>
+                subject.id === subjectId
+                  ? {
+                      ...subject,
+                      lesson_flow:
+                        subject.lesson_flow?.map((section, idx) =>
+                          idx === sectionIndex
+                            ? { ...section, [field]: value }
+                            : section,
+                        ) || [],
+                    }
+                  : subject,
+              ),
+            }
+          : day,
+      ),
+    );
+  };
 
   const handleSave = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
       // Save daily lessons
       for (const day of editedLessons) {
         await fetch(`/api/planner/update-day`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             id: day.id,
             morning_routine: day.morning_routine,
             closing_routine: day.closing_routine,
           }),
-        })
+        });
 
         // Save subject lessons
         for (const subject of day.subjects) {
           await fetch(`/api/planner/update-subject`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               id: subject.id,
               subject: subject.subject,
@@ -144,36 +184,36 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
               homework: subject.homework,
               notes: subject.notes,
             }),
-          })
+          });
         }
       }
 
       toast({
-        title: 'Saved!',
-        description: 'Your changes have been saved',
-      })
+        title: "Saved!",
+        description: "Your changes have been saved",
+      });
 
-      router.push(`/planner/${lessonPlan.id}`)
+      router.push(`/planner/${lessonPlan.id}`);
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to save changes',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to save changes",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleRegenerateDay = async (dayId: string) => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const day = editedLessons.find(d => d.id === dayId)
-      if (!day) return
+      const day = editedLessons.find((d) => d.id === dayId);
+      if (!day) return;
 
-      const response = await fetch('/api/planner/regenerate-day', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/planner/regenerate-day", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           lesson_plan_id: lessonPlan.id,
           day_id: dayId,
@@ -181,38 +221,38 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
           date: day.date,
           grade_level: lessonPlan.grade_level,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to regenerate')
+      if (!response.ok) throw new Error("Failed to regenerate");
 
       toast({
-        title: 'Regenerated!',
+        title: "Regenerated!",
         description: `${day.day_of_week} has been regenerated`,
-      })
+      });
 
-      router.refresh()
+      router.refresh();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to regenerate day',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to regenerate day",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
-      setRegenerateDialogOpen(false)
+      setLoading(false);
+      setRegenerateDialogOpen(false);
     }
-  }
+  };
 
   const handleRegenerateSubject = async (dayId: string, subjectId: string) => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const day = editedLessons.find(d => d.id === dayId)
-      const subject = day?.subjects.find(s => s.id === subjectId)
-      if (!day || !subject) return
+      const day = editedLessons.find((d) => d.id === dayId);
+      const subject = day?.subjects.find((s) => s.id === subjectId);
+      if (!day || !subject) return;
 
-      const response = await fetch('/api/planner/regenerate-subject', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/planner/regenerate-subject", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subject_id: subjectId,
           day_of_week: day.day_of_week,
@@ -220,27 +260,27 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
           duration_minutes: subject.duration_minutes,
           grade_level: lessonPlan.grade_level,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to regenerate')
+      if (!response.ok) throw new Error("Failed to regenerate");
 
       toast({
-        title: 'Regenerated!',
+        title: "Regenerated!",
         description: `${subject.subject} has been regenerated`,
-      })
+      });
 
-      router.refresh()
+      router.refresh();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to regenerate subject',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to regenerate subject",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
-      setRegenerateDialogOpen(false)
+      setLoading(false);
+      setRegenerateDialogOpen(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
@@ -254,7 +294,9 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
               Edit Week Plan
             </h1>
             <p className="text-slate-700">
-              Week of {new Date(lessonPlan.week_start_date).toLocaleDateString()} • Grade {lessonPlan.grade_level}
+              Week of{" "}
+              {new Date(lessonPlan.week_start_date).toLocaleDateString()} •
+              Grade {lessonPlan.grade_level}
             </p>
           </div>
         </div>
@@ -282,16 +324,21 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
 
       <div className="space-y-4">
         {editedLessons.map((day) => (
-          <Card key={day.id} className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+          <Card
+            key={day.id}
+            className="bg-white/60 backdrop-blur-sm border-orange-300/50"
+          >
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-slate-900">{day.day_of_week}</CardTitle>
+                <CardTitle className="text-slate-900">
+                  {day.day_of_week}
+                </CardTitle>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    setRegenerateTarget({ type: 'day', id: day.id })
-                    setRegenerateDialogOpen(true)
+                    setRegenerateTarget({ type: "day", id: day.id });
+                    setRegenerateDialogOpen(true);
                   }}
                   disabled={loading}
                   className="border-orange-300 text-orange-700 hover:bg-orange-50"
@@ -305,7 +352,7 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
               <div className="space-y-2">
                 <Label className="text-slate-900">Morning Routine</Label>
                 <Textarea
-                  value={day.morning_routine || ''}
+                  value={day.morning_routine || ""}
                   onChange={(e) => updateMorningRoutine(day.id, e.target.value)}
                   rows={3}
                   className="bg-white/60 border-orange-300/50 text-slate-900"
@@ -316,13 +363,18 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
                 <Card key={subject.id} className="bg-white border-rose-300/50">
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg text-slate-900">{subject.subject}</CardTitle>
+                      <CardTitle className="text-lg text-slate-900">
+                        {subject.subject}
+                      </CardTitle>
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => {
-                          setRegenerateTarget({ type: 'subject', id: subject.id })
-                          setRegenerateDialogOpen(true)
+                          setRegenerateTarget({
+                            type: "subject",
+                            id: subject.id,
+                          });
+                          setRegenerateDialogOpen(true);
                         }}
                         disabled={loading}
                         className="border-rose-300 text-rose-700 hover:bg-rose-50"
@@ -338,16 +390,32 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
                         <Label className="text-slate-900">Subject Name</Label>
                         <Input
                           value={subject.subject}
-                          onChange={(e) => updateSubjectField(day.id, subject.id, 'subject', e.target.value)}
+                          onChange={(e) =>
+                            updateSubjectField(
+                              day.id,
+                              subject.id,
+                              "subject",
+                              e.target.value,
+                            )
+                          }
                           className="bg-white/60 border-pink-300/50 text-slate-900"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-slate-900">Duration (minutes)</Label>
+                        <Label className="text-slate-900">
+                          Duration (minutes)
+                        </Label>
                         <Input
                           type="number"
                           value={subject.duration_minutes}
-                          onChange={(e) => updateSubjectField(day.id, subject.id, 'duration_minutes', parseInt(e.target.value))}
+                          onChange={(e) =>
+                            updateSubjectField(
+                              day.id,
+                              subject.id,
+                              "duration_minutes",
+                              parseInt(e.target.value),
+                            )
+                          }
                           className="bg-white/60 border-pink-300/50 text-slate-900"
                         />
                       </div>
@@ -356,8 +424,15 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
                     <div className="space-y-2">
                       <Label className="text-slate-900">Assessment</Label>
                       <Textarea
-                        value={subject.assessment || ''}
-                        onChange={(e) => updateSubjectField(day.id, subject.id, 'assessment', e.target.value)}
+                        value={subject.assessment || ""}
+                        onChange={(e) =>
+                          updateSubjectField(
+                            day.id,
+                            subject.id,
+                            "assessment",
+                            e.target.value,
+                          )
+                        }
                         rows={2}
                         className="bg-white/60 border-pink-300/50 text-slate-900"
                       />
@@ -366,8 +441,15 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
                     <div className="space-y-2">
                       <Label className="text-slate-900">Homework</Label>
                       <Textarea
-                        value={subject.homework || ''}
-                        onChange={(e) => updateSubjectField(day.id, subject.id, 'homework', e.target.value)}
+                        value={subject.homework || ""}
+                        onChange={(e) =>
+                          updateSubjectField(
+                            day.id,
+                            subject.id,
+                            "homework",
+                            e.target.value,
+                          )
+                        }
                         rows={2}
                         className="bg-white/60 border-pink-300/50 text-slate-900"
                       />
@@ -376,8 +458,15 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
                     <div className="space-y-2">
                       <Label className="text-slate-900">Teacher Notes</Label>
                       <Textarea
-                        value={subject.notes || ''}
-                        onChange={(e) => updateSubjectField(day.id, subject.id, 'notes', e.target.value)}
+                        value={subject.notes || ""}
+                        onChange={(e) =>
+                          updateSubjectField(
+                            day.id,
+                            subject.id,
+                            "notes",
+                            e.target.value,
+                          )
+                        }
                         rows={2}
                         className="bg-white/60 border-pink-300/50 text-slate-900"
                       />
@@ -385,22 +474,36 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
 
                     {subject.lesson_flow && subject.lesson_flow.length > 0 && (
                       <div className="space-y-3">
-                        <Label className="text-slate-900 font-semibold">Lesson Flow</Label>
-                        {subject.lesson_flow.map((section: any, idx: number) => (
-                          <Card key={idx} className="bg-slate-50">
-                            <CardContent className="pt-4 space-y-2">
-                              <div className="space-y-2">
-                                <Label className="text-sm text-slate-900">{section.section}</Label>
-                                <Textarea
-                                  value={section.description || ''}
-                                  onChange={(e) => updateLessonFlowSection(day.id, subject.id, idx, 'description', e.target.value)}
-                                  rows={2}
-                                  className="bg-white text-slate-900 text-sm"
-                                />
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
+                        <Label className="text-slate-900 font-semibold">
+                          Lesson Flow
+                        </Label>
+                        {subject.lesson_flow.map(
+                          (section: any, idx: number) => (
+                            <Card key={idx} className="bg-slate-50">
+                              <CardContent className="pt-4 space-y-2">
+                                <div className="space-y-2">
+                                  <Label className="text-sm text-slate-900">
+                                    {section.section}
+                                  </Label>
+                                  <Textarea
+                                    value={section.description || ""}
+                                    onChange={(e) =>
+                                      updateLessonFlowSection(
+                                        day.id,
+                                        subject.id,
+                                        idx,
+                                        "description",
+                                        e.target.value,
+                                      )
+                                    }
+                                    rows={2}
+                                    className="bg-white text-slate-900 text-sm"
+                                  />
+                                </div>
+                              </CardContent>
+                            </Card>
+                          ),
+                        )}
                       </div>
                     )}
                   </CardContent>
@@ -410,7 +513,7 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
               <div className="space-y-2">
                 <Label className="text-slate-900">Closing Routine</Label>
                 <Textarea
-                  value={day.closing_routine || ''}
+                  value={day.closing_routine || ""}
                   onChange={(e) => updateClosingRoutine(day.id, e.target.value)}
                   rows={3}
                   className="bg-white/60 border-orange-300/50 text-slate-900"
@@ -421,12 +524,16 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
         ))}
       </div>
 
-      <AlertDialog open={regenerateDialogOpen} onOpenChange={setRegenerateDialogOpen}>
+      <AlertDialog
+        open={regenerateDialogOpen}
+        onOpenChange={setRegenerateDialogOpen}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Regenerate with AI?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will use AI to regenerate this {regenerateTarget?.type === 'day' ? 'entire day' : 'subject'}. 
+              This will use AI to regenerate this{" "}
+              {regenerateTarget?.type === "day" ? "entire day" : "subject"}.
               Your current edits will be replaced. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -434,13 +541,13 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (regenerateTarget?.type === 'day') {
-                  handleRegenerateDay(regenerateTarget.id)
-                } else if (regenerateTarget?.type === 'subject') {
-                  const day = editedLessons.find(d => 
-                    d.subjects.some(s => s.id === regenerateTarget.id)
-                  )
-                  if (day) handleRegenerateSubject(day.id, regenerateTarget.id)
+                if (regenerateTarget?.type === "day") {
+                  handleRegenerateDay(regenerateTarget.id);
+                } else if (regenerateTarget?.type === "subject") {
+                  const day = editedLessons.find((d) =>
+                    d.subjects.some((s) => s.id === regenerateTarget.id),
+                  );
+                  if (day) handleRegenerateSubject(day.id, regenerateTarget.id);
                 }
               }}
               className="bg-orange-500 hover:bg-orange-600"
@@ -451,5 +558,5 @@ export function EditLessonPlanClient({ lessonPlan, dailyLessons }: EditLessonPla
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }

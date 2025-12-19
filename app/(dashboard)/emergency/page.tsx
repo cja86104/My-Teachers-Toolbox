@@ -1,23 +1,23 @@
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
-import { EmergencyClient } from './emergency-client'
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { EmergencyClient } from "./emergency-client";
 
 export default async function EmergencyPage() {
-  const supabase = await createClient()
-  
+  const supabase = await createClient();
+
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/login')
+    redirect("/login");
   }
 
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
-  return <EmergencyClient profile={profile} />
+  return <EmergencyClient profile={profile} />;
 }

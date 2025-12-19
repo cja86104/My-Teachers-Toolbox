@@ -1,13 +1,19 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Bell, Plus, Trash2, Loader2 } from 'lucide-react'
+import { useState, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Bell, Plus, Trash2, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -15,157 +21,157 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface Reminder {
-  id: string
-  title: string
-  description: string
-  frequency: string
-  day_of_week: string | null
-  time_of_day: string
-  is_active: boolean
-  created_at: string
+  id: string;
+  title: string;
+  description: string;
+  frequency: string;
+  day_of_week: string | null;
+  time_of_day: string;
+  is_active: boolean;
+  created_at: string;
 }
 
 export function AutomatedReminders({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [reminders, setReminders] = useState<Reminder[]>([])
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const { toast } = useToast();
+  const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [frequency, setFrequency] = useState('daily')
-  const [dayOfWeek, setDayOfWeek] = useState('monday')
-  const [timeOfDay, setTimeOfDay] = useState('morning')
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [frequency, setFrequency] = useState("daily");
+  const [dayOfWeek, setDayOfWeek] = useState("monday");
+  const [timeOfDay, setTimeOfDay] = useState("morning");
 
   useEffect(() => {
-    loadReminders()
-  }, [])
+    loadReminders();
+  }, []);
 
   const loadReminders = async () => {
     try {
-      const response = await fetch('/api/emergency/reminders')
-      if (!response.ok) throw new Error('Failed to fetch')
-      const data = await response.json()
-      setReminders(Array.isArray(data) ? data : [])
+      const response = await fetch("/api/emergency/reminders");
+      if (!response.ok) throw new Error("Failed to fetch");
+      const data = await response.json();
+      setReminders(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error('Failed to load reminders:', error)
-      setReminders([])
+      console.error("Failed to load reminders:", error);
+      setReminders([]);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const resetForm = () => {
-    setTitle('')
-    setDescription('')
-    setFrequency('daily')
-    setDayOfWeek('monday')
-    setTimeOfDay('morning')
-  }
+    setTitle("");
+    setDescription("");
+    setFrequency("daily");
+    setDayOfWeek("monday");
+    setTimeOfDay("morning");
+  };
 
   const handleSubmit = async () => {
     if (!title || !description) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in title and description',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in title and description",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setSaving(true)
+    setSaving(true);
 
     try {
-      const response = await fetch('/api/emergency/reminders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/reminders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
           description,
           frequency,
-          day_of_week: frequency === 'weekly' ? dayOfWeek : null,
+          day_of_week: frequency === "weekly" ? dayOfWeek : null,
           time_of_day: timeOfDay,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to create')
+      if (!response.ok) throw new Error("Failed to create");
 
       toast({
-        title: 'Reminder Created!',
-        description: 'Your automated reminder is active',
-      })
+        title: "Reminder Created!",
+        description: "Your automated reminder is active",
+      });
 
-      setDialogOpen(false)
-      resetForm()
-      loadReminders()
+      setDialogOpen(false);
+      resetForm();
+      loadReminders();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to create reminder',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to create reminder",
+        variant: "destructive",
+      });
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
-  }
+  };
 
   const handleDelete = async (id: string) => {
     try {
       const response = await fetch(`/api/emergency/reminders/${id}`, {
-        method: 'DELETE',
-      })
+        method: "DELETE",
+      });
 
-      if (!response.ok) throw new Error('Failed to delete')
+      if (!response.ok) throw new Error("Failed to delete");
 
       toast({
-        title: 'Reminder Deleted',
-        description: 'Removed from your reminders',
-      })
+        title: "Reminder Deleted",
+        description: "Removed from your reminders",
+      });
 
-      loadReminders()
+      loadReminders();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to delete reminder',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to delete reminder",
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   const toggleActive = async (id: string, currentStatus: boolean) => {
     try {
       const response = await fetch(`/api/emergency/reminders/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ is_active: !currentStatus }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to update')
+      if (!response.ok) throw new Error("Failed to update");
 
-      loadReminders()
+      loadReminders();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to update reminder',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to update reminder",
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -173,15 +179,20 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
-              <CardTitle className="text-slate-900">Automated Reminders</CardTitle>
+              <CardTitle className="text-slate-900">
+                Automated Reminders
+              </CardTitle>
               <CardDescription className="text-slate-900">
                 Set up recurring reminders for important tasks
               </CardDescription>
             </div>
-            <Dialog open={dialogOpen} onOpenChange={(open) => {
-              setDialogOpen(open)
-              if (!open) resetForm()
-            }}>
+            <Dialog
+              open={dialogOpen}
+              onOpenChange={(open) => {
+                setDialogOpen(open);
+                if (!open) resetForm();
+              }}
+            >
               <DialogTrigger asChild>
                 <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white">
                   <Plus className="h-4 w-4 mr-2" />
@@ -190,7 +201,9 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle className="text-slate-900">Create Reminder</DialogTitle>
+                  <DialogTitle className="text-slate-900">
+                    Create Reminder
+                  </DialogTitle>
                   <DialogDescription className="text-slate-900">
                     Set up an automated reminder for recurring tasks
                   </DialogDescription>
@@ -247,7 +260,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                     </div>
                   </div>
 
-                  {frequency === 'weekly' && (
+                  {frequency === "weekly" && (
                     <div className="space-y-2">
                       <Label className="text-slate-900">Day of Week</Label>
                       <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
@@ -265,14 +278,18 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                     </div>
                   )}
 
-                  <Button onClick={handleSubmit} disabled={saving} className="w-full">
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={saving}
+                    className="w-full"
+                  >
                     {saving ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                         Creating...
                       </>
                     ) : (
-                      'Create Reminder'
+                      "Create Reminder"
                     )}
                   </Button>
                 </div>
@@ -293,8 +310,12 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
         <Card>
           <CardContent className="py-12 text-center">
             <Bell className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">No Reminders Yet</h3>
-            <p className="text-slate-900 mb-4">Create your first automated reminder</p>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">
+              No Reminders Yet
+            </h3>
+            <p className="text-slate-900 mb-4">
+              Create your first automated reminder
+            </p>
             <Button onClick={() => setDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-2" />
               Create Reminder
@@ -304,12 +325,17 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
       ) : (
         <div className="grid gap-4">
           {reminders.map((reminder) => (
-            <Card key={reminder.id} className={`border-slate-200 ${!reminder.is_active ? 'opacity-60' : ''}`}>
+            <Card
+              key={reminder.id}
+              className={`border-slate-200 ${!reminder.is_active ? "opacity-60" : ""}`}
+            >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="font-semibold text-slate-900">{reminder.title}</h3>
+                      <h3 className="font-semibold text-slate-900">
+                        {reminder.title}
+                      </h3>
                       <span className="px-2 py-1 bg-cyan-100 text-cyan-800 text-xs font-semibold rounded">
                         {reminder.frequency}
                         {reminder.day_of_week && ` • ${reminder.day_of_week}`}
@@ -318,19 +344,23 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                         {reminder.time_of_day}
                       </span>
                     </div>
-                    <p className="text-sm text-slate-900">{reminder.description}</p>
+                    <p className="text-sm text-slate-900">
+                      {reminder.description}
+                    </p>
                   </div>
 
                   <div className="flex items-center gap-2 ml-4">
                     <button
-                      onClick={() => toggleActive(reminder.id, reminder.is_active)}
+                      onClick={() =>
+                        toggleActive(reminder.id, reminder.is_active)
+                      }
                       className={`px-3 py-1 rounded text-xs font-semibold ${
                         reminder.is_active
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-slate-100 text-slate-900'
+                          ? "bg-green-100 text-green-800"
+                          : "bg-slate-100 text-slate-900"
                       }`}
                     >
-                      {reminder.is_active ? 'Active' : 'Paused'}
+                      {reminder.is_active ? "Active" : "Paused"}
                     </button>
                     <Button
                       size="sm"
@@ -348,5 +378,5 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
         </div>
       )}
     </div>
-  )
+  );
 }

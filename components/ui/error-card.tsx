@@ -1,17 +1,17 @@
-import { AlertTriangle, RefreshCw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ErrorCardProps {
-  title?: string
-  message?: string
-  onRetry?: () => void
+  title?: string;
+  message?: string;
+  onRetry?: () => void;
 }
 
-export function ErrorCard({ 
-  title = 'Something went wrong', 
-  message = 'Please try again',
-  onRetry 
+export function ErrorCard({
+  title = "Something went wrong",
+  message = "Please try again",
+  onRetry,
 }: ErrorCardProps) {
   return (
     <Card className="max-w-md mx-auto">
@@ -31,5 +31,5 @@ export function ErrorCard({
         )}
       </CardContent>
     </Card>
-  )
+  );
 }

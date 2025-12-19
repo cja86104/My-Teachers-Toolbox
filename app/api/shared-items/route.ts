@@ -8,10 +8,12 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("shared_items")
-    .select(`
+    .select(
+      `
       *,
       shared_item_students ( student_id )
-    `)
+    `,
+    )
     .order("created_at", { ascending: false });
 
   return Response.json(data || []);

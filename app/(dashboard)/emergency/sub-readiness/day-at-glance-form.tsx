@@ -1,57 +1,68 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { FileDown, Calendar } from 'lucide-react'
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { FileDown, Calendar } from "lucide-react";
 
 interface DayAtGlanceFormProps {
   profile: {
-    id: string
-    grade_level: string | null
-  }
+    id: string;
+    grade_level: string | null;
+  };
 }
 
 interface ScheduleBlock {
-  id: string
-  time: string
-  activity: string
-  notes: string
+  id: string;
+  time: string;
+  activity: string;
+  notes: string;
 }
 
 export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [scheduleBlocks, setScheduleBlocks] = useState<ScheduleBlock[]>([
-    { id: '1', time: '8:00 AM', activity: 'Morning Meeting', notes: '' },
-    { id: '2', time: '8:30 AM', activity: 'Reading', notes: '' },
-    { id: '3', time: '10:00 AM', activity: 'Math', notes: '' },
-    { id: '4', time: '11:30 AM', activity: 'Lunch', notes: '' },
-    { id: '5', time: '12:15 PM', activity: 'Science/Social Studies', notes: '' },
-    { id: '6', time: '2:00 PM', activity: 'Specials', notes: '' },
-    { id: '7', time: '2:45 PM', activity: 'Dismissal', notes: '' },
-  ])
-  const [emergencyProcedures, setEmergencyProcedures] = useState('')
-  const [backupLesson, setBackupLesson] = useState('')
-  const [importantContacts, setImportantContacts] = useState('')
+    { id: "1", time: "8:00 AM", activity: "Morning Meeting", notes: "" },
+    { id: "2", time: "8:30 AM", activity: "Reading", notes: "" },
+    { id: "3", time: "10:00 AM", activity: "Math", notes: "" },
+    { id: "4", time: "11:30 AM", activity: "Lunch", notes: "" },
+    {
+      id: "5",
+      time: "12:15 PM",
+      activity: "Science/Social Studies",
+      notes: "",
+    },
+    { id: "6", time: "2:00 PM", activity: "Specials", notes: "" },
+    { id: "7", time: "2:45 PM", activity: "Dismissal", notes: "" },
+  ]);
+  const [emergencyProcedures, setEmergencyProcedures] = useState("");
+  const [backupLesson, setBackupLesson] = useState("");
+  const [importantContacts, setImportantContacts] = useState("");
 
-  const updateScheduleBlock = (id: string, field: keyof ScheduleBlock, value: string) => {
-    setScheduleBlocks(scheduleBlocks.map(block => 
-      block.id === id ? { ...block, [field]: value } : block
-    ))
-  }
+  const updateScheduleBlock = (
+    id: string,
+    field: keyof ScheduleBlock,
+    value: string,
+  ) => {
+    setScheduleBlocks(
+      scheduleBlocks.map((block) =>
+        block.id === id ? { ...block, [field]: value } : block,
+      ),
+    );
+  };
 
   const handleGenerate = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch('/api/emergency/day-at-glance', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/day-at-glance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           date,
           grade_level: profile.grade_level,
@@ -60,34 +71,34 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
           backup_lesson: backupLesson,
           important_contacts: importantContacts,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `day-at-glance-${date}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `day-at-glance-${date}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
 
       toast({
-        title: 'Success!',
-        description: 'Day at a Glance generated and downloaded',
-      })
+        title: "Success!",
+        description: "Day at a Glance generated and downloaded",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate day at a glance',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate day at a glance",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
@@ -100,7 +111,9 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Date</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Date
+            </Label>
             <Input
               type="date"
               value={date}
@@ -110,32 +123,61 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
           </div>
 
           <div className="space-y-3">
-            <Label className="text-slate-900" className="text-slate-900 font-semibold">Daily Schedule</Label>
+            <Label
+              className="text-slate-900"
+              className="text-slate-900 font-semibold"
+            >
+              Daily Schedule
+            </Label>
             {scheduleBlocks.map((block) => (
-              <div key={block.id} className="grid grid-cols-3 gap-3 items-start">
+              <div
+                key={block.id}
+                className="grid grid-cols-3 gap-3 items-start"
+              >
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-sm text-slate-900">Time</Label>
+                  <Label
+                    className="text-slate-900"
+                    className="text-sm text-slate-900"
+                  >
+                    Time
+                  </Label>
                   <Input
                     value={block.time}
-                    onChange={(e) => updateScheduleBlock(block.id, 'time', e.target.value)}
+                    onChange={(e) =>
+                      updateScheduleBlock(block.id, "time", e.target.value)
+                    }
                     placeholder="8:00 AM"
                     className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-sm text-slate-900">Activity</Label>
+                  <Label
+                    className="text-slate-900"
+                    className="text-sm text-slate-900"
+                  >
+                    Activity
+                  </Label>
                   <Input
                     value={block.activity}
-                    onChange={(e) => updateScheduleBlock(block.id, 'activity', e.target.value)}
+                    onChange={(e) =>
+                      updateScheduleBlock(block.id, "activity", e.target.value)
+                    }
                     placeholder="Subject/Activity"
                     className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-sm text-slate-900">Notes</Label>
+                  <Label
+                    className="text-slate-900"
+                    className="text-sm text-slate-900"
+                  >
+                    Notes
+                  </Label>
                   <Input
                     value={block.notes}
-                    onChange={(e) => updateScheduleBlock(block.id, 'notes', e.target.value)}
+                    onChange={(e) =>
+                      updateScheduleBlock(block.id, "notes", e.target.value)
+                    }
                     placeholder="Room number, helpers, etc."
                     className="bg-white/60 border-orange-300/50 text-slate-900"
                   />
@@ -152,7 +194,9 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Quick Reference (Fire, Lockdown, Medical)</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Quick Reference (Fire, Lockdown, Medical)
+            </Label>
             <Textarea
               value={emergencyProcedures}
               onChange={(e) => setEmergencyProcedures(e.target.value)}
@@ -170,7 +214,9 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Generic Backup Activity</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Generic Backup Activity
+            </Label>
             <Textarea
               value={backupLesson}
               onChange={(e) => setBackupLesson(e.target.value)}
@@ -188,7 +234,9 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Who to Call for Help</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Who to Call for Help
+            </Label>
             <Textarea
               value={importantContacts}
               onChange={(e) => setImportantContacts(e.target.value)}
@@ -217,5 +265,5 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </Button>
       </div>
     </div>
-  )
+  );
 }

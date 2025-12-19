@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Bell, Zap, Trophy } from 'lucide-react'
-import { AutomatedReminders } from './automated-reminders'
-import { BatchTasks } from './batch-tasks'
-import { QuickWins } from './quick-wins'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Bell, Zap, Trophy } from "lucide-react";
+import { AutomatedReminders } from "./automated-reminders";
+import { BatchTasks } from "./batch-tasks";
+import { QuickWins } from "./quick-wins";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function TimesaversClient({ profile }: { profile: Profile }) {
@@ -50,5 +50,5 @@ export function TimesaversClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

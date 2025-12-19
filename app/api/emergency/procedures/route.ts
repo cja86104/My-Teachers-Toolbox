@@ -1,33 +1,47 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, fire, lockdown, medical, allergy } = body
+    const body = await request.json();
+    const { grade_level, fire, lockdown, medical, allergy } = body;
 
-    const pdfDoc = await PDFDocument.create()
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica)
-    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
     const procedures = [
-      { title: 'FIRE EMERGENCY', content: fire, color: rgb(0.8, 0.2, 0.2) },
-      { title: 'LOCKDOWN EMERGENCY', content: lockdown, color: rgb(0.9, 0.5, 0.1) },
-      { title: 'MEDICAL EMERGENCY', content: medical, color: rgb(0.8, 0.2, 0.6) },
-      { title: 'ALLERGIC REACTION', content: allergy, color: rgb(0.6, 0.2, 0.8) },
-    ]
+      { title: "FIRE EMERGENCY", content: fire, color: rgb(0.8, 0.2, 0.2) },
+      {
+        title: "LOCKDOWN EMERGENCY",
+        content: lockdown,
+        color: rgb(0.9, 0.5, 0.1),
+      },
+      {
+        title: "MEDICAL EMERGENCY",
+        content: medical,
+        color: rgb(0.8, 0.2, 0.6),
+      },
+      {
+        title: "ALLERGIC REACTION",
+        content: allergy,
+        color: rgb(0.6, 0.2, 0.8),
+      },
+    ];
 
     procedures.forEach((proc) => {
-      const page = pdfDoc.addPage([612, 792])
-      let yPosition = 700
+      const page = pdfDoc.addPage([612, 792]);
+      let yPosition = 700;
 
       // Title with color
       page.drawText(proc.title, {
@@ -36,8 +50,8 @@ export async function POST(request: NextRequest) {
         size: 28,
         font: boldFont,
         color: proc.color,
-      })
-      yPosition -= 40
+      });
+      yPosition -= 40;
 
       page.drawText(`Grade ${grade_level} - Emergency Procedures`, {
         x: 50,
@@ -45,8 +59,8 @@ export async function POST(request: NextRequest) {
         size: 12,
         font: font,
         color: rgb(0.4, 0.4, 0.4),
-      })
-      yPosition -= 40
+      });
+      yPosition -= 40;
 
       // Draw border
       page.drawRectangle({
@@ -56,44 +70,47 @@ export async function POST(request: NextRequest) {
         height: yPosition - 100,
         borderColor: proc.color,
         borderWidth: 3,
-      })
+      });
 
-      yPosition -= 20
+      yPosition -= 20;
 
       // Content
-      const lines = proc.content.split('\n')
+      const lines = proc.content.split("\n");
       lines.forEach((line: string) => {
-        if (yPosition < 120) return
+        if (yPosition < 120) return;
         page.drawText(line, {
           x: 60,
           y: yPosition,
           size: 14,
           font: line.match(/^\d+\./) ? boldFont : font,
           color: rgb(0, 0, 0),
-        })
-        yPosition -= 22
-      })
+        });
+        yPosition -= 22;
+      });
 
       // Footer
-      page.drawText('⚠ POST THIS CARD IN A VISIBLE LOCATION ⚠', {
+      page.drawText("⚠ POST THIS CARD IN A VISIBLE LOCATION ⚠", {
         x: 50,
         y: 50,
         size: 12,
         font: boldFont,
         color: rgb(0.6, 0.6, 0.6),
-      })
-    })
+      });
+    });
 
-    const pdfBytes = await pdfDoc.save()
+    const pdfBytes = await pdfDoc.save();
 
     return new NextResponse(pdfBytes, {
       headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="emergency-procedures-${new Date().toISOString().split('T')[0]}.pdf"`,
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="emergency-procedures-${new Date().toISOString().split("T")[0]}.pdf"`,
       },
-    })
+    });
   } catch (error) {
-    console.error('Emergency procedures error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Emergency procedures error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

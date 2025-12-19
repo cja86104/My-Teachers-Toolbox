@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { useRouter } from 'next/navigation'
 import {
   Clipboard,
@@ -96,7 +96,7 @@ export function EmergencyClient() {
       <div>
         <h1 className="text-4xl font-bold text-slate-900">Emergency Tools</h1>
         <p className="text-slate-900 mt-2 text-lg">
-          Quick solutions for every "oh no" moment in your teaching day
+          Quick solutions for every &quot;oh no&quot; moment in your teaching day
         </p>
       </div>
 
@@ -111,10 +111,10 @@ export function EmergencyClient() {
             >
               <CardHeader>
                 <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${category.color} flex items-center justify-center mb-3`}>
-                  <Icon className="h-6 w-6 text-slate-900" />
+                  <Icon className="h-6 w-6 text-white" />
                 </div>
                 <CardTitle className="text-slate-900">{category.title}</CardTitle>
-                <CardDescription className="text-slate-900" className="text-slate-900">
+                <CardDescription className="text-slate-600">
                   {category.description}
                 </CardDescription>
               </CardHeader>

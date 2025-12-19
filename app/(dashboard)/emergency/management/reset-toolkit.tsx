@@ -1,107 +1,115 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { RotateCcw, Loader2, Copy } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { RotateCcw, Loader2, Copy } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface ResetStrategies {
-  immediate: string[]
-  thisWeek: string[]
-  longTerm: string[]
+  immediate: string[];
+  thisWeek: string[];
+  longTerm: string[];
 }
 
 export function ResetToolkit({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [issue, setIssue] = useState('')
-  const [description, setDescription] = useState('')
-  const [strategies, setStrategies] = useState<ResetStrategies | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [issue, setIssue] = useState("");
+  const [description, setDescription] = useState("");
+  const [strategies, setStrategies] = useState<ResetStrategies | null>(null);
 
   const handleGenerate = async () => {
     if (!issue || !description) {
       toast({
-        title: 'Missing Information',
-        description: 'Please select an issue and describe the situation',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please select an issue and describe the situation",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setStrategies(null)
+    setLoading(true);
+    setStrategies(null);
 
     try {
-      const response = await fetch('/api/emergency/reset-toolkit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/reset-toolkit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           issue,
           description,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setStrategies(data.strategies)
+      const data = await response.json();
+      setStrategies(data.strategies);
 
       toast({
-        title: 'Reset Strategies Generated!',
-        description: 'Action plan ready to implement',
-      })
+        title: "Reset Strategies Generated!",
+        description: "Action plan ready to implement",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate strategies. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate strategies. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!strategies) return
+    if (!strategies) return;
 
-    let text = `CLASSROOM RESET PLAN\n\n`
-    text += `IMMEDIATE - Do This NOW:\n`
+    let text = `CLASSROOM RESET PLAN\n\n`;
+    text += `IMMEDIATE - Do This NOW:\n`;
     strategies.immediate.forEach((item, i) => {
-      text += `${i + 1}. ${item}\n`
-    })
-    text += `\nTHIS WEEK:\n`
+      text += `${i + 1}. ${item}\n`;
+    });
+    text += `\nTHIS WEEK:\n`;
     strategies.thisWeek.forEach((item, i) => {
-      text += `${i + 1}. ${item}\n`
-    })
-    text += `\nLONG-TERM CHANGES:\n`
+      text += `${i + 1}. ${item}\n`;
+    });
+    text += `\nLONG-TERM CHANGES:\n`;
     strategies.longTerm.forEach((item, i) => {
-      text += `${i + 1}. ${item}\n`
-    })
+      text += `${i + 1}. ${item}\n`;
+    });
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Reset plan copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Reset plan copied to clipboard" });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Classroom Reset Toolkit</CardTitle>
+          <CardTitle className="text-slate-900">
+            Classroom Reset Toolkit
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Get actionable strategies when things aren't working
           </CardDescription>
@@ -168,12 +176,17 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
 
           <Card className="bg-gradient-to-r from-red-50 to-orange-50 border-red-300">
             <CardHeader>
-              <CardTitle className="text-slate-900">🚨 IMMEDIATE - Do This NOW</CardTitle>
+              <CardTitle className="text-slate-900">
+                🚨 IMMEDIATE - Do This NOW
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {strategies.immediate.map((item, index) => (
-                  <li key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border border-red-200">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-3 bg-white rounded-lg border border-red-200"
+                  >
                     <span className="bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -191,7 +204,10 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
             <CardContent>
               <ul className="space-y-3">
                 {strategies.thisWeek.map((item, index) => (
-                  <li key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border border-orange-200">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-3 bg-white rounded-lg border border-orange-200"
+                  >
                     <span className="bg-orange-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -204,12 +220,17 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
 
           <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-300">
             <CardHeader>
-              <CardTitle className="text-slate-900">🎯 LONG-TERM CHANGES</CardTitle>
+              <CardTitle className="text-slate-900">
+                🎯 LONG-TERM CHANGES
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {strategies.longTerm.map((item, index) => (
-                  <li key={index} className="flex items-start gap-3 p-3 bg-white rounded-lg border border-green-200">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-3 bg-white rounded-lg border border-green-200"
+                  >
                     <span className="bg-green-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -222,5 +243,5 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
         </div>
       )}
     </div>
-  )
+  );
 }

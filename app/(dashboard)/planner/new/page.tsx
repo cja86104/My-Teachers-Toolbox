@@ -1,27 +1,27 @@
-import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import { WeekPlannerForm } from '@/components/planner/week-planner-form'
-import { Calendar } from 'lucide-react'
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { WeekPlannerForm } from "@/components/planner/week-planner-form";
+import { Calendar } from "lucide-react";
 
 export default async function NewPlannerPage() {
-  const supabase = await createClient()
-  
+  const supabase = await createClient();
+
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/login')
+    redirect("/login");
   }
 
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
   if (!profile) {
-    redirect('/onboarding')
+    redirect("/onboarding");
   }
 
   return (
@@ -32,11 +32,13 @@ export default async function NewPlannerPage() {
         </div>
         <div>
           <h1 className="text-3xl font-bold text-slate-900">AI Week Planner</h1>
-          <p className="text-slate-900">Generate a complete 5-day lesson plan with AI</p>
+          <p className="text-slate-900">
+            Generate a complete 5-day lesson plan with AI
+          </p>
         </div>
       </div>
 
       <WeekPlannerForm profile={profile} />
     </div>
-  )
+  );
 }

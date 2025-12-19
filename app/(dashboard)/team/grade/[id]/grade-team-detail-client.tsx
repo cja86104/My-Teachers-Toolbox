@@ -1,25 +1,31 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { 
-  ArrowLeft, 
-  Plus, 
-  Users, 
-  Share2, 
-  MessageSquare, 
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import {
+  ArrowLeft,
+  Plus,
+  Users,
+  Share2,
+  MessageSquare,
   Copy,
   FileText,
   Calendar,
   Target,
-  Book
-} from 'lucide-react'
+  Book,
+} from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -27,129 +33,129 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Profile {
-  id: string
-  grade_level: string | null
-  full_name: string | null
+  id: string;
+  grade_level: string | null;
+  full_name: string | null;
 }
 
 interface GradeTeam {
-  id: string
-  name: string
-  grade_level: string
-  school_name: string | null
-  description: string | null
+  id: string;
+  name: string;
+  grade_level: string;
+  school_name: string | null;
+  description: string | null;
 }
 
 interface TeamMember {
-  id: string
-  user_id: string
-  role: string
-  joined_at: string
+  id: string;
+  user_id: string;
+  role: string;
+  joined_at: string;
   profiles: {
-    full_name: string | null
-    email: string | null
-  }
+    full_name: string | null;
+    email: string | null;
+  };
 }
 
 interface SharedResource {
-  id: string
-  resource_type: string
-  title: string
-  description: string | null
-  subject: string | null
-  created_at: string
-  shared_by: string
+  id: string;
+  resource_type: string;
+  title: string;
+  description: string | null;
+  subject: string | null;
+  created_at: string;
+  shared_by: string;
   profiles: {
-    full_name: string | null
-  }
-  comment_count: number
+    full_name: string | null;
+  };
+  comment_count: number;
 }
 
-export function GradeTeamDetailClient({ 
-  teamId, 
-  profile, 
-  userId 
-}: { 
-  teamId: string
-  profile: Profile
-  userId: string 
+export function GradeTeamDetailClient({
+  teamId,
+  profile,
+  userId,
+}: {
+  teamId: string;
+  profile: Profile;
+  userId: string;
 }) {
-  const router = useRouter()
-  const { toast } = useToast()
-  
-  const [team, setTeam] = useState<GradeTeam | null>(null)
-  const [members, setMembers] = useState<TeamMember[]>([])
-  const [resources, setResources] = useState<SharedResource[]>([])
-  const [loading, setLoading] = useState(true)
-  
-  const [shareDialogOpen, setShareDialogOpen] = useState(false)
-  const [inviteDialogOpen, setInviteDialogOpen] = useState(false)
-  
-  const [resourceType, setResourceType] = useState<string>('lesson_plan')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [subject, setSubject] = useState('')
-  const [standards, setStandards] = useState('')
-  const [content, setContent] = useState('')
-  
-  const [inviteEmail, setInviteEmail] = useState('')
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const [team, setTeam] = useState<GradeTeam | null>(null);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [resources, setResources] = useState<SharedResource[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+
+  const [resourceType, setResourceType] = useState<string>("lesson_plan");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [subject, setSubject] = useState("");
+  const [standards, setStandards] = useState("");
+  const [content, setContent] = useState("");
+
+  const [inviteEmail, setInviteEmail] = useState("");
 
   useEffect(() => {
-    loadTeamData()
-  }, [teamId])
+    loadTeamData();
+  }, [teamId]);
 
   const loadTeamData = async () => {
     try {
       const [teamRes, membersRes, resourcesRes] = await Promise.all([
         fetch(`/api/teams/grade/${teamId}`),
         fetch(`/api/teams/grade/${teamId}/members`),
-        fetch(`/api/teams/grade/${teamId}/resources`)
-      ])
+        fetch(`/api/teams/grade/${teamId}/resources`),
+      ]);
 
-      const teamData = await teamRes.json()
-      const membersData = await membersRes.json()
-      const resourcesData = await resourcesRes.json()
+      const teamData = await teamRes.json();
+      const membersData = await membersRes.json();
+      const resourcesData = await resourcesRes.json();
 
-      setTeam(teamData)
-      setMembers(Array.isArray(membersData) ? membersData : [])
-      setResources(Array.isArray(resourcesData) ? resourcesData : [])
+      setTeam(teamData);
+      setMembers(Array.isArray(membersData) ? membersData : []);
+      setResources(Array.isArray(resourcesData) ? resourcesData : []);
     } catch (error) {
-      console.error('Failed to load team data:', error)
+      console.error("Failed to load team data:", error);
       toast({
-        title: 'Error',
-        description: 'Failed to load team data',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to load team data",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleShareResource = async () => {
     if (!title || !content) {
       toast({
-        title: 'Missing Information',
-        description: 'Please provide title and content',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please provide title and content",
+        variant: "destructive",
+      });
+      return;
     }
 
     try {
       const response = await fetch(`/api/teams/grade/${teamId}/resources`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           resource_type: resourceType,
           title,
@@ -158,110 +164,120 @@ export function GradeTeamDetailClient({
           standards,
           content: { text: content },
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to share resource')
+      if (!response.ok) throw new Error("Failed to share resource");
 
       toast({
-        title: 'Resource Shared!',
-        description: 'Your resource is now available to the team',
-      })
+        title: "Resource Shared!",
+        description: "Your resource is now available to the team",
+      });
 
-      setShareDialogOpen(false)
-      setTitle('')
-      setDescription('')
-      setSubject('')
-      setStandards('')
-      setContent('')
-      loadTeamData()
+      setShareDialogOpen(false);
+      setTitle("");
+      setDescription("");
+      setSubject("");
+      setStandards("");
+      setContent("");
+      loadTeamData();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to share resource',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to share resource",
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   const handleInviteMember = async () => {
     if (!inviteEmail) {
       toast({
-        title: 'Missing Email',
-        description: 'Please enter an email address',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Email",
+        description: "Please enter an email address",
+        variant: "destructive",
+      });
+      return;
     }
 
     try {
       const response = await fetch(`/api/teams/grade/${teamId}/invite`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: inviteEmail }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to send invite')
+      if (!response.ok) throw new Error("Failed to send invite");
 
       toast({
-        title: 'Invite Sent!',
-        description: 'Team member will receive an email invitation',
-      })
+        title: "Invite Sent!",
+        description: "Team member will receive an email invitation",
+      });
 
-      setInviteDialogOpen(false)
-      setInviteEmail('')
+      setInviteDialogOpen(false);
+      setInviteEmail("");
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to send invitation',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to send invitation",
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   const handleCopyToPlanner = async (resourceId: string) => {
     toast({
-      title: 'Copied!',
-      description: 'Resource copied to your planner',
-    })
-  }
+      title: "Copied!",
+      description: "Resource copied to your planner",
+    });
+  };
 
   const getResourceIcon = (type: string) => {
     switch (type) {
-      case 'lesson_plan': return <FileText className="h-5 w-5" />
-      case 'activity': return <Book className="h-5 w-5" />
-      case 'template': return <Copy className="h-5 w-5" />
-      case 'pacing_guide': return <Calendar className="h-5 w-5" />
-      default: return <FileText className="h-5 w-5" />
+      case "lesson_plan":
+        return <FileText className="h-5 w-5" />;
+      case "activity":
+        return <Book className="h-5 w-5" />;
+      case "template":
+        return <Copy className="h-5 w-5" />;
+      case "pacing_guide":
+        return <Calendar className="h-5 w-5" />;
+      default:
+        return <FileText className="h-5 w-5" />;
     }
-  }
+  };
 
   const getResourceColor = (type: string) => {
     switch (type) {
-      case 'lesson_plan': return 'bg-blue-100 text-blue-800'
-      case 'activity': return 'bg-green-100 text-green-800'
-      case 'template': return 'bg-purple-100 text-purple-800'
-      case 'pacing_guide': return 'bg-orange-100 text-orange-800'
-      default: return 'bg-slate-100 text-slate-800'
+      case "lesson_plan":
+        return "bg-blue-100 text-blue-800";
+      case "activity":
+        return "bg-green-100 text-green-800";
+      case "template":
+        return "bg-purple-100 text-purple-800";
+      case "pacing_guide":
+        return "bg-orange-100 text-orange-800";
+      default:
+        return "bg-slate-100 text-slate-800";
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-slate-600">Loading team...</p>
       </div>
-    )
+    );
   }
 
   if (!team) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <p className="text-slate-600 mb-4">Team not found</p>
-        <Button onClick={() => router.push('/team/grade')}>
+        <Button onClick={() => router.push("/team/grade")}>
           Back to Teams
         </Button>
       </div>
-    )
+    );
   }
 
   return (
@@ -269,7 +285,7 @@ export function GradeTeamDetailClient({
       <div className="flex items-center justify-between">
         <div>
           <Button
-            onClick={() => router.push('/team/grade')}
+            onClick={() => router.push("/team/grade")}
             variant="ghost"
             className="mb-2 -ml-2"
           >
@@ -411,7 +427,9 @@ export function GradeTeamDetailClient({
             <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
               <CardContent className="py-12 text-center">
                 <Share2 className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-slate-900 mb-2">No Resources Yet</h3>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">
+                  No Resources Yet
+                </h3>
                 <p className="text-slate-600 mb-4">
                   Be the first to share a resource with your team
                 </p>
@@ -427,14 +445,19 @@ export function GradeTeamDetailClient({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {resources.map((resource) => (
-                <Card key={resource.id} className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-lg transition-all">
+                <Card
+                  key={resource.id}
+                  className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-lg transition-all"
+                >
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <span className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1 ${getResourceColor(resource.resource_type)}`}>
+                          <span
+                            className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1 ${getResourceColor(resource.resource_type)}`}
+                          >
                             {getResourceIcon(resource.resource_type)}
-                            {resource.resource_type.replace('_', ' ')}
+                            {resource.resource_type.replace("_", " ")}
                           </span>
                           {resource.subject && (
                             <span className="px-2 py-1 bg-slate-100 text-slate-800 rounded text-xs font-semibold">
@@ -442,22 +465,31 @@ export function GradeTeamDetailClient({
                             </span>
                           )}
                         </div>
-                        <CardTitle className="text-lg text-slate-900">{resource.title}</CardTitle>
+                        <CardTitle className="text-lg text-slate-900">
+                          {resource.title}
+                        </CardTitle>
                         <p className="text-xs text-slate-600 mt-1">
-                          Shared by {resource.profiles?.full_name || 'Unknown'} • {new Date(resource.created_at).toLocaleDateString()}
+                          Shared by {resource.profiles?.full_name || "Unknown"}{" "}
+                          • {new Date(resource.created_at).toLocaleDateString()}
                         </p>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {resource.description && (
-                      <p className="text-sm text-slate-700">{resource.description}</p>
+                      <p className="text-sm text-slate-700">
+                        {resource.description}
+                      </p>
                     )}
                     <div className="flex items-center gap-2">
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => router.push(`/team/grade/${teamId}/resources/${resource.id}`)}
+                        onClick={() =>
+                          router.push(
+                            `/team/grade/${teamId}/resources/${resource.id}`,
+                          )
+                        }
                         className="flex-1"
                       >
                         View Details
@@ -487,20 +519,29 @@ export function GradeTeamDetailClient({
         <TabsContent value="members" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {members.map((member) => (
-              <Card key={member.id} className="bg-white/60 backdrop-blur-sm border-slate-200">
+              <Card
+                key={member.id}
+                className="bg-white/60 backdrop-blur-sm border-slate-200"
+              >
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">
-                      {member.profiles?.full_name?.charAt(0) || '?'}
+                      {member.profiles?.full_name?.charAt(0) || "?"}
                     </div>
                     <div className="flex-1">
                       <p className="font-semibold text-slate-900">
-                        {member.profiles?.full_name || 'Unknown'}
+                        {member.profiles?.full_name || "Unknown"}
                       </p>
-                      <p className="text-sm text-slate-600">{member.profiles?.email}</p>
-                      <span className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-semibold ${
-                        member.role === 'owner' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-800'
-                      }`}>
+                      <p className="text-sm text-slate-600">
+                        {member.profiles?.email}
+                      </p>
+                      <span
+                        className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-semibold ${
+                          member.role === "owner"
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-slate-100 text-slate-800"
+                        }`}
+                      >
                         {member.role}
                       </span>
                     </div>
@@ -512,5 +553,5 @@ export function GradeTeamDetailClient({
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

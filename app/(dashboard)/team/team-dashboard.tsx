@@ -1,16 +1,22 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Users, UserCheck, Bell, TrendingUp } from 'lucide-react'
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Users, UserCheck, Bell, TrendingUp } from "lucide-react";
 
 interface Profile {
-  id: string
-  grade_level: string | null
-  school_name: string | null
-  full_name: string | null
+  id: string;
+  grade_level: string | null;
+  school_name: string | null;
+  full_name: string | null;
 }
 
 export function TeamDashboard({ profile }: { profile: Profile }) {
@@ -32,9 +38,12 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
                   <Users className="h-8 w-8 text-slate-900" />
                 </div>
               </div>
-              <CardTitle className="text-2xl text-slate-900 mt-4">Grade Team</CardTitle>
+              <CardTitle className="text-2xl text-slate-900 mt-4">
+                Grade Team
+              </CardTitle>
               <CardDescription className="text-slate-900" className="text-base">
-                Share lesson plans, activities, templates, and pacing guides with your grade-level team
+                Share lesson plans, activities, templates, and pacing guides
+                with your grade-level team
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -71,7 +80,9 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
                   <UserCheck className="h-8 w-8 text-slate-900" />
                 </div>
               </div>
-              <CardTitle className="text-2xl text-slate-900 mt-4">Student Team</CardTitle>
+              <CardTitle className="text-2xl text-slate-900 mt-4">
+                Student Team
+              </CardTitle>
               <CardDescription className="text-slate-900" className="text-base">
                 Collaborate with co-teachers and specialists on shared students
               </CardDescription>
@@ -129,5 +140,5 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
         </Card>
       </div>
     </div>
-  )
+  );
 }

@@ -1,92 +1,99 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Calendar, Target, Clock, Copy, Loader2 } from 'lucide-react'
-import { PacingGuide } from './pacing-guide'
-import { PriorityPlanner } from './priority-planner'
-import { useState } from 'react'
-import { useToast } from '@/components/ui/use-toast'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Calendar, Target, Clock, Copy, Loader2 } from "lucide-react";
+import { PacingGuide } from "./pacing-guide";
+import { PriorityPlanner } from "./priority-planner";
+import { useState } from "react";
+import { useToast } from "@/components/ui/use-toast";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function PlanningClient({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [subject, setSubject] = useState('')
-  const [duration, setDuration] = useState('30')
-  const [objective, setObjective] = useState('')
-  const [quickPlan, setQuickPlan] = useState<any>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [duration, setDuration] = useState("30");
+  const [objective, setObjective] = useState("");
+  const [quickPlan, setQuickPlan] = useState<any>(null);
 
   const handleGenerateQuickPlan = async () => {
     if (!subject || !objective) {
       toast({
-        title: 'Missing Information',
-        description: 'Please select a subject and enter an objective',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please select a subject and enter an objective",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setQuickPlan(null)
+    setLoading(true);
+    setQuickPlan(null);
 
     try {
-      const response = await fetch('/api/emergency/sub-plans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/sub-plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           subjects: subject,
           notes: `Quick ${duration}-minute lesson. Objective: ${objective}`,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setQuickPlan(data.plans)
+      const data = await response.json();
+      setQuickPlan(data.plans);
 
       toast({
-        title: 'Quick Plan Generated!',
-        description: 'Your emergency lesson plan is ready',
-      })
+        title: "Quick Plan Generated!",
+        description: "Your emergency lesson plan is ready",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate quick plan. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate quick plan. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const quickPlanTemplates = [
     {
       title: "Review Game",
       duration: "20-30 min",
-      description: "Turn any content into a quick review game. Students love competition!",
+      description:
+        "Turn any content into a quick review game. Students love competition!",
       steps: [
         "Write 10-15 review questions on the board or have them ready",
         "Divide class into 2-4 teams",
         "Ask questions, award points for correct answers",
         "Bonus points for explaining WHY an answer is correct",
-        "Winning team gets small prize or privilege"
-      ]
+        "Winning team gets small prize or privilege",
+      ],
     },
     {
       title: "Gallery Walk",
@@ -97,8 +104,8 @@ export function PlanningClient({ profile }: { profile: Profile }) {
         "Put students in small groups",
         "Groups rotate to each station (3-5 min each)",
         "Groups discuss and write responses at each station",
-        "Debrief as whole class"
-      ]
+        "Debrief as whole class",
+      ],
     },
     {
       title: "Think-Pair-Share",
@@ -109,8 +116,8 @@ export function PlanningClient({ profile }: { profile: Profile }) {
         "THINK: Students think independently (2 min)",
         "PAIR: Students discuss with partner (3-5 min)",
         "SHARE: Pairs share with whole class",
-        "Teacher summarizes key points"
-      ]
+        "Teacher summarizes key points",
+      ],
     },
     {
       title: "Exit Ticket Lesson",
@@ -121,10 +128,10 @@ export function PlanningClient({ profile }: { profile: Profile }) {
         "Students complete 3-question exit ticket",
         "Questions: 1 easy, 1 medium, 1 challenging",
         "Collect and quickly sort into 3 piles",
-        "Use data to plan tomorrow's instruction"
-      ]
-    }
-  ]
+        "Use data to plan tomorrow's instruction",
+      ],
+    },
+  ];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -163,7 +170,9 @@ export function PlanningClient({ profile }: { profile: Profile }) {
           <div className="space-y-6">
             <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
               <CardHeader>
-                <CardTitle className="text-slate-900">AI Quick Plan Generator</CardTitle>
+                <CardTitle className="text-slate-900">
+                  AI Quick Plan Generator
+                </CardTitle>
                 <CardDescription className="text-slate-900">
                   Generate an emergency lesson plan in seconds
                 </CardDescription>
@@ -180,7 +189,9 @@ export function PlanningClient({ profile }: { profile: Profile }) {
                         <SelectItem value="math">Math</SelectItem>
                         <SelectItem value="ela">ELA / Reading</SelectItem>
                         <SelectItem value="science">Science</SelectItem>
-                        <SelectItem value="social_studies">Social Studies</SelectItem>
+                        <SelectItem value="social_studies">
+                          Social Studies
+                        </SelectItem>
                         <SelectItem value="writing">Writing</SelectItem>
                       </SelectContent>
                     </Select>
@@ -236,33 +247,52 @@ export function PlanningClient({ profile }: { profile: Profile }) {
             {quickPlan && (
               <Card className="bg-white/60 backdrop-blur-sm border-green-300">
                 <CardHeader>
-                  <CardTitle className="text-slate-900">Your Quick Plan</CardTitle>
+                  <CardTitle className="text-slate-900">
+                    Your Quick Plan
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {quickPlan.lessonPlans && quickPlan.lessonPlans.map((lesson: any, index: number) => (
-                    <div key={index} className="space-y-4">
-                      <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                        <h4 className="font-semibold text-slate-900">{lesson.subject}</h4>
-                        <p className="text-sm text-slate-900 mt-1"><strong>Objective:</strong> {lesson.objective}</p>
-                        <p className="text-sm text-slate-900 mt-1"><strong>Duration:</strong> {lesson.duration}</p>
+                  {quickPlan.lessonPlans &&
+                    quickPlan.lessonPlans.map((lesson: any, index: number) => (
+                      <div key={index} className="space-y-4">
+                        <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                          <h4 className="font-semibold text-slate-900">
+                            {lesson.subject}
+                          </h4>
+                          <p className="text-sm text-slate-900 mt-1">
+                            <strong>Objective:</strong> {lesson.objective}
+                          </p>
+                          <p className="text-sm text-slate-900 mt-1">
+                            <strong>Duration:</strong> {lesson.duration}
+                          </p>
+                        </div>
+                        <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
+                          <h4 className="font-semibold text-slate-900 mb-2">
+                            Instructions:
+                          </h4>
+                          <p className="text-sm text-slate-900 whitespace-pre-line">
+                            {lesson.instructions}
+                          </p>
+                        </div>
+                        <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                          <h4 className="font-semibold text-slate-900 mb-2">
+                            Materials:
+                          </h4>
+                          <p className="text-sm text-slate-900">
+                            {lesson.materials}
+                          </p>
+                        </div>
                       </div>
-                      <div className="p-4 bg-slate-50 rounded-lg border border-slate-200">
-                        <h4 className="font-semibold text-slate-900 mb-2">Instructions:</h4>
-                        <p className="text-sm text-slate-900 whitespace-pre-line">{lesson.instructions}</p>
-                      </div>
-                      <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <h4 className="font-semibold text-slate-900 mb-2">Materials:</h4>
-                        <p className="text-sm text-slate-900">{lesson.materials}</p>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </CardContent>
               </Card>
             )}
 
             <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
               <CardHeader>
-                <CardTitle className="text-slate-900">Quick Plan Templates</CardTitle>
+                <CardTitle className="text-slate-900">
+                  Quick Plan Templates
+                </CardTitle>
                 <CardDescription className="text-slate-900">
                   No-prep activities you can use with any content
                 </CardDescription>
@@ -273,7 +303,9 @@ export function PlanningClient({ profile }: { profile: Profile }) {
                     <Card key={index} className="border-slate-200">
                       <CardHeader>
                         <div className="flex justify-between items-start">
-                          <CardTitle className="text-slate-900 text-lg">{template.title}</CardTitle>
+                          <CardTitle className="text-slate-900 text-lg">
+                            {template.title}
+                          </CardTitle>
                           <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-semibold rounded">
                             {template.duration}
                           </span>
@@ -285,7 +317,10 @@ export function PlanningClient({ profile }: { profile: Profile }) {
                       <CardContent>
                         <ol className="space-y-1">
                           {template.steps.map((step, stepIndex) => (
-                            <li key={stepIndex} className="text-sm text-slate-900 flex items-start gap-2">
+                            <li
+                              key={stepIndex}
+                              className="text-sm text-slate-900 flex items-start gap-2"
+                            >
                               <span className="bg-orange-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">
                                 {stepIndex + 1}
                               </span>
@@ -303,5 +338,5 @@ export function PlanningClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

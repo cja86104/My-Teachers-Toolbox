@@ -1,86 +1,97 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
-import { Package, Loader2, Download, Copy } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
+import { Package, Loader2, Download, Copy } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface SupplyCategory {
-  category: string
-  items: string[]
+  category: string;
+  items: string[];
 }
 
 export function SupplyLists({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [listType, setListType] = useState('classroom')
-  const [specificNeed, setSpecificNeed] = useState('general')
-  const [supplyList, setSupplyList] = useState<SupplyCategory[]>([])
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [listType, setListType] = useState("classroom");
+  const [specificNeed, setSpecificNeed] = useState("general");
+  const [supplyList, setSupplyList] = useState<SupplyCategory[]>([]);
 
   const handleGenerate = async () => {
-    setLoading(true)
-    setSupplyList([])
+    setLoading(true);
+    setSupplyList([]);
 
     try {
-      const response = await fetch('/api/emergency/supply-list', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/supply-list", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           list_type: listType,
           specific_need: specificNeed,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setSupplyList(data.list)
+      const data = await response.json();
+      setSupplyList(data.list);
 
       toast({
-        title: 'Supply List Generated!',
-        description: 'Review and customize as needed',
-      })
+        title: "Supply List Generated!",
+        description: "Review and customize as needed",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate supply list. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate supply list. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyList = () => {
     const text = supplyList
-      .map(category => `${category.category}:\n${category.items.map(item => `- ${item}`).join('\n')}`)
-      .join('\n\n')
-    navigator.clipboard.writeText(text)
+      .map(
+        (category) =>
+          `${category.category}:\n${category.items.map((item) => `- ${item}`).join("\n")}`,
+      )
+      .join("\n\n");
+    navigator.clipboard.writeText(text);
     toast({
-      title: 'Copied!',
-      description: 'Supply list copied to clipboard',
-    })
-  }
+      title: "Copied!",
+      description: "Supply list copied to clipboard",
+    });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-amber-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Supply List Generator</CardTitle>
+          <CardTitle className="text-slate-900">
+            Supply List Generator
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Create comprehensive supply lists for any need
           </CardDescription>
@@ -94,7 +105,9 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="classroom">Classroom Essentials</SelectItem>
+                  <SelectItem value="classroom">
+                    Classroom Essentials
+                  </SelectItem>
                   <SelectItem value="student">Student Supply List</SelectItem>
                   <SelectItem value="art">Art Supplies</SelectItem>
                   <SelectItem value="science">Science Materials</SelectItem>
@@ -116,7 +129,9 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                   <SelectItem value="budget">Budget-Friendly</SelectItem>
                   <SelectItem value="premium">Premium Quality</SelectItem>
                   <SelectItem value="bulk">Bulk Order</SelectItem>
-                  <SelectItem value="replacement">Mid-Year Replacement</SelectItem>
+                  <SelectItem value="replacement">
+                    Mid-Year Replacement
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -164,7 +179,9 @@ export function SupplyLists({ profile }: { profile: Profile }) {
               {supplyList.map((category, index) => (
                 <Card key={index} className="border-amber-200">
                   <CardHeader>
-                    <CardTitle className="text-lg text-slate-900">{category.category}</CardTitle>
+                    <CardTitle className="text-lg text-slate-900">
+                      {category.category}
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ul className="space-y-2">
@@ -186,5 +203,5 @@ export function SupplyLists({ profile }: { profile: Profile }) {
         </Card>
       )}
     </div>
-  )
+  );
 }

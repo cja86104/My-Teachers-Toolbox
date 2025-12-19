@@ -1,80 +1,148 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+
+const SYSTEM_PROMPT = `You are an expert curriculum pacing specialist helping teachers who are behind on their curriculum.
+
+Your role is to create detailed, actionable recovery plans that:
+1. Analyze the current pacing situation realistically
+2. Identify what can be combined, cut, or condensed
+3. Provide week-by-week recovery plans
+4. Include differentiation shortcuts
+5. Offer teacher self-care reminders
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "analysis": {
+    "pace_assessment": "fast|moderate|manageable",
+    "lessons_per_day": number,
+    "difficulty_level": "critical|challenging|achievable",
+    "key_concern": "Brief statement of the main issue"
+  },
+  "strategy": {
+    "name": "Strategy name (e.g., 'Combine & Condense')",
+    "overview": "2-3 sentence explanation of the approach"
+  },
+  "lessons_to_combine": [
+    {
+      "original_lessons": "Description of which lessons to merge",
+      "combined_approach": "How to teach them together",
+      "time_saved": "X minutes"
+    }
+  ],
+  "what_to_cut": ["Specific activity or element to remove with brief reason"],
+  "what_to_keep": ["Essential element that must stay with brief reason"],
+  "daily_schedule": {
+    "warm_up": "X min - specific activity",
+    "direct_instruction": "X min - specific focus",
+    "guided_practice": "X min - specific activity",
+    "independent_practice": "X min - specific activity",
+    "assessment": "X min - specific method"
+  },
+  "differentiation_shortcuts": ["Quick strategy for struggling learners", "Quick strategy for advanced learners"],
+  "week_by_week_plan": [
+    {
+      "week": 1,
+      "focus": "What to cover",
+      "lessons": "Which lessons",
+      "key_assessment": "How to check understanding"
+    }
+  ],
+  "emergency_options": ["If even more behind, do this...", "Alternative approach if students struggle"],
+  "teacher_self_care": "Brief encouraging note about managing stress during crunch time"
+}
+
+Be SPECIFIC to the subject and grade level. This teacher needs real help, not generic advice.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, subject, unit, days_remaining, current_lesson, lessons_left, challenges } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      subject,
+      unit,
+      days_remaining,
+      current_lesson,
+      lessons_left,
+      challenges,
+    } = body;
 
-    // Simple algorithm-based suggestions (no AI needed)
-    const lessonsPerDay = lessons_left / days_remaining
-    const pace = lessonsPerDay > 1.5 ? 'fast' : lessonsPerDay > 1 ? 'moderate' : 'manageable'
-
-    let suggestions = `PACING ANALYSIS:\n\n`
-    suggestions += `📊 Current Situation:\n`
-    suggestions += `- ${lessons_left} lessons to cover in ${days_remaining} days\n`
-    suggestions += `- Need to cover ${lessonsPerDay.toFixed(1)} lessons per day\n`
-    suggestions += `- Pace: ${pace.toUpperCase()}\n\n`
-
-    if (pace === 'fast') {
-      suggestions += `⚠️ RECOMMENDED STRATEGY: Combine & Condense\n\n`
-      suggestions += `LESSONS TO COMBINE:\n`
-      suggestions += `- Combine lessons with similar concepts into single 90-min blocks\n`
-      suggestions += `- Merge practice sessions - do mixed practice instead of separate days\n`
-      suggestions += `- Skip supplemental activities, focus on core content only\n\n`
-      suggestions += `WHAT TO CUT:\n`
-      suggestions += `- Extended projects or multi-day activities\n`
-      suggestions += `- Review games (replace with quick checks)\n`
-      suggestions += `- Hands-on activities that don't directly assess the standard\n\n`
-      suggestions += `WHAT TO KEEP:\n`
-      suggestions += `- Direct instruction on essential concepts\n`
-      suggestions += `- Guided practice with immediate feedback\n`
-      suggestions += `- Exit tickets to monitor understanding\n\n`
-    } else if (pace === 'moderate') {
-      suggestions += `✅ RECOMMENDED STRATEGY: Streamline\n\n`
-      suggestions += `EFFICIENCY TIPS:\n`
-      suggestions += `- Reduce transition time between activities\n`
-      suggestions += `- Use bell-work and exit tickets strategically\n`
-      suggestions += `- Combine some independent practice with homework\n`
-      suggestions += `- Do review during morning work or centers\n\n`
-      suggestions += `WHAT TO CONDENSE:\n`
-      suggestions += `- Shorten introduction/review from 15min to 10min\n`
-      suggestions += `- Limit practice problems to 5-7 instead of 10-15\n`
-      suggestions += `- Use digital practice for immediate feedback (saves grading time)\n\n`
-    } else {
-      suggestions += `✅ RECOMMENDED STRATEGY: Maintain Quality\n\n`
-      suggestions += `You're on track! Focus on:\n`
-      suggestions += `- Ensuring deep understanding rather than rushing\n`
-      suggestions += `- Building in review time for struggling students\n`
-      suggestions += `- Spiraling in previous concepts during warm-ups\n`
-      suggestions += `- Using extra time for differentiation\n\n`
+    if (!grade_level || !subject || !days_remaining || !lessons_left) {
+      return NextResponse.json(
+        {
+          error:
+            "Missing required fields: grade_level, subject, days_remaining, lessons_left",
+        },
+        { status: 400 },
+      );
     }
 
-    suggestions += `DAILY SCHEDULE SUGGESTION:\n`
-    suggestions += `- Warm-up/Review: 10 min\n`
-    suggestions += `- Direct Instruction: 20 min\n`
-    suggestions += `- Guided Practice: 15 min\n`
-    suggestions += `- Independent Practice: 15 min\n`
-    suggestions += `- Assessment/Exit: 5 min\n`
+    const userMessage = `Create a pacing recovery plan:
 
-    if (challenges) {
-      suggestions += `\n\n📌 BASED ON YOUR CHALLENGES:\n${challenges}\n`
-      suggestions += `Consider:\n`
-      suggestions += `- Extra scaffolding during instruction\n`
-      suggestions += `- Partner work for struggling concepts\n`
-      suggestions += `- Quick re-teach sessions during intervention time\n`
-    }
+Grade Level: ${grade_level}
+Subject: ${subject}
+Unit/Topic: ${unit || "Not specified"}
+Current Lesson: ${current_lesson || "Not specified"}
+Lessons Remaining: ${lessons_left}
+Days Available: ${days_remaining}
+Lessons per day needed: ${(lessons_left / days_remaining).toFixed(1)}
+${challenges ? `Teacher's Challenges: ${challenges}` : ""}
 
-    return NextResponse.json({ suggestions })
+Generate a detailed, realistic pacing recovery plan.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 3000);
+    const pacingPlan = parseAIResponse(response.content);
+
+    // Generate formatted text version
+    let suggestions = `PACING RECOVERY PLAN\n${"=".repeat(50)}\n\n`;
+    suggestions += `📊 ANALYSIS\nPace: ${pacingPlan.analysis.pace_assessment.toUpperCase()}\n`;
+    suggestions += `Difficulty: ${pacingPlan.analysis.difficulty_level}\n`;
+    suggestions += `Key Concern: ${pacingPlan.analysis.key_concern}\n\n`;
+    suggestions += `🎯 STRATEGY: ${pacingPlan.strategy.name}\n${pacingPlan.strategy.overview}\n\n`;
+
+    suggestions += `📚 LESSONS TO COMBINE:\n`;
+    pacingPlan.lessons_to_combine.forEach((item: any, i: number) => {
+      suggestions += `${i + 1}. ${item.original_lessons}\n   → ${item.combined_approach} (saves ${item.time_saved})\n`;
+    });
+
+    suggestions += `\n✂️ WHAT TO CUT:\n`;
+    pacingPlan.what_to_cut.forEach(
+      (item: string) => (suggestions += `• ${item}\n`),
+    );
+
+    suggestions += `\n✅ WHAT TO KEEP:\n`;
+    pacingPlan.what_to_keep.forEach(
+      (item: string) => (suggestions += `• ${item}\n`),
+    );
+
+    suggestions += `\n📅 DAILY SCHEDULE:\n`;
+    Object.entries(pacingPlan.daily_schedule).forEach(([key, value]) => {
+      suggestions += `• ${key.replace(/_/g, " ").toUpperCase()}: ${value}\n`;
+    });
+
+    suggestions += `\n📆 WEEK-BY-WEEK PLAN:\n`;
+    pacingPlan.week_by_week_plan.forEach((week: any) => {
+      suggestions += `Week ${week.week}: ${week.focus}\n   Lessons: ${week.lessons}\n   Check: ${week.key_assessment}\n`;
+    });
+
+    suggestions += `\n💚 ${pacingPlan.teacher_self_care}\n`;
+
+    return NextResponse.json({
+      suggestions,
+      structured_plan: pacingPlan,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Pacing triage error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

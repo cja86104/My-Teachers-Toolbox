@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,35 +10,35 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { Printer } from 'lucide-react'
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Printer } from "lucide-react";
 
 interface PrintSettingsDialogProps {
-  onPrint: (settings: PrintSettings) => void
+  onPrint: (settings: PrintSettings) => void;
 }
 
 export interface PrintSettings {
-  blackAndWhite: boolean
-  compactMode: boolean
-  showPageNumbers: boolean
-  showHeader: boolean
+  blackAndWhite: boolean;
+  compactMode: boolean;
+  showPageNumbers: boolean;
+  showHeader: boolean;
 }
 
 export function PrintSettingsDialog({ onPrint }: PrintSettingsDialogProps) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<PrintSettings>({
     blackAndWhite: false,
     compactMode: false,
     showPageNumbers: true,
     showHeader: true,
-  })
+  });
 
   const handlePrint = () => {
-    onPrint(settings)
-    setOpen(false)
-  }
+    onPrint(settings);
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -124,17 +124,12 @@ export function PrintSettingsDialog({ onPrint }: PrintSettingsDialogProps) {
           </div>
         </div>
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => setOpen(false)}
-          >
+          <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={handlePrint}>
-            Print
-          </Button>
+          <Button onClick={handlePrint}>Print</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

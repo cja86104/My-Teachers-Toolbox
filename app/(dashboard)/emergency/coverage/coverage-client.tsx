@@ -1,13 +1,19 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { UserCheck, Calendar, ClipboardList } from 'lucide-react'
-import { CoverageRequest } from './coverage-request'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { UserCheck, Calendar, ClipboardList } from "lucide-react";
+import { CoverageRequest } from "./coverage-request";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function CoverageClient({ profile }: { profile: Profile }) {
@@ -23,20 +29,42 @@ export function CoverageClient({ profile }: { profile: Profile }) {
     { time: "1:15 - 2:00", subject: "Specials (Art/Music/PE)" },
     { time: "2:00 - 2:30", subject: "Independent Reading / Centers" },
     { time: "2:30 - 2:45", subject: "Pack Up / Dismissal" },
-  ]
+  ];
 
   const dutySchedule = [
-    { day: "Monday", duty: "Morning Bus Duty", time: "7:45 - 8:00 AM", location: "Front entrance" },
-    { day: "Tuesday", duty: "Lunch Duty", time: "11:30 AM - 12:00 PM", location: "Cafeteria" },
-    { day: "Wednesday", duty: "Recess Duty", time: "12:00 - 12:30 PM", location: "Playground" },
+    {
+      day: "Monday",
+      duty: "Morning Bus Duty",
+      time: "7:45 - 8:00 AM",
+      location: "Front entrance",
+    },
+    {
+      day: "Tuesday",
+      duty: "Lunch Duty",
+      time: "11:30 AM - 12:00 PM",
+      location: "Cafeteria",
+    },
+    {
+      day: "Wednesday",
+      duty: "Recess Duty",
+      time: "12:00 - 12:30 PM",
+      location: "Playground",
+    },
     { day: "Thursday", duty: "No Duty", time: "-", location: "-" },
-    { day: "Friday", duty: "Dismissal Duty", time: "2:30 - 2:45 PM", location: "Car line" },
-  ]
+    {
+      day: "Friday",
+      duty: "Dismissal Duty",
+      time: "2:30 - 2:45 PM",
+      location: "Car line",
+    },
+  ];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900">Coverage & Schedule</h1>
+        <h1 className="text-4xl font-bold text-slate-900">
+          Coverage & Schedule
+        </h1>
         <p className="text-slate-900 mt-2 text-lg">
           Request coverage and manage scheduling needs
         </p>
@@ -66,7 +94,9 @@ export function CoverageClient({ profile }: { profile: Profile }) {
           <div className="space-y-6">
             <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
               <CardHeader>
-                <CardTitle className="text-slate-900">Daily Schedule Template</CardTitle>
+                <CardTitle className="text-slate-900">
+                  Daily Schedule Template
+                </CardTitle>
                 <CardDescription className="text-slate-900">
                   Your typical daily schedule (customize as needed)
                 </CardDescription>
@@ -74,9 +104,16 @@ export function CoverageClient({ profile }: { profile: Profile }) {
               <CardContent>
                 <div className="space-y-2">
                   {scheduleTemplate.map((item, index) => (
-                    <div key={index} className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
-                      <span className="font-mono text-sm text-slate-900 w-32">{item.time}</span>
-                      <span className="text-slate-900 font-medium">{item.subject}</span>
+                    <div
+                      key={index}
+                      className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-200"
+                    >
+                      <span className="font-mono text-sm text-slate-900 w-32">
+                        {item.time}
+                      </span>
+                      <span className="text-slate-900 font-medium">
+                        {item.subject}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -89,7 +126,9 @@ export function CoverageClient({ profile }: { profile: Profile }) {
           <div className="space-y-6">
             <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
               <CardHeader>
-                <CardTitle className="text-slate-900">Weekly Duty Schedule</CardTitle>
+                <CardTitle className="text-slate-900">
+                  Weekly Duty Schedule
+                </CardTitle>
                 <CardDescription className="text-slate-900">
                   Your assigned duties for the week
                 </CardDescription>
@@ -99,19 +138,31 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-slate-200">
-                        <th className="text-left p-3 text-slate-900 font-semibold">Day</th>
-                        <th className="text-left p-3 text-slate-900 font-semibold">Duty</th>
-                        <th className="text-left p-3 text-slate-900 font-semibold">Time</th>
-                        <th className="text-left p-3 text-slate-900 font-semibold">Location</th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">
+                          Day
+                        </th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">
+                          Duty
+                        </th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">
+                          Time
+                        </th>
+                        <th className="text-left p-3 text-slate-900 font-semibold">
+                          Location
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {dutySchedule.map((duty, index) => (
                         <tr key={index} className="border-b border-slate-100">
-                          <td className="p-3 text-slate-900 font-medium">{duty.day}</td>
+                          <td className="p-3 text-slate-900 font-medium">
+                            {duty.day}
+                          </td>
                           <td className="p-3 text-slate-900">{duty.duty}</td>
                           <td className="p-3 text-slate-900">{duty.time}</td>
-                          <td className="p-3 text-slate-900">{duty.location}</td>
+                          <td className="p-3 text-slate-900">
+                            {duty.location}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -123,7 +174,9 @@ export function CoverageClient({ profile }: { profile: Profile }) {
             <Card className="bg-yellow-50 border-yellow-300">
               <CardContent className="pt-6">
                 <p className="text-slate-900">
-                  <strong>Note:</strong> If you need to swap a duty, contact the office or use the Coverage Request form above to find a replacement.
+                  <strong>Note:</strong> If you need to swap a duty, contact the
+                  office or use the Coverage Request form above to find a
+                  replacement.
                 </p>
               </CardContent>
             </Card>
@@ -131,5 +184,5 @@ export function CoverageClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

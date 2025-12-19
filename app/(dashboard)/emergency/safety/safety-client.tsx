@@ -1,14 +1,20 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { AlertTriangle, Heart, Shield } from 'lucide-react'
-import { IncidentReport } from './incident-report'
-import { MedicalLog } from './medical-log'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { AlertTriangle, Heart, Shield } from "lucide-react";
+import { IncidentReport } from "./incident-report";
+import { MedicalLog } from "./medical-log";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function SafetyClient({ profile }: { profile: Profile }) {
@@ -24,8 +30,8 @@ export function SafetyClient({ profile }: { profile: Profile }) {
         "Go to assembly point on field",
         "Take attendance immediately",
         "Report any missing students to admin",
-        "Wait for all-clear signal"
-      ]
+        "Wait for all-clear signal",
+      ],
     },
     lockdown: {
       title: "🔒 Lockdown",
@@ -37,8 +43,8 @@ export function SafetyClient({ profile }: { profile: Profile }) {
         "Take attendance silently",
         "Do not open door for anyone",
         "Wait for official all-clear from admin",
-        "Keep students calm and quiet"
-      ]
+        "Keep students calm and quiet",
+      ],
     },
     earthquake: {
       title: "🌍 Earthquake",
@@ -50,8 +56,8 @@ export function SafetyClient({ profile }: { profile: Profile }) {
         "If safe, evacuate building",
         "Go to outdoor assembly area",
         "Take attendance",
-        "Report injuries to admin"
-      ]
+        "Report injuries to admin",
+      ],
     },
     medical: {
       title: "🏥 Medical Emergency",
@@ -63,10 +69,10 @@ export function SafetyClient({ profile }: { profile: Profile }) {
         "Clear area around student",
         "Stay with student until help arrives",
         "Do not give food, water, or medication",
-        "Document incident after resolved"
-      ]
-    }
-  }
+        "Document incident after resolved",
+      ],
+    },
+  };
 
   const importantContacts = [
     { role: "Main Office", extension: "0", name: "" },
@@ -74,12 +80,14 @@ export function SafetyClient({ profile }: { profile: Profile }) {
     { role: "Principal", extension: "", name: "" },
     { role: "Counselor", extension: "", name: "" },
     { role: "Security", extension: "", name: "" },
-  ]
+  ];
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900">Student Safety & Medical</h1>
+        <h1 className="text-4xl font-bold text-slate-900">
+          Student Safety & Medical
+        </h1>
         <p className="text-slate-900 mt-2 text-lg">
           Document incidents and track student health information
         </p>
@@ -113,7 +121,9 @@ export function SafetyClient({ profile }: { profile: Profile }) {
           <div className="space-y-6">
             <Card className="bg-red-50 border-red-300">
               <CardHeader>
-                <CardTitle className="text-red-800">⚠️ Emergency Procedures Quick Reference</CardTitle>
+                <CardTitle className="text-red-800">
+                  ⚠️ Emergency Procedures Quick Reference
+                </CardTitle>
                 <CardDescription className="text-red-700">
                   Review these procedures regularly. Post in a visible location.
                 </CardDescription>
@@ -122,14 +132,22 @@ export function SafetyClient({ profile }: { profile: Profile }) {
 
             <div className="grid md:grid-cols-2 gap-6">
               {Object.values(emergencyProcedures).map((procedure, index) => (
-                <Card key={index} className="bg-white/60 backdrop-blur-sm border-slate-200">
+                <Card
+                  key={index}
+                  className="bg-white/60 backdrop-blur-sm border-slate-200"
+                >
                   <CardHeader>
-                    <CardTitle className="text-slate-900">{procedure.title}</CardTitle>
+                    <CardTitle className="text-slate-900">
+                      {procedure.title}
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ol className="space-y-2">
                       {procedure.steps.map((step, stepIndex) => (
-                        <li key={stepIndex} className="text-sm text-slate-900 flex items-start gap-2">
+                        <li
+                          key={stepIndex}
+                          className="text-sm text-slate-900 flex items-start gap-2"
+                        >
                           <span className="bg-slate-800 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">
                             {stepIndex + 1}
                           </span>
@@ -144,7 +162,9 @@ export function SafetyClient({ profile }: { profile: Profile }) {
 
             <Card className="bg-blue-50 border-blue-300">
               <CardHeader>
-                <CardTitle className="text-slate-900">📞 Important Contacts</CardTitle>
+                <CardTitle className="text-slate-900">
+                  📞 Important Contacts
+                </CardTitle>
                 <CardDescription className="text-slate-900">
                   Fill in your school's specific contact information
                 </CardDescription>
@@ -152,9 +172,16 @@ export function SafetyClient({ profile }: { profile: Profile }) {
               <CardContent>
                 <div className="grid md:grid-cols-3 gap-4">
                   {importantContacts.map((contact, index) => (
-                    <div key={index} className="p-3 bg-white rounded-lg border border-blue-200">
-                      <p className="font-semibold text-slate-900">{contact.role}</p>
-                      <p className="text-sm text-slate-900">Ext: {contact.extension || "___"}</p>
+                    <div
+                      key={index}
+                      className="p-3 bg-white rounded-lg border border-blue-200"
+                    >
+                      <p className="font-semibold text-slate-900">
+                        {contact.role}
+                      </p>
+                      <p className="text-sm text-slate-900">
+                        Ext: {contact.extension || "___"}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -164,5 +191,5 @@ export function SafetyClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

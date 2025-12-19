@@ -1,33 +1,47 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
-import { FileDown, Flame, Lock, Heart as HeartPulse, AlertCircle } from 'lucide-react'
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
+import {
+  FileDown,
+  Flame,
+  Lock,
+  Heart as HeartPulse,
+  AlertCircle,
+} from "lucide-react";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function EmergencyProcedures({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
 
-  const [fireProcedure, setFireProcedure] = useState('1. Stop, drop, and roll if on fire\n2. Line up at door quietly\n3. Walk to designated meeting spot on field\n4. Stay with class, take attendance\n5. Wait for all-clear from administration')
-  const [lockdownProcedure, setLockdownProcedure] = useState('1. Lock classroom door immediately\n2. Turn off lights\n3. Move students away from doors/windows\n4. Silence all phones and devices\n5. Remain quiet until all-clear announcement')
-  const [medicalEmergency, setMedicalEmergency] = useState('1. Call office immediately (ext 100)\n2. Do NOT move injured student\n3. Send reliable student for help if phone unavailable\n4. Keep other students calm and away from scene\n5. Follow nurse/admin instructions')
-  const [allergyReaction, setAllergyReaction] = useState('1. Call 911 and office immediately\n2. Use student\'s EpiPen if available (outer thigh)\n3. Have student lie down, elevate feet\n4. Monitor breathing and consciousness\n5. Second dose may be given after 5-10 minutes')
+  const [fireProcedure, setFireProcedure] = useState(
+    "1. Stop, drop, and roll if on fire\n2. Line up at door quietly\n3. Walk to designated meeting spot on field\n4. Stay with class, take attendance\n5. Wait for all-clear from administration",
+  );
+  const [lockdownProcedure, setLockdownProcedure] = useState(
+    "1. Lock classroom door immediately\n2. Turn off lights\n3. Move students away from doors/windows\n4. Silence all phones and devices\n5. Remain quiet until all-clear announcement",
+  );
+  const [medicalEmergency, setMedicalEmergency] = useState(
+    "1. Call office immediately (ext 100)\n2. Do NOT move injured student\n3. Send reliable student for help if phone unavailable\n4. Keep other students calm and away from scene\n5. Follow nurse/admin instructions",
+  );
+  const [allergyReaction, setAllergyReaction] = useState(
+    "1. Call 911 and office immediately\n2. Use student's EpiPen if available (outer thigh)\n3. Have student lie down, elevate feet\n4. Monitor breathing and consciousness\n5. Second dose may be given after 5-10 minutes",
+  );
 
   const handleGenerate = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const response = await fetch('/api/emergency/procedures', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/procedures", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           grade_level: profile.grade_level,
           fire: fireProcedure,
@@ -35,40 +49,44 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           medical: medicalEmergency,
           allergy: allergyReaction,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `emergency-procedures-${new Date().toISOString().split('T')[0]}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `emergency-procedures-${new Date().toISOString().split("T")[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
 
       toast({
-        title: 'Success!',
-        description: 'Emergency procedures cards generated and downloaded',
-      })
+        title: "Success!",
+        description: "Emergency procedures cards generated and downloaded",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate procedures',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate procedures",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Emergency Procedures</h2>
-        <p className="text-slate-900 mt-1">Quick-reference cards for critical situations</p>
+        <h2 className="text-2xl font-bold text-slate-900">
+          Emergency Procedures
+        </h2>
+        <p className="text-slate-900 mt-1">
+          Quick-reference cards for critical situations
+        </p>
       </div>
 
       <div className="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-lg p-4">
@@ -77,7 +95,9 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           <div>
             <h3 className="font-semibold text-red-900">Print and Post</h3>
             <p className="text-sm text-red-800 mt-1">
-              Print these cards and keep copies by your desk, near the door, and in your sub folder. Make sure substitutes and support staff can find them quickly.
+              Print these cards and keep copies by your desk, near the door, and
+              in your sub folder. Make sure substitutes and support staff can
+              find them quickly.
             </p>
           </div>
         </div>
@@ -91,7 +111,9 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">Fire Drill / Fire Emergency Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">
+            Fire Drill / Fire Emergency Procedure
+          </Label>
           <Textarea
             value={fireProcedure}
             onChange={(e) => setFireProcedure(e.target.value)}
@@ -109,7 +131,9 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">Lockdown Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">
+            Lockdown Procedure
+          </Label>
           <Textarea
             value={lockdownProcedure}
             onChange={(e) => setLockdownProcedure(e.target.value)}
@@ -127,7 +151,9 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">Medical Emergency Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">
+            Medical Emergency Procedure
+          </Label>
           <Textarea
             value={medicalEmergency}
             onChange={(e) => setMedicalEmergency(e.target.value)}
@@ -145,7 +171,9 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">Severe Allergic Reaction Procedure</Label>
+          <Label className="text-slate-900" className="text-slate-900">
+            Severe Allergic Reaction Procedure
+          </Label>
           <Textarea
             value={allergyReaction}
             onChange={(e) => setAllergyReaction(e.target.value)}
@@ -172,5 +200,5 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
         </Button>
       </div>
     </div>
-  )
+  );
 }

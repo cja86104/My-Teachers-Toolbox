@@ -1,18 +1,26 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { generateWithClaude } from '@/lib/anthropic/client'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/anthropic/client";
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { subject_id, day_of_week, subject_name, duration_minutes, grade_level } = body
+    const body = await request.json();
+    const {
+      subject_id,
+      day_of_week,
+      subject_name,
+      duration_minutes,
+      grade_level,
+    } = body;
 
     const prompt = `Generate a detailed lesson plan for ${subject_name} on ${day_of_week} for Grade ${grade_level}.
 
@@ -55,30 +63,34 @@ Return ONLY valid JSON (no markdown):
   "assessment": "...",
   "homework": "...",
   "notes": "..."
-}`
+}`;
 
-    console.log('Regenerating subject:', subject_name, 'on', day_of_week)
+    console.log("Regenerating subject:", subject_name, "on", day_of_week);
 
-    const response = await generateWithClaude(prompt, user.id)
+    const response = await generateWithClaude(prompt, user.id);
 
-    let subjectData
+    let subjectData;
     try {
-      const textContent = response.content.find((c: any) => c.type === 'text')?.text || ''
-      let jsonText = textContent.trim()
-      if (jsonText.startsWith('```json')) {
-        jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
-      } else if (jsonText.startsWith('```')) {
-        jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
+      const textContent =
+        response.content.find((c: any) => c.type === "text")?.text || "";
+      let jsonText = textContent.trim();
+      if (jsonText.startsWith("```json")) {
+        jsonText = jsonText.replace(/^```json\n?/, "").replace(/\n?```$/, "");
+      } else if (jsonText.startsWith("```")) {
+        jsonText = jsonText.replace(/^```\n?/, "").replace(/\n?```$/, "");
       }
-      subjectData = JSON.parse(jsonText)
+      subjectData = JSON.parse(jsonText);
     } catch (parseError) {
-      console.error('Failed to parse:', parseError)
-      return NextResponse.json({ error: 'Failed to parse AI response' }, { status: 500 })
+      console.error("Failed to parse:", parseError);
+      return NextResponse.json(
+        { error: "Failed to parse AI response" },
+        { status: 500 },
+      );
     }
 
     // Update subject lesson
     const { error } = await supabase
-      .from('subject_lessons')
+      .from("subject_lessons")
       .update({
         standards: subjectData.standards || null,
         objectives: subjectData.objectives || [],
@@ -90,16 +102,19 @@ Return ONLY valid JSON (no markdown):
         notes: subjectData.notes || null,
         updated_at: new Date().toISOString(),
       })
-      .eq('id', subject_id)
+      .eq("id", subject_id);
 
     if (error) {
-      console.error('Error updating subject:', error)
-      return NextResponse.json({ error: 'Failed to update' }, { status: 500 })
+      console.error("Error updating subject:", error);
+      return NextResponse.json({ error: "Failed to update" }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Regenerate subject error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Regenerate subject error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

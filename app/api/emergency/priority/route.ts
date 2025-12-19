@@ -1,77 +1,89 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are an expert teacher productivity coach helping overwhelmed educators prioritize their tasks.
+
+Your role is to help teachers:
+1. Identify truly urgent vs important tasks
+2. Create realistic daily/weekly plans
+3. Delegate or eliminate low-value tasks
+4. Protect time for high-impact teaching
+5. Reduce decision fatigue
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "priorityMatrix": {
+    "urgentImportant": [
+      {"task": "Task description", "timeNeeded": "X min", "deadline": "When"}
+    ],
+    "importantNotUrgent": [
+      {"task": "Task description", "timeNeeded": "X min", "scheduleFor": "When to do it"}
+    ],
+    "urgentNotImportant": [
+      {"task": "Task description", "suggestion": "Delegate/batch/simplify"}
+    ],
+    "neitherUrgentNorImportant": [
+      {"task": "Task description", "suggestion": "Eliminate or defer"}
+    ]
+  },
+  "todaysPlan": {
+    "mustDo": ["Task 1", "Task 2"],
+    "shouldDo": ["Task 3", "Task 4"],
+    "couldDo": ["Task 5"]
+  },
+  "timeBlockSuggestion": [
+    {"time": "Time block", "task": "What to do", "duration": "How long"}
+  ],
+  "quickWins": ["5-minute task that will feel good to complete"],
+  "delegationOpportunities": ["What could someone else do"],
+  "batchingOpportunities": ["Tasks to do all at once"],
+  "selfCareReminder": "Encouragement for the teacher"
+}
+
+Be REALISTIC and COMPASSIONATE. Teachers are overwhelmed - help them feel in control.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, time_available, subjects, current_situation } = body
+    const body = await request.json();
+    const { grade_level, tasks, time_available, energy_level, deadlines } =
+      body;
 
-    const prompt = `You're helping a ${grade_level} teacher who is behind on planning.
-
-Time Available: ${time_available}
-Subjects to Plan: ${subjects}
-Current Situation: ${current_situation}
-
-Create a ruthlessly prioritized action plan that:
-
-1. Identifies the 3 MUST-DO items (non-negotiable, students need this tomorrow)
-2. Identifies 3 SHOULD-DO items (important but can adapt if needed)
-3. Identifies what to CUT or simplify (be honest about what can wait)
-4. Gives time estimates for each priority item
-5. Suggests quick shortcuts or resources for each item
-
-Be realistic about time. ${time_available} is ALL the time available.
-
-Format as JSON:
-{
-  "mustDo": [
-    {
-      "task": "specific task",
-      "why": "why this is critical",
-      "timeNeeded": "realistic estimate",
-      "quickWin": "fastest way to complete this"
-    }
-  ],
-  "shouldDo": [
-    {
-      "task": "specific task",
-      "why": "why this matters",
-      "timeNeeded": "realistic estimate",
-      "adaptation": "how to simplify if needed"
-    }
-  ],
-  "canWait": [
-    "what can be postponed and why"
-  ]
-}`
-
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 3000,
-      messages: [{ role: 'user', content: prompt }],
-    })
-
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    if (!tasks) {
+      return NextResponse.json(
+        { error: "Tasks list is required" },
+        { status: 400 },
+      );
     }
 
-    const plan = JSON.parse(content.text)
-    return NextResponse.json({ plan })
+    const userMessage = `Help me prioritize my teaching tasks:
+
+Grade Level: ${grade_level}
+My Tasks: ${tasks}
+${time_available ? `Time Available: ${time_available}` : ""}
+${energy_level ? `Current Energy Level: ${energy_level}` : ""}
+${deadlines ? `Upcoming Deadlines: ${deadlines}` : ""}
+
+Help me prioritize and plan.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 3000);
+    const priorities = parseAIResponse(response.content);
+
+    return NextResponse.json({
+      priorities,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Priority planner error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

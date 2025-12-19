@@ -1,53 +1,61 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useToast } from '@/components/ui/use-toast'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/components/ui/use-toast";
 
 interface OnboardingFormProps {
   profile: {
-    id: string
-    full_name: string | null
-    grade_level: string | null
-    school_name: string | null
-    district_name: string | null
-    state: string | null
-  } | null
+    id: string;
+    full_name: string | null;
+    grade_level: string | null;
+    school_name: string | null;
+    district_name: string | null;
+    state: string | null;
+  } | null;
 }
 
 export function OnboardingForm({ profile }: OnboardingFormProps) {
-  const [fullName, setFullName] = useState(profile?.full_name || '')
-  const [gradeLevel, setGradeLevel] = useState(profile?.grade_level || '')
-  const [schoolName, setSchoolName] = useState(profile?.school_name || '')
-  const [districtName, setDistrictName] = useState(profile?.district_name || '')
-  const [state, setState] = useState(profile?.state || '')
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
-  const { toast } = useToast()
-  const supabase = createClient()
+  const [fullName, setFullName] = useState(profile?.full_name || "");
+  const [gradeLevel, setGradeLevel] = useState(profile?.grade_level || "");
+  const [schoolName, setSchoolName] = useState(profile?.school_name || "");
+  const [districtName, setDistrictName] = useState(
+    profile?.district_name || "",
+  );
+  const [state, setState] = useState(profile?.state || "");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const { toast } = useToast();
+  const supabase = createClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     if (!fullName || !gradeLevel || !schoolName || !state) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill out all required fields.',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill out all required fields.",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
     try {
       const { error } = await supabase
-        .from('profiles')
+        .from("profiles")
         .update({
           full_name: fullName,
           grade_level: gradeLevel,
@@ -57,42 +65,47 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           onboarding_completed: true,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', profile?.id)
+        .eq("id", profile?.id);
 
       if (error) {
-        console.error('Supabase error:', error)
+        console.error("Supabase error:", error);
         toast({
-          title: 'Error',
+          title: "Error",
           description: error.message,
-          variant: 'destructive',
-        })
-        return
+          variant: "destructive",
+        });
+        return;
       }
 
       toast({
-        title: 'Success!',
-        description: 'Your classroom is ready. Welcome!',
-      })
+        title: "Success!",
+        description: "Your classroom is ready. Welcome!",
+      });
 
       // Force refresh and redirect
-      router.refresh()
-      router.push('/dashboard')
+      router.refresh();
+      router.push("/dashboard");
     } catch (error) {
-      console.error('Unexpected error:', error)
+      console.error("Unexpected error:", error);
       toast({
-        title: 'Error',
-        description: 'Something went wrong. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg border">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 bg-card p-6 rounded-lg border"
+    >
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="fullName">Full Name *</Label>
+        <Label className="text-slate-900" htmlFor="fullName">
+          Full Name *
+        </Label>
         <Input
           id="fullName"
           type="text"
@@ -105,8 +118,15 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="gradeLevel">Grade Level *</Label>
-        <Select value={gradeLevel} onValueChange={setGradeLevel} required disabled={loading}>
+        <Label className="text-slate-900" htmlFor="gradeLevel">
+          Grade Level *
+        </Label>
+        <Select
+          value={gradeLevel}
+          onValueChange={setGradeLevel}
+          required
+          disabled={loading}
+        >
           <SelectTrigger>
             <SelectValue placeholder="Select grade level" />
           </SelectTrigger>
@@ -122,7 +142,9 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="schoolName">School Name *</Label>
+        <Label className="text-slate-900" htmlFor="schoolName">
+          School Name *
+        </Label>
         <Input
           id="schoolName"
           type="text"
@@ -135,7 +157,9 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="districtName">School District</Label>
+        <Label className="text-slate-900" htmlFor="districtName">
+          School District
+        </Label>
         <Input
           id="districtName"
           type="text"
@@ -147,7 +171,9 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="state">State *</Label>
+        <Label className="text-slate-900" htmlFor="state">
+          State *
+        </Label>
         <Input
           id="state"
           type="text"
@@ -160,8 +186,8 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? 'Setting up your classroom...' : 'Complete Setup'}
+        {loading ? "Setting up your classroom..." : "Complete Setup"}
       </Button>
     </form>
-  )
+  );
 }

@@ -1,14 +1,14 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Plus, Users, ArrowLeft, Share2, MessageSquare } from 'lucide-react'
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Plus, Users, ArrowLeft, Share2, MessageSquare } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,109 +16,115 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  id: string
-  grade_level: string | null
-  school_name: string | null
-  full_name: string | null
+  id: string;
+  grade_level: string | null;
+  school_name: string | null;
+  full_name: string | null;
 }
 
 interface GradeTeam {
-  id: string
-  name: string
-  grade_level: string
-  school_name: string | null
-  description: string | null
-  member_count: number
-  resource_count: number
+  id: string;
+  name: string;
+  grade_level: string;
+  school_name: string | null;
+  description: string | null;
+  member_count: number;
+  resource_count: number;
 }
 
-export function GradeTeamClient({ profile, userId }: { profile: Profile; userId: string }) {
-  const router = useRouter()
-  const { toast } = useToast()
-  const [teams, setTeams] = useState<GradeTeam[]>([])
-  const [loading, setLoading] = useState(true)
-  const [createDialogOpen, setCreateDialogOpen] = useState(false)
-  
-  const [teamName, setTeamName] = useState('')
-  const [gradeLevel, setGradeLevel] = useState(profile.grade_level || '')
-  const [schoolName, setSchoolName] = useState(profile.school_name || '')
-  const [description, setDescription] = useState('')
+export function GradeTeamClient({
+  profile,
+  userId,
+}: {
+  profile: Profile;
+  userId: string;
+}) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [teams, setTeams] = useState<GradeTeam[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
+
+  const [teamName, setTeamName] = useState("");
+  const [gradeLevel, setGradeLevel] = useState(profile.grade_level || "");
+  const [schoolName, setSchoolName] = useState(profile.school_name || "");
+  const [description, setDescription] = useState("");
 
   useEffect(() => {
-    loadTeams()
-  }, [])
+    loadTeams();
+  }, []);
 
   const loadTeams = async () => {
     try {
-      const response = await fetch('/api/teams/grade')
-      const data = await response.json()
-      setTeams(Array.isArray(data) ? data : [])
+      const response = await fetch("/api/teams/grade");
+      const data = await response.json();
+      setTeams(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error('Failed to load teams:', error)
-      setTeams([])
+      console.error("Failed to load teams:", error);
+      setTeams([]);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleCreateTeam = async () => {
     if (!teamName || !gradeLevel) {
       toast({
-        title: 'Missing Information',
-        description: 'Please provide team name and grade level',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please provide team name and grade level",
+        variant: "destructive",
+      });
+      return;
     }
 
     try {
-      const response = await fetch('/api/teams/grade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/teams/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: teamName,
           grade_level: gradeLevel,
           school_name: schoolName,
           description,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to create team')
+      if (!response.ok) throw new Error("Failed to create team");
 
       toast({
-        title: 'Team Created!',
-        description: 'Your grade team is ready',
-      })
+        title: "Team Created!",
+        description: "Your grade team is ready",
+      });
 
-      setCreateDialogOpen(false)
-      setTeamName('')
-      setDescription('')
-      loadTeams()
+      setCreateDialogOpen(false);
+      setTeamName("");
+      setDescription("");
+      loadTeams();
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to create team',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to create team",
+        variant: "destructive",
+      });
     }
-  }
+  };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
           <Button
-            onClick={() => router.push('/team')}
+            onClick={() => router.push("/team")}
             variant="ghost"
             className="mb-2 -ml-2"
           >
@@ -141,12 +147,15 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
             <DialogHeader>
               <DialogTitle>Create Grade Team</DialogTitle>
               <DialogDescription>
-                Set up a team to share resources with your grade-level colleagues
+                Set up a team to share resources with your grade-level
+                colleagues
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Team Name *</Label>
+                <Label className="text-slate-900" className="text-slate-900">
+                  Team Name *
+                </Label>
                 <Input
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
@@ -154,7 +163,9 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Grade Level *</Label>
+                <Label className="text-slate-900" className="text-slate-900">
+                  Grade Level *
+                </Label>
                 <Select value={gradeLevel} onValueChange={setGradeLevel}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select grade" />
@@ -171,7 +182,9 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">School Name</Label>
+                <Label className="text-slate-900" className="text-slate-900">
+                  School Name
+                </Label>
                 <Input
                   value={schoolName}
                   onChange={(e) => setSchoolName(e.target.value)}
@@ -179,7 +192,9 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Description</Label>
+                <Label className="text-slate-900" className="text-slate-900">
+                  Description
+                </Label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -203,7 +218,9 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
         <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
           <CardContent className="py-12 text-center">
             <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">No Grade Teams Yet</h3>
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">
+              No Grade Teams Yet
+            </h3>
             <p className="text-slate-900 mb-4">
               Create a team to start sharing resources with your colleagues
             </p>
@@ -227,7 +244,9 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div>
-                    <CardTitle className="text-xl text-slate-900">{team.name}</CardTitle>
+                    <CardTitle className="text-xl text-slate-900">
+                      {team.name}
+                    </CardTitle>
                     <p className="text-sm text-slate-900 mt-1">
                       Grade {team.grade_level}
                       {team.school_name && ` • ${team.school_name}`}
@@ -255,5 +274,5 @@ export function GradeTeamClient({ profile, userId }: { profile: Profile; userId:
         </div>
       )}
     </div>
-  )
+  );
 }

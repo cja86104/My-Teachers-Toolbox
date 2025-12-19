@@ -1,108 +1,116 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { AlertTriangle, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { AlertTriangle, Loader2, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface IncidentReport {
-  summary: string
-  detailedDescription: string
-  studentsInvolved: string
-  immediateActions: string
-  followUpRequired: string
-  parentNotification: string
+  summary: string;
+  detailedDescription: string;
+  studentsInvolved: string;
+  immediateActions: string;
+  followUpRequired: string;
+  parentNotification: string;
 }
 
 export function IncidentReport({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [incidentType, setIncidentType] = useState('')
-  const [studentNames, setStudentNames] = useState('')
-  const [description, setDescription] = useState('')
-  const [severity, setSeverity] = useState('low')
-  const [report, setReport] = useState<IncidentReport | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [incidentType, setIncidentType] = useState("");
+  const [studentNames, setStudentNames] = useState("");
+  const [description, setDescription] = useState("");
+  const [severity, setSeverity] = useState("low");
+  const [report, setReport] = useState<IncidentReport | null>(null);
 
   const handleGenerate = async () => {
     if (!incidentType || !studentNames || !description) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setReport(null)
+    setLoading(true);
+    setReport(null);
 
     try {
-      const response = await fetch('/api/emergency/incident', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/incident", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           incident_type: incidentType,
           student_names: studentNames,
           description,
           severity,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setReport(data.report)
+      const data = await response.json();
+      setReport(data.report);
 
       toast({
-        title: 'Report Generated!',
-        description: 'Review and submit to administration',
-      })
+        title: "Report Generated!",
+        description: "Review and submit to administration",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate report. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate report. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!report) return
+    if (!report) return;
 
-    let text = `INCIDENT REPORT\n\n`
-    text += `SUMMARY:\n${report.summary}\n\n`
-    text += `DETAILED DESCRIPTION:\n${report.detailedDescription}\n\n`
-    text += `STUDENTS INVOLVED:\n${report.studentsInvolved}\n\n`
-    text += `IMMEDIATE ACTIONS TAKEN:\n${report.immediateActions}\n\n`
-    text += `FOLLOW-UP REQUIRED:\n${report.followUpRequired}\n\n`
-    text += `PARENT NOTIFICATION:\n${report.parentNotification}\n`
+    let text = `INCIDENT REPORT\n\n`;
+    text += `SUMMARY:\n${report.summary}\n\n`;
+    text += `DETAILED DESCRIPTION:\n${report.detailedDescription}\n\n`;
+    text += `STUDENTS INVOLVED:\n${report.studentsInvolved}\n\n`;
+    text += `IMMEDIATE ACTIONS TAKEN:\n${report.immediateActions}\n\n`;
+    text += `FOLLOW-UP REQUIRED:\n${report.followUpRequired}\n\n`;
+    text += `PARENT NOTIFICATION:\n${report.parentNotification}\n`;
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Report copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Report copied to clipboard" });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-red-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Incident Report Generator</CardTitle>
+          <CardTitle className="text-slate-900">
+            Incident Report Generator
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Create professional incident reports for school records
           </CardDescription>
@@ -135,9 +143,13 @@ export function IncidentReport({ profile }: { profile: Profile }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="low">Low - Minor incident</SelectItem>
-                  <SelectItem value="medium">Medium - Requires follow-up</SelectItem>
+                  <SelectItem value="medium">
+                    Medium - Requires follow-up
+                  </SelectItem>
                   <SelectItem value="high">High - Serious incident</SelectItem>
-                  <SelectItem value="critical">Critical - Immediate action needed</SelectItem>
+                  <SelectItem value="critical">
+                    Critical - Immediate action needed
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -199,59 +211,83 @@ export function IncidentReport({ profile }: { profile: Profile }) {
 
           <Card className="bg-white/60 backdrop-blur-sm border-red-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📋 Incident Summary</CardTitle>
+              <CardTitle className="text-slate-900">
+                📋 Incident Summary
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{report.summary}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {report.summary}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📝 Detailed Description</CardTitle>
+              <CardTitle className="text-slate-900">
+                📝 Detailed Description
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{report.detailedDescription}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {report.detailedDescription}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">👥 Students Involved</CardTitle>
+              <CardTitle className="text-slate-900">
+                👥 Students Involved
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{report.studentsInvolved}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {report.studentsInvolved}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-green-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">✅ Immediate Actions Taken</CardTitle>
+              <CardTitle className="text-slate-900">
+                ✅ Immediate Actions Taken
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{report.immediateActions}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {report.immediateActions}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-yellow-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📌 Follow-Up Required</CardTitle>
+              <CardTitle className="text-slate-900">
+                📌 Follow-Up Required
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{report.followUpRequired}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {report.followUpRequired}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📞 Parent Notification</CardTitle>
+              <CardTitle className="text-slate-900">
+                📞 Parent Notification
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{report.parentNotification}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {report.parentNotification}
+              </p>
             </CardContent>
           </Card>
         </div>
       )}
     </div>
-  )
+  );
 }

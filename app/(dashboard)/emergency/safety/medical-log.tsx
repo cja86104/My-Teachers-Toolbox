@@ -1,108 +1,114 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
-import { useToast } from '@/components/ui/use-toast'
-import { Heart, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/components/ui/use-toast";
+import { Heart, Loader2, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface MedicalLog {
-  summary: string
-  studentPresentation: string
-  actionsTaken: string
-  parentCommunication: string
-  followUpRequired: string
-  recommendations: string
+  summary: string;
+  studentPresentation: string;
+  actionsTaken: string;
+  parentCommunication: string;
+  followUpRequired: string;
+  recommendations: string;
 }
 
 export function MedicalLog({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [studentName, setStudentName] = useState('')
-  const [incidentType, setIncidentType] = useState('')
-  const [symptoms, setSymptoms] = useState('')
-  const [actionsTaken, setActionsTaken] = useState('')
-  const [parentContacted, setParentContacted] = useState(false)
-  const [notes, setNotes] = useState('')
-  const [log, setLog] = useState<MedicalLog | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [studentName, setStudentName] = useState("");
+  const [incidentType, setIncidentType] = useState("");
+  const [symptoms, setSymptoms] = useState("");
+  const [actionsTaken, setActionsTaken] = useState("");
+  const [parentContacted, setParentContacted] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [log, setLog] = useState<MedicalLog | null>(null);
 
   const handleGenerate = async () => {
     if (!studentName || !incidentType || !symptoms || !actionsTaken) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setLog(null)
+    setLoading(true);
+    setLog(null);
 
     try {
-      const response = await fetch('/api/emergency/medical', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/medical", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           student_name: studentName,
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           incident_type: incidentType,
           symptoms,
           actions_taken: actionsTaken,
           parent_contacted: parentContacted,
           notes,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setLog(data.log)
+      const data = await response.json();
+      setLog(data.log);
 
       toast({
-        title: 'Medical Log Generated!',
-        description: 'Review and save to records',
-      })
+        title: "Medical Log Generated!",
+        description: "Review and save to records",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate medical log. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate medical log. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!log) return
+    if (!log) return;
 
-    let text = `MEDICAL/HEALTH LOG - ${studentName}\n\n`
-    text += `SUMMARY:\n${log.summary}\n\n`
-    text += `STUDENT PRESENTATION:\n${log.studentPresentation}\n\n`
-    text += `ACTIONS TAKEN:\n${log.actionsTaken}\n\n`
-    text += `PARENT COMMUNICATION:\n${log.parentCommunication}\n\n`
-    text += `FOLLOW-UP REQUIRED:\n${log.followUpRequired}\n\n`
-    text += `RECOMMENDATIONS:\n${log.recommendations}\n`
+    let text = `MEDICAL/HEALTH LOG - ${studentName}\n\n`;
+    text += `SUMMARY:\n${log.summary}\n\n`;
+    text += `STUDENT PRESENTATION:\n${log.studentPresentation}\n\n`;
+    text += `ACTIONS TAKEN:\n${log.actionsTaken}\n\n`;
+    text += `PARENT COMMUNICATION:\n${log.parentCommunication}\n\n`;
+    text += `FOLLOW-UP REQUIRED:\n${log.followUpRequired}\n\n`;
+    text += `RECOMMENDATIONS:\n${log.recommendations}\n`;
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Medical log copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Medical log copied to clipboard" });
+  };
 
   return (
     <div className="space-y-6">
@@ -135,7 +141,9 @@ export function MedicalLog({ profile }: { profile: Profile }) {
                   <SelectItem value="illness">Illness</SelectItem>
                   <SelectItem value="injury">Injury</SelectItem>
                   <SelectItem value="allergic">Allergic Reaction</SelectItem>
-                  <SelectItem value="medication">Medication Administered</SelectItem>
+                  <SelectItem value="medication">
+                    Medication Administered
+                  </SelectItem>
                   <SelectItem value="firstaid">First Aid Given</SelectItem>
                   <SelectItem value="other">Other</SelectItem>
                 </SelectContent>
@@ -169,7 +177,9 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             <Checkbox
               id="parentContacted"
               checked={parentContacted}
-              onCheckedChange={(checked) => setParentContacted(checked as boolean)}
+              onCheckedChange={(checked) =>
+                setParentContacted(checked as boolean)
+              }
             />
             <Label htmlFor="parentContacted" className="text-slate-900">
               Parent/Guardian has been contacted
@@ -222,19 +232,27 @@ export function MedicalLog({ profile }: { profile: Profile }) {
 
           <Card className="bg-white/60 backdrop-blur-sm border-pink-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📋 Incident Summary</CardTitle>
+              <CardTitle className="text-slate-900">
+                📋 Incident Summary
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{log.summary}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {log.summary}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">👁️ Student Presentation</CardTitle>
+              <CardTitle className="text-slate-900">
+                👁️ Student Presentation
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{log.studentPresentation}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {log.studentPresentation}
+              </p>
             </CardContent>
           </Card>
 
@@ -243,38 +261,52 @@ export function MedicalLog({ profile }: { profile: Profile }) {
               <CardTitle className="text-slate-900">✅ Actions Taken</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{log.actionsTaken}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {log.actionsTaken}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📞 Parent Communication</CardTitle>
+              <CardTitle className="text-slate-900">
+                📞 Parent Communication
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{log.parentCommunication}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {log.parentCommunication}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-yellow-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📌 Follow-Up Required</CardTitle>
+              <CardTitle className="text-slate-900">
+                📌 Follow-Up Required
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{log.followUpRequired}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {log.followUpRequired}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">💡 Recommendations</CardTitle>
+              <CardTitle className="text-slate-900">
+                💡 Recommendations
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{log.recommendations}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {log.recommendations}
+              </p>
             </CardContent>
           </Card>
         </div>
       )}
     </div>
-  )
+  );
 }

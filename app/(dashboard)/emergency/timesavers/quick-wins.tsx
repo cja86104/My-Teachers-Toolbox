@@ -1,63 +1,75 @@
-'use client'
+"use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Trophy, Clock, Zap } from 'lucide-react'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Trophy, Clock, Zap } from "lucide-react";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 export function QuickWins({ profile }: { profile: Profile }) {
   const quickWins = {
     fiveMinute: [
-      'Pre-write the date and objectives on the board for tomorrow',
-      'Set out materials for the first activity',
-      'Grade one stack of exit tickets while students pack up',
-      'Prep tomorrow\'s warm-up on the board or projector',
-      'Update your attendance while students do independent work',
+      "Pre-write the date and objectives on the board for tomorrow",
+      "Set out materials for the first activity",
+      "Grade one stack of exit tickets while students pack up",
+      "Prep tomorrow's warm-up on the board or projector",
+      "Update your attendance while students do independent work",
     ],
     tenMinute: [
-      'Batch grade one assignment type (all math, all writing, etc)',
-      'Prep the entire week\'s morning warm-ups',
-      'Set up one learning center with all materials',
-      'Write 5 parent emails using templates',
-      'Create one anchor chart for upcoming lesson',
+      "Batch grade one assignment type (all math, all writing, etc)",
+      "Prep the entire week's morning warm-ups",
+      "Set up one learning center with all materials",
+      "Write 5 parent emails using templates",
+      "Create one anchor chart for upcoming lesson",
     ],
     fifteenMinute: [
-      'Copy all handouts for the next 2 weeks',
-      'Grade and record one full class set of work',
-      'Plan read-alouds for the entire week',
-      'Prep all science experiment materials',
-      'Update grade book with all pending assignments',
+      "Copy all handouts for the next 2 weeks",
+      "Grade and record one full class set of work",
+      "Plan read-alouds for the entire week",
+      "Prep all science experiment materials",
+      "Update grade book with all pending assignments",
     ],
-  }
+  };
 
   const systemsThatSave = [
     {
-      title: 'Same Template Every Week',
-      description: 'Use the same newsletter, lesson plan, and communication templates. Just update the content.',
+      title: "Same Template Every Week",
+      description:
+        "Use the same newsletter, lesson plan, and communication templates. Just update the content.",
     },
     {
-      title: 'Station Rotation',
-      description: 'Set up stations once, rotate content. Students know the routine, you save setup time.',
+      title: "Station Rotation",
+      description:
+        "Set up stations once, rotate content. Students know the routine, you save setup time.",
     },
     {
-      title: 'Student Jobs',
-      description: 'Assign classroom jobs for paper passing, board erasing, material distribution.',
+      title: "Student Jobs",
+      description:
+        "Assign classroom jobs for paper passing, board erasing, material distribution.",
     },
     {
-      title: 'Batch Similar Tasks',
-      description: 'Grade all math at once, write all parent emails at once, prep all copies at once.',
+      title: "Batch Similar Tasks",
+      description:
+        "Grade all math at once, write all parent emails at once, prep all copies at once.",
     },
     {
-      title: 'Use Timers Religiously',
-      description: 'Set timers for grading sessions (20 min max), planning blocks, and transitions.',
+      title: "Use Timers Religiously",
+      description:
+        "Set timers for grading sessions (20 min max), planning blocks, and transitions.",
     },
     {
-      title: 'Pre-Pack Materials',
-      description: 'Pack tomorrow\'s materials in labeled bins or bags before leaving each day.',
+      title: "Pre-Pack Materials",
+      description:
+        "Pack tomorrow's materials in labeled bins or bags before leaving each day.",
     },
-  ]
+  ];
 
   return (
     <div className="space-y-6">
@@ -73,9 +85,10 @@ export function QuickWins({ profile }: { profile: Profile }) {
         </CardHeader>
         <CardContent>
           <p className="text-slate-900">
-            The key to teacher time management isn't working harder—it's batching similar tasks, 
-            using systems, and making decisions once instead of repeatedly. These quick wins 
-            are designed to fit into the small pockets of time you already have.
+            The key to teacher time management isn't working harder—it's
+            batching similar tasks, using systems, and making decisions once
+            instead of repeatedly. These quick wins are designed to fit into the
+            small pockets of time you already have.
           </p>
         </CardContent>
       </Card>
@@ -94,7 +107,10 @@ export function QuickWins({ profile }: { profile: Profile }) {
           <CardContent>
             <ul className="space-y-3">
               {quickWins.fiveMinute.map((win, index) => (
-                <li key={index} className="flex items-start gap-2 text-slate-900">
+                <li
+                  key={index}
+                  className="flex items-start gap-2 text-slate-900"
+                >
                   <Zap className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                   <span className="text-sm">{win}</span>
                 </li>
@@ -116,7 +132,10 @@ export function QuickWins({ profile }: { profile: Profile }) {
           <CardContent>
             <ul className="space-y-3">
               {quickWins.tenMinute.map((win, index) => (
-                <li key={index} className="flex items-start gap-2 text-slate-900">
+                <li
+                  key={index}
+                  className="flex items-start gap-2 text-slate-900"
+                >
                   <Zap className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                   <span className="text-sm">{win}</span>
                 </li>
@@ -138,7 +157,10 @@ export function QuickWins({ profile }: { profile: Profile }) {
           <CardContent>
             <ul className="space-y-3">
               {quickWins.fifteenMinute.map((win, index) => (
-                <li key={index} className="flex items-start gap-2 text-slate-900">
+                <li
+                  key={index}
+                  className="flex items-start gap-2 text-slate-900"
+                >
                   <Zap className="h-4 w-4 text-purple-600 mt-0.5 flex-shrink-0" />
                   <span className="text-sm">{win}</span>
                 </li>
@@ -150,7 +172,9 @@ export function QuickWins({ profile }: { profile: Profile }) {
 
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
         <CardHeader>
-          <CardTitle className="text-slate-900">🏆 Systems That Save Hours</CardTitle>
+          <CardTitle className="text-slate-900">
+            🏆 Systems That Save Hours
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Set these up once and save time every single day
           </CardDescription>
@@ -158,8 +182,13 @@ export function QuickWins({ profile }: { profile: Profile }) {
         <CardContent>
           <div className="grid md:grid-cols-2 gap-4">
             {systemsThatSave.map((system, index) => (
-              <div key={index} className="p-4 bg-slate-50 rounded-lg border border-slate-200">
-                <h4 className="font-semibold text-slate-900 mb-2">{system.title}</h4>
+              <div
+                key={index}
+                className="p-4 bg-slate-50 rounded-lg border border-slate-200"
+              >
+                <h4 className="font-semibold text-slate-900 mb-2">
+                  {system.title}
+                </h4>
                 <p className="text-sm text-slate-900">{system.description}</p>
               </div>
             ))}
@@ -167,5 +196,5 @@ export function QuickWins({ profile }: { profile: Profile }) {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

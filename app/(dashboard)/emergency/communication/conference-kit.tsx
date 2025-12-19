@@ -1,113 +1,124 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Users, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Users, Loader2, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface ConferenceGuide {
-  agenda: string[]
-  talkingPoints: string[]
-  strengthsToHighlight: string[]
-  concernsToAddress: string[]
-  questionsToAsk: string[]
-  actionSteps: string[]
+  agenda: string[];
+  talkingPoints: string[];
+  strengthsToHighlight: string[];
+  concernsToAddress: string[];
+  questionsToAsk: string[];
+  actionSteps: string[];
 }
 
 export function ConferenceKit({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [studentName, setStudentName] = useState('')
-  const [conferenceType, setConferenceType] = useState('')
-  const [keyTopics, setKeyTopics] = useState('')
-  const [guide, setGuide] = useState<ConferenceGuide | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [studentName, setStudentName] = useState("");
+  const [conferenceType, setConferenceType] = useState("");
+  const [keyTopics, setKeyTopics] = useState("");
+  const [guide, setGuide] = useState<ConferenceGuide | null>(null);
 
   const handleGenerate = async () => {
     if (!studentName || !conferenceType || !keyTopics) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setGuide(null)
+    setLoading(true);
+    setGuide(null);
 
     try {
-      const response = await fetch('/api/emergency/conference-kit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/conference-kit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           student_name: studentName,
           conference_type: conferenceType,
           key_topics: keyTopics,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setGuide(data.guide)
+      const data = await response.json();
+      setGuide(data.guide);
 
       toast({
-        title: 'Conference Kit Generated!',
-        description: 'You are ready for your meeting',
-      })
+        title: "Conference Kit Generated!",
+        description: "You are ready for your meeting",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate conference kit. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate conference kit. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!guide) return
+    if (!guide) return;
 
-    let text = `CONFERENCE PREPARATION - ${studentName}\n\n`
-    text += `AGENDA:\n`
-    guide.agenda.forEach((item, i) => text += `${i + 1}. ${item}\n`)
-    text += `\nTALKING POINTS:\n`
-    guide.talkingPoints.forEach((item, i) => text += `• ${item}\n`)
-    text += `\nSTRENGTHS TO HIGHLIGHT:\n`
-    guide.strengthsToHighlight.forEach((item, i) => text += `• ${item}\n`)
-    text += `\nCONCERNS TO ADDRESS:\n`
-    guide.concernsToAddress.forEach((item, i) => text += `• ${item}\n`)
-    text += `\nQUESTIONS TO ASK PARENTS:\n`
-    guide.questionsToAsk.forEach((item, i) => text += `${i + 1}. ${item}\n`)
-    text += `\nACTION STEPS:\n`
-    guide.actionSteps.forEach((item, i) => text += `${i + 1}. ${item}\n`)
+    let text = `CONFERENCE PREPARATION - ${studentName}\n\n`;
+    text += `AGENDA:\n`;
+    guide.agenda.forEach((item, i) => (text += `${i + 1}. ${item}\n`));
+    text += `\nTALKING POINTS:\n`;
+    guide.talkingPoints.forEach((item, i) => (text += `• ${item}\n`));
+    text += `\nSTRENGTHS TO HIGHLIGHT:\n`;
+    guide.strengthsToHighlight.forEach((item, i) => (text += `• ${item}\n`));
+    text += `\nCONCERNS TO ADDRESS:\n`;
+    guide.concernsToAddress.forEach((item, i) => (text += `• ${item}\n`));
+    text += `\nQUESTIONS TO ASK PARENTS:\n`;
+    guide.questionsToAsk.forEach((item, i) => (text += `${i + 1}. ${item}\n`));
+    text += `\nACTION STEPS:\n`;
+    guide.actionSteps.forEach((item, i) => (text += `${i + 1}. ${item}\n`));
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Conference kit copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: "Conference kit copied to clipboard",
+    });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Conference Preparation Kit</CardTitle>
+          <CardTitle className="text-slate-900">
+            Conference Preparation Kit
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Generate comprehensive preparation materials for parent conferences
           </CardDescription>
@@ -132,12 +143,20 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="regular">Regular Check-in</SelectItem>
-                  <SelectItem value="concern">Academic/Behavior Concern</SelectItem>
+                  <SelectItem value="concern">
+                    Academic/Behavior Concern
+                  </SelectItem>
                   <SelectItem value="iep">IEP Meeting</SelectItem>
                   <SelectItem value="504">504 Meeting</SelectItem>
-                  <SelectItem value="behavior">Behavior Intervention</SelectItem>
-                  <SelectItem value="retention">Retention Discussion</SelectItem>
-                  <SelectItem value="gifted">Gifted/Advanced Placement</SelectItem>
+                  <SelectItem value="behavior">
+                    Behavior Intervention
+                  </SelectItem>
+                  <SelectItem value="retention">
+                    Retention Discussion
+                  </SelectItem>
+                  <SelectItem value="gifted">
+                    Gifted/Advanced Placement
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -189,12 +208,17 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
 
           <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-300">
             <CardHeader>
-              <CardTitle className="text-slate-900">📋 Conference Agenda</CardTitle>
+              <CardTitle className="text-slate-900">
+                📋 Conference Agenda
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ol className="space-y-2">
                 {guide.agenda.map((item, index) => (
-                  <li key={index} className="flex items-start gap-3 p-2 bg-white rounded text-slate-900">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-2 bg-white rounded text-slate-900"
+                  >
                     <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -207,12 +231,17 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
 
           <Card className="bg-gradient-to-r from-purple-50 to-pink-50 border-purple-300">
             <CardHeader>
-              <CardTitle className="text-slate-900">💬 Key Talking Points</CardTitle>
+              <CardTitle className="text-slate-900">
+                💬 Key Talking Points
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 {guide.talkingPoints.map((point, index) => (
-                  <li key={index} className="flex items-start gap-2 text-slate-900">
+                  <li
+                    key={index}
+                    className="flex items-start gap-2 text-slate-900"
+                  >
                     <span className="text-purple-600 font-bold">•</span>
                     {point}
                   </li>
@@ -224,12 +253,17 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
           <div className="grid md:grid-cols-2 gap-6">
             <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-300">
               <CardHeader>
-                <CardTitle className="text-slate-900">✨ Strengths to Highlight</CardTitle>
+                <CardTitle className="text-slate-900">
+                  ✨ Strengths to Highlight
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
                   {guide.strengthsToHighlight.map((strength, index) => (
-                    <li key={index} className="flex items-start gap-2 text-slate-900">
+                    <li
+                      key={index}
+                      className="flex items-start gap-2 text-slate-900"
+                    >
                       <span className="text-green-600 font-bold">+</span>
                       {strength}
                     </li>
@@ -240,12 +274,17 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
 
             <Card className="bg-gradient-to-r from-orange-50 to-amber-50 border-orange-300">
               <CardHeader>
-                <CardTitle className="text-slate-900">⚠️ Concerns to Address</CardTitle>
+                <CardTitle className="text-slate-900">
+                  ⚠️ Concerns to Address
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
                   {guide.concernsToAddress.map((concern, index) => (
-                    <li key={index} className="flex items-start gap-2 text-slate-900">
+                    <li
+                      key={index}
+                      className="flex items-start gap-2 text-slate-900"
+                    >
                       <span className="text-orange-600 font-bold">!</span>
                       {concern}
                     </li>
@@ -257,12 +296,17 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
 
           <Card className="bg-gradient-to-r from-pink-50 to-rose-50 border-pink-300">
             <CardHeader>
-              <CardTitle className="text-slate-900">❓ Questions to Ask Parents</CardTitle>
+              <CardTitle className="text-slate-900">
+                ❓ Questions to Ask Parents
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ol className="space-y-2">
                 {guide.questionsToAsk.map((question, index) => (
-                  <li key={index} className="flex items-start gap-3 p-2 bg-white rounded text-slate-900">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-2 bg-white rounded text-slate-900"
+                  >
                     <span className="bg-pink-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -280,7 +324,10 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
             <CardContent>
               <ol className="space-y-2">
                 {guide.actionSteps.map((step, index) => (
-                  <li key={index} className="flex items-start gap-3 p-2 bg-white rounded text-slate-900">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-2 bg-white rounded text-slate-900"
+                  >
                     <span className="bg-teal-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -293,5 +340,5 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
         </div>
       )}
     </div>
-  )
+  );
 }

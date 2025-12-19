@@ -1,63 +1,116 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are a classroom organization expert helping teachers create comprehensive supply lists and materials inventories.
+
+Your role is to create supply lists that:
+1. Are grade-level appropriate
+2. Include both essential and optional items
+3. Provide budget-conscious alternatives
+4. Suggest organization systems
+5. Include quantities and sourcing suggestions
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "supplyList": {
+    "purpose": "What this list is for",
+    "gradeLevel": "Grade level",
+    "totalEstimatedCost": "Approximate total cost"
+  },
+  "essentialSupplies": [
+    {
+      "item": "Item name",
+      "quantity": "How many needed",
+      "purpose": "What it's used for",
+      "estimatedCost": "Approximate cost",
+      "whereToBuy": "Best place to purchase",
+      "budgetAlternative": "Cheaper option if available"
+    }
+  ],
+  "recommendedSupplies": [
+    {
+      "item": "Item name",
+      "quantity": "How many needed",
+      "purpose": "What it's used for",
+      "estimatedCost": "Approximate cost",
+      "priority": "high|medium|low"
+    }
+  ],
+  "niceToHave": [
+    {
+      "item": "Item name",
+      "purpose": "Why it's helpful",
+      "estimatedCost": "Approximate cost"
+    }
+  ],
+  "organizationSystem": {
+    "storage": ["How to store supplies"],
+    "studentAccess": "How students get supplies",
+    "replenishment": "How to track and restock"
+  },
+  "donationRequest": {
+    "parentLetter": "Template letter for parent donations",
+    "wishListItems": ["Item families could donate"]
+  },
+  "budgetTips": [
+    "Money-saving tip for supplies"
+  ],
+  "beginningOfYear": ["Supply to have ready Day 1"],
+  "ongoingNeeds": ["Supplies that need regular replenishment"],
+  "endOfYear": ["Supply to stock up on during sales"]
+}
+
+Be PRACTICAL and BUDGET-CONSCIOUS. Teachers often pay out of pocket for supplies.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, list_type, specific_need } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      purpose,
+      subjects,
+      budget,
+      existing_supplies,
+      special_needs,
+    } = body;
 
-    const prompt = `Create a comprehensive supply list for a ${grade_level} classroom.
-
-List Type: ${list_type}
-Specific Need: ${specific_need}
-
-Generate a detailed, organized supply list with:
-- 4-6 categories appropriate for ${list_type}
-- 6-10 specific items per category
-- Items appropriate for ${grade_level}
-- Consider ${specific_need} (budget-friendly options, bulk quantities, premium quality, etc.)
-
-Make it practical and comprehensive. Include specific quantities where helpful.
-
-Format as JSON:
-{
-  "list": [
-    {
-      "category": "category name",
-      "items": ["specific item 1", "specific item 2", ...]
-    }
-  ]
-}
-
-Provide 4-6 categories with 6-10 items each.`
-
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 3000,
-      messages: [{ role: 'user', content: prompt }],
-    })
-
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    if (!grade_level) {
+      return NextResponse.json(
+        { error: "Grade level is required" },
+        { status: 400 },
+      );
     }
 
-    const result = JSON.parse(content.text)
-    return NextResponse.json({ list: result.list })
+    const userMessage = `Create a classroom supply list:
+
+Grade Level: ${grade_level}
+${purpose ? `Purpose: ${purpose}` : "Purpose: General classroom supplies"}
+${subjects ? `Subjects: ${subjects}` : ""}
+${budget ? `Budget: ${budget}` : ""}
+${existing_supplies ? `Already Have: ${existing_supplies}` : ""}
+${special_needs ? `Special Considerations: ${special_needs}` : ""}
+
+Create a comprehensive, budget-friendly supply list.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 3500);
+    const supplies = parseAIResponse(response.content);
+
+    return NextResponse.json({
+      supplies,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Supply list error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

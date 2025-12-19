@@ -1,22 +1,24 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import Anthropic from "@anthropic-ai/sdk";
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
-})
+});
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, student_name, behavior, context } = body
+    const body = await request.json();
+    const { grade_level, student_name, behavior, context } = body;
 
     const prompt = `Create a behavior intervention plan for a ${grade_level} student.
 
@@ -45,23 +47,26 @@ Format as JSON:
   "rewards": "reinforcement plan",
   "consequences": "consequence plan",
   "dataTracking": "how to measure progress"
-}`
+}`;
 
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: "claude-sonnet-4-20250514",
       max_tokens: 3000,
-      messages: [{ role: 'user', content: prompt }],
-    })
+      messages: [{ role: "user", content: prompt }],
+    });
 
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    const content = message.content[0];
+    if (content.type !== "text") {
+      throw new Error("Unexpected response type");
     }
 
-    const plan = JSON.parse(content.text)
-    return NextResponse.json({ plan })
+    const plan = JSON.parse(content.text);
+    return NextResponse.json({ plan });
   } catch (error) {
-    console.error('Behavior plan error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Behavior plan error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

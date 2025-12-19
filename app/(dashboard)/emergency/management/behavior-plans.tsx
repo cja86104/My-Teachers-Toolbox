@@ -1,112 +1,123 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { ClipboardList, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { ClipboardList, Loader2, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface BehaviorPlan {
-  targetBehavior: string
-  replacement: string
-  triggers: string
-  strategies: string[]
-  rewards: string
-  consequences: string
-  dataTracking: string
+  targetBehavior: string;
+  replacement: string;
+  triggers: string;
+  strategies: string[];
+  rewards: string;
+  consequences: string;
+  dataTracking: string;
 }
 
 export function BehaviorPlans({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [studentName, setStudentName] = useState('')
-  const [behavior, setBehavior] = useState('')
-  const [context, setContext] = useState('')
-  const [plan, setPlan] = useState<BehaviorPlan | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [studentName, setStudentName] = useState("");
+  const [behavior, setBehavior] = useState("");
+  const [context, setContext] = useState("");
+  const [plan, setPlan] = useState<BehaviorPlan | null>(null);
 
   const handleGenerate = async () => {
     if (!studentName || !behavior || !context) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setPlan(null)
+    setLoading(true);
+    setPlan(null);
 
     try {
-      const response = await fetch('/api/emergency/behavior-plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/behavior-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           student_name: studentName,
           behavior,
           context,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setPlan(data.plan)
+      const data = await response.json();
+      setPlan(data.plan);
 
       toast({
-        title: 'Behavior Plan Generated!',
-        description: 'Review and customize for your student',
-      })
+        title: "Behavior Plan Generated!",
+        description: "Review and customize for your student",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate behavior plan. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate behavior plan. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!plan) return
+    if (!plan) return;
 
-    let text = `BEHAVIOR INTERVENTION PLAN - ${studentName}\n\n`
-    text += `TARGET BEHAVIOR:\n${plan.targetBehavior}\n\n`
-    text += `REPLACEMENT BEHAVIOR:\n${plan.replacement}\n\n`
-    text += `TRIGGERS/ANTECEDENTS:\n${plan.triggers}\n\n`
-    text += `TEACHING STRATEGIES:\n`
+    let text = `BEHAVIOR INTERVENTION PLAN - ${studentName}\n\n`;
+    text += `TARGET BEHAVIOR:\n${plan.targetBehavior}\n\n`;
+    text += `REPLACEMENT BEHAVIOR:\n${plan.replacement}\n\n`;
+    text += `TRIGGERS/ANTECEDENTS:\n${plan.triggers}\n\n`;
+    text += `TEACHING STRATEGIES:\n`;
     plan.strategies.forEach((s, i) => {
-      text += `${i + 1}. ${s}\n`
-    })
-    text += `\nREINFORCEMENT PLAN:\n${plan.rewards}\n\n`
-    text += `CONSEQUENCE PLAN:\n${plan.consequences}\n\n`
-    text += `DATA TRACKING:\n${plan.dataTracking}\n`
+      text += `${i + 1}. ${s}\n`;
+    });
+    text += `\nREINFORCEMENT PLAN:\n${plan.rewards}\n\n`;
+    text += `CONSEQUENCE PLAN:\n${plan.consequences}\n\n`;
+    text += `DATA TRACKING:\n${plan.dataTracking}\n`;
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Behavior plan copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: "Behavior plan copied to clipboard",
+    });
+  };
 
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
-          <CardTitle className="text-slate-900">Behavior Intervention Plan Generator</CardTitle>
+          <CardTitle className="text-slate-900">
+            Behavior Intervention Plan Generator
+          </CardTitle>
           <CardDescription className="text-slate-900">
             Create targeted behavior intervention plans for individual students
           </CardDescription>
@@ -133,7 +144,9 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
                   <SelectItem value="talking">Excessive Talking</SelectItem>
                   <SelectItem value="disruption">Class Disruption</SelectItem>
                   <SelectItem value="noncompliance">Non-Compliance</SelectItem>
-                  <SelectItem value="aggression">Physical Aggression</SelectItem>
+                  <SelectItem value="aggression">
+                    Physical Aggression
+                  </SelectItem>
                   <SelectItem value="offtask">Off-Task Behavior</SelectItem>
                   <SelectItem value="outofarea">Out of Seat/Area</SelectItem>
                   <SelectItem value="defiance">Defiance</SelectItem>
@@ -190,39 +203,56 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
 
           <Card className="bg-white/60 backdrop-blur-sm border-red-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">🎯 Target Behavior</CardTitle>
+              <CardTitle className="text-slate-900">
+                🎯 Target Behavior
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plan.targetBehavior}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plan.targetBehavior}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-green-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">✅ Replacement Behavior</CardTitle>
+              <CardTitle className="text-slate-900">
+                ✅ Replacement Behavior
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plan.replacement}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plan.replacement}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-yellow-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">⚡ Triggers & Antecedents</CardTitle>
+              <CardTitle className="text-slate-900">
+                ⚡ Triggers & Antecedents
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plan.triggers}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plan.triggers}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📚 Teaching Strategies</CardTitle>
+              <CardTitle className="text-slate-900">
+                📚 Teaching Strategies
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 {plan.strategies.map((strategy, index) => (
-                  <li key={index} className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                  <li
+                    key={index}
+                    className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg"
+                  >
                     <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
@@ -236,33 +266,45 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
           <div className="grid md:grid-cols-2 gap-6">
             <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
               <CardHeader>
-                <CardTitle className="text-slate-900">🏆 Reinforcement Plan</CardTitle>
+                <CardTitle className="text-slate-900">
+                  🏆 Reinforcement Plan
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-slate-900 whitespace-pre-wrap">{plan.rewards}</p>
+                <p className="text-slate-900 whitespace-pre-wrap">
+                  {plan.rewards}
+                </p>
               </CardContent>
             </Card>
 
             <Card className="bg-white/60 backdrop-blur-sm border-orange-200">
               <CardHeader>
-                <CardTitle className="text-slate-900">⚖️ Consequence Plan</CardTitle>
+                <CardTitle className="text-slate-900">
+                  ⚖️ Consequence Plan
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-slate-900 whitespace-pre-wrap">{plan.consequences}</p>
+                <p className="text-slate-900 whitespace-pre-wrap">
+                  {plan.consequences}
+                </p>
               </CardContent>
             </Card>
           </div>
 
           <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">📊 Data Tracking Method</CardTitle>
+              <CardTitle className="text-slate-900">
+                📊 Data Tracking Method
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plan.dataTracking}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plan.dataTracking}
+              </p>
             </CardContent>
           </Card>
         </div>
       )}
     </div>
-  )
+  );
 }

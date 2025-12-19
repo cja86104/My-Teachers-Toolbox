@@ -1,107 +1,218 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { FileText, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { FileText, Loader2, Copy, Download } from "lucide-react";
+import { jsPDF } from "jspdf";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface LessonPlan {
-  subject: string
-  objective: string
-  instructions: string
-  materials: string
-  duration: string
-  assessment: string
+  subject: string;
+  objective: string;
+  instructions: string;
+  materials: string;
+  duration: string;
+  assessment: string;
 }
 
 interface SubPlans {
-  morningRoutine: string
-  lessonPlans: LessonPlan[]
-  transitions: string
-  afternoonRoutine: string
-  subTips: string
+  morningRoutine: string;
+  lessonPlans: LessonPlan[];
+  transitions: string;
+  afternoonRoutine: string;
+  subTips: string;
 }
 
 export function SubPlansGenerator({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [subjects, setSubjects] = useState('')
-  const [notes, setNotes] = useState('')
-  const [plans, setPlans] = useState<SubPlans | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [subjects, setSubjects] = useState("");
+  const [notes, setNotes] = useState("");
+  const [plans, setPlans] = useState<SubPlans | null>(null);
 
   const handleGenerate = async () => {
     if (!subjects) {
       toast({
-        title: 'Missing Information',
-        description: 'Please enter the subjects to cover',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please enter the subjects to cover",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setPlans(null)
+    setLoading(true);
+    setPlans(null);
 
     try {
-      const response = await fetch('/api/emergency/sub-plans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/sub-plans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           subjects,
           notes,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setPlans(data.plans)
+      const data = await response.json();
+      setPlans(data.plans);
 
       toast({
-        title: 'Sub Plans Generated!',
-        description: 'Your substitute teacher plans are ready',
-      })
+        title: "Sub Plans Generated!",
+        description: "Your substitute teacher plans are ready",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate sub plans. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate sub plans. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!plans) return
-    
-    let text = `SUBSTITUTE TEACHER PLANS\n\n`
-    text += `MORNING ROUTINE:\n${plans.morningRoutine}\n\n`
-    text += `LESSON PLANS:\n`
+    if (!plans) return;
+
+    let text = `SUBSTITUTE TEACHER PLANS\n\n`;
+    text += `MORNING ROUTINE:\n${plans.morningRoutine}\n\n`;
+    text += `LESSON PLANS:\n`;
     plans.lessonPlans.forEach((lesson, i) => {
-      text += `\n${i + 1}. ${lesson.subject}\n`
-      text += `   Objective: ${lesson.objective}\n`
-      text += `   Duration: ${lesson.duration}\n`
-      text += `   Materials: ${lesson.materials}\n`
-      text += `   Instructions: ${lesson.instructions}\n`
-      text += `   Assessment: ${lesson.assessment}\n`
-    })
-    text += `\nTRANSITIONS:\n${plans.transitions}\n`
-    text += `\nAFTERNOON ROUTINE:\n${plans.afternoonRoutine}\n`
-    text += `\nTIPS FOR SUBSTITUTE:\n${plans.subTips}\n`
-    
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Plans copied to clipboard' })
-  }
+      text += `\n${i + 1}. ${lesson.subject}\n`;
+      text += `   Objective: ${lesson.objective}\n`;
+      text += `   Duration: ${lesson.duration}\n`;
+      text += `   Materials: ${lesson.materials}\n`;
+      text += `   Instructions: ${lesson.instructions}\n`;
+      text += `   Assessment: ${lesson.assessment}\n`;
+    });
+    text += `\nTRANSITIONS:\n${plans.transitions}\n`;
+    text += `\nAFTERNOON ROUTINE:\n${plans.afternoonRoutine}\n`;
+    text += `\nTIPS FOR SUBSTITUTE:\n${plans.subTips}\n`;
+
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Plans copied to clipboard" });
+  };
+
+  const exportToPDF = () => {
+    if (!plans) return;
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - margin * 2;
+    let yPosition = 20;
+
+    const addText = (
+      text: string,
+      fontSize: number = 12,
+      isBold: boolean = false,
+    ) => {
+      doc.setFontSize(fontSize);
+      doc.setFont("helvetica", isBold ? "bold" : "normal");
+      const lines = doc.splitTextToSize(text, maxWidth);
+
+      lines.forEach((line: string) => {
+        if (yPosition > 270) {
+          doc.addPage();
+          yPosition = 20;
+        }
+        doc.text(line, margin, yPosition);
+        yPosition += fontSize * 0.5;
+      });
+      yPosition += 5;
+    };
+
+    const addSection = (title: string, content: string) => {
+      if (yPosition > 250) {
+        doc.addPage();
+        yPosition = 20;
+      }
+      addText(title, 14, true);
+      addText(content, 11);
+      yPosition += 5;
+    };
+
+    // Title
+    doc.setFontSize(20);
+    doc.setFont("helvetica", "bold");
+    doc.text("Substitute Teacher Plans", pageWidth / 2, yPosition, {
+      align: "center",
+    });
+    yPosition += 15;
+
+    // Grade Level
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.text(
+      `Grade Level: ${profile.grade_level || "Elementary"}`,
+      pageWidth / 2,
+      yPosition,
+      { align: "center" },
+    );
+    yPosition += 10;
+
+    // Date
+    doc.text(
+      `Date: ${new Date().toLocaleDateString()}`,
+      pageWidth / 2,
+      yPosition,
+      { align: "center" },
+    );
+    yPosition += 15;
+
+    // Morning Routine
+    addSection("MORNING ROUTINE", plans.morningRoutine);
+
+    // Lesson Plans
+    plans.lessonPlans.forEach((lesson, index) => {
+      if (yPosition > 220) {
+        doc.addPage();
+        yPosition = 20;
+      }
+
+      addText(`LESSON ${index + 1}: ${lesson.subject.toUpperCase()}`, 14, true);
+      addText(`Objective: ${lesson.objective}`, 11);
+      addText(`Duration: ${lesson.duration}`, 11);
+      addText(`Materials: ${lesson.materials}`, 11);
+      addText(`Instructions: ${lesson.instructions}`, 11);
+      addText(`Assessment: ${lesson.assessment}`, 11);
+      yPosition += 8;
+    });
+
+    // Transitions
+    addSection("TRANSITIONS", plans.transitions);
+
+    // Afternoon Routine
+    addSection("AFTERNOON ROUTINE", plans.afternoonRoutine);
+
+    // Tips for Substitute
+    addSection("TIPS FOR SUBSTITUTE", plans.subTips);
+
+    // Save the PDF
+    doc.save("substitute-teacher-plans.pdf");
+
+    toast({
+      title: "PDF Downloaded!",
+      description: "Your sub plans have been saved as a PDF",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -161,7 +272,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
               <Copy className="h-4 w-4 mr-2" />
               Copy All
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={exportToPDF}>
               <Download className="h-4 w-4 mr-2" />
               Export PDF
             </Button>
@@ -169,17 +280,26 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
             <CardHeader>
-              <CardTitle className="text-slate-900">🌅 Morning Routine</CardTitle>
+              <CardTitle className="text-slate-900">
+                🌅 Morning Routine
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plans.morningRoutine}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plans.morningRoutine}
+              </p>
             </CardContent>
           </Card>
 
           {plans.lessonPlans.map((lesson, index) => (
-            <Card key={index} className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+            <Card
+              key={index}
+              className="bg-white/60 backdrop-blur-sm border-blue-300/50"
+            >
               <CardHeader>
-                <CardTitle className="text-slate-900">📚 {lesson.subject}</CardTitle>
+                <CardTitle className="text-slate-900">
+                  📚 {lesson.subject}
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
@@ -197,8 +317,12 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
                   </div>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-slate-900">Instructions:</h4>
-                  <p className="text-slate-900 whitespace-pre-wrap">{lesson.instructions}</p>
+                  <h4 className="font-semibold text-slate-900">
+                    Instructions:
+                  </h4>
+                  <p className="text-slate-900 whitespace-pre-wrap">
+                    {lesson.instructions}
+                  </p>
                 </div>
                 <div>
                   <h4 className="font-semibold text-slate-900">Assessment:</h4>
@@ -213,29 +337,39 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
               <CardTitle className="text-slate-900">🔄 Transitions</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plans.transitions}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plans.transitions}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
             <CardHeader>
-              <CardTitle className="text-slate-900">🌇 Afternoon Routine</CardTitle>
+              <CardTitle className="text-slate-900">
+                🌇 Afternoon Routine
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plans.afternoonRoutine}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plans.afternoonRoutine}
+              </p>
             </CardContent>
           </Card>
 
           <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
             <CardHeader>
-              <CardTitle className="text-slate-900">💡 Tips for Substitute</CardTitle>
+              <CardTitle className="text-slate-900">
+                💡 Tips for Substitute
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-slate-900 whitespace-pre-wrap">{plans.subTips}</p>
+              <p className="text-slate-900 whitespace-pre-wrap">
+                {plans.subTips}
+              </p>
             </CardContent>
           </Card>
         </div>
       )}
     </div>
-  )
+  );
 }

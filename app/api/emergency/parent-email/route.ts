@@ -1,66 +1,93 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are an expert at teacher-parent communication, helping teachers write professional, effective emails to parents.
+
+Your role is to create emails that:
+1. Are warm yet professional in tone
+2. Clearly communicate the purpose
+3. Include specific details and examples
+4. Invite partnership and collaboration
+5. End with clear next steps or calls to action
+
+Email types you handle:
+- Positive news and celebrations
+- Behavior concerns (constructive, solution-focused)
+- Academic concerns (supportive, specific)
+- Event invitations and reminders
+- Progress updates
+- Meeting requests
+- General communications
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "email": {
+    "subject": "Clear, specific subject line",
+    "greeting": "Appropriate greeting",
+    "body": "Full email body with proper formatting and paragraphs",
+    "closing": "Professional closing",
+    "signature": "[Teacher Name]"
+  },
+  "alternativeSubjects": ["Option 2", "Option 3"],
+  "toneCheck": {
+    "intended": "The tone this email conveys",
+    "tips": "Tips for maintaining appropriate tone"
+  },
+  "followUpReminder": "When to follow up if no response",
+  "documentationNote": "What to record about this communication"
+}
+
+Be PROFESSIONAL, WARM, and PARTNERSHIP-FOCUSED. Parents are partners in education.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, email_type, student_name, specific_details, tone } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      email_type,
+      student_name,
+      situation,
+      tone,
+      specific_details,
+    } = body;
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', user.id)
-      .single()
-
-    const teacherName = profile?.full_name || 'Teacher'
-
-    const prompt = `Write a professional parent email for a ${grade_level} teacher.
-
-Student Name: ${student_name}
-Email Purpose: ${email_type}
-Specific Details: ${specific_details || 'None provided'}
-Desired Tone: ${tone}
-Teacher Name: ${teacherName}
-
-Write a complete, ready-to-send email with:
-- Appropriate subject line
-- Professional greeting
-- Clear, specific content that addresses the purpose and incorporates the details provided
-- Professional closing with teacher signature
-
-Tone should be ${tone === 'warm' ? 'warm and friendly' : tone === 'professional' ? 'professional and formal' : tone === 'direct' ? 'direct and clear' : 'empathetic and supportive'}.
-
-IMPORTANT: Use the SPECIFIC DETAILS provided. Don't write generic content. Reference actual information about ${student_name} and the situation described.
-
-Return ONLY the complete email text, ready to copy and send.`
-
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 2000,
-      messages: [{ role: 'user', content: prompt }],
-    })
-
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
+    if (!email_type || !situation) {
+      return NextResponse.json(
+        { error: "Email type and situation are required" },
+        { status: 400 },
+      );
     }
 
-    const email = content.text
-    return NextResponse.json({ email })
+    const userMessage = `Write a parent email:
+
+Grade Level: ${grade_level}
+Email Type: ${email_type}
+${student_name ? `Student: ${student_name}` : ""}
+Situation: ${situation}
+${tone ? `Desired Tone: ${tone}` : ""}
+${specific_details ? `Specific Details to Include: ${specific_details}` : ""}
+
+Create a professional, ready-to-send email.`;
+
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 2500);
+    const email = parseAIResponse(response.content);
+
+    return NextResponse.json({
+      email,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Email generation error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

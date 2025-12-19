@@ -1,21 +1,23 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Heart, Wind, FileText } from 'lucide-react'
-import { CheckInTools } from './check-in-tools'
-import { CalmingStrategies } from './calming-strategies'
-import { ReferralTemplates } from './referral-templates'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Heart, Wind, FileText } from "lucide-react";
+import { CheckInTools } from "./check-in-tools";
+import { CalmingStrategies } from "./calming-strategies";
+import { ReferralTemplates } from "./referral-templates";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function SELClient({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900">SEL & Student Support</h1>
+        <h1 className="text-4xl font-bold text-slate-900">
+          SEL & Student Support
+        </h1>
         <p className="text-slate-900 mt-2 text-lg">
           Social-emotional learning tools and student support resources
         </p>
@@ -50,5 +52,5 @@ export function SELClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

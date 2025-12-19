@@ -1,96 +1,104 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Zap, Loader2, Download, Copy } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Zap, Loader2, Download, Copy } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface BatchOutput {
-  title: string
-  content: string
+  title: string;
+  content: string;
 }
 
 export function BatchTasks({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [taskType, setTaskType] = useState('labels')
-  const [inputData, setInputData] = useState('')
-  const [outputs, setOutputs] = useState<BatchOutput[]>([])
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [taskType, setTaskType] = useState("labels");
+  const [inputData, setInputData] = useState("");
+  const [outputs, setOutputs] = useState<BatchOutput[]>([]);
 
   const handleGenerate = async () => {
     if (!inputData) {
       toast({
-        title: 'Missing Information',
-        description: 'Please provide input data',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please provide input data",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setOutputs([])
+    setLoading(true);
+    setOutputs([]);
 
     try {
-      const response = await fetch('/api/emergency/batch-tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/batch-tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           task_type: taskType,
           input_data: inputData,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setOutputs(data.outputs)
+      const data = await response.json();
+      setOutputs(data.outputs);
 
       toast({
-        title: 'Batch Tasks Generated!',
-        description: 'Review your output below',
-      })
+        title: "Batch Tasks Generated!",
+        description: "Review your output below",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate batch tasks. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate batch tasks. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyOutput = (content: string) => {
-    navigator.clipboard.writeText(content)
+    navigator.clipboard.writeText(content);
     toast({
-      title: 'Copied!',
-      description: 'Content copied to clipboard',
-    })
-  }
+      title: "Copied!",
+      description: "Content copied to clipboard",
+    });
+  };
 
   const copyAll = () => {
-    const allContent = outputs.map(o => `${o.title}\n${o.content}`).join('\n\n---\n\n')
-    navigator.clipboard.writeText(allContent)
+    const allContent = outputs
+      .map((o) => `${o.title}\n${o.content}`)
+      .join("\n\n---\n\n");
+    navigator.clipboard.writeText(allContent);
     toast({
-      title: 'Copied!',
-      description: 'All content copied to clipboard',
-    })
-  }
+      title: "Copied!",
+      description: "All content copied to clipboard",
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -98,7 +106,8 @@ export function BatchTasks({ profile }: { profile: Profile }) {
         <CardHeader>
           <CardTitle className="text-slate-900">Batch Task Generator</CardTitle>
           <CardDescription className="text-slate-900">
-            Generate multiple items at once - labels, certificates, notes, and more
+            Generate multiple items at once - labels, certificates, notes, and
+            more
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -125,12 +134,17 @@ export function BatchTasks({ profile }: { profile: Profile }) {
               value={inputData}
               onChange={(e) => setInputData(e.target.value)}
               placeholder={
-                taskType === 'labels' ? 'Enter student names (one per line):\nJohn Smith\nJane Doe\nMike Johnson' :
-                taskType === 'certificates' ? 'Enter student names (one per line) for certificates' :
-                taskType === 'notes' ? 'Enter student names (one per line) to generate positive notes' :
-                taskType === 'mailmerge' ? 'Enter parent emails and names:\nparent@email.com, John Smith\nparent2@email.com, Jane Doe' :
-                taskType === 'seating' ? 'Enter all student names (one per line)' :
-                'Enter all student names (one per line)'
+                taskType === "labels"
+                  ? "Enter student names (one per line):\nJohn Smith\nJane Doe\nMike Johnson"
+                  : taskType === "certificates"
+                    ? "Enter student names (one per line) for certificates"
+                    : taskType === "notes"
+                      ? "Enter student names (one per line) to generate positive notes"
+                      : taskType === "mailmerge"
+                        ? "Enter parent emails and names:\nparent@email.com, John Smith\nparent2@email.com, Jane Doe"
+                        : taskType === "seating"
+                          ? "Enter all student names (one per line)"
+                          : "Enter all student names (one per line)"
               }
               rows={10}
               className="bg-white/60 border-yellow-300/50 font-mono text-sm text-slate-900"
@@ -171,10 +185,15 @@ export function BatchTasks({ profile }: { profile: Profile }) {
           </div>
 
           {outputs.map((output, index) => (
-            <Card key={index} className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card
+              key={index}
+              className="bg-white/60 backdrop-blur-sm border-slate-200"
+            >
               <CardHeader>
                 <div className="flex justify-between items-center">
-                  <CardTitle className="text-slate-900">{output.title}</CardTitle>
+                  <CardTitle className="text-slate-900">
+                    {output.title}
+                  </CardTitle>
                   <Button
                     size="sm"
                     variant="outline"
@@ -197,5 +216,5 @@ export function BatchTasks({ profile }: { profile: Profile }) {
         </div>
       )}
     </div>
-  )
+  );
 }

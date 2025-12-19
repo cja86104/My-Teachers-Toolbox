@@ -1,40 +1,48 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle, FileText, Heart } from 'lucide-react'
-import { IncidentLogForm } from './incident-log-form'
-import { EmergencyProcedures } from './emergency-procedures'
-import { AllergyCards } from './allergy-cards'
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertTriangle, FileText, Heart } from "lucide-react";
+import { IncidentLogForm } from "./incident-log-form";
+import { EmergencyProcedures } from "./emergency-procedures";
+import { AllergyCards } from "./allergy-cards";
 
 interface Profile {
-  id: string
-  grade_level: string | null
-  school_name: string | null
+  id: string;
+  grade_level: string | null;
+  school_name: string | null;
 }
 
 interface SafetyClientProps {
-  profile: Profile
+  profile: Profile;
 }
 
 export function SafetyClient({ profile }: SafetyClientProps) {
-  const router = useRouter()
-  const [activeTab, setActiveTab] = useState('incident')
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState("incident");
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Student Safety & Medical</h1>
+          <h1 className="text-3xl font-bold text-slate-900">
+            Student Safety & Medical
+          </h1>
           <p className="text-slate-900 mt-1">
             Incident logging, emergency procedures, and medical information
           </p>
         </div>
         <Button
-          onClick={() => router.push('/emergency')}
+          onClick={() => router.push("/emergency")}
           variant="outline"
           className="border-slate-300 bg-white text-slate-900 text-slate-900"
         >
@@ -46,9 +54,12 @@ export function SafetyClient({ profile }: SafetyClientProps) {
         <div className="flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-red-600 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-red-900">Critical Safety Tools</h3>
+            <h3 className="font-semibold text-red-900">
+              Critical Safety Tools
+            </h3>
             <p className="text-sm text-red-800 mt-1">
-              Log incidents immediately with timestamps. Keep emergency procedures and allergy info accessible at all times.
+              Log incidents immediately with timestamps. Keep emergency
+              procedures and allergy info accessible at all times.
             </p>
           </div>
         </div>
@@ -61,8 +72,12 @@ export function SafetyClient({ profile }: SafetyClientProps) {
               <FileText className="h-5 w-5 text-red-600" />
               Incident Log
             </CardTitle>
-            <CardDescription className="text-slate-900" className="text-slate-900">
-              Document injuries, nurse visits, and behavior incidents with timestamps
+            <CardDescription
+              className="text-slate-900"
+              className="text-slate-900"
+            >
+              Document injuries, nurse visits, and behavior incidents with
+              timestamps
             </CardDescription>
           </CardHeader>
         </Card>
@@ -73,7 +88,10 @@ export function SafetyClient({ profile }: SafetyClientProps) {
               <AlertTriangle className="h-5 w-5 text-orange-600" />
               Emergency Procedures
             </CardTitle>
-            <CardDescription className="text-slate-900" className="text-slate-900">
+            <CardDescription
+              className="text-slate-900"
+              className="text-slate-900"
+            >
               Quick-reference cards for fire, lockdown, medical emergencies
             </CardDescription>
           </CardHeader>
@@ -85,14 +103,21 @@ export function SafetyClient({ profile }: SafetyClientProps) {
               <Heart className="h-5 w-5 text-amber-600" />
               Allergy/Medical Cards
             </CardTitle>
-            <CardDescription className="text-slate-900" className="text-slate-900">
+            <CardDescription
+              className="text-slate-900"
+              className="text-slate-900"
+            >
               Critical student medical info at a glance for any adult
             </CardDescription>
           </CardHeader>
         </Card>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-4"
+      >
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="incident">Incident Log</TabsTrigger>
           <TabsTrigger value="procedures">Emergency Procedures</TabsTrigger>
@@ -112,5 +137,5 @@ export function SafetyClient({ profile }: SafetyClientProps) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

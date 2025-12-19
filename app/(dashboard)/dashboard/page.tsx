@@ -1,28 +1,28 @@
-import { createClient } from '@/lib/supabase/server'
-import { StatsCards } from '@/components/dashboard/stats-cards'
-import { QuickActions } from '@/components/dashboard/quick-actions'
-import { RecentPlans } from '@/components/dashboard/recent-plans'
-import { BarChart } from 'lucide-react'
+import { createClient } from "@/lib/supabase/server";
+import { StatsCards } from "@/components/dashboard/stats-cards";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import { RecentPlans } from "@/components/dashboard/recent-plans";
+import { BarChart } from "lucide-react";
 
 export default async function DashboardPage() {
-  const supabase = await createClient()
-  
+  const supabase = await createClient();
+
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    return null
+    return null;
   }
 
   const { data: lessonPlans } = await supabase
-    .from('lesson_plans')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(5)
+    .from("lesson_plans")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(5);
 
-  const totalPlans = lessonPlans?.length || 0
+  const totalPlans = lessonPlans?.length || 0;
 
   return (
     <div className="space-y-6">
@@ -36,15 +36,12 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <StatsCards
-        totalPlans={totalPlans}
-        plansThisMonth={totalPlans}
-      />
+      <StatsCards totalPlans={totalPlans} plansThisMonth={totalPlans} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <QuickActions />
         <RecentPlans plans={lessonPlans || []} />
       </div>
     </div>
-  )
+  );
 }

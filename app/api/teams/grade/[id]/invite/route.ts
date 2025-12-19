@@ -1,101 +1,106 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const { id } = await params
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { id } = await params;
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { email } = body
+    const body = await request.json();
+    const { email } = body;
 
     if (!email) {
-      return NextResponse.json(
-        { error: 'Email is required' },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
     // Check if inviting user is owner/admin
     const { data: membership } = await supabase
-      .from('grade_team_members')
-      .select('role')
-      .eq('team_id', id)
-      .eq('user_id', user.id)
-      .single()
+      .from("grade_team_members")
+      .select("role")
+      .eq("team_id", id)
+      .eq("user_id", user.id)
+      .single();
 
-    if (!membership || !['owner', 'admin'].includes(membership.role)) {
+    if (!membership || !["owner", "admin"].includes(membership.role)) {
       return NextResponse.json(
-        { error: 'Only team owners and admins can invite members' },
-        { status: 403 }
-      )
+        { error: "Only team owners and admins can invite members" },
+        { status: 403 },
+      );
     }
 
     // Find user by email
     const { data: invitedUser } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('email', email)
-      .single()
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .single();
 
     if (!invitedUser) {
       return NextResponse.json(
-        { error: 'User not found with that email' },
-        { status: 404 }
-      )
+        { error: "User not found with that email" },
+        { status: 404 },
+      );
     }
 
     // Check if already a member
     const { data: existing } = await supabase
-      .from('grade_team_members')
-      .select('id')
-      .eq('team_id', id)
-      .eq('user_id', invitedUser.id)
-      .single()
+      .from("grade_team_members")
+      .select("id")
+      .eq("team_id", id)
+      .eq("user_id", invitedUser.id)
+      .single();
 
     if (existing) {
       return NextResponse.json(
-        { error: 'User is already a team member' },
-        { status: 400 }
-      )
+        { error: "User is already a team member" },
+        { status: 400 },
+      );
     }
 
     // Add as member
     const { data: newMember, error } = await supabase
-      .from('grade_team_members')
+      .from("grade_team_members")
       .insert({
         team_id: id,
         user_id: invitedUser.id,
-        role: 'member',
+        role: "member",
       })
       .select()
-      .single()
+      .single();
 
     if (error) {
-      console.error('Error adding member:', error)
-      return NextResponse.json({ error: 'Failed to add member' }, { status: 500 })
+      console.error("Error adding member:", error);
+      return NextResponse.json(
+        { error: "Failed to add member" },
+        { status: 500 },
+      );
     }
 
     // Send notification
-    await supabase.from('team_notifications').insert({
+    await supabase.from("team_notifications").insert({
       user_id: invitedUser.id,
-      notification_type: 'team_invite',
-      title: 'Added to Grade Team',
-      content: 'You have been added to a grade team',
+      notification_type: "team_invite",
+      title: "Added to Grade Team",
+      content: "You have been added to a grade team",
       link: `/team/grade/${id}`,
-    })
+    });
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Invite POST error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Invite POST error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

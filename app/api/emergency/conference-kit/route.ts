@@ -1,78 +1,105 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are a parent-teacher conference specialist helping teachers prepare for effective, productive conferences.
+
+Your role is to create conference materials that:
+1. Highlight student strengths first
+2. Address concerns constructively
+3. Include specific examples and data
+4. Set collaborative goals with parents
+5. Provide actionable next steps
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "conferenceAgenda": {
+    "welcome": "Opening statement (1-2 min)",
+    "strengths": "Positive highlights to share (3-4 min)",
+    "academics": "Academic progress discussion (5-7 min)",
+    "behavior": "Social/behavioral discussion if needed (3-4 min)",
+    "goals": "Goal setting with parent (3-4 min)",
+    "questions": "Parent questions (2-3 min)",
+    "closing": "Wrap up and next steps (1-2 min)"
+  },
+  "talkingPoints": {
+    "strengths": [
+      {"point": "Specific strength", "example": "Evidence/example"}
+    ],
+    "growthAreas": [
+      {"area": "Area for growth", "currentLevel": "Where student is", "goal": "Where we want to get", "strategy": "How we'll get there"}
+    ]
+  },
+  "dataToShare": [
+    {"type": "Type of data", "summary": "What it shows", "talking point": "How to explain it"}
+  ],
+  "questionsToAskParent": [
+    "Question about student at home",
+    "Question about parent goals/concerns"
+  ],
+  "anticipatedConcerns": [
+    {"concern": "What parent might ask", "response": "How to respond"}
+  ],
+  "goalsToPropose": [
+    {
+      "goal": "Specific, measurable goal",
+      "studentRole": "What student will do",
+      "teacherRole": "What teacher will do",
+      "parentRole": "What parent can do",
+      "timeline": "When to check progress"
+    }
+  ],
+  "resourcesForParent": ["Resource or strategy to share"],
+  "followUpPlan": {
+    "method": "How to follow up",
+    "timeline": "When to follow up"
+  },
+  "documentationTemplate": "Notes template to fill during conference"
+}
+
+Be POSITIVE, SPECIFIC, and COLLABORATIVE. Conferences build partnerships.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { grade_level, student_name, conference_type, key_topics } = body
+    const body = await request.json();
+    const {
+      grade_level,
+      student_strengths,
+      academic_performance,
+      behavior_notes,
+      concerns,
+      goals,
+    } = body;
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', user.id)
-      .single()
+    const userMessage = `Prepare a parent-teacher conference:
 
-    const teacherName = profile?.full_name || 'Teacher'
+Grade Level: ${grade_level}
+${student_strengths ? `Student Strengths: ${student_strengths}` : ""}
+${academic_performance ? `Academic Performance: ${academic_performance}` : ""}
+${behavior_notes ? `Behavior/Social Notes: ${behavior_notes}` : ""}
+${concerns ? `Concerns to Address: ${concerns}` : ""}
+${goals ? `Goals to Discuss: ${goals}` : ""}
 
-    const prompt = `Create a comprehensive parent-teacher conference preparation kit.
+Create a complete conference preparation kit.`;
 
-Conference Details:
-- Student Name: ${student_name}
-- Grade Level: ${grade_level}
-- Conference Type: ${conference_type}
-- Key Topics to Discuss: ${key_topics}
-- Teacher Name: ${teacherName}
-- Date: ${new Date().toLocaleDateString()}
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
+    const kit = parseAIResponse(response.content);
 
-Generate a detailed conference prep kit with:
-
-1. Agenda (6-8 specific items with time allocations) - SPECIFIC to this student and topics
-2. Key Talking Points (5-7 main points) - Address the specific topics provided
-3. Strengths to Highlight (3-5 specific strengths) - Based on grade level and topics mentioned
-4. Concerns to Address (3-5 concerns) - Based on the key topics provided
-5. Questions to Ask Parents (5-7 thoughtful questions) - SPECIFIC to this situation
-6. Action Steps (4-6 concrete next steps) - Actionable items for after the conference
-
-CRITICAL: Make everything SPECIFIC to ${student_name}, ${grade_level}, ${conference_type}, and the topics: ${key_topics}. 
-Do NOT use generic templates. Reference the actual information provided.
-
-Format as JSON:
-{
-  "agenda": ["specific item 1", "specific item 2", ...],
-  "talkingPoints": ["specific point 1", "specific point 2", ...],
-  "strengthsToHighlight": ["specific strength 1", "specific strength 2", ...],
-  "concernsToAddress": ["specific concern 1", "specific concern 2", ...],
-  "questionsToAsk": ["specific question 1", "specific question 2", ...],
-  "actionSteps": ["specific action 1", "specific action 2", ...]
-}`
-
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 4000,
-      messages: [{ role: 'user', content: prompt }],
-    })
-
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
-    }
-
-    const guide = JSON.parse(content.text)
-    return NextResponse.json({ guide })
+    return NextResponse.json({
+      kit,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Conference kit error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

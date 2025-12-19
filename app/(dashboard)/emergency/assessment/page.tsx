@@ -1,23 +1,23 @@
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
-import { AssessmentClient } from './assessment-client'
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { AssessmentClient } from "./assessment-client";
 
 export default async function AssessmentPage() {
-  const supabase = await createClient()
-  
+  const supabase = await createClient();
+
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/login')
+    redirect("/login");
   }
 
   const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
 
-  return <AssessmentClient profile={profile} />
+  return <AssessmentClient profile={profile} />;
 }

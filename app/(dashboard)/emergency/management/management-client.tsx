@@ -1,21 +1,23 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { RotateCcw, ClipboardList, Phone } from 'lucide-react'
-import { ResetToolkit } from './reset-toolkit'
-import { BehaviorPlans } from './behavior-plans'
-import { ParentContactTracker } from './parent-contact-tracker'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RotateCcw, ClipboardList, Phone } from "lucide-react";
+import { ResetToolkit } from "./reset-toolkit";
+import { BehaviorPlans } from "./behavior-plans";
+import { ParentContactTracker } from "./parent-contact-tracker";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function ManagementClient({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900">Classroom Management</h1>
+        <h1 className="text-4xl font-bold text-slate-900">
+          Classroom Management
+        </h1>
         <p className="text-slate-900 mt-2 text-lg">
           Reset your classroom and manage student behavior
         </p>
@@ -50,5 +52,5 @@ export function ManagementClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

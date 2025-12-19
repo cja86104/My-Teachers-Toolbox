@@ -1,67 +1,66 @@
-import { createClient } from '@/lib/supabase/server'
-import { redirect, notFound } from 'next/navigation'
-import { EditLessonPlanClient } from './edit-lesson-plan-client'
+import { createClient } from "@/lib/supabase/server";
+import { redirect, notFound } from "next/navigation";
+import { EditLessonPlanClient } from "./edit-lesson-plan-client";
 
 interface PageProps {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string }>;
 }
 
 export default async function EditLessonPlanPage({ params }: PageProps) {
-  const { id } = await params
-  const supabase = await createClient()
-  
+  const { id } = await params;
+  const supabase = await createClient();
+
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/login')
+    redirect("/login");
   }
 
   const { data: lessonPlan, error: planError } = await supabase
-    .from('lesson_plans')
-    .select('*')
-    .eq('id', id)
-    .single()
+    .from("lesson_plans")
+    .select("*")
+    .eq("id", id)
+    .single();
 
   if (planError || !lessonPlan) {
-    notFound()
+    notFound();
   }
 
   if (lessonPlan.user_id !== user.id) {
-    notFound()
+    notFound();
   }
 
   const { data: dailyLessons, error: dailyError } = await supabase
-    .from('daily_lessons')
-    .select('*')
-    .eq('lesson_plan_id', id)
-    .order('day_of_week', { ascending: true })
+    .from("daily_lessons")
+    .select("*")
+    .eq("lesson_plan_id", id)
+    .order("day_of_week", { ascending: true });
 
   if (dailyError) {
-    notFound()
+    notFound();
   }
 
-  const dailyLessonIds = dailyLessons?.map(dl => dl.id) || []
+  const dailyLessonIds = dailyLessons?.map((dl) => dl.id) || [];
   const { data: subjectLessons, error: subjectError } = await supabase
-    .from('subject_lessons')
-    .select('*')
-    .in('daily_lesson_id', dailyLessonIds)
-    .order('created_at', { ascending: true })
+    .from("subject_lessons")
+    .select("*")
+    .in("daily_lesson_id", dailyLessonIds)
+    .order("created_at", { ascending: true });
 
   if (subjectError) {
-    notFound()
+    notFound();
   }
 
-  const lessonsByDay = dailyLessons?.map(day => ({
-    ...day,
-    subjects: subjectLessons?.filter(s => s.daily_lesson_id === day.id) || []
-  })) || []
+  const lessonsByDay =
+    dailyLessons?.map((day) => ({
+      ...day,
+      subjects:
+        subjectLessons?.filter((s) => s.daily_lesson_id === day.id) || [],
+    })) || [];
 
   return (
-    <EditLessonPlanClient 
-      lessonPlan={lessonPlan}
-      dailyLessons={lessonsByDay}
-    />
-  )
+    <EditLessonPlanClient lessonPlan={lessonPlan} dailyLessons={lessonsByDay} />
+  );
 }

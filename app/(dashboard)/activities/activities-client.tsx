@@ -31,7 +31,7 @@ interface Activity {
   instructions: string
   materials: string
   assessment: string
-  differentiation: string
+  differentiation: string | { support_for_struggling_students?: string; extensions_for_advanced_students?: string; [key: string]: string | undefined }
   is_favorite?: boolean
   created_at?: string
 }
@@ -337,7 +337,24 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
 
                 <div>
                   <h3 className="font-semibold text-slate-900 mb-2">🎯 Differentiation:</h3>
-                  <p className="text-slate-800 whitespace-pre-line">{generatedActivity.differentiation}</p>
+                  {typeof generatedActivity.differentiation === "string" ? (
+                    <p className="text-slate-800 whitespace-pre-line">{generatedActivity.differentiation}</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {generatedActivity.differentiation.support_for_struggling_students && (
+                        <div className="bg-blue-50 rounded-lg p-3">
+                          <p className="text-sm font-semibold text-blue-900 mb-1">Support for Struggling Students:</p>
+                          <p className="text-sm text-slate-700">{generatedActivity.differentiation.support_for_struggling_students}</p>
+                        </div>
+                      )}
+                      {generatedActivity.differentiation.extensions_for_advanced_students && (
+                        <div className="bg-purple-50 rounded-lg p-3">
+                          <p className="text-sm font-semibold text-purple-900 mb-1">Extensions for Advanced Students:</p>
+                          <p className="text-sm text-slate-700">{generatedActivity.differentiation.extensions_for_advanced_students}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -395,3 +412,4 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
     </div>
   )
 }
+

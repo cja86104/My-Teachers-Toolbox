@@ -1,5 +1,5 @@
-import { Card, CardContent } from '@/components/ui/card'
-import { Loader2 } from 'lucide-react'
+import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 
 export default function EmergencyLoading() {
   return (
@@ -13,5 +13,5 @@ export default function EmergencyLoading() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

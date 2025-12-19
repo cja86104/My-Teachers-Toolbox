@@ -1,63 +1,89 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/anthropic";
+import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+const SYSTEM_PROMPT = `You are a professional translator specializing in educational communications between teachers and families.
+
+Your role is to provide translations that:
+1. Are accurate and culturally appropriate
+2. Maintain the professional yet warm tone of education communications
+3. Use appropriate formality levels for parent communication
+4. Preserve the meaning and intent of the original message
+5. Are easy for parents to understand (avoid educational jargon)
+
+Output format: Return ONLY valid JSON with this structure:
+{
+  "translation": {
+    "targetLanguage": "Language translated to",
+    "translatedText": "The full translated text",
+    "formality": "formal|semi-formal|informal"
+  },
+  "culturalNotes": [
+    "Any cultural considerations for this communication"
+  ],
+  "alternativePhrases": [
+    {
+      "original": "Phrase from original",
+      "alternative": "Alternative translation option",
+      "context": "When to use this alternative"
+    }
+  ],
+  "keyTerms": [
+    {
+      "english": "Educational term in English",
+      "translated": "How it's translated",
+      "explanation": "Brief explanation of the term"
+    }
+  ],
+  "readabilityCheck": {
+    "level": "Easy to understand|Moderate|Complex",
+    "suggestion": "Any simplification suggestions"
+  }
+}
+
+Be ACCURATE and CULTURALLY SENSITIVE. These translations help families engage with their children's education.`;
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { text, target_language } = body
+    const body = await request.json();
+    const { text, target_language, context, formality } = body;
 
-    const languageNames: Record<string, string> = {
-      spanish: 'Spanish',
-      chinese: 'Simplified Chinese',
-      vietnamese: 'Vietnamese',
-      arabic: 'Arabic',
-      french: 'French',
-      korean: 'Korean',
-      tagalog: 'Tagalog',
-      russian: 'Russian',
+    if (!text || !target_language) {
+      return NextResponse.json(
+        { error: "Text and target language are required" },
+        { status: 400 },
+      );
     }
 
-    const languageName = languageNames[target_language] || target_language
+    const userMessage = `Translate this educational communication:
 
-    const prompt = `Translate the following English text to ${languageName}.
-
-English text:
+Text to Translate:
 ${text}
 
-Provide ONLY the translation in ${languageName}. No explanations, no notes, no English text. Just the translation.
+Target Language: ${target_language}
+${context ? `Context: ${context}` : "Context: General parent communication"}
+${formality ? `Formality Level: ${formality}` : "Formality Level: Semi-formal (professional but warm)"}
 
-The translation should:
-- Be appropriate for parent communication from a school
-- Use formal/polite language
-- Be accurate and natural-sounding to native speakers`
+Provide an accurate, culturally appropriate translation.`;
 
-    const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 2000,
-      messages: [{ role: 'user', content: prompt }],
-    })
+    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 2500);
+    const translation = parseAIResponse(response.content);
 
-    const content = message.content[0]
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type')
-    }
-
-    const translation = content.text
-    return NextResponse.json({ translation })
+    return NextResponse.json({
+      translation,
+      usage: response.usage,
+    });
   } catch (error) {
-    console.error('Translation error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return handleAPIError(error);
   }
 }

@@ -1,54 +1,73 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { data, error } = await supabase
-      .from('activities')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
+      .from("activities")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
 
     if (error) {
-      console.error('Error fetching activities:', error)
-      return NextResponse.json({ error: 'Failed to fetch activities' }, { status: 500 })
+      console.error("Error fetching activities:", error);
+      return NextResponse.json(
+        { error: "Failed to fetch activities" },
+        { status: 500 },
+      );
     }
 
-    return NextResponse.json(data || [])
+    return NextResponse.json(data || []);
   } catch (error) {
-    console.error('Activities GET error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Activities GET error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { title, subject, duration, activity_type, instructions, materials, assessment, differentiation } = body
+    const body = await request.json();
+    const {
+      title,
+      subject,
+      duration,
+      activity_type,
+      instructions,
+      materials,
+      assessment,
+      differentiation,
+    } = body;
 
     if (!title || !subject || !instructions) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
+        { error: "Missing required fields" },
+        { status: 400 },
+      );
     }
 
     const { data, error } = await supabase
-      .from('activities')
+      .from("activities")
       .insert({
         user_id: user.id,
         title,
@@ -61,16 +80,22 @@ export async function POST(request: NextRequest) {
         differentiation,
       })
       .select()
-      .single()
+      .single();
 
     if (error) {
-      console.error('Error creating activity:', error)
-      return NextResponse.json({ error: 'Failed to create activity' }, { status: 500 })
+      console.error("Error creating activity:", error);
+      return NextResponse.json(
+        { error: "Failed to create activity" },
+        { status: 500 },
+      );
     }
 
-    return NextResponse.json(data)
+    return NextResponse.json(data);
   } catch (error) {
-    console.error('Activities POST error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    console.error("Activities POST error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

@@ -1,21 +1,23 @@
-'use client'
+"use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Package, ListChecks, Archive } from 'lucide-react'
-import { SupplyLists } from './supply-lists'
-import { RoomReset } from './room-reset'
-import { InventoryTracker } from './inventory-tracker'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Package, ListChecks, Archive } from "lucide-react";
+import { SupplyLists } from "./supply-lists";
+import { RoomReset } from "./room-reset";
+import { InventoryTracker } from "./inventory-tracker";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function LogisticsClient({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h1 className="text-4xl font-bold text-slate-900">Logistics & Materials</h1>
+        <h1 className="text-4xl font-bold text-slate-900">
+          Logistics & Materials
+        </h1>
         <p className="text-slate-900 mt-2 text-lg">
           Manage supplies, room setup, and classroom inventory
         </p>
@@ -50,5 +52,5 @@ export function LogisticsClient({ profile }: { profile: Profile }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

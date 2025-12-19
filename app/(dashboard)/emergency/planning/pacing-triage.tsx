@@ -1,54 +1,54 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Sparkles, AlertCircle } from 'lucide-react'
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Sparkles, AlertCircle } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  id: string
-  grade_level: string | null
+  id: string;
+  grade_level: string | null;
 }
 
 export function PacingTriage({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [subject, setSubject] = useState('math')
-  const [unit, setUnit] = useState('')
-  const [daysRemaining, setDaysRemaining] = useState('')
-  const [currentLesson, setCurrentLesson] = useState('')
-  const [lessonsLeft, setLessonsLeft] = useState('')
-  const [challenges, setChallenges] = useState('')
-  const [suggestions, setSuggestions] = useState('')
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [subject, setSubject] = useState("math");
+  const [unit, setUnit] = useState("");
+  const [daysRemaining, setDaysRemaining] = useState("");
+  const [currentLesson, setCurrentLesson] = useState("");
+  const [lessonsLeft, setLessonsLeft] = useState("");
+  const [challenges, setChallenges] = useState("");
+  const [suggestions, setSuggestions] = useState("");
 
   const handleGenerate = async () => {
     if (!unit || !daysRemaining || !lessonsLeft) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in unit, days remaining, and lessons left',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in unit, days remaining, and lessons left",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setSuggestions('')
+    setLoading(true);
+    setSuggestions("");
 
     try {
-      const response = await fetch('/api/emergency/pacing-triage', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/pacing-triage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           grade_level: profile.grade_level,
           subject,
@@ -58,33 +58,37 @@ export function PacingTriage({ profile }: { profile: Profile }) {
           lessons_left: parseInt(lessonsLeft),
           challenges,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setSuggestions(data.suggestions)
+      const data = await response.json();
+      setSuggestions(data.suggestions);
 
       toast({
-        title: 'Pacing Plan Generated',
-        description: 'Review the suggestions below',
-      })
+        title: "Pacing Plan Generated",
+        description: "Review the suggestions below",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate pacing suggestions',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate pacing suggestions",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900">Pacing Guide Triage</h2>
-        <p className="text-slate-900 mt-1">Get AI suggestions on what to prioritize, combine, or cut</p>
+        <h2 className="text-2xl font-bold text-slate-900">
+          Pacing Guide Triage
+        </h2>
+        <p className="text-slate-900 mt-1">
+          Get AI suggestions on what to prioritize, combine, or cut
+        </p>
       </div>
 
       <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-lg p-4">
@@ -93,7 +97,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
           <div>
             <h3 className="font-semibold text-amber-900">When to Use This</h3>
             <p className="text-sm text-amber-800 mt-1">
-              Use when you're behind on pacing and need to decide what to cut, condense, or combine to catch up before assessments or the end of the unit.
+              Use when you're behind on pacing and need to decide what to cut,
+              condense, or combine to catch up before assessments or the end of
+              the unit.
             </p>
           </div>
         </div>
@@ -106,7 +112,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Subject *</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Subject *
+              </Label>
               <Select value={subject} onValueChange={setSubject}>
                 <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
                   <SelectValue />
@@ -121,7 +129,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Unit/Topic *</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Unit/Topic *
+              </Label>
               <Input
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
@@ -133,7 +143,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Days Until Assessment *</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Days Until Assessment *
+              </Label>
               <Input
                 type="number"
                 value={daysRemaining}
@@ -143,7 +155,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Current Lesson</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Current Lesson
+              </Label>
               <Input
                 value={currentLesson}
                 onChange={(e) => setCurrentLesson(e.target.value)}
@@ -152,7 +166,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">Lessons Left to Cover *</Label>
+              <Label className="text-slate-900" className="text-slate-900">
+                Lessons Left to Cover *
+              </Label>
               <Input
                 type="number"
                 value={lessonsLeft}
@@ -164,7 +180,9 @@ export function PacingTriage({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">Specific Challenges (Optional)</Label>
+            <Label className="text-slate-900" className="text-slate-900">
+              Specific Challenges (Optional)
+            </Label>
             <Textarea
               value={challenges}
               onChange={(e) => setChallenges(e.target.value)}
@@ -194,15 +212,19 @@ export function PacingTriage({ profile }: { profile: Profile }) {
       {suggestions && (
         <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
           <CardHeader>
-            <CardTitle className="text-slate-900">📋 Pacing Recommendations</CardTitle>
+            <CardTitle className="text-slate-900">
+              📋 Pacing Recommendations
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="prose prose-slate max-w-none">
-              <div className="whitespace-pre-line text-slate-900">{suggestions}</div>
+              <div className="whitespace-pre-line text-slate-900">
+                {suggestions}
+              </div>
             </div>
           </CardContent>
         </Card>
       )}
     </div>
-  )
+  );
 }

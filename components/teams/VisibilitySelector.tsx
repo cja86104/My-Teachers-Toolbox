@@ -1,9 +1,21 @@
 "use client";
 
-export default function VisibilitySelector({ value, onChange }) {
+import { Label } from "@/components/ui/label";
+
+interface VisibilitySelectorProps {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+export default function VisibilitySelector({
+  value,
+  onChange,
+}: VisibilitySelectorProps) {
   return (
     <div className="space-y-2">
-      <Label className="text-slate-900" className="block text-sm font-medium">Share with</label>
+      <Label className="block text-sm font-medium text-slate-900">
+        Share with
+      </Label>
 
       <select
         className="border rounded p-2 w-full"
@@ -17,4 +29,3 @@ export default function VisibilitySelector({ value, onChange }) {
     </div>
   );
 }
-

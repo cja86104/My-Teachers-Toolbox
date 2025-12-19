@@ -1,71 +1,87 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { generateWithClaude } from '@/lib/anthropic/client'
-import { buildWeekPlannerPrompt } from '@/lib/anthropic/prompts'
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/anthropic/client";
+import { buildWeekPlannerPrompt } from "@/lib/anthropic/prompts";
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    
+    const supabase = await createClient();
+
     const {
       data: { user },
-    } = await supabase.auth.getUser()
+    } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json()
-    const { week_start_date, grade_level, days } = body
+    const body = await request.json();
+    const { week_start_date, grade_level, days } = body;
 
     if (!week_start_date || !grade_level || !days || !Array.isArray(days)) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
+        { error: "Missing required fields" },
+        { status: 400 },
+      );
     }
 
     // Validate that at least one day has subjects
-    const hasSubjects = days.some(day => day.subjects && day.subjects.length > 0)
+    const hasSubjects = days.some(
+      (day) => day.subjects && day.subjects.length > 0,
+    );
     if (!hasSubjects) {
       return NextResponse.json(
-        { error: 'At least one day must have subjects' },
-        { status: 400 }
-      )
+        { error: "At least one day must have subjects" },
+        { status: 400 },
+      );
     }
 
     // Get user profile
     const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_status')
-      .eq('id', user.id)
-      .single()
+      .from("profiles")
+      .select("subscription_status")
+      .eq("id", user.id)
+      .single();
 
-    const subscriptionStatus = profile?.subscription_status || 'free'
-    const isAdmin = subscriptionStatus === 'admin'
-    const isPaid = subscriptionStatus === 'paid' || subscriptionStatus === 'premium'
-    const isFree = subscriptionStatus === 'free'
+    const subscriptionStatus = profile?.subscription_status || "free";
+    const isAdmin = subscriptionStatus === "admin";
+    const isPaid =
+      subscriptionStatus === "paid" || subscriptionStatus === "premium";
+    const isFree = subscriptionStatus === "free";
 
     // Check rate limits (skip for admin)
     if (!isAdmin) {
       const { count } = await supabase
-        .from('lesson_plans')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
-        .gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString())
+        .from("lesson_plans")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte(
+          "created_at",
+          new Date(
+            new Date().getFullYear(),
+            new Date().getMonth(),
+            1,
+          ).toISOString(),
+        );
 
       if (isFree && (count || 0) >= 2) {
         return NextResponse.json(
-          { error: 'Free tier limit reached (2 plans per month). Upgrade to create unlimited plans!' },
-          { status: 403 }
-        )
+          {
+            error:
+              "Free tier limit reached (2 plans per month). Upgrade to create unlimited plans!",
+          },
+          { status: 403 },
+        );
       }
 
       if (isPaid && (count || 0) >= 50) {
         return NextResponse.json(
-          { error: 'Monthly plan limit reached (50 plans). Contact support for enterprise pricing.' },
-          { status: 403 }
-        )
+          {
+            error:
+              "Monthly plan limit reached (50 plans). Contact support for enterprise pricing.",
+          },
+          { status: 403 },
+        );
       }
     }
 
@@ -73,97 +89,113 @@ export async function POST(request: NextRequest) {
       grade_level,
       week_start_date,
       days,
-    })
+    });
 
-    console.log('Generating lesson plan with Claude API...')
-    console.log('Days with subjects:', days.filter(d => d.subjects.length > 0).length)
+    console.log("Generating lesson plan with Claude API...");
+    console.log(
+      "Days with subjects:",
+      days.filter((d) => d.subjects.length > 0).length,
+    );
 
-    const response = await generateWithClaude(prompt, user.id)
+    const response = await generateWithClaude(prompt, user.id);
 
-    console.log('Claude API response received:', {
+    console.log("Claude API response received:", {
       inputTokens: response.usage.input_tokens,
       outputTokens: response.usage.output_tokens,
       cacheTokens: response.usage.cache_read_input_tokens,
-    })
+    });
 
-    let lessonPlanData
+    let lessonPlanData;
     try {
-      const textContent = response.content.find((c: any) => c.type === 'text')?.text || ''
-      
-      console.log('Raw Claude response (first 1000 chars):', textContent.substring(0, 1000))
-      
-      let jsonText = textContent.trim()
-      if (jsonText.startsWith('```json')) {
-        jsonText = jsonText.replace(/^```json\n?/, '').replace(/\n?```$/, '')
-      } else if (jsonText.startsWith('```')) {
-        jsonText = jsonText.replace(/^```\n?/, '').replace(/\n?```$/, '')
+      const textContent =
+        response.content.find((c: any) => c.type === "text")?.text || "";
+
+      console.log(
+        "Raw Claude response (first 1000 chars):",
+        textContent.substring(0, 1000),
+      );
+
+      let jsonText = textContent.trim();
+      if (jsonText.startsWith("```json")) {
+        jsonText = jsonText.replace(/^```json\n?/, "").replace(/\n?```$/, "");
+      } else if (jsonText.startsWith("```")) {
+        jsonText = jsonText.replace(/^```\n?/, "").replace(/\n?```$/, "");
       }
-      
-      lessonPlanData = JSON.parse(jsonText)
-      console.log('Successfully parsed JSON. Days count:', lessonPlanData.days?.length)
+
+      lessonPlanData = JSON.parse(jsonText);
+      console.log(
+        "Successfully parsed JSON. Days count:",
+        lessonPlanData.days?.length,
+      );
     } catch (parseError) {
-      console.error('Failed to parse Claude response:', parseError)
+      console.error("Failed to parse Claude response:", parseError);
       return NextResponse.json(
-        { error: 'Failed to parse AI response' },
-        { status: 500 }
-      )
+        { error: "Failed to parse AI response" },
+        { status: 500 },
+      );
     }
 
-    console.log('Parsed lesson plan data, saving to database...')
+    console.log("Parsed lesson plan data, saving to database...");
 
     const { data: lessonPlan, error: lessonPlanError } = await supabase
-      .from('lesson_plans')
+      .from("lesson_plans")
       .insert({
         user_id: user.id,
         week_start_date,
         grade_level,
-        status: 'draft',
+        status: "draft",
       })
       .select()
-      .single()
+      .single();
 
     if (lessonPlanError) {
-      console.error('Error creating lesson plan:', lessonPlanError)
+      console.error("Error creating lesson plan:", lessonPlanError);
       return NextResponse.json(
-        { error: 'Failed to save lesson plan' },
-        { status: 500 }
-      )
+        { error: "Failed to save lesson plan" },
+        { status: 500 },
+      );
     }
 
     const dailyLessonsPromises = lessonPlanData.days.map((day: any) =>
-      supabase.from('daily_lessons').insert({
-        lesson_plan_id: lessonPlan.id,
-        day_of_week: day.day_of_week,
-        date: day.date,
-        morning_routine: day.morning_routine || null,
-        closing_routine: day.closing_routine || null,
-      }).select().single()
-    )
+      supabase
+        .from("daily_lessons")
+        .insert({
+          lesson_plan_id: lessonPlan.id,
+          day_of_week: day.day_of_week,
+          date: day.date,
+          morning_routine: day.morning_routine || null,
+          closing_routine: day.closing_routine || null,
+        })
+        .select()
+        .single(),
+    );
 
-    const dailyLessonsResults = await Promise.all(dailyLessonsPromises)
-    
-    const dailyError = dailyLessonsResults.find(r => r.error)
+    const dailyLessonsResults = await Promise.all(dailyLessonsPromises);
+
+    const dailyError = dailyLessonsResults.find((r) => r.error);
     if (dailyError) {
-      console.error('Error creating daily lessons:', dailyError.error)
-      await supabase.from('lesson_plans').delete().eq('id', lessonPlan.id)
+      console.error("Error creating daily lessons:", dailyError.error);
+      await supabase.from("lesson_plans").delete().eq("id", lessonPlan.id);
       return NextResponse.json(
-        { error: 'Failed to save daily lessons' },
-        { status: 500 }
-      )
+        { error: "Failed to save daily lessons" },
+        { status: 500 },
+      );
     }
 
-    const dailyLessons = dailyLessonsResults.map(r => r.data!)
+    const dailyLessons = dailyLessonsResults.map((r) => r.data!);
 
-    const subjectLessonsPromises: Promise<any>[] = []
-    
-    console.log('Days in response:', lessonPlanData.days.length)
+    const subjectLessonsPromises: Promise<any>[] = [];
+
+    console.log("Days in response:", lessonPlanData.days.length);
     lessonPlanData.days.forEach((day: any, dayIndex: number) => {
-      console.log(`Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`)
-      
+      console.log(
+        `Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`,
+      );
+
       if (day.subjects && Array.isArray(day.subjects)) {
         day.subjects.forEach((subject: any) => {
           subjectLessonsPromises.push(
-            supabase.from('subject_lessons').insert({
+            supabase.from("subject_lessons").insert({
               daily_lesson_id: dailyLessons[dayIndex].id,
               subject: subject.subject,
               duration_minutes: subject.duration_minutes,
@@ -175,36 +207,41 @@ export async function POST(request: NextRequest) {
               assessment: subject.assessment || null,
               homework: subject.homework || null,
               notes: subject.notes || null,
-            })
-          )
-        })
+            }),
+          );
+        });
       }
-    })
+    });
 
-    console.log('Total subject lessons to save:', subjectLessonsPromises.length)
+    console.log(
+      "Total subject lessons to save:",
+      subjectLessonsPromises.length,
+    );
 
     if (subjectLessonsPromises.length > 0) {
-      const subjectResults = await Promise.all(subjectLessonsPromises)
-      const subjectError = subjectResults.find(r => r.error)
+      const subjectResults = await Promise.all(subjectLessonsPromises);
+      const subjectError = subjectResults.find((r) => r.error);
       if (subjectError) {
-        console.error('Error saving subject lessons:', subjectError.error)
+        console.error("Error saving subject lessons:", subjectError.error);
       }
     } else {
-      console.warn('WARNING: No subject lessons to save!')
+      console.warn("WARNING: No subject lessons to save!");
     }
 
-    console.log('Lesson plan saved successfully:', lessonPlan.id)
+    console.log("Lesson plan saved successfully:", lessonPlan.id);
 
     return NextResponse.json({
       success: true,
       lesson_plan_id: lessonPlan.id,
       usage: response.usage,
-    })
+    });
   } catch (error) {
-    console.error('Generation error:', error)
+    console.error("Generation error:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 }
-    )
+      {
+        error: error instanceof Error ? error.message : "Internal server error",
+      },
+      { status: 500 },
+    );
   }
 }

@@ -1,42 +1,44 @@
 interface SubjectInput {
-  name: string
-  duration: number
-  standards?: string
-  objectives?: string
-  notes?: string
+  name: string;
+  duration: number;
+  standards?: string;
+  objectives?: string;
+  notes?: string;
 }
 
 interface DayInput {
-  day_of_week: string
-  date: string
-  subjects: SubjectInput[]
+  day_of_week: string;
+  date: string;
+  subjects: SubjectInput[];
 }
 
 interface WeekPlannerInput {
-  grade_level: string
-  week_start_date: string
-  days: DayInput[]
+  grade_level: string;
+  week_start_date: string;
+  days: DayInput[];
 }
 
 export function buildWeekPlannerPrompt(input: WeekPlannerInput): string {
-  const { grade_level, week_start_date, days } = input
+  const { grade_level, week_start_date, days } = input;
 
   // Build detailed day-by-day context
   const daysContext = days
     .map((day) => {
       const subjectsText = day.subjects
         .map((subject) => {
-          let subjectInfo = `    - ${subject.name} (${subject.duration} minutes)`
-          if (subject.standards) subjectInfo += `\n      Standards: ${subject.standards}`
-          if (subject.objectives) subjectInfo += `\n      Objectives: ${subject.objectives}`
-          if (subject.notes) subjectInfo += `\n      Focus: ${subject.notes}`
-          return subjectInfo
+          let subjectInfo = `    - ${subject.name} (${subject.duration} minutes)`;
+          if (subject.standards)
+            subjectInfo += `\n      Standards: ${subject.standards}`;
+          if (subject.objectives)
+            subjectInfo += `\n      Objectives: ${subject.objectives}`;
+          if (subject.notes) subjectInfo += `\n      Focus: ${subject.notes}`;
+          return subjectInfo;
         })
-        .join('\n')
+        .join("\n");
 
-      return `  ${day.day_of_week} (${day.date}):\n${subjectsText || '    No subjects planned'}`
+      return `  ${day.day_of_week} (${day.date}):\n${subjectsText || "    No subjects planned"}`;
     })
-    .join('\n\n')
+    .join("\n\n");
 
   return `Generate a complete weekly lesson plan for Grade ${grade_level}.
 
@@ -148,5 +150,5 @@ ${daysContext}
    - Include meaningful differentiation strategies
    - Keep management tips practical and specific
 
-Generate the complete lesson plan now as valid JSON only.`
+Generate the complete lesson plan now as valid JSON only.`;
 }

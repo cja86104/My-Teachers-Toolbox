@@ -1,106 +1,112 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { Grid3X3, Loader2, Copy, Download } from 'lucide-react'
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/components/ui/use-toast";
+import { Grid3X3, Loader2, Copy, Download } from "lucide-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from "@/components/ui/select";
 
 interface Profile {
-  grade_level: string | null
+  grade_level: string | null;
 }
 
 interface RubricCriterion {
-  category: string
-  level4: string
-  level3: string
-  level2: string
-  level1: string
+  category: string;
+  level4: string;
+  level3: string;
+  level2: string;
+  level1: string;
 }
 
 interface Rubric {
-  title: string
-  criteria: RubricCriterion[]
+  title: string;
+  criteria: RubricCriterion[];
 }
 
 export function RubricGenerator({ profile }: { profile: Profile }) {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(false)
-  const [assignmentType, setAssignmentType] = useState('')
-  const [assignmentTitle, setAssignmentTitle] = useState('')
-  const [focusAreas, setFocusAreas] = useState('')
-  const [rubric, setRubric] = useState<Rubric | null>(null)
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [assignmentType, setAssignmentType] = useState("");
+  const [assignmentTitle, setAssignmentTitle] = useState("");
+  const [focusAreas, setFocusAreas] = useState("");
+  const [rubric, setRubric] = useState<Rubric | null>(null);
 
   const handleGenerate = async () => {
     if (!assignmentType || !assignmentTitle) {
       toast({
-        title: 'Missing Information',
-        description: 'Please fill in assignment type and title',
-        variant: 'destructive',
-      })
-      return
+        title: "Missing Information",
+        description: "Please fill in assignment type and title",
+        variant: "destructive",
+      });
+      return;
     }
 
-    setLoading(true)
-    setRubric(null)
+    setLoading(true);
+    setRubric(null);
 
     try {
-      const response = await fetch('/api/emergency/rubric', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/emergency/rubric", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level || 'Elementary',
+          grade_level: profile.grade_level || "Elementary",
           assignment_type: assignmentType,
           assignment_title: assignmentTitle,
           focus_areas: focusAreas,
         }),
-      })
+      });
 
-      if (!response.ok) throw new Error('Failed to generate')
+      if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json()
-      setRubric(data.rubric)
+      const data = await response.json();
+      setRubric(data.rubric);
 
       toast({
-        title: 'Rubric Generated!',
-        description: 'Your grading rubric is ready',
-      })
+        title: "Rubric Generated!",
+        description: "Your grading rubric is ready",
+      });
     } catch (error) {
       toast({
-        title: 'Error',
-        description: 'Failed to generate rubric. Please try again.',
-        variant: 'destructive',
-      })
+        title: "Error",
+        description: "Failed to generate rubric. Please try again.",
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const copyToClipboard = () => {
-    if (!rubric) return
+    if (!rubric) return;
 
-    let text = `${rubric.title}\n\n`
+    let text = `${rubric.title}\n\n`;
     rubric.criteria.forEach((c) => {
-      text += `${c.category}\n`
-      text += `  4 - Exemplary: ${c.level4}\n`
-      text += `  3 - Proficient: ${c.level3}\n`
-      text += `  2 - Developing: ${c.level2}\n`
-      text += `  1 - Beginning: ${c.level1}\n\n`
-    })
+      text += `${c.category}\n`;
+      text += `  4 - Exemplary: ${c.level4}\n`;
+      text += `  3 - Proficient: ${c.level3}\n`;
+      text += `  2 - Developing: ${c.level2}\n`;
+      text += `  1 - Beginning: ${c.level1}\n\n`;
+    });
 
-    navigator.clipboard.writeText(text)
-    toast({ title: 'Copied!', description: 'Rubric copied to clipboard' })
-  }
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Rubric copied to clipboard" });
+  };
 
   return (
     <div className="space-y-6">
@@ -124,7 +130,9 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
                   <SelectItem value="project">Project</SelectItem>
                   <SelectItem value="presentation">Presentation</SelectItem>
                   <SelectItem value="math">Math Assignment</SelectItem>
-                  <SelectItem value="science">Science Lab/Experiment</SelectItem>
+                  <SelectItem value="science">
+                    Science Lab/Experiment
+                  </SelectItem>
                   <SelectItem value="art">Art Project</SelectItem>
                   <SelectItem value="reading">Reading Response</SelectItem>
                   <SelectItem value="research">Research Project</SelectItem>
@@ -196,21 +204,41 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
                 <table className="w-full border-collapse">
                   <thead>
                     <tr>
-                      <th className="border border-slate-300 bg-slate-100 p-3 text-left text-slate-900 font-semibold">Criteria</th>
-                      <th className="border border-slate-300 bg-green-100 p-3 text-center text-slate-900 font-semibold">4 - Exemplary</th>
-                      <th className="border border-slate-300 bg-blue-100 p-3 text-center text-slate-900 font-semibold">3 - Proficient</th>
-                      <th className="border border-slate-300 bg-yellow-100 p-3 text-center text-slate-900 font-semibold">2 - Developing</th>
-                      <th className="border border-slate-300 bg-red-100 p-3 text-center text-slate-900 font-semibold">1 - Beginning</th>
+                      <th className="border border-slate-300 bg-slate-100 p-3 text-left text-slate-900 font-semibold">
+                        Criteria
+                      </th>
+                      <th className="border border-slate-300 bg-green-100 p-3 text-center text-slate-900 font-semibold">
+                        4 - Exemplary
+                      </th>
+                      <th className="border border-slate-300 bg-blue-100 p-3 text-center text-slate-900 font-semibold">
+                        3 - Proficient
+                      </th>
+                      <th className="border border-slate-300 bg-yellow-100 p-3 text-center text-slate-900 font-semibold">
+                        2 - Developing
+                      </th>
+                      <th className="border border-slate-300 bg-red-100 p-3 text-center text-slate-900 font-semibold">
+                        1 - Beginning
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
                     {rubric.criteria.map((criterion, index) => (
                       <tr key={index}>
-                        <td className="border border-slate-300 bg-slate-50 p-3 font-semibold text-slate-900">{criterion.category}</td>
-                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level4}</td>
-                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level3}</td>
-                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level2}</td>
-                        <td className="border border-slate-300 p-3 text-sm text-slate-900">{criterion.level1}</td>
+                        <td className="border border-slate-300 bg-slate-50 p-3 font-semibold text-slate-900">
+                          {criterion.category}
+                        </td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">
+                          {criterion.level4}
+                        </td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">
+                          {criterion.level3}
+                        </td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">
+                          {criterion.level2}
+                        </td>
+                        <td className="border border-slate-300 p-3 text-sm text-slate-900">
+                          {criterion.level1}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -221,5 +249,5 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
         </div>
       )}
     </div>
-  )
+  );
 }
