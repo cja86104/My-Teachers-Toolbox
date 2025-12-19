@@ -1,86 +1,160 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
 
-const SYSTEM_PROMPT = `You are a school health documentation specialist helping teachers create accurate medical logs and health records.
+import { createClient } from '@/lib/supabase/server'
 
-Your role is to help document:
-1. Student health incidents accurately and completely
-2. Symptoms, timing, and progression
-3. Actions taken and treatments given
-4. Parent/nurse communications
-5. Follow-up requirements
+import Anthropic from '@anthropic-ai/sdk'
 
-Output format: Return ONLY valid JSON with this structure:
-{
-  "medicalLog": {
-    "studentIdentifier": "Description without real name",
-    "dateTime": "When symptoms/incident occurred",
-    "symptoms": ["Symptom 1", "Symptom 2"],
-    "severity": "mild|moderate|severe",
-    "vitalSigns": "If taken (temperature, etc.)",
-    "actionsTaken": ["Action 1", "Action 2"],
-    "medicationsGiven": "Any medications administered",
-    "nurseConsulted": "Yes/No and outcome",
-    "parentContacted": "Yes/No and response",
-    "disposition": "Stayed in class|Sent to nurse|Sent home|Called 911",
-    "returnToClassTime": "If applicable",
-    "followUpNeeded": "Any required follow-up",
-    "restrictions": "Any activity restrictions"
-  },
-  "nurseNote": "Summary for school nurse records",
-  "parentCommunication": "Suggested message to parents",
-  "documentationReminders": ["Required form 1", "Required form 2"]
-}
 
-Be ACCURATE and THOROUGH. Medical documentation must be precise and complete.`;
+
+const anthropic = new Anthropic({
+
+  apiKey: process.env.ANTHROPIC_API_KEY,
+
+})
+
+
 
 export async function POST(request: NextRequest) {
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
     }
 
-    const body = await request.json();
-    const {
-      grade_level,
-      symptoms,
-      incident_description,
-      actions_taken,
-      time_occurred,
-    } = body;
 
-    if (!symptoms && !incident_description) {
-      return NextResponse.json(
-        { error: "Symptoms or incident description required" },
-        { status: 400 },
-      );
+
+    const body = await request.json()
+
+    const { student_name, grade_level, incident_type, symptoms, actions_taken, parent_contacted, notes } = body
+
+
+
+    const { data: profile } = await supabase
+
+      .from('profiles')
+
+      .select('full_name')
+
+      .eq('id', user.id)
+
+      .single()
+
+
+
+    const teacherName = profile?.full_name || 'Teacher'
+
+    const timestamp = new Date().toLocaleString()
+
+
+
+    const prompt = `Create a professional medical/health log entry for school records.
+
+
+
+Student: ${student_name}
+
+Grade: ${grade_level}
+
+Incident Type: ${incident_type}
+
+Symptoms/Observations: ${symptoms}
+
+Actions Taken: ${actions_taken}
+
+Parent Contacted: ${parent_contacted ? 'Yes' : 'No'}
+
+Additional Notes: ${notes || 'None'}
+
+Reporting Teacher: ${teacherName}
+
+Date/Time: ${timestamp}
+
+
+
+Generate a complete, professional medical log entry with:
+
+
+
+1. Incident Summary (concise overview)
+
+2. Student Presentation (detailed observation of symptoms/condition)
+
+3. Actions Taken (step-by-step what was done)
+
+4. Parent Communication (details of contact or why not contacted)
+
+5. Follow-Up Required (what needs to happen next)
+
+6. Recommendations (any suggestions for monitoring or accommodations)
+
+
+
+Use professional, objective medical documentation language. Be specific and factual.
+
+
+
+Format as JSON:
+
+{
+
+  "summary": "brief incident summary",
+
+  "studentPresentation": "detailed observation",
+
+  "actionsTaken": "what was done step by step",
+
+  "parentCommunication": "parent contact details",
+
+  "followUpRequired": "next steps needed",
+
+  "recommendations": "monitoring or accommodation suggestions"
+
+}`
+
+
+
+    const message = await anthropic.messages.create({
+
+      model: 'claude-sonnet-4-20250514',
+
+      max_tokens: 2500,
+
+      messages: [{ role: 'user', content: prompt }],
+
+    })
+
+
+
+    const content = message.content[0]
+
+    if (content.type !== 'text') {
+
+      throw new Error('Unexpected response type')
+
     }
 
-    const userMessage = `Help me document this student health situation:
 
-Grade Level: ${grade_level}
-Time: ${time_occurred || "Today"}
-Symptoms/Issue: ${symptoms || incident_description}
-${incident_description && symptoms ? `Additional Details: ${incident_description}` : ""}
-${actions_taken ? `Actions Already Taken: ${actions_taken}` : ""}
 
-Create a complete medical log entry.`;
+    const log = parseAIResponse(content.text)
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 2500);
-    const log = parseAIResponse(response.content);
+    return NextResponse.json({ log })
 
-    return NextResponse.json({
-      log,
-      usage: response.usage,
-    });
   } catch (error) {
-    return handleAPIError(error);
+
+    console.error('Medical log error:', error)
+
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+
   }
+
 }

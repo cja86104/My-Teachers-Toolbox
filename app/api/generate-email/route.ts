@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import { calculateCost } from "@/lib/utils/cost-calculator";
-import { logApiUsage } from "@/lib/database/mutations";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
+import { createClient } from '@/lib/supabase/server'
+import { generateWithClaude } from '@/lib/ai/anthropic'
+import { calculateCost } from '@/lib/utils/cost-calculator'
+import { logApiUsage } from '@/lib/database/mutations'
 
 const EMAIL_SYSTEM_PROMPT = `You are an expert elementary school teacher helping write parent communications.
 
@@ -17,13 +18,13 @@ Key principles:
 
 Tone varies by situation but always remains professional and partnership-focused.
 
-Output: JSON format with subject and body.`;
+Output: JSON format with subject and body.`
 
 function buildEmailPrompt(
   templateType: string,
   studentName: string,
   context: string,
-  tone: string,
+  tone: string
 ): string {
   return `Generate a parent email for this situation:
 
@@ -42,53 +43,56 @@ Generate the email in this JSON format:
   ]
 }
 
-Make it personal, specific, and actionable.`;
+Make it personal, specific, and actionable.`
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
-
+    const supabase = await createClient()
+    
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await request.json();
-    const { template_type, student_name, context, tone = "friendly" } = body;
-
-    if (!template_type || !student_name || !context) {
       return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
     }
 
-    const userPrompt = buildEmailPrompt(
+    const body = await request.json()
+    const {
       template_type,
       student_name,
       context,
-      tone,
-    );
+      tone = 'friendly'
+    } = body
+
+    if (!template_type || !student_name || !context) {
+      return NextResponse.json(
+        { error: 'Missing required fields' },
+        { status: 400 }
+      )
+    }
+
+    const userPrompt = buildEmailPrompt(template_type, student_name, context, tone)
 
     const response = await generateWithClaude(
       EMAIL_SYSTEM_PROMPT,
       userPrompt,
-      1500,
-    );
+      1500
+    )
 
-    let emailData;
+    let emailData
     try {
-      emailData = JSON.parse(response.content);
+      emailData = parseAIResponse(response.content)
     } catch (parseError) {
-      console.error("Failed to parse AI response:", parseError);
+      console.error('Failed to parse AI response:', parseError)
       return NextResponse.json(
-        { error: "Failed to parse email" },
-        { status: 500 },
-      );
+        { error: 'Failed to parse email' },
+        { status: 500 }
+      )
     }
 
     const costBreakdown = calculateCost({
@@ -96,27 +100,27 @@ export async function POST(request: NextRequest) {
       output_tokens: response.usage.output_tokens,
       cache_creation_tokens: response.usage.cache_creation_input_tokens,
       cache_read_tokens: response.usage.cache_read_input_tokens,
-    });
+    })
 
     await logApiUsage(
       user.id,
-      "email_generation",
+      'email_generation',
       response.usage.input_tokens,
       response.usage.output_tokens,
       response.usage.cache_read_input_tokens || 0,
       response.usage.cache_creation_input_tokens || 0,
-      costBreakdown.total_cost,
-    );
+      costBreakdown.total_cost
+    )
 
     return NextResponse.json({
       success: true,
       email: emailData,
-    });
+    })
   } catch (error) {
-    console.error("Error generating email:", error);
+    console.error('Error generating email:', error)
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
   }
 }

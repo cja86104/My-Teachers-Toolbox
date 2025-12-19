@@ -1,127 +1,124 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
 
-const SYSTEM_PROMPT = `You are a classroom environment specialist helping teachers reset, reorganize, and optimize their physical classroom spaces.
+import { createClient } from '@/lib/supabase/server'
 
-Your role is to create room reset plans that:
-1. Maximize learning and minimize distractions
-2. Support classroom management
-3. Create functional zones for different activities
-4. Are achievable within time constraints
-5. Consider student needs and traffic flow
+import Anthropic from '@anthropic-ai/sdk'
 
-Output format: Return ONLY valid JSON with this structure:
-{
-  "resetPlan": {
-    "scope": "Quick tidy|Deep clean|Full reorganization",
-    "estimatedTime": "How long this will take",
-    "helpNeeded": "Can do alone|Need help"
-  },
-  "immediateActions": [
-    {
-      "task": "What to do",
-      "time": "How long",
-      "priority": 1,
-      "tip": "Helpful hint"
-    }
-  ],
-  "zoneOptimization": [
-    {
-      "zone": "Zone name (whole group, small group, independent, etc.)",
-      "currentIssue": "What's not working",
-      "solution": "How to improve it",
-      "materials": "What's needed"
-    }
-  ],
-  "deskArrangement": {
-    "recommended": "Suggested arrangement",
-    "rationale": "Why this works",
-    "alternatives": ["Other options to consider"],
-    "trafficFlow": "How students move through space"
-  },
-  "organizationSystems": [
-    {
-      "area": "What to organize",
-      "system": "How to organize it",
-      "maintenance": "How to keep it organized"
-    }
-  ],
-  "studentInvolvement": {
-    "jobsToAssign": ["Task students can help with"],
-    "procedures": ["Procedure to teach for maintenance"],
-    "accountability": "How to hold students responsible"
-  },
-  "cleaningChecklist": {
-    "daily": ["Daily task"],
-    "weekly": ["Weekly task"],
-    "monthly": ["Monthly task"]
-  },
-  "ambiance": {
-    "lighting": "Lighting suggestions",
-    "noise": "Sound management",
-    "visuals": "What to display/remove"
-  },
-  "budgetFriendlyUpgrades": [
-    {
-      "upgrade": "Improvement idea",
-      "cost": "Estimated cost",
-      "impact": "How it helps"
-    }
-  ],
-  "maintenancePlan": "How to keep the reset going"
-}
 
-Be PRACTICAL and TIME-CONSCIOUS. Teachers have limited time for room setup.`;
+
+const anthropic = new Anthropic({
+
+  apiKey: process.env.ANTHROPIC_API_KEY,
+
+})
+
+
 
 export async function POST(request: NextRequest) {
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
     }
 
-    const body = await request.json();
-    const {
-      grade_level,
-      current_issues,
-      time_available,
-      goals,
-      room_size,
-      student_count,
-    } = body;
 
-    if (!current_issues && !goals) {
-      return NextResponse.json(
-        { error: "Current issues or goals required" },
-        { status: 400 },
-      );
+
+    const body = await request.json()
+
+    const { grade_level, reset_type } = body
+
+
+
+    const prompt = `Create a detailed room reset checklist for a ${grade_level} classroom.
+
+
+
+Reset Type: ${reset_type}
+
+
+
+Generate a comprehensive, actionable checklist with:
+
+- 4-6 sections appropriate for ${reset_type}
+
+- 5-8 specific tasks per section
+
+- Tasks appropriate for ${grade_level} classroom setup
+
+- Logical order of operations
+
+
+
+Tasks should be specific and actionable (not vague like "clean up"). Include details where helpful.
+
+
+
+Format as JSON:
+
+{
+
+  "checklist": [
+
+    {
+
+      "title": "Section Name",
+
+      "tasks": ["specific task 1", "specific task 2", ...]
+
     }
 
-    const userMessage = `Create a classroom room reset plan:
+  ]
 
-Grade Level: ${grade_level}
-${current_issues ? `Current Issues: ${current_issues}` : ""}
-${goals ? `Goals: ${goals}` : ""}
-${time_available ? `Time Available: ${time_available}` : ""}
-${room_size ? `Room Size: ${room_size}` : ""}
-${student_count ? `Number of Students: ${student_count}` : ""}
+}
 
-Create a practical room reset and optimization plan.`;
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 3500);
-    const plan = parseAIResponse(response.content);
 
-    return NextResponse.json({
-      plan,
-      usage: response.usage,
-    });
+Provide 4-6 sections with 5-8 tasks each.`
+
+
+
+    const message = await anthropic.messages.create({
+
+      model: 'claude-sonnet-4-20250514',
+
+      max_tokens: 3000,
+
+      messages: [{ role: 'user', content: prompt }],
+
+    })
+
+
+
+    const content = message.content[0]
+
+    if (content.type !== 'text') {
+
+      throw new Error('Unexpected response type')
+
+    }
+
+
+
+    const result = parseAIResponse(content.text)
+
+    return NextResponse.json({ checklist: result.checklist })
+
   } catch (error) {
-    return handleAPIError(error);
+
+    console.error('Room reset error:', error)
+
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+
   }
+
 }

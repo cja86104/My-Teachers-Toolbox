@@ -1,125 +1,340 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
 
-const SYSTEM_PROMPT = `You are a teacher productivity expert helping educators batch similar tasks for maximum efficiency.
+import { createClient } from '@/lib/supabase/server'
 
-Your role is to help teachers:
-1. Group similar tasks to reduce context-switching
-2. Create efficient workflows for repetitive work
-3. Build templates for common tasks
-4. Schedule batched work sessions
-5. Automate or delegate where possible
+import Anthropic from '@anthropic-ai/sdk'
 
-Output format: Return ONLY valid JSON with this structure:
-{
-  "batchAnalysis": {
-    "totalTasks": "Number of tasks analyzed",
-    "estimatedTimeSaved": "Time saved by batching",
-    "efficiency": "Efficiency improvement percentage"
-  },
-  "taskBatches": [
-    {
-      "batchName": "Name for this batch (e.g., 'Grading Batch')",
-      "tasks": ["Task 1", "Task 2", "Task 3"],
-      "totalTime": "Combined time estimate",
-      "bestTimeToComplete": "When to do this batch",
-      "toolsNeeded": ["Tool or resource needed"],
-      "workflow": [
-        "Step 1 of efficient workflow",
-        "Step 2 of efficient workflow"
-      ],
-      "template": "Template or checklist for this batch"
-    }
-  ],
-  "automationOpportunities": [
-    {
-      "task": "Task that could be automated",
-      "tool": "Tool or method to automate",
-      "setupTime": "One-time setup time",
-      "timeSavedWeekly": "Time saved per week"
-    }
-  ],
-  "delegationOpportunities": [
-    {
-      "task": "Task that could be delegated",
-      "toWhom": "Who could do this",
-      "howToDelegate": "How to hand it off"
-    }
-  ],
-  "weeklySchedule": {
-    "monday": ["Batch to complete Monday"],
-    "tuesday": ["Batch to complete Tuesday"],
-    "wednesday": ["Batch to complete Wednesday"],
-    "thursday": ["Batch to complete Thursday"],
-    "friday": ["Batch to complete Friday"]
-  },
-  "timeBlocking": [
-    {
-      "block": "Time block description",
-      "duration": "How long",
-      "tasks": "What to complete",
-      "environment": "Best setting for this work"
-    }
-  ],
-  "quickTips": ["Efficiency tip"],
-  "templatesCreated": [
-    {
-      "name": "Template name",
-      "content": "Template content or structure",
-      "useCase": "When to use"
-    }
-  ]
-}
 
-Be PRACTICAL and REALISTIC. Help teachers work smarter, not harder.`;
+
+const anthropic = new Anthropic({
+
+  apiKey: process.env.ANTHROPIC_API_KEY,
+
+})
+
+
 
 export async function POST(request: NextRequest) {
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
     }
 
-    const body = await request.json();
-    const {
-      grade_level,
-      tasks_list,
-      time_available,
-      biggest_time_sinks,
-      current_workflow,
-    } = body;
 
-    if (!tasks_list) {
-      return NextResponse.json(
-        { error: "Tasks list is required" },
-        { status: 400 },
-      );
-    }
 
-    const userMessage = `Help me batch and streamline my tasks:
+    const body = await request.json()
+
+    const { grade_level, task_type, input_data } = body
+
+
+
+    const lines = input_data.split('\n').filter((line: string) => line.trim())
+
+
+
+    let prompt = ''
+
+
+
+    switch (task_type) {
+
+      case 'labels':
+
+        prompt = `Create name labels for each student. Input names:
+
+${input_data}
+
+
+
+For each name, create a nicely formatted label. Include grade level: ${grade_level}
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Label for [Name]", "content": "formatted label content"}
+
+  ]
+
+}`
+
+        break
+
+
+
+      case 'certificates':
+
+        prompt = `Create achievement certificates for each student. Input names:
+
+${input_data}
+
+
 
 Grade Level: ${grade_level}
-Tasks to Organize: ${tasks_list}
-${time_available ? `Time Available: ${time_available}` : ""}
-${biggest_time_sinks ? `Biggest Time Sinks: ${biggest_time_sinks}` : ""}
-${current_workflow ? `Current Workflow: ${current_workflow}` : ""}
 
-Create an efficient batching plan and workflow.`;
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
-    const batches = parseAIResponse(response.content);
 
-    return NextResponse.json({
-      batches,
-      usage: response.usage,
-    });
+For each student, create a unique, personalized certificate with:
+
+- Student's name prominently displayed
+
+- An achievement statement
+
+- Date placeholder
+
+- Teacher signature line
+
+
+
+Make each certificate slightly different in wording.
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Certificate for [Name]", "content": "formatted certificate text"}
+
+  ]
+
+}`
+
+        break
+
+
+
+      case 'notes':
+
+        prompt = `Create personalized positive parent notes for each student. Input names:
+
+${input_data}
+
+
+
+Grade Level: ${grade_level}
+
+
+
+For each student, write a UNIQUE positive note home that:
+
+- Uses the student's name
+
+- Mentions a specific positive behavior or achievement (vary these)
+
+- Is warm and encouraging
+
+- Is ready to send home
+
+
+
+Each note should be DIFFERENT - don't use the same compliment for everyone.
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Note for [Name]", "content": "complete note text"}
+
+  ]
+
+}`
+
+        break
+
+
+
+      case 'mailmerge':
+
+        prompt = `Create personalized email templates. Input data (email, name format):
+
+${input_data}
+
+
+
+Grade Level: ${grade_level}
+
+
+
+For each entry, create a personalized email template with:
+
+- To: field with email
+
+- Subject line
+
+- Personalized greeting using parent/family name
+
+- Body placeholder
+
+- Professional closing
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Email for [Name]", "content": "complete email template"}
+
+  ]
+
+}`
+
+        break
+
+
+
+      case 'seating':
+
+        prompt = `Create a randomized seating chart. Student names:
+
+${input_data}
+
+
+
+Grade Level: ${grade_level}
+
+
+
+Create a randomized seating arrangement with:
+
+- Students randomly assigned to seats
+
+- Clear row/desk organization
+
+- Easy to read format
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Seating Chart", "content": "formatted seating arrangement"}
+
+  ]
+
+}`
+
+        break
+
+
+
+      case 'groups':
+
+        prompt = `Create random student groups. Student names:
+
+${input_data}
+
+
+
+Grade Level: ${grade_level}
+
+
+
+Randomly divide students into groups of 3-4 students each. Name each group (Group 1, Group 2, etc).
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Group 1", "content": "numbered list of group members"},
+
+    {"title": "Group 2", "content": "numbered list of group members"}
+
+  ]
+
+}`
+
+        break
+
+
+
+      default:
+
+        prompt = `Process this data for a ${grade_level} classroom:
+
+${input_data}
+
+
+
+Format as JSON:
+
+{
+
+  "outputs": [
+
+    {"title": "Output", "content": "processed content"}
+
+  ]
+
+}`
+
+    }
+
+
+
+    const message = await anthropic.messages.create({
+
+      model: 'claude-sonnet-4-20250514',
+
+      max_tokens: 4000,
+
+      messages: [{ role: 'user', content: prompt }],
+
+    })
+
+
+
+    const content = message.content[0]
+
+    if (content.type !== 'text') {
+
+      throw new Error('Unexpected response type')
+
+    }
+
+
+
+    const result = parseAIResponse(content.text)
+
+    return NextResponse.json({ outputs: result.outputs })
+
   } catch (error) {
-    return handleAPIError(error);
+
+    console.error('Batch tasks error:', error)
+
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+
   }
+
 }

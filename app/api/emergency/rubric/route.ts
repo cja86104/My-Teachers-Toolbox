@@ -1,111 +1,130 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
 
-const SYSTEM_PROMPT = `You are an assessment design expert helping teachers create clear, fair, and useful rubrics.
+import { createClient } from '@/lib/supabase/server'
 
-Your role is to create rubrics that:
-1. Have clear, specific criteria students can understand
-2. Include multiple performance levels with distinct descriptions
-3. Align to learning objectives and standards
-4. Are easy for teachers to use when grading
-5. Provide meaningful feedback to students
+import Anthropic from '@anthropic-ai/sdk'
 
-Output format: Return ONLY valid JSON with this structure:
-{
-  "rubricTitle": "Name of the rubric",
-  "assignmentType": "Type of assignment this assesses",
-  "totalPoints": "Maximum points possible",
-  "criteria": [
-    {
-      "name": "Criterion name (e.g., 'Content')",
-      "weight": "Percentage or points",
-      "levels": [
-        {
-          "level": 4,
-          "label": "Exceeds Expectations",
-          "points": "Points for this level",
-          "description": "Specific, observable criteria for this level"
-        },
-        {
-          "level": 3,
-          "label": "Meets Expectations",
-          "points": "Points for this level",
-          "description": "Specific, observable criteria for this level"
-        },
-        {
-          "level": 2,
-          "label": "Approaching Expectations",
-          "points": "Points for this level",
-          "description": "Specific, observable criteria for this level"
-        },
-        {
-          "level": 1,
-          "label": "Below Expectations",
-          "points": "Points for this level",
-          "description": "Specific, observable criteria for this level"
-        }
-      ]
-    }
-  ],
-  "studentFriendlyVersion": {
-    "iCanStatements": ["I can statement 1", "I can statement 2"],
-    "successCriteria": ["What success looks like 1", "What success looks like 2"]
-  },
-  "gradingTips": ["Tip for consistent grading"],
-  "commonMistakes": ["What to watch for that indicates lower performance"]
-}
 
-Be SPECIFIC and AGE-APPROPRIATE. Descriptions should be clear enough that different graders would score similarly.`;
+
+const anthropic = new Anthropic({
+
+  apiKey: process.env.ANTHROPIC_API_KEY,
+
+})
+
+
 
 export async function POST(request: NextRequest) {
+
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+
+    const supabase = await createClient()
+
+    const { data: { user } } = await supabase.auth.getUser()
+
+
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
     }
 
-    const body = await request.json();
-    const {
-      grade_level,
-      subject,
-      assignment_type,
-      learning_objectives,
-      standards,
-      point_scale,
-    } = body;
 
-    if (!assignment_type) {
-      return NextResponse.json(
-        { error: "Assignment type is required" },
-        { status: 400 },
-      );
+
+    const body = await request.json()
+
+    const { grade_level, assignment_type, assignment_title, focus_areas } = body
+
+
+
+    const prompt = `Create a 4-point rubric for a ${grade_level} ${assignment_type}.
+
+
+
+Assignment: ${assignment_title}
+
+Focus Areas: ${focus_areas || 'Standard criteria for this assignment type'}
+
+
+
+Create a rubric with 4-6 criteria. For each criterion:
+
+- Level 4 (Exemplary): Exceeds expectations
+
+- Level 3 (Proficient): Meets expectations
+
+- Level 2 (Developing): Approaching expectations
+
+- Level 1 (Beginning): Below expectations
+
+
+
+Make criteria SPECIFIC to this assignment and grade level. Use language appropriate for ${grade_level}. If focus areas are provided, make sure those are included as criteria.
+
+
+
+Format as JSON:
+
+{
+
+  "title": "${assignment_title} Rubric",
+
+  "criteria": [
+
+    {
+
+      "category": "criterion name",
+
+      "level4": "specific description for exemplary",
+
+      "level3": "specific description for proficient",
+
+      "level2": "specific description for developing",
+
+      "level1": "specific description for beginning"
+
     }
 
-    const userMessage = `Create a rubric for:
+  ]
 
-Grade Level: ${grade_level}
-Subject: ${subject || "General"}
-Assignment Type: ${assignment_type}
-${learning_objectives ? `Learning Objectives: ${learning_objectives}` : ""}
-${standards ? `Standards Addressed: ${standards}` : ""}
-${point_scale ? `Point Scale: ${point_scale}` : "Use 4-point scale"}
+}`
 
-Create a complete, teacher-ready rubric.`;
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 3500);
-    const rubric = parseAIResponse(response.content);
 
-    return NextResponse.json({
-      rubric,
-      usage: response.usage,
-    });
+    const message = await anthropic.messages.create({
+
+      model: 'claude-sonnet-4-20250514',
+
+      max_tokens: 3000,
+
+      messages: [{ role: 'user', content: prompt }],
+
+    })
+
+
+
+    const content = message.content[0]
+
+    if (content.type !== 'text') {
+
+      throw new Error('Unexpected response type')
+
+    }
+
+
+
+    const rubric = parseAIResponse(content.text)
+
+    return NextResponse.json({ rubric })
+
   } catch (error) {
-    return handleAPIError(error);
+
+    console.error('Rubric generation error:', error)
+
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+
   }
+
 }

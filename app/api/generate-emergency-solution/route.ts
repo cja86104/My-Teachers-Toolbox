@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import { calculateCost } from "@/lib/utils/cost-calculator";
-import { logApiUsage } from "@/lib/database/mutations";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
+import { createClient } from '@/lib/supabase/server'
+import { generateWithClaude } from '@/lib/ai/anthropic'
+import { calculateCost } from '@/lib/utils/cost-calculator'
+import { logApiUsage } from '@/lib/database/mutations'
 
 const EMERGENCY_SYSTEM_PROMPT = `You are an expert elementary school teacher providing emergency classroom solutions.
 
@@ -18,17 +19,13 @@ Key principles:
 
 Tone: Calm, supportive, like a mentor teacher helping in a crisis.
 
-Output: JSON format with clear structure.`;
+Output: JSON format with clear structure.`
 
-function buildEmergencyPrompt(
-  scenario: string,
-  context: string,
-  gradeLevel: string,
-): string {
+function buildEmergencyPrompt(scenario: string, context: string, gradeLevel: string): string {
   return `Emergency Scenario: ${scenario}
 
 Grade Level: ${gradeLevel}
-${context ? `Additional Context: ${context}` : ""}
+${context ? `Additional Context: ${context}` : ''}
 
 Generate immediate solutions in this JSON format:
 {
@@ -52,48 +49,51 @@ Generate immediate solutions in this JSON format:
   ]
 }
 
-Provide 3-5 different solution approaches.`;
+Provide 3-5 different solution approaches.`
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
-
+    const supabase = await createClient()
+    
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
     }
 
-    const body = await request.json();
-    const { scenario, context = "", grade_level } = body;
+    const body = await request.json()
+    const { scenario, context = '', grade_level } = body
 
     if (!scenario || !grade_level) {
       return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
+        { error: 'Missing required fields' },
+        { status: 400 }
+      )
     }
 
-    const userPrompt = buildEmergencyPrompt(scenario, context, grade_level);
+    const userPrompt = buildEmergencyPrompt(scenario, context, grade_level)
 
     const response = await generateWithClaude(
       EMERGENCY_SYSTEM_PROMPT,
       userPrompt,
-      2000,
-    );
+      2000
+    )
 
-    let solutions;
+    let solutions
     try {
-      solutions = JSON.parse(response.content);
+      solutions = parseAIResponse(response.content)
     } catch (parseError) {
-      console.error("Failed to parse AI response:", parseError);
+      console.error('Failed to parse AI response:', parseError)
       return NextResponse.json(
-        { error: "Failed to parse solutions" },
-        { status: 500 },
-      );
+        { error: 'Failed to parse solutions' },
+        { status: 500 }
+      )
     }
 
     const costBreakdown = calculateCost({
@@ -101,27 +101,27 @@ export async function POST(request: NextRequest) {
       output_tokens: response.usage.output_tokens,
       cache_creation_tokens: response.usage.cache_creation_input_tokens,
       cache_read_tokens: response.usage.cache_read_input_tokens,
-    });
+    })
 
     await logApiUsage(
       user.id,
-      "emergency_solution",
+      'emergency_solution',
       response.usage.input_tokens,
       response.usage.output_tokens,
       response.usage.cache_read_input_tokens || 0,
       response.usage.cache_creation_input_tokens || 0,
-      costBreakdown.total_cost,
-    );
+      costBreakdown.total_cost
+    )
 
     return NextResponse.json({
       success: true,
       solutions: solutions.solutions,
-    });
+    })
   } catch (error) {
-    console.error("Error generating emergency solution:", error);
+    console.error('Error generating emergency solution:', error)
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
   }
 }

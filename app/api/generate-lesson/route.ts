@@ -1,44 +1,40 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
-import {
-  LESSON_GENERATION_SYSTEM_PROMPT,
-  buildLessonGenerationPrompt,
-} from "@/lib/ai/prompts/lesson-generation";
-import { calculateCost } from "@/lib/utils/cost-calculator";
-import { logApiUsage, createLessonPlan } from "@/lib/database/mutations";
+import { NextRequest, NextResponse } from 'next/server'
+import { parseAIResponse } from '@/lib/api-utils'
+import { createClient } from '@/lib/supabase/server'
+import { generateWithClaude } from '@/lib/ai/anthropic'
+import { LESSON_GENERATION_SYSTEM_PROMPT, buildLessonGenerationPrompt } from '@/lib/ai/prompts/lesson-generation'
+import { calculateCost } from '@/lib/utils/cost-calculator'
+import { logApiUsage, createLessonPlan } from '@/lib/database/mutations'
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
-
+    const supabase = await createClient()
+    
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser()
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
     }
 
-    const body = await request.json();
+    const body = await request.json()
     const {
       grade_level,
       week_start_date,
       subjects,
       focus_areas = [],
-      student_needs = "",
-    } = body;
+      student_needs = '',
+    } = body
 
-    if (
-      !grade_level ||
-      !week_start_date ||
-      !subjects ||
-      subjects.length === 0
-    ) {
+    if (!grade_level || !week_start_date || !subjects || subjects.length === 0) {
       return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
+        { error: 'Missing required fields' },
+        { status: 400 }
+      )
     }
 
     const userPrompt = buildLessonGenerationPrompt(
@@ -48,34 +44,34 @@ export async function POST(request: NextRequest) {
       [],
       focus_areas,
       student_needs,
-      [],
-    );
+      []
+    )
 
     const response = await generateWithClaude(
       LESSON_GENERATION_SYSTEM_PROMPT,
       userPrompt,
-      4000,
-    );
+      4000
+    )
 
-    let weekPlan;
+    let weekPlan
     try {
-      weekPlan = JSON.parse(response.content);
+      weekPlan = parseAIResponse(response.content)
     } catch (parseError) {
-      console.error("Failed to parse AI response:", parseError);
+      console.error('Failed to parse AI response:', parseError)
       return NextResponse.json(
-        { error: "Failed to parse lesson plan" },
-        { status: 500 },
-      );
+        { error: 'Failed to parse lesson plan' },
+        { status: 500 }
+      )
     }
 
     const lessonPlanId = await createLessonPlan(user.id, {
       week_start_date,
       grade_level,
-      status: "draft",
-    });
+      status: 'draft',
+    })
 
     if (!lessonPlanId) {
-      throw new Error("Failed to create lesson plan");
+      throw new Error('Failed to create lesson plan')
     }
 
     const costBreakdown = calculateCost({
@@ -83,17 +79,17 @@ export async function POST(request: NextRequest) {
       output_tokens: response.usage.output_tokens,
       cache_creation_tokens: response.usage.cache_creation_input_tokens,
       cache_read_tokens: response.usage.cache_read_input_tokens,
-    });
+    })
 
     await logApiUsage(
       user.id,
-      "lesson_generation",
+      'lesson_generation',
       response.usage.input_tokens,
       response.usage.output_tokens,
       response.usage.cache_read_input_tokens || 0,
       response.usage.cache_creation_input_tokens || 0,
-      costBreakdown.total_cost,
-    );
+      costBreakdown.total_cost
+    )
 
     return NextResponse.json({
       success: true,
@@ -105,12 +101,12 @@ export async function POST(request: NextRequest) {
         cache_creation_tokens: response.usage.cache_creation_input_tokens || 0,
         cost_usd: costBreakdown.total_cost,
       },
-    });
+    })
   } catch (error) {
-    console.error("Error generating lesson plan:", error);
+    console.error('Error generating lesson plan:', error)
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
   }
 }
