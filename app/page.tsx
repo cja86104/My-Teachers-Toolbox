@@ -1,23 +1,9 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Check, Zap, Users, Brain, Clock, Sparkles } from 'lucide-react'
 import Link from 'next/link'
-import {
-  BookOpen,
-  Clock,
-  Sparkles,
-  Users,
-  Shield,
-  Zap,
-  CheckCircle,
-  Star,
-  ArrowRight,
-  GraduationCap,
-  Calendar,
-  FileText,
-  MessageSquare,
-  Heart,
-} from 'lucide-react'
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -28,372 +14,357 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden">
-      {/* Animated background elements */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-orange-500/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute top-1/2 -left-40 w-96 h-96 bg-rose-500/20 rounded-full blur-3xl animate-pulse delay-1000" />
-        <div className="absolute -bottom-40 right-1/3 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-500" />
-      </div>
-
-      {/* Navigation */}
-      <nav className="relative z-10 container mx-auto px-6 py-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 via-rose-500 to-purple-500 flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-white">My Teachers Toolbox</span>
+    <div className="min-h-screen bg-gradient-to-br from-orange-200 via-rose-200 to-purple-300">
+      {/* Hero Section */}
+      <div className="container mx-auto px-4 py-16">
+        <div className="text-center space-y-8 max-w-5xl mx-auto">
+          <div className="inline-block px-4 py-2 bg-white/60 backdrop-blur-sm rounded-full text-sm font-medium text-slate-700 mb-4">
+            🎉 The all-in-one platform teachers actually need
           </div>
-          <div className="flex items-center gap-4">
+          
+          <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-orange-600 via-rose-600 to-purple-600 bg-clip-text text-transparent leading-tight">
+            Stop Drowning in<br />Teacher Tasks
+          </h1>
+          
+          <p className="text-xl md:text-2xl text-slate-800 max-w-3xl mx-auto leading-relaxed">
+            AI-powered lesson plans in 90 seconds. Emergency sub plans at 5am. Behavior plans, parent emails, IEP goal tracking, team collaboration, and <span className="font-semibold">50+ tools</span> that actually understand what teachers need.
+          </p>
+          
+          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-6">
+            <Link href="/signup">
+              <Button
+                size="lg"
+                className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-lg px-10 py-7 shadow-xl hover:shadow-2xl transition-all hover:scale-105"
+              >
+                <Sparkles className="mr-2 h-5 w-5" />
+                Start Free 14-Day Trial
+              </Button>
+            </Link>
             <Link href="/login">
-              <Button variant="ghost" className="text-white/80 hover:text-white hover:bg-white/10">
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-2 border-slate-400 bg-white/60 text-slate-900 text-lg px-10 py-7 hover:bg-white/80"
+              >
                 Sign In
               </Button>
             </Link>
-            <Link href="/signup">
-              <Button className="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-500 hover:from-orange-600 hover:via-rose-600 hover:to-purple-600 text-white border-0">
-                Get Started Free
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero Section */}
-      <section className="relative z-10 container mx-auto px-6 pt-20 pb-32">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-8">
-            <Sparkles className="w-4 h-4 text-orange-400" />
-            <span className="text-sm text-white/90">AI-Powered Teaching Assistant</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            <span className="text-white">Your Teaching Day,</span>
-            <br />
-            <span className="bg-gradient-to-r from-orange-400 via-rose-400 to-purple-400 bg-clip-text text-transparent">
-              Transformed
-            </span>
-          </h1>
-          
-          <p className="text-xl md:text-2xl text-white/70 mb-10 max-w-3xl mx-auto leading-relaxed">
-            From lesson plans to parent emails, emergency sub plans to behavior strategies—
-            everything you need in one intelligent toolkit built by teachers, for teachers.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Link href="/signup">
-              <Button size="lg" className="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-500 hover:from-orange-600 hover:via-rose-600 hover:to-purple-600 text-white text-lg px-8 py-6 h-auto shadow-2xl shadow-rose-500/25">
-                Start Free Trial
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 text-lg px-8 py-6 h-auto backdrop-blur-sm">
-                Watch Demo
-              </Button>
-            </Link>
-          </div>
-
-          {/* Social proof */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-white/60">
-            <div className="flex -space-x-2">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="w-10 h-10 rounded-full bg-gradient-to-br from-orange-400 to-rose-400 border-2 border-slate-900 flex items-center justify-center text-white text-xs font-medium">
-                  {['JD', 'MK', 'SL', 'AR', 'TC'][i]}
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-orange-400 text-orange-400" />
-              ))}
-            </div>
-            <span>Loved by 2,000+ elementary teachers</span>
-          </div>
+          <p className="text-slate-600 text-sm">No credit card required • Full access for 14 days</p>
         </div>
-      </section>
+      </div>
 
-      {/* Stats Section */}
-      <section className="relative z-10 border-y border-white/10 bg-white/5 backdrop-blur-sm">
-        <div className="container mx-auto px-6 py-12">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { value: '90sec', label: 'Average Plan Time' },
-              { value: '10+', label: 'Hours Saved Weekly' },
-              { value: '50+', label: 'Emergency Tools' },
-              { value: '98%', label: 'Teacher Satisfaction' },
-            ].map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
-                  {stat.value}
-                </div>
-                <div className="text-white/60 mt-1">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Grid */}
-      <section className="relative z-10 container mx-auto px-6 py-24">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Everything You Need, Nothing You Don&apos;t
+      {/* Problem/Solution Section */}
+      <div className="container mx-auto px-4 py-12">
+        <div className="bg-white/40 backdrop-blur-sm rounded-3xl p-8 md:p-12 max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 text-center mb-4">
+            Built by Teachers Who Get It
           </h2>
-          <p className="text-xl text-white/60 max-w-2xl mx-auto">
-            Built from real classroom needs, our tools solve the problems teachers actually face every day.
+          <p className="text-lg text-slate-700 text-center max-w-3xl mx-auto mb-12">
+            Sunday night panic planning. The 5am "I'm sick" text. The parent who needs a conference <em>today</em>. 
+            The IEP meeting you forgot about. We've been there. That's why we built this.
           </p>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="text-center p-6">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-400 flex items-center justify-center">
+                <Brain className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-lg mb-2">AI That Actually Helps</h3>
+              <p className="text-slate-600 text-sm">Not generic garbage. Real, classroom-ready lesson plans with differentiation, materials lists, and management tips.</p>
+            </div>
+            
+            <div className="text-center p-6">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-red-400 to-pink-400 flex items-center justify-center">
+                <Zap className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-lg mb-2">Emergency Ready</h3>
+              <p className="text-slate-600 text-sm">Sub plans, behavior interventions, incident reports, medical logs, calming strategies—all one click away at 5am.</p>
+            </div>
+            
+            <div className="text-center p-6">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-400 to-purple-400 flex items-center justify-center">
+                <Users className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-lg mb-2">Team Collaboration</h3>
+              <p className="text-slate-600 text-sm">Share with your grade team. Track students across specialists. Everyone on the same page, finally.</p>
+            </div>
+            
+            <div className="text-center p-6">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-green-400 to-teal-400 flex items-center justify-center">
+                <Clock className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-slate-900 text-lg mb-2">Hours Back</h3>
+              <p className="text-slate-600 text-sm">Teachers report saving 5-10 hours per week. That's your Sunday back. That's dinner with your family.</p>
+            </div>
+          </div>
         </div>
+      </div>
 
+      {/* Features Showcase */}
+      <div className="container mx-auto px-4 py-16">
+        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 text-center mb-4">
+          50+ Tools. One Toolbox.
+        </h2>
+        <p className="text-lg text-slate-700 text-center max-w-2xl mx-auto mb-12">
+          Everything you need for every situation. No more juggling 12 different apps.
+        </p>
+        
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {[
-            {
-              icon: Calendar,
-              title: 'AI Lesson Planning',
-              description: 'Generate standards-aligned, differentiated lesson plans in 90 seconds. Complete with activities, assessments, and materials.',
-              gradient: 'from-blue-500 to-cyan-500',
-            },
-            {
-              icon: FileText,
-              title: 'Emergency Sub Plans',
-              description: 'One-click sub plans that actually work. Includes seating charts, schedules, and activities subs can run independently.',
-              gradient: 'from-orange-500 to-rose-500',
-            },
-            {
-              icon: Users,
-              title: 'Behavior Support',
-              description: 'Behavior plans, reset toolkits, and de-escalation strategies. Evidence-based approaches that work.',
-              gradient: 'from-purple-500 to-pink-500',
-            },
-            {
-              icon: MessageSquare,
-              title: 'Parent Communication',
-              description: 'Email templates, conference prep kits, and translation tools. Communicate professionally in seconds.',
-              gradient: 'from-green-500 to-emerald-500',
-            },
-            {
-              icon: Shield,
-              title: 'Safety & Medical',
-              description: 'Incident logs, medical trackers, and emergency procedures. Stay organized and compliant.',
-              gradient: 'from-red-500 to-orange-500',
-            },
-            {
-              icon: Zap,
-              title: 'Time Savers',
-              description: 'Batch task processing, automated reminders, and quick win strategies. Get more done in less time.',
-              gradient: 'from-yellow-500 to-orange-500',
-            },
-          ].map((feature, i) => (
-            <div
-              key={i}
-              className="group p-6 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 hover:border-white/20 hover:bg-white/10 transition-all duration-300"
-            >
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                <feature.icon className="w-6 h-6 text-white" />
+          {/* AI Lesson Planner */}
+          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]">
+            <CardContent className="p-6">
+              <div className="text-3xl mb-3">🧠</div>
+              <h3 className="font-bold text-slate-900 text-xl mb-2">AI Week Planner</h3>
+              <p className="text-slate-600 mb-4">Complete weekly lesson plans in 90 seconds. Standards-aligned, differentiated, with materials and management tips.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">Lesson Generation</span>
+                <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">PDF Export</span>
+                <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">Materials Download</span>
               </div>
-              <h3 className="text-xl font-semibold text-white mb-2">{feature.title}</h3>
-              <p className="text-white/60 leading-relaxed">{feature.description}</p>
+            </CardContent>
+          </Card>
+
+          {/* Emergency Toolkit */}
+          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]">
+            <CardContent className="p-6">
+              <div className="text-3xl mb-3">🚨</div>
+              <h3 className="font-bold text-slate-900 text-xl mb-2">Emergency Toolkit</h3>
+              <p className="text-slate-600 mb-4">10 categories of "oh no" solutions. Sub plans, behavior interventions, incident reports, medical logs, and more.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">Sub Plans</span>
+                <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">Behavior Plans</span>
+                <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">Safety Logs</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Student Teams */}
+          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]">
+            <CardContent className="p-6">
+              <div className="text-3xl mb-3">👥</div>
+              <h3 className="font-bold text-slate-900 text-xl mb-2">Student Teams</h3>
+              <p className="text-slate-600 mb-4">Track individual students across your whole team. Notes, goals, communications, and action items in one place.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">IEP Goals</span>
+                <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">Team Notes</span>
+                <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">Action Items</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Communication Hub */}
+          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]">
+            <CardContent className="p-6">
+              <div className="text-3xl mb-3">💬</div>
+              <h3 className="font-bold text-slate-900 text-xl mb-2">Communication Hub</h3>
+              <p className="text-slate-600 mb-4">AI newsletters, parent email templates, conference prep kits, and translation tools. Never stare at a blank email again.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Newsletters</span>
+                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Conference Prep</span>
+                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Templates</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* SEL & Support */}
+          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]">
+            <CardContent className="p-6">
+              <div className="text-3xl mb-3">💚</div>
+              <h3 className="font-bold text-slate-900 text-xl mb-2">SEL & Student Support</h3>
+              <p className="text-slate-600 mb-4">Calming strategies, check-in tools, referral templates, and reset toolkits for those tough days.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Calming Tools</span>
+                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Check-ins</span>
+                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Referrals</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Grade Team */}
+          <Card className="bg-white/70 backdrop-blur-sm border-0 shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02]">
+            <CardContent className="p-6">
+              <div className="text-3xl mb-3">🤝</div>
+              <h3 className="font-bold text-slate-900 text-xl mb-2">Grade Team Sharing</h3>
+              <p className="text-slate-600 mb-4">Share lesson plans, activities, and resources with your grade team. Stop reinventing the wheel.</p>
+              <div className="flex flex-wrap gap-2">
+                <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">Resource Sharing</span>
+                <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">Comments</span>
+                <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full">Version History</span>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* More features list */}
+        <div className="mt-12 max-w-4xl mx-auto">
+          <div className="bg-white/50 backdrop-blur-sm rounded-2xl p-8">
+            <h3 className="font-bold text-slate-900 text-xl mb-6 text-center">Plus everything else you need...</h3>
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Activity Library</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Standards Search</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Rubric Generator</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Grade Calculator</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Pacing Guides</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Inventory Tracker</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Tech Tutorials</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Allergy Cards</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Indoor Recess Ideas</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Data Meeting Prep</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> Parent Contact Log</div>
+              <div className="flex items-center gap-2 text-slate-700"><Check className="h-4 w-4 text-green-500" /> And 40+ more...</div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="relative z-10 container mx-auto px-6 py-24">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              From Overwhelmed to Organized in Minutes
-            </h2>
-            <p className="text-xl text-white/60">
-              Three simple steps to transform your teaching workflow
-            </p>
           </div>
+        </div>
+      </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                step: '01',
-                title: 'Tell Us Your Needs',
-                description: 'Enter your grade level, subject, and what you need help with. Our AI understands teacher-speak.',
-              },
-              {
-                step: '02',
-                title: 'AI Does the Heavy Lifting',
-                description: 'Our teacher-trained AI generates customized, classroom-ready content in seconds.',
-              },
-              {
-                step: '03',
-                title: 'Use & Customize',
-                description: 'Use as-is or tweak to perfection. Print, share with your team, or save for later.',
-              },
-            ].map((item, i) => (
-              <div key={i} className="relative">
-                <div className="text-6xl font-bold text-white/10 mb-4">{item.step}</div>
-                <h3 className="text-xl font-semibold text-white mb-2">{item.title}</h3>
-                <p className="text-white/60">{item.description}</p>
-                {i < 2 && (
-                  <div className="hidden md:block absolute top-8 -right-4 text-white/20">
-                    <ArrowRight className="w-8 h-8" />
-                  </div>
-                )}
+      {/* Pricing Section */}
+      <div className="container mx-auto px-4 py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Simple Pricing. No Surprises.</h2>
+          <p className="text-xl text-slate-700">Try everything free for 14 days. Then pick your plan.</p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          {/* Essential Plan */}
+          <Card className="bg-white/80 backdrop-blur-sm border-2 border-slate-200 shadow-xl">
+            <CardContent className="p-8">
+              <h3 className="text-2xl font-bold text-slate-900 mb-2">Essential</h3>
+              <p className="text-slate-600 mb-4">Everything you need to save hours every week</p>
+              <div className="mb-6">
+                <span className="text-5xl font-bold text-slate-900">$19.99</span>
+                <span className="text-slate-600">/month</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="relative z-10 container mx-auto px-6 py-24">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Teachers Love Us
-            </h2>
-            <p className="text-xl text-white/60">
-              Join thousands of educators who&apos;ve reclaimed their time
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                quote: "I used to spend my entire Sunday planning. Now I'm done before my coffee gets cold. This is a game-changer.",
-                author: 'Sarah M.',
-                role: '3rd Grade Teacher, Texas',
-              },
-              {
-                quote: "The emergency sub plans saved me when I got sick. My sub said they were the best plans she'd ever received!",
-                author: 'Michael R.',
-                role: '5th Grade Teacher, California',
-              },
-              {
-                quote: "Parent communication used to stress me out. Now I have professional emails ready in seconds. Worth every penny.",
-                author: 'Jennifer L.',
-                role: '2nd Grade Teacher, Florida',
-              },
-            ].map((testimonial, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10"
-              >
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-orange-400 text-orange-400" />
-                  ))}
-                </div>
-                <p className="text-white/80 mb-6 leading-relaxed">&ldquo;{testimonial.quote}&rdquo;</p>
-                <div>
-                  <div className="font-semibold text-white">{testimonial.author}</div>
-                  <div className="text-white/50 text-sm">{testimonial.role}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Preview */}
-      <section className="relative z-10 container mx-auto px-6 py-24">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Simple, Teacher-Friendly Pricing
-            </h2>
-            <p className="text-xl text-white/60">
-              Start free, upgrade when you&apos;re ready
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* Free Plan */}
-            <div className="p-8 rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10">
-              <div className="text-white/60 font-medium mb-2">Free Forever</div>
-              <div className="text-4xl font-bold text-white mb-6">$0<span className="text-lg font-normal text-white/60">/month</span></div>
+              <p className="text-sm text-green-600 font-medium mb-6">✓ 14-day free trial included</p>
+              
               <ul className="space-y-3 mb-8">
-                {['5 AI lesson plans/month', 'Basic emergency tools', 'Email templates', 'Community support'].map((feature, i) => (
-                  <li key={i} className="flex items-center gap-3 text-white/80">
-                    <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
-                    {feature}
-                  </li>
-                ))}
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Up to 20 AI lesson plans/month</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Full Emergency Toolkit access</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Standards search & alignment</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Newsletter & email builder</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">PDF exports</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Tech tutorials library</span>
+                </li>
               </ul>
-              <Link href="/signup">
-                <Button className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20">
-                  Get Started Free
+              
+              <Link href="/signup" className="block">
+                <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white py-6">
+                  Start Free Trial
                 </Button>
               </Link>
-            </div>
+            </CardContent>
+          </Card>
 
-            {/* Pro Plan */}
-            <div className="p-8 rounded-2xl bg-gradient-to-br from-orange-500/20 via-rose-500/20 to-purple-500/20 backdrop-blur-sm border border-rose-500/30 relative">
-              <div className="absolute -top-3 right-6 px-3 py-1 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-sm font-medium">
-                Most Popular
+          {/* Professional Plan */}
+          <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-2 border-orange-400 shadow-xl relative">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+              <span className="bg-gradient-to-r from-orange-500 to-rose-500 text-white text-sm font-bold px-4 py-1.5 rounded-full shadow-lg">
+                BEST VALUE
+              </span>
+            </div>
+            <CardContent className="p-8">
+              <h3 className="text-2xl font-bold text-slate-900 mb-2">Professional</h3>
+              <p className="text-slate-600 mb-4">Unlimited power for serious teachers</p>
+              <div className="mb-6">
+                <span className="text-5xl font-bold text-slate-900">$29.99</span>
+                <span className="text-slate-600">/month</span>
               </div>
-              <div className="text-rose-300 font-medium mb-2">Teacher Pro</div>
-              <div className="text-4xl font-bold text-white mb-6">$9.99<span className="text-lg font-normal text-white/60">/month</span></div>
+              <p className="text-sm text-green-600 font-medium mb-6">✓ 14-day free trial included</p>
+              
               <ul className="space-y-3 mb-8">
-                {['Unlimited AI lesson plans', 'All 50+ emergency tools', 'Team collaboration', 'Priority support', 'Export to PDF/Word', 'Custom branding'].map((feature, i) => (
-                  <li key={i} className="flex items-center gap-3 text-white/80">
-                    <CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
-                    {feature}
-                  </li>
-                ))}
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700"><strong>Unlimited</strong> AI lesson plans</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Everything in Essential, plus:</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Student team collaboration</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Grade team resource sharing</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Downloadable materials generation</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">AI activity library</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Conference prep tools</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Check className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                  <span className="text-slate-700">Priority support</span>
+                </li>
               </ul>
-              <Link href="/signup">
-                <Button className="w-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-500 hover:from-orange-600 hover:via-rose-600 hover:to-purple-600 text-white">
-                  Start 14-Day Free Trial
+              
+              <Link href="/signup" className="block">
+                <Button className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white py-6">
+                  Start Free Trial
                 </Button>
               </Link>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
-      </section>
+      </div>
 
       {/* Final CTA */}
-      <section className="relative z-10 container mx-auto px-6 py-24">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="p-12 rounded-3xl bg-gradient-to-br from-orange-500/20 via-rose-500/20 to-purple-500/20 backdrop-blur-sm border border-white/10">
-            <Heart className="w-12 h-12 text-rose-400 mx-auto mb-6" />
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              You Became a Teacher to Make a Difference
-            </h2>
-            <p className="text-xl text-white/70 mb-8 max-w-2xl mx-auto">
-              Not to spend your evenings buried in paperwork. Let us handle the busy work so you can focus on what matters most—your students.
-            </p>
-            <Link href="/signup">
-              <Button size="lg" className="bg-gradient-to-r from-orange-500 via-rose-500 to-purple-500 hover:from-orange-600 hover:via-rose-600 hover:to-purple-600 text-white text-lg px-8 py-6 h-auto shadow-2xl shadow-rose-500/25">
-                Join 2,000+ Teachers Today
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
-          </div>
+      <div className="container mx-auto px-4 py-16">
+        <div className="bg-gradient-to-r from-orange-400 to-rose-400 rounded-3xl p-8 md:p-12 text-center max-w-4xl mx-auto shadow-2xl">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+            Get Your Sundays Back
+          </h2>
+          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+            Join thousands of teachers who stopped drowning and started thriving. 
+            14 days free. Cancel anytime. No credit card required.
+          </p>
+          <Link href="/signup">
+            <Button
+              size="lg"
+              className="bg-white text-slate-900 hover:bg-slate-100 text-lg px-10 py-7 shadow-xl"
+            >
+              <Sparkles className="mr-2 h-5 w-5" />
+              Start Your Free Trial
+            </Button>
+          </Link>
         </div>
-      </section>
+      </div>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/10 bg-black/20 backdrop-blur-sm">
-        <div className="container mx-auto px-6 py-12">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 via-rose-500 to-purple-500 flex items-center justify-center">
-                <BookOpen className="w-4 h-4 text-white" />
-              </div>
-              <span className="font-semibold text-white">My Teachers Toolbox</span>
-            </div>
-            <div className="flex items-center gap-6 text-white/60 text-sm">
-              <Link href="#" className="hover:text-white transition-colors">Privacy</Link>
-              <Link href="#" className="hover:text-white transition-colors">Terms</Link>
-              <Link href="#" className="hover:text-white transition-colors">Support</Link>
-              <Link href="#" className="hover:text-white transition-colors">Contact</Link>
-            </div>
-            <div className="text-white/40 text-sm">
-              © 2024 My Teachers Toolbox. Made with ❤️ for teachers.
-            </div>
-          </div>
+      <div className="container mx-auto px-4 py-8 border-t border-slate-300/50">
+        <div className="text-center text-slate-600">
+          <p>© 2025 My Teachers Toolbox. All rights reserved.</p>
+          <p className="mt-2 text-sm">
+            Questions? <a href="mailto:support@myteacherstoolbox.com" className="text-orange-600 hover:underline">support@myteacherstoolbox.com</a>
+          </p>
         </div>
-      </footer>
+      </div>
     </div>
   )
 }
