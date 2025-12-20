@@ -120,7 +120,7 @@ Thank you,
 ]
 
 export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
-  const [selectedType, setSelectedType] = useState<string>('')
+  const [selectedType, setSelectedType] = useState<string>('all')
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null)
   const [customizedText, setCustomizedText] = useState('')
   const [customizedSubject, setCustomizedSubject] = useState('')
@@ -134,7 +134,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
   // Combine default templates with any saved templates
   const allTemplates = [...DEFAULT_TEMPLATES, ...templates]
 
-  const filteredTemplates = selectedType
+  const filteredTemplates = selectedType && selectedType !== 'all'
     ? allTemplates.filter(t => t.type === selectedType)
     : allTemplates
 
@@ -298,7 +298,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
               <SelectValue placeholder="Filter by type..." />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Templates</SelectItem>
+              <SelectItem value="all">All Templates</SelectItem>
               {TEMPLATE_TYPES.map((type) => (
                 <SelectItem key={type.value} value={type.value}>
                   {type.label}

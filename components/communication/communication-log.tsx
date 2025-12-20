@@ -47,7 +47,7 @@ const COMMUNICATION_TYPES = [
 export function CommunicationLog({ logs: initialLogs, students, userId }: CommunicationLogProps) {
   const [logs, setLogs] = useState<Log[]>(initialLogs)
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterType, setFilterType] = useState<string>('')
+  const [filterType, setFilterType] = useState<string>('all')
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editingLog, setEditingLog] = useState<Log | null>(null)
   const [loading, setLoading] = useState(false)
@@ -68,7 +68,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
       log.student_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.notes.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesType = !filterType || log.type === filterType
+    const matchesType = filterType === 'all' || log.type === filterType
     return matchesSearch && matchesType
   })
 
@@ -227,7 +227,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
               <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Types</SelectItem>
+              <SelectItem value="all">All Types</SelectItem>
               {COMMUNICATION_TYPES.map((t) => (
                 <SelectItem key={t.value} value={t.value}>
                   {t.label}
