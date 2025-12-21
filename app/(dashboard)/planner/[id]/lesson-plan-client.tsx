@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { PrintSettingsDialog, PrintSettings } from './print-settings-dialog'
 import { CloudSaveDialog } from './cloud-save-dialog'
+import { RefineToolbar } from '@/components/ai/refine-toolbar'
 
 interface LessonPlan {
   id: string
@@ -120,7 +121,10 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   const router = useRouter()
   const { toast } = useToast()
   
-  const sortedDailyLessons = [...dailyLessons].sort((a, b) => {
+  // Mutable state for lessons so refinements can update them
+  const [lessons, setLessons] = useState(dailyLessons)
+  
+  const sortedDailyLessons = [...lessons].sort((a, b) => {
     return DAY_ORDER[a.day_of_week] - DAY_ORDER[b.day_of_week]
   })
   
@@ -133,6 +137,49 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     showHeader: true,
   })
   const [generatingMaterial, setGeneratingMaterial] = useState<string | null>(null)
+
+  // Update a section of a subject lesson
+  const updateSubjectSection = async (
+    subjectId: string, 
+    field: string, 
+    newContent: string
+  ) => {
+    try {
+      // Update in database
+      const response = await fetch('/api/planner/section', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subjectId, field, value: newContent }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to update section')
+      }
+
+      // Update local state
+      setLessons(prevLessons => 
+        prevLessons.map(day => ({
+          ...day,
+          subjects: day.subjects.map(subject => 
+            subject.id === subjectId 
+              ? { ...subject, [field]: newContent }
+              : subject
+          )
+        }))
+      )
+
+      toast({
+        title: 'Section Updated',
+        description: 'Your changes have been saved.',
+      })
+    } catch (error) {
+      toast({
+        title: 'Update Failed',
+        description: 'Could not save changes. Please try again.',
+        variant: 'destructive',
+      })
+    }
+  }
 
   const handleGenerateMaterial = async (
     material: string, 
@@ -453,10 +500,23 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           )}
 
                           {subject.objectives && subject.objectives.length > 0 && (
-                            <div>
-                              <h5 className="font-semibold text-slate-900 mb-2">🎯 Learning Objectives</h5>
+                            <div className="group">
+                              <div className="flex items-center justify-between mb-2">
+                                <h5 className="font-semibold text-slate-900">🎯 Learning Objectives</h5>
+                                <div className="print:hidden">
+                                  <RefineToolbar
+                                    content={Array.isArray(subject.objectives) ? subject.objectives.join('\n') : String(subject.objectives)}
+                                    onContentUpdate={(newContent) => {
+                                      const newObjectives = newContent.split('\n').filter(line => line.trim())
+                                      updateSubjectSection(subject.id, 'objectives', JSON.stringify(newObjectives))
+                                    }}
+                                    contentType="lesson_plan"
+                                    compact
+                                  />
+                                </div>
+                              </div>
                               <ul className="list-disc list-inside space-y-1 text-slate-700">
-                                {subject.objectives.map((obj, idx) => (
+                                {(Array.isArray(subject.objectives) ? subject.objectives : [subject.objectives]).map((obj, idx) => (
                                   <li key={idx}>{obj}</li>
                                 ))}
                               </ul>
@@ -551,8 +611,26 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           )}
 
                           {subject.differentiation && (
-                            <div>
-                              <h5 className="font-semibold text-slate-900 mb-3">🎨 Differentiation</h5>
+                            <div className="group">
+                              <div className="flex items-center justify-between mb-3">
+                                <h5 className="font-semibold text-slate-900">🎨 Differentiation</h5>
+                                <div className="print:hidden">
+                                  <RefineToolbar
+                                    content={JSON.stringify(subject.differentiation, null, 2)}
+                                    onContentUpdate={(newContent) => {
+                                      try {
+                                        const parsed = JSON.parse(newContent)
+                                        updateSubjectSection(subject.id, 'differentiation', JSON.stringify(parsed))
+                                      } catch {
+                                        // If not valid JSON, try to parse as key-value pairs
+                                        updateSubjectSection(subject.id, 'differentiation', newContent)
+                                      }
+                                    }}
+                                    contentType="lesson_plan"
+                                    compact
+                                  />
+                                </div>
+                              </div>
                               <div className="grid gap-3">
                                 {subject.differentiation.below_grade_level && (
                                   <div className="bg-blue-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
@@ -589,22 +667,52 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           )}
 
                           {subject.assessment && (
-                            <div>
-                              <h5 className="font-semibold text-slate-900 mb-2">✅ Assessment</h5>
+                            <div className="group">
+                              <div className="flex items-center justify-between mb-2">
+                                <h5 className="font-semibold text-slate-900">✅ Assessment</h5>
+                                <div className="print:hidden">
+                                  <RefineToolbar
+                                    content={subject.assessment}
+                                    onContentUpdate={(newContent) => updateSubjectSection(subject.id, 'assessment', newContent)}
+                                    contentType="lesson_plan"
+                                    compact
+                                  />
+                                </div>
+                              </div>
                               <p className="text-slate-700 whitespace-pre-line">{subject.assessment}</p>
                             </div>
                           )}
 
                           {subject.homework && (
-                            <div>
-                              <h5 className="font-semibold text-slate-900 mb-2">📝 Homework</h5>
+                            <div className="group">
+                              <div className="flex items-center justify-between mb-2">
+                                <h5 className="font-semibold text-slate-900">📝 Homework</h5>
+                                <div className="print:hidden">
+                                  <RefineToolbar
+                                    content={subject.homework}
+                                    onContentUpdate={(newContent) => updateSubjectSection(subject.id, 'homework', newContent)}
+                                    contentType="lesson_plan"
+                                    compact
+                                  />
+                                </div>
+                              </div>
                               <p className="text-slate-700 whitespace-pre-line">{subject.homework}</p>
                             </div>
                           )}
 
                           {subject.notes && (
-                            <div className="bg-amber-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
-                              <h5 className="font-semibold text-amber-900 mb-2 print:text-black">💭 Teacher Notes</h5>
+                            <div className="bg-amber-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300 group">
+                              <div className="flex items-center justify-between mb-2">
+                                <h5 className="font-semibold text-amber-900 print:text-black">💭 Teacher Notes</h5>
+                                <div className="print:hidden">
+                                  <RefineToolbar
+                                    content={subject.notes}
+                                    onContentUpdate={(newContent) => updateSubjectSection(subject.id, 'notes', newContent)}
+                                    contentType="lesson_plan"
+                                    compact
+                                  />
+                                </div>
+                              </div>
                               <p className="text-slate-700 whitespace-pre-line">{subject.notes}</p>
                             </div>
                           )}

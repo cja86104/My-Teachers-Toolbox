@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
-import { Sparkles, Save, Star, Copy, Trash2 } from 'lucide-react'
+import { Sparkles, Save, Star, Copy, Trash2, Undo2 } from 'lucide-react'
+import { RefineToolbar } from '@/components/ai/refine-toolbar'
 import {
   Select,
   SelectContent,
@@ -31,7 +32,7 @@ interface Activity {
   instructions: string
   materials: string
   assessment: string
-  differentiation: string | { support_for_struggling_students?: string; extensions_for_advanced_students?: string; [key: string]: string | undefined }
+  differentiation: string
   is_favorite?: boolean
   created_at?: string
 }
@@ -48,6 +49,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
   const [topic, setTopic] = useState('')
   
   const [generatedActivity, setGeneratedActivity] = useState<Activity | null>(null)
+  const [originalActivity, setOriginalActivity] = useState<Activity | null>(null)
 
   useEffect(() => {
     loadSavedActivities()
@@ -91,6 +93,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
 
       const data = await response.json()
       setGeneratedActivity(data.activity)
+      setOriginalActivity(data.activity)
 
       toast({
         title: 'Activity Generated!',
@@ -166,6 +169,25 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
     }
   }
 
+  const updateActivityField = (field: keyof Activity, value: string) => {
+    if (generatedActivity) {
+      setGeneratedActivity({ ...generatedActivity, [field]: value })
+    }
+  }
+
+  const handleRevert = () => {
+    if (originalActivity) {
+      setGeneratedActivity(originalActivity)
+      toast({
+        title: 'Reverted',
+        description: 'Activity restored to original version',
+      })
+    }
+  }
+
+  const hasChanges = generatedActivity && originalActivity && 
+    JSON.stringify(generatedActivity) !== JSON.stringify(originalActivity)
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
@@ -183,7 +205,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Subject *</Label>
+                <Label className="text-slate-600">Subject *</Label>
                 <Select value={subject} onValueChange={setSubject}>
                   <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
@@ -202,7 +224,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Duration *</Label>
+                <Label className="text-slate-600">Duration *</Label>
                 <Select value={duration} onValueChange={setDuration}>
                   <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
@@ -219,7 +241,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Activity Type *</Label>
+                <Label className="text-slate-600">Activity Type *</Label>
                 <Select value={activityType} onValueChange={setActivityType}>
                   <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
@@ -235,7 +257,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Materials Available *</Label>
+                <Label className="text-slate-600">Materials Available *</Label>
                 <Select value={materials} onValueChange={setMaterials}>
                   <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
@@ -251,7 +273,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">Topic/Standard (Optional)</Label>
+                <Label className="text-slate-600">Topic/Standard (Optional)</Label>
                 <Textarea
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
@@ -320,41 +342,69 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Revert button if changes made */}
+                {hasChanges && (
+                  <Button
+                    onClick={handleRevert}
+                    size="sm"
+                    variant="ghost"
+                    className="text-slate-600"
+                  >
+                    <Undo2 className="h-4 w-4 mr-2" />
+                    Revert to Original
+                  </Button>
+                )}
+
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-2">📝 Instructions:</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-slate-900">📝 Instructions:</h3>
+                    <RefineToolbar
+                      content={generatedActivity.instructions}
+                      onContentUpdate={(newContent) => updateActivityField('instructions', newContent)}
+                      contentType="activity"
+                      compact
+                    />
+                  </div>
                   <p className="text-slate-800 whitespace-pre-line">{generatedActivity.instructions}</p>
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-2">📦 Materials:</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-slate-900">📦 Materials:</h3>
+                    <RefineToolbar
+                      content={generatedActivity.materials}
+                      onContentUpdate={(newContent) => updateActivityField('materials', newContent)}
+                      contentType="activity"
+                      compact
+                    />
+                  </div>
                   <p className="text-slate-800 whitespace-pre-line">{generatedActivity.materials}</p>
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-2">✅ Assessment:</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-slate-900">✅ Assessment:</h3>
+                    <RefineToolbar
+                      content={generatedActivity.assessment}
+                      onContentUpdate={(newContent) => updateActivityField('assessment', newContent)}
+                      contentType="activity"
+                      compact
+                    />
+                  </div>
                   <p className="text-slate-800 whitespace-pre-line">{generatedActivity.assessment}</p>
                 </div>
 
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-2">🎯 Differentiation:</h3>
-                  {typeof generatedActivity.differentiation === "string" ? (
-                    <p className="text-slate-800 whitespace-pre-line">{generatedActivity.differentiation}</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {generatedActivity.differentiation.support_for_struggling_students && (
-                        <div className="bg-blue-50 rounded-lg p-3">
-                          <p className="text-sm font-semibold text-blue-900 mb-1">Support for Struggling Students:</p>
-                          <p className="text-sm text-slate-700">{generatedActivity.differentiation.support_for_struggling_students}</p>
-                        </div>
-                      )}
-                      {generatedActivity.differentiation.extensions_for_advanced_students && (
-                        <div className="bg-purple-50 rounded-lg p-3">
-                          <p className="text-sm font-semibold text-purple-900 mb-1">Extensions for Advanced Students:</p>
-                          <p className="text-sm text-slate-700">{generatedActivity.differentiation.extensions_for_advanced_students}</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-semibold text-slate-900">🎯 Differentiation:</h3>
+                    <RefineToolbar
+                      content={generatedActivity.differentiation}
+                      onContentUpdate={(newContent) => updateActivityField('differentiation', newContent)}
+                      contentType="activity"
+                      compact
+                    />
+                  </div>
+                  <p className="text-slate-800 whitespace-pre-line">{generatedActivity.differentiation}</p>
                 </div>
               </CardContent>
             </Card>
@@ -412,4 +462,3 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
     </div>
   )
 }
-
