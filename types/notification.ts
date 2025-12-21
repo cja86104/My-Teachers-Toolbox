@@ -41,6 +41,8 @@ export type ActivityType =
   | 'member_removed'
   | 'resource_shared'
   | 'comment_added'
+  | 'deleted_resource'
+  | 'shared_resource'
 
 export interface Activity {
   id: string

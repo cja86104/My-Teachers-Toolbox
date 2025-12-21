@@ -11,7 +11,9 @@ import {
   CheckSquare,
   Phone,
   Users,
-  Loader2
+  Loader2,
+  Trash2,
+  Share2
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -34,9 +36,12 @@ function getActivityIcon(type: string) {
     case 'communication_logged':
       return <Phone className="h-4 w-4 text-teal-500" />
     case 'resource_shared':
-      return <Users className="h-4 w-4 text-indigo-500" />
+    case 'shared_resource':
+      return <Share2 className="h-4 w-4 text-indigo-500" />
     case 'comment_added':
       return <MessageSquare className="h-4 w-4 text-pink-500" />
+    case 'deleted_resource':
+      return <Trash2 className="h-4 w-4 text-red-500" />
     default:
       return <ActivityIcon className="h-4 w-4 text-slate-500" />
   }
@@ -72,15 +77,30 @@ function getActivityMessage(activity: Activity): string {
     case 'member_removed':
       return `${actorName} removed ${data.member_name || 'a team member'} from ${studentName}'s team`
     case 'resource_shared':
-      return `${actorName} shared "${data.resource_title || 'a resource'}" with ${teamName}`
+    case 'shared_resource':
+      return `${actorName} shared "${data.title || data.resource_title || 'a resource'}" with ${teamName}`
     case 'comment_added':
-      return `${actorName} commented on a resource in ${teamName}`
+      return `${actorName} commented on "${data.resource_title || 'a resource'}"`
+    case 'deleted_resource':
+      return `${actorName} deleted a resource from ${teamName}`
     default:
       return `${actorName} performed an action`
   }
 }
 
 function getActivityLink(activity: Activity): string | null {
+  const data = activity.data as Record<string, string>
+  
+  // Handle comment activity with direct resource link
+  if (activity.type === 'comment_added' && activity.team && data.resource_id) {
+    return `/team/grade/${activity.team.id}/resources/${data.resource_id}`
+  }
+  
+  // Handle resource shared with direct resource link
+  if (activity.type === 'resource_shared' && activity.team && data.resource_id) {
+    return `/team/grade/${activity.team.id}/resources/${data.resource_id}`
+  }
+  
   if (activity.student) {
     return `/team/students/${activity.student.id}`
   }

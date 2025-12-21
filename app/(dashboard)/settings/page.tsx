@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/shared/page-header'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Settings, User, Bell, CreditCard, Shield } from 'lucide-react'
+import { Settings, User, Bell, CreditCard, Shield, Users } from 'lucide-react'
 import Link from 'next/link'
 
 export default async function SettingsPage() {
@@ -41,6 +41,12 @@ export default async function SettingsPage() {
       title: 'Subscription',
       description: 'Manage your subscription and billing',
       href: '/settings/subscription',
+    },
+    {
+      icon: Users,
+      title: 'Parent Portal',
+      description: 'Share class info with parents',
+      href: '/settings/portal',
     },
     {
       icon: Shield,
