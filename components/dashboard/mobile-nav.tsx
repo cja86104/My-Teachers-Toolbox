@@ -20,14 +20,12 @@ import {
   BarChart,
   Video,
   Menu,
-  FileStack,
   Map,
 } from 'lucide-react'
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart },
   { name: 'Week Planner', href: '/planner', icon: Calendar },
-  { name: 'Templates', href: '/templates', icon: FileStack },
   { name: 'Curriculum Map', href: '/curriculum', icon: Map },
   { name: 'Activity Library', href: '/activities', icon: Library },
   { name: 'Emergency Tools', href: '/emergency', icon: AlertCircle },

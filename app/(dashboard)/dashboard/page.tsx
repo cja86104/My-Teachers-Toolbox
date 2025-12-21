@@ -3,6 +3,7 @@ import { StatsCards } from '@/components/dashboard/stats-cards'
 import { QuickActions } from '@/components/dashboard/quick-actions'
 import { RecentPlans } from '@/components/dashboard/recent-plans'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
+import { AIReflectionCoach } from '@/components/dashboard/ai-reflection-coach'
 import { BarChart } from 'lucide-react'
 
 export default async function DashboardPage() {
@@ -15,6 +16,15 @@ export default async function DashboardPage() {
   if (!user) {
     return null
   }
+
+  // Fetch profile to check subscription
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('subscription_tier, subscription_status')
+    .eq('id', user.id)
+    .single()
+
+  const isPro = profile?.subscription_tier === 'professional' && profile?.subscription_status === 'active'
 
   const { data: lessonPlans } = await supabase
     .from('lesson_plans')
@@ -41,6 +51,9 @@ export default async function DashboardPage() {
         totalPlans={totalPlans}
         plansThisMonth={totalPlans}
       />
+
+      {/* AI Reflection Coach - Premium Feature */}
+      <AIReflectionCoach isPro={isPro} userId={user.id} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <QuickActions />
