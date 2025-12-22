@@ -63,7 +63,7 @@ interface SearchResult {
   similarity: number;
 }
 
-export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
+export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -163,13 +163,12 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
         stream.getTracks().forEach(track => track.stop());
       };
 
-      mediaRecorder.start(1000); // Collect data every second
+      mediaRecorder.start(1000);
       setIsRecording(true);
       setRecordingTime(0);
       setTranscript('');
       setReflection(null);
 
-      // Start timer
       timerRef.current = setInterval(() => {
         setRecordingTime(prev => prev + 1);
       }, 1000);
@@ -227,22 +226,19 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
       setTranscript(data.transcript);
       toast.success('Transcription complete!');
       
-      // Auto-process after transcription
       processReflection(data.transcript);
     } catch (error) {
       console.error('Transcription error:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to transcribe');
+      toast.error('Failed to transcribe audio. Please try again.');
     } finally {
       setIsTranscribing(false);
     }
   };
 
-  // Process reflection with Claude
-  const processReflection = async (text?: string) => {
-    const reflectionText = text || transcript || textInput;
-    
-    if (!reflectionText.trim()) {
-      toast.error('No reflection to process');
+  // Process reflection with AI
+  const processReflection = async (text: string) => {
+    if (!text.trim()) {
+      toast.error('No text to process');
       return;
     }
 
@@ -252,11 +248,13 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          transcript: reflectionText,
-          subject: subject || undefined,
-          className: className || undefined,
-          mood: mood || undefined,
-          goalId: selectedGoal || undefined,
+          transcript: text,
+          metadata: {
+            subject: subject || undefined,
+            class_name: className || undefined,
+            mood: mood || undefined,
+            goal_id: selectedGoal || undefined,
+          },
         }),
       });
 
@@ -267,26 +265,39 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
 
       const data = await response.json();
       setReflection(data.reflection);
-      toast.success('Reflection processed and saved!');
+      toast.success('Reflection processed!');
       
-      // Refresh insights
+      // Refresh insights after new reflection
       fetchInsights();
     } catch (error) {
       console.error('Processing error:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to process');
+      toast.error('Failed to process reflection. Please try again.');
     } finally {
       setIsProcessing(false);
     }
   };
 
+  // Handle text submission
+  const handleTextSubmit = () => {
+    if (!textInput.trim()) {
+      toast.error('Please enter your reflection first');
+      return;
+    }
+    setTranscript(textInput);
+    processReflection(textInput);
+  };
+
   // Search reflections
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
-      toast.error('Enter a search query');
+      toast.error('Please enter a search query');
       return;
     }
 
     setIsSearching(true);
+    setSearchResults([]);
+    setSearchAnswer('');
+
     try {
       const response = await fetch('/api/ai/reflection-insights', {
         method: 'POST',
@@ -303,63 +314,54 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
       setSearchAnswer(data.answer || '');
     } catch (error) {
       console.error('Search error:', error);
-      toast.error('Failed to search reflections');
+      toast.error('Search failed. Please try again.');
     } finally {
       setIsSearching(false);
     }
   };
 
-  // Non-Pro locked state
+  // If not pro, show upgrade prompt
   if (!isPro) {
     return (
-      <Card className="bg-white/60 backdrop-blur-sm border-2 border-dashed border-orange-300">
-        <CardHeader className="text-center">
-          <div className="mx-auto w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4">
-            <Lock className="h-8 w-8 text-orange-600" />
-          </div>
-          <CardTitle className="text-2xl">AI Reflection Coach</CardTitle>
-          <CardDescription className="text-base">
-            Your personal AI teaching coach - available with Professional plan
+      <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-slate-900">
+            <Sparkles className="h-5 w-5 text-orange-500" />
+            AI Reflection Coach
+            <Badge variant="secondary" className="ml-2 bg-orange-100 text-orange-700">
+              <Lock className="h-3 w-3 mr-1" />
+              Pro
+            </Badge>
+          </CardTitle>
+          <CardDescription className="text-slate-700">
+            Voice-powered daily reflections with AI insights
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg">
-              <Mic className="h-5 w-5 text-orange-600 mt-0.5" />
-              <div>
-                <h4 className="font-medium">Voice Reflections</h4>
-                <p className="text-sm text-gray-600">Speak your daily reflection - no typing required</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg">
-              <Sparkles className="h-5 w-5 text-orange-600 mt-0.5" />
-              <div>
-                <h4 className="font-medium">AI Processing</h4>
-                <p className="text-sm text-gray-600">Get structured insights, wins, and next steps</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg">
-              <TrendingUp className="h-5 w-5 text-orange-600 mt-0.5" />
-              <div>
-                <h4 className="font-medium">Pattern Recognition</h4>
-                <p className="text-sm text-gray-600">AI identifies trends in your teaching journey</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg">
-              <Search className="h-5 w-5 text-orange-600 mt-0.5" />
-              <div>
-                <h4 className="font-medium">Smart Search</h4>
-                <p className="text-sm text-gray-600">"When did I start struggling with centers?"</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="text-center pt-4">
-            <Button 
-              className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
-              onClick={() => window.location.href = '/settings/subscription'}
-            >
-              Upgrade to Professional - $29.99/month
+        <CardContent>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">
+              Upgrade to Pro to unlock AI-powered reflection coaching:
+            </p>
+            <ul className="text-sm text-slate-600 space-y-2">
+              <li className="flex items-center gap-2">
+                <Mic className="h-4 w-4 text-orange-500" />
+                Voice recording & transcription
+              </li>
+              <li className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-orange-500" />
+                AI-extracted wins, challenges, and next steps
+              </li>
+              <li className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-orange-500" />
+                Pattern analysis across your teaching journey
+              </li>
+              <li className="flex items-center gap-2">
+                <Search className="h-4 w-4 text-orange-500" />
+                Search your reflection history
+              </li>
+            </ul>
+            <Button className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+              Upgrade to Pro
             </Button>
           </div>
         </CardContent>
@@ -367,130 +369,125 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
     );
   }
 
-  // Full Pro experience
   return (
     <div className="space-y-6">
       {/* Main Recording Card */}
-      <Card className="bg-white/80 backdrop-blur-sm">
+      <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-orange-500" />
-                AI Reflection Coach
-              </CardTitle>
-              <CardDescription>
-                {inputMode === 'voice' 
-                  ? 'Tap the microphone and tell me about your day'
-                  : 'Type your reflection below'}
-              </CardDescription>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant={inputMode === 'voice' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setInputMode('voice')}
-                className={inputMode === 'voice' ? 'bg-orange-500 hover:bg-orange-600' : ''}
-              >
-                <Volume2 className="h-4 w-4 mr-1" />
-                Voice
-              </Button>
-              <Button
-                variant={inputMode === 'text' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setInputMode('text')}
-                className={inputMode === 'text' ? 'bg-orange-500 hover:bg-orange-600' : ''}
-              >
-                <Keyboard className="h-4 w-4 mr-1" />
-                Type
-              </Button>
-            </div>
-          </div>
+          <CardTitle className="flex items-center gap-2 text-slate-900">
+            <Sparkles className="h-5 w-5 text-orange-500" />
+            AI Reflection Coach
+          </CardTitle>
+          <CardDescription className="text-slate-700">
+            Record or type your daily teaching reflection
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Voice Input Mode */}
-          {inputMode === 'voice' && (
-            <div className="flex flex-col items-center space-y-4">
-              {/* Big Microphone Button */}
-              <button
-                onClick={isRecording ? stopRecording : startRecording}
-                disabled={isTranscribing || isProcessing}
-                className={`
-                  w-32 h-32 rounded-full flex items-center justify-center
-                  transition-all duration-300 transform hover:scale-105
-                  ${isRecording 
-                    ? 'bg-red-500 hover:bg-red-600 animate-pulse' 
-                    : 'bg-gradient-to-br from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600'}
-                  ${(isTranscribing || isProcessing) ? 'opacity-50 cursor-not-allowed' : ''}
-                  shadow-lg hover:shadow-xl
-                `}
-              >
-                {isRecording ? (
-                  <Square className="h-12 w-12 text-white" />
-                ) : (
-                  <Mic className="h-12 w-12 text-white" />
-                )}
-              </button>
+        <CardContent className="space-y-4">
+          {/* Input Mode Toggle */}
+          <div className="flex gap-2">
+            <Button
+              variant={inputMode === 'voice' ? 'default' : 'outline'}
+              onClick={() => setInputMode('voice')}
+              className={inputMode === 'voice' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+            >
+              <Volume2 className="h-4 w-4 mr-2" />
+              Voice
+            </Button>
+            <Button
+              variant={inputMode === 'text' ? 'default' : 'outline'}
+              onClick={() => setInputMode('text')}
+              className={inputMode === 'text' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+            >
+              <Keyboard className="h-4 w-4 mr-2" />
+              Type
+            </Button>
+          </div>
 
-              {/* Recording Status */}
-              {isRecording && (
-                <div className="text-center">
-                  <div className="text-2xl font-mono font-bold text-red-600">
-                    {formatTime(recordingTime)}
-                  </div>
-                  <p className="text-sm text-gray-500">Recording... tap to stop</p>
-                </div>
+          {/* Voice Recording Mode */}
+          {inputMode === 'voice' && !reflection && (
+            <div className="space-y-4">
+              {!audioBlob && !isRecording && (
+                <Button
+                  onClick={startRecording}
+                  className="w-full h-24 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+                >
+                  <Mic className="h-8 w-8 mr-3" />
+                  <span className="text-lg">Start Recording</span>
+                </Button>
               )}
 
-              {/* Audio recorded - ready to transcribe */}
-              {audioBlob && !isRecording && !transcript && (
-                <div className="text-center space-y-3">
-                  <p className="text-sm text-gray-600">
-                    Recording complete ({formatTime(recordingTime)})
-                  </p>
+              {isRecording && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-center gap-4 p-6 bg-red-50 rounded-lg border border-red-200">
+                    <div className="animate-pulse">
+                      <MicOff className="h-8 w-8 text-red-500" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-2xl font-bold text-red-600">{formatTime(recordingTime)}</p>
+                      <p className="text-sm text-red-500">Recording...</p>
+                    </div>
+                  </div>
                   <Button
-                    onClick={transcribeAudio}
-                    disabled={isTranscribing}
-                    className="bg-orange-500 hover:bg-orange-600"
+                    onClick={stopRecording}
+                    variant="destructive"
+                    className="w-full"
                   >
-                    {isTranscribing ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Transcribing...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="h-4 w-4 mr-2" />
-                        Process My Reflection
-                      </>
-                    )}
+                    <Square className="h-4 w-4 mr-2" />
+                    Stop Recording
                   </Button>
                 </div>
               )}
 
-              {/* Transcript Display */}
-              {transcript && (
-                <div className="w-full p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm font-medium text-gray-700 mb-2">What I heard:</p>
-                  <p className="text-gray-600 italic">"{transcript}"</p>
+              {audioBlob && !isRecording && !transcript && (
+                <div className="space-y-4">
+                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <p className="text-green-700 font-medium">Recording saved ({formatTime(recordingTime)})</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={transcribeAudio}
+                      disabled={isTranscribing}
+                      className="flex-1 bg-orange-500 hover:bg-orange-600"
+                    >
+                      {isTranscribing ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Transcribing...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-4 w-4 mr-2" />
+                          Process Reflection
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setAudioBlob(null);
+                        setRecordingTime(0);
+                      }}
+                    >
+                      Re-record
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
           )}
 
           {/* Text Input Mode */}
-          {inputMode === 'text' && (
+          {inputMode === 'text' && !reflection && (
             <div className="space-y-4">
               <Textarea
-                placeholder="Tell me about your day... What went well? What was challenging? What are you thinking about for tomorrow?"
+                placeholder="How did your teaching day go? What worked well? What challenges did you face?"
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
-                rows={6}
-                className="resize-none"
+                className="min-h-[150px]"
               />
               <Button
-                onClick={() => processReflection()}
-                disabled={!textInput.trim() || isProcessing}
+                onClick={handleTextSubmit}
+                disabled={isProcessing || !textInput.trim()}
                 className="w-full bg-orange-500 hover:bg-orange-600"
               >
                 {isProcessing ? (
@@ -501,7 +498,7 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4 mr-2" />
-                    Process My Reflection
+                    Process Reflection
                   </>
                 )}
               </Button>
@@ -509,69 +506,72 @@ export default function AIReflectionCoach({ isPro, userId }: AIReflectionCoachPr
           )}
 
           {/* Optional Metadata */}
-          <div className="border-t pt-4">
-            <button
-              onClick={() => setShowMetadata(!showMetadata)}
-              className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-800"
-            >
-              {showMetadata ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              Add context (optional)
-            </button>
-            
-            {showMetadata && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                <div>
-                  <label className="text-xs text-gray-500">Subject</label>
-                  <Input
-                    placeholder="e.g., Math"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                  />
+          {!reflection && (
+            <div className="pt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowMetadata(!showMetadata)}
+                className="text-slate-600"
+              >
+                {showMetadata ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
+                Add context (optional)
+              </Button>
+              
+              {showMetadata && (
+                <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div>
+                    <label className="text-sm text-slate-600">Subject</label>
+                    <Input
+                      placeholder="e.g., Math"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm text-slate-600">Class</label>
+                    <Input
+                      placeholder="e.g., 3rd Grade"
+                      value={className}
+                      onChange={(e) => setClassName(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm text-slate-600">Mood</label>
+                    <Select value={mood} onValueChange={setMood}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="How do you feel?" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="great">😊 Great</SelectItem>
+                        <SelectItem value="good">🙂 Good</SelectItem>
+                        <SelectItem value="okay">😐 Okay</SelectItem>
+                        <SelectItem value="challenging">😓 Challenging</SelectItem>
+                        <SelectItem value="difficult">😫 Difficult</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {goals.length > 0 && (
+                    <div>
+                      <label className="text-sm text-slate-600">Related Goal</label>
+                      <Select value={selectedGoal} onValueChange={setSelectedGoal}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Link to goal" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {goals.map((goal) => (
+                            <SelectItem key={goal.id} value={goal.id}>
+                              {goal.title}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="text-xs text-gray-500">Class</label>
-                  <Input
-                    placeholder="e.g., 3rd Period"
-                    value={className}
-                    onChange={(e) => setClassName(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-gray-500">Mood</label>
-                  <Select value={mood} onValueChange={setMood}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="How are you?" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="energized">😊 Energized</SelectItem>
-                      <SelectItem value="satisfied">😌 Satisfied</SelectItem>
-                      <SelectItem value="neutral">😐 Neutral</SelectItem>
-                      <SelectItem value="tired">😴 Tired</SelectItem>
-                      <SelectItem value="frustrated">😤 Frustrated</SelectItem>
-                      <SelectItem value="overwhelmed">😰 Overwhelmed</SelectItem>
-                      <SelectItem value="hopeful">🌟 Hopeful</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <label className="text-xs text-gray-500">Link to Goal</label>
-                  <Select value={selectedGoal} onValueChange={setSelectedGoal}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select goal" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">No goal</SelectItem>
-                      {goals.map((goal) => (
-                        <SelectItem key={goal.id} value={goal.id}>
-                          {goal.title}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
 

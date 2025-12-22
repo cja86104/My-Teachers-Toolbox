@@ -119,14 +119,10 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 bg-gradient-to-br from-slate-900/60 to-slate-900/40 p-6 rounded-lg border border-orange-500/30 backdrop-blur-sm"
+      className="space-y-4 bg-white/90 backdrop-blur-sm p-6 rounded-lg border border-orange-300/50 shadow-lg"
     >
       <div className="space-y-2">
-        <Label
-          className="text-slate-900"
-          htmlFor="fullName"
-          className="text-orange-100"
-        >
+        <Label htmlFor="fullName" className="text-slate-700 font-medium">
           Full Name *
         </Label>
         <Input
@@ -136,16 +132,12 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
+          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
         />
       </div>
 
       <div className="space-y-2">
-        <Label
-          className="text-slate-900"
-          htmlFor="gradeLevel"
-          className="text-orange-100"
-        >
+        <Label htmlFor="gradeLevel" className="text-slate-700 font-medium">
           Grade Level *
         </Label>
         <Select
@@ -153,7 +145,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           onValueChange={setGradeLevel}
           disabled={loading}
         >
-          <SelectTrigger className="bg-slate-950/50 border-orange-500/20 text-orange-50 text-slate-900">
+          <SelectTrigger className="bg-white border-orange-300/50 text-slate-900 focus:border-orange-500 focus:ring-orange-500">
             <SelectValue placeholder="Select grade level" />
           </SelectTrigger>
           <SelectContent>
@@ -168,11 +160,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label
-          className="text-slate-900"
-          htmlFor="schoolName"
-          className="text-orange-100"
-        >
+        <Label htmlFor="schoolName" className="text-slate-700 font-medium">
           School Name *
         </Label>
         <Input
@@ -182,16 +170,12 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={schoolName}
           onChange={(e) => setSchoolName(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
+          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
         />
       </div>
 
       <div className="space-y-2">
-        <Label
-          className="text-slate-900"
-          htmlFor="districtName"
-          className="text-orange-100"
-        >
+        <Label htmlFor="districtName" className="text-slate-700 font-medium">
           School District
         </Label>
         <Input
@@ -201,16 +185,12 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={districtName}
           onChange={(e) => setDistrictName(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
+          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
         />
       </div>
 
       <div className="space-y-2">
-        <Label
-          className="text-slate-900"
-          htmlFor="state"
-          className="text-orange-100"
-        >
+        <Label htmlFor="state" className="text-slate-700 font-medium">
           State *
         </Label>
         <Input
@@ -220,13 +200,13 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={state}
           onChange={(e) => setState(e.target.value)}
           disabled={loading}
-          className="bg-slate-950/50 border-orange-500/20 text-orange-50 placeholder:text-orange-200/40 text-slate-900"
+          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
         />
       </div>
 
       <Button
         type="submit"
-        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
+        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-medium"
         disabled={loading}
       >
         {loading ? "Setting up your classroom..." : "Complete Setup"}

@@ -21,13 +21,10 @@ export function RecentPlans({ plans }: RecentPlansProps) {
 
   if (plans.length === 0) {
     return (
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 shadow-lg text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 shadow-lg">
         <CardHeader>
           <CardTitle className="text-slate-900">Recent Lesson Plans</CardTitle>
-          <CardDescription
-            className="text-slate-900"
-            className="text-slate-900"
-          >
+          <CardDescription className="text-slate-600">
             Your most recent weekly plans
           </CardDescription>
         </CardHeader>
@@ -39,12 +36,12 @@ export function RecentPlans({ plans }: RecentPlansProps) {
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
               No lesson plans yet
             </h3>
-            <p className="text-sm text-slate-900 mb-6">
+            <p className="text-sm text-slate-600 mb-6">
               Create your first AI-generated lesson plan to get started
             </p>
             <Button
               onClick={() => router.push("/planner/new")}
-              className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
+              className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
             >
               Create Lesson Plan
             </Button>
@@ -55,10 +52,10 @@ export function RecentPlans({ plans }: RecentPlansProps) {
   }
 
   return (
-    <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 shadow-lg text-slate-900">
+    <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 shadow-lg">
       <CardHeader>
         <CardTitle className="text-slate-900">Recent Lesson Plans</CardTitle>
-        <CardDescription className="text-slate-900" className="text-slate-900">
+        <CardDescription className="text-slate-600">
           Your most recent weekly plans
         </CardDescription>
       </CardHeader>
@@ -66,7 +63,7 @@ export function RecentPlans({ plans }: RecentPlansProps) {
         {plans.map((plan) => (
           <div
             key={plan.id}
-            className="flex items-center justify-between p-4 border border-purple-300/50 rounded-lg hover:bg-purple-50 transition-colors bg-white/40 text-slate-900"
+            className="flex items-center justify-between p-4 border border-purple-300/50 rounded-lg hover:bg-purple-50 transition-colors bg-white/40"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -82,13 +79,13 @@ export function RecentPlans({ plans }: RecentPlansProps) {
                   {plan.status}
                 </Badge>
               </div>
-              <p className="text-sm text-slate-900">Grade {plan.grade_level}</p>
+              <p className="text-sm text-slate-600">Grade {plan.grade_level}</p>
             </div>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => router.push(`/planner/${plan.id}`)}
-              className="text-slate-900 hover:text-slate-900 hover:bg-purple-100"
+              className="text-slate-700 hover:text-slate-900 hover:bg-purple-100"
             >
               <Eye className="h-4 w-4 mr-2" />
               View

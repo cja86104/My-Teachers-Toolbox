@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { Package, ListChecks, Archive } from 'lucide-react'
 
-import { SupplyLists } from './supply-lists'
+import { SupplyLists } from './supply-list'
 
 import { RoomReset } from './room-reset'
 

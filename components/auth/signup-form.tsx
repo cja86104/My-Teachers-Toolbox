@@ -43,14 +43,18 @@ export function SignupForm() {
       }
 
       if (data.user) {
-        const { error: profileError } = await supabase.from("profiles").insert({
-          id: data.user.id,
-          email: data.user.email!,
-          full_name: fullName,
-        });
+        // Use upsert to handle cases where profile might already exist (e.g., from a database trigger)
+        const { error: profileError } = await supabase.from("profiles").upsert(
+          {
+            id: data.user.id,
+            email: data.user.email!,
+            full_name: fullName,
+          },
+          { onConflict: "id" }
+        );
 
         if (profileError) {
-          console.error("Profile creation error:", profileError);
+          console.error("Profile creation error:", profileError.message, profileError.code, profileError.details);
         }
       }
 
