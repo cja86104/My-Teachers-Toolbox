@@ -69,8 +69,12 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
         throw new Error(data.error || 'Failed to generate conference prep')
       }
 
-      // Format the conference notes
-      const notes = formatConferenceNotes(data.conference)
+      // Format the conference notes - handle various response structures
+      const conferenceData = data.conference || data.guide || data
+      if (!conferenceData) {
+        throw new Error('No conference data received')
+      }
+      const notes = formatConferenceNotes(conferenceData)
       setConferenceNotes(notes)
 
       toast({
@@ -90,10 +94,32 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
   }
 
   const formatConferenceNotes = (data: any): string => {
+    if (!data) return 'No conference data available'
     if (typeof data === 'string') return data
     
     let notes = ''
     
+    // Handle API response format (guide)
+    if (data.agenda) {
+      notes += `📋 AGENDA\n${Array.isArray(data.agenda) ? data.agenda.map((s: string) => `• ${s}`).join('\n') : data.agenda}\n\n`
+    }
+    if (data.talkingPoints) {
+      notes += `💬 TALKING POINTS\n${Array.isArray(data.talkingPoints) ? data.talkingPoints.map((s: string) => `• ${s}`).join('\n') : data.talkingPoints}\n\n`
+    }
+    if (data.strengthsToHighlight) {
+      notes += `⭐ STRENGTHS TO HIGHLIGHT\n${Array.isArray(data.strengthsToHighlight) ? data.strengthsToHighlight.map((s: string) => `• ${s}`).join('\n') : data.strengthsToHighlight}\n\n`
+    }
+    if (data.concernsToAddress) {
+      notes += `⚠️ CONCERNS TO ADDRESS\n${Array.isArray(data.concernsToAddress) ? data.concernsToAddress.map((s: string) => `• ${s}`).join('\n') : data.concernsToAddress}\n\n`
+    }
+    if (data.questionsToAsk) {
+      notes += `❓ QUESTIONS FOR PARENTS\n${Array.isArray(data.questionsToAsk) ? data.questionsToAsk.map((s: string) => `• ${s}`).join('\n') : data.questionsToAsk}\n\n`
+    }
+    if (data.actionSteps) {
+      notes += `✅ ACTION STEPS\n${Array.isArray(data.actionSteps) ? data.actionSteps.map((s: string) => `• ${s}`).join('\n') : data.actionSteps}\n\n`
+    }
+    
+    // Handle alternate format (conference)
     if (data.opening) {
       notes += `📋 OPENING\n${data.opening}\n\n`
     }

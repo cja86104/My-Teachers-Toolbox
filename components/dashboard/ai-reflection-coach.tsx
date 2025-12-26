@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -49,11 +50,16 @@ interface ProcessedReflection {
   follow_up_questions: string[];
 }
 
+// Support both snake_case and camelCase from API
 interface ReflectionStats {
-  total_reflections: number;
-  avg_per_week: number;
-  common_tags: string[];
-  mood_distribution: Record<string, number>;
+  total_reflections?: number;
+  totalReflections?: number;
+  avg_per_week?: number;
+  avgPerWeek?: number;
+  common_tags?: string[];
+  commonTags?: string[];
+  mood_distribution?: Record<string, number>;
+  moodDistribution?: Record<string, number>;
 }
 
 interface SearchResult {
@@ -61,6 +67,12 @@ interface SearchResult {
   summary: string;
   created_at: string;
   similarity: number;
+}
+
+// Helper to safely get stats values regardless of case
+function getStatsValue(stats: ReflectionStats | null, snakeKey: keyof ReflectionStats, camelKey: keyof ReflectionStats): any {
+  if (!stats) return undefined;
+  return stats[snakeKey] ?? stats[camelKey];
 }
 
 export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
@@ -129,8 +141,8 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       const response = await fetch('/api/ai/reflection-insights?days=30');
       if (response.ok) {
         const data = await response.json();
-        setStats(data.stats);
-        setInsights(data.insights || '');
+        setStats(data.stats || null);
+        setInsights(data.insights || data.insightsSummary || '');
       }
     } catch (error) {
       console.error('Failed to fetch insights:', error);
@@ -310,7 +322,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       }
 
       const data = await response.json();
-      setSearchResults(data.results || []);
+      setSearchResults(data.results || data.matches || []);
       setSearchAnswer(data.answer || '');
     } catch (error) {
       console.error('Search error:', error);
@@ -360,14 +372,21 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 Search your reflection history
               </li>
             </ul>
-            <Button className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
-              Upgrade to Pro
-            </Button>
+            <Link href="/settings/subscription" className="block">
+              <Button className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+                Upgrade to Pro
+              </Button>
+            </Link>
           </div>
         </CardContent>
       </Card>
     );
   }
+
+  // Get stats values safely (handles both snake_case and camelCase)
+  const totalReflections = getStatsValue(stats, 'total_reflections', 'totalReflections') ?? 0;
+  const avgPerWeek = getStatsValue(stats, 'avg_per_week', 'avgPerWeek') ?? 0;
+  const commonTags = getStatsValue(stats, 'common_tags', 'commonTags') ?? [];
 
   return (
     <div className="space-y-6">
@@ -388,7 +407,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             <Button
               variant={inputMode === 'voice' ? 'default' : 'outline'}
               onClick={() => setInputMode('voice')}
-              className={inputMode === 'voice' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+              className={inputMode === 'voice' ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white border-orange-300 text-slate-700 hover:bg-orange-50'}
             >
               <Volume2 className="h-4 w-4 mr-2" />
               Voice
@@ -396,7 +415,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             <Button
               variant={inputMode === 'text' ? 'default' : 'outline'}
               onClick={() => setInputMode('text')}
-              className={inputMode === 'text' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+              className={inputMode === 'text' ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white border-orange-300 text-slate-700 hover:bg-orange-50'}
             >
               <Keyboard className="h-4 w-4 mr-2" />
               Type
@@ -467,6 +486,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                         setAudioBlob(null);
                         setRecordingTime(0);
                       }}
+                      className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
                     >
                       Re-record
                     </Button>
@@ -483,7 +503,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 placeholder="How did your teaching day go? What worked well? What challenges did you face?"
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
-                className="min-h-[150px]"
+                className="min-h-[150px] bg-white border-orange-200 text-slate-900 placeholder:text-slate-400"
               />
               <Button
                 onClick={handleTextSubmit}
@@ -512,7 +532,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowMetadata(!showMetadata)}
-                className="text-slate-600"
+                className="text-slate-600 hover:text-slate-900 hover:bg-orange-100"
               >
                 {showMetadata ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
                 Add context (optional)
@@ -526,6 +546,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                       placeholder="e.g., Math"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
+                      className="bg-white border-orange-200 text-slate-900"
                     />
                   </div>
                   <div>
@@ -534,12 +555,13 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                       placeholder="e.g., 3rd Grade"
                       value={className}
                       onChange={(e) => setClassName(e.target.value)}
+                      className="bg-white border-orange-200 text-slate-900"
                     />
                   </div>
                   <div>
                     <label className="text-sm text-slate-600">Mood</label>
                     <Select value={mood} onValueChange={setMood}>
-                      <SelectTrigger>
+                      <SelectTrigger className="bg-white border-orange-200 text-slate-900">
                         <SelectValue placeholder="How do you feel?" />
                       </SelectTrigger>
                       <SelectContent>
@@ -555,7 +577,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                     <div>
                       <label className="text-sm text-slate-600">Related Goal</label>
                       <Select value={selectedGoal} onValueChange={setSelectedGoal}>
-                        <SelectTrigger>
+                        <SelectTrigger className="bg-white border-orange-200 text-slate-900">
                           <SelectValue placeholder="Link to goal" />
                         </SelectTrigger>
                         <SelectContent>
@@ -590,9 +612,9 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       {/* Processed Reflection Results */}
       {reflection && (
-        <Card className="bg-white/80 backdrop-blur-sm">
+        <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-slate-900">
               <MessageSquare className="h-5 w-5 text-orange-500" />
               Today's Reflection
             </CardTitle>
@@ -605,7 +627,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             </div>
 
             {/* Wins */}
-            {reflection.wins.length > 0 && (
+            {reflection.wins && reflection.wins.length > 0 && (
               <div>
                 <h4 className="font-medium text-green-700 mb-2 flex items-center gap-2">
                   <Trophy className="h-4 w-4" />
@@ -623,7 +645,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             )}
 
             {/* Challenges */}
-            {reflection.challenges.length > 0 && (
+            {reflection.challenges && reflection.challenges.length > 0 && (
               <div>
                 <h4 className="font-medium text-amber-700 mb-2 flex items-center gap-2">
                   <AlertCircle className="h-4 w-4" />
@@ -641,7 +663,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             )}
 
             {/* Next Steps */}
-            {reflection.next_steps.length > 0 && (
+            {reflection.next_steps && reflection.next_steps.length > 0 && (
               <div>
                 <h4 className="font-medium text-blue-700 mb-2 flex items-center gap-2">
                   <ArrowRight className="h-4 w-4" />
@@ -659,7 +681,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             )}
 
             {/* Tags */}
-            {reflection.tags.length > 0 && (
+            {reflection.tags && reflection.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {reflection.tags.map((tag, i) => (
                   <Badge key={i} variant="secondary" className="bg-orange-100 text-orange-700">
@@ -670,7 +692,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             )}
 
             {/* Follow-up Questions */}
-            {reflection.follow_up_questions.length > 0 && (
+            {reflection.follow_up_questions && reflection.follow_up_questions.length > 0 && (
               <div className="p-4 bg-purple-50 rounded-lg">
                 <h4 className="font-medium text-purple-700 mb-3">Questions to Consider</h4>
                 <ul className="space-y-2">
@@ -691,7 +713,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 setAudioBlob(null);
                 setRecordingTime(0);
               }}
-              className="w-full"
+              className="w-full bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
             >
               <Mic className="h-4 w-4 mr-2" />
               Record Another Reflection
@@ -701,13 +723,13 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       )}
 
       {/* Insights Card */}
-      <Card className="bg-white/80 backdrop-blur-sm">
+      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-slate-900">
             <TrendingUp className="h-5 w-5 text-orange-500" />
             Your Teaching Journey
           </CardTitle>
-          <CardDescription>Patterns and insights from your reflections</CardDescription>
+          <CardDescription className="text-slate-600">Patterns and insights from your reflections</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoadingInsights ? (
@@ -718,25 +740,27 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{stats.total_reflections}</div>
+                  <div className="text-2xl font-bold text-orange-600">{totalReflections}</div>
                   <div className="text-xs text-gray-500">Total Reflections</div>
                 </div>
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{stats.avg_per_week.toFixed(1)}</div>
+                  <div className="text-2xl font-bold text-orange-600">
+                    {typeof avgPerWeek === 'number' ? avgPerWeek.toFixed(1) : '0.0'}
+                  </div>
                   <div className="text-xs text-gray-500">Per Week (avg)</div>
                 </div>
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{stats.common_tags?.length || 0}</div>
+                  <div className="text-2xl font-bold text-orange-600">{commonTags.length}</div>
                   <div className="text-xs text-gray-500">Topics Tracked</div>
                 </div>
               </div>
 
-              {stats.common_tags?.length > 0 && (
+              {commonTags.length > 0 && (
                 <div>
                   <p className="text-sm text-gray-500 mb-2">Common themes:</p>
                   <div className="flex flex-wrap gap-2">
-                    {stats.common_tags.slice(0, 8).map((tag, i) => (
-                      <Badge key={i} variant="outline">{tag}</Badge>
+                    {commonTags.slice(0, 8).map((tag: string, i: number) => (
+                      <Badge key={i} variant="outline" className="border-orange-300 text-slate-700">{tag}</Badge>
                     ))}
                   </div>
                 </div>
@@ -757,13 +781,13 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       </Card>
 
       {/* Search Card */}
-      <Card className="bg-white/80 backdrop-blur-sm">
+      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-slate-900">
             <Search className="h-5 w-5 text-orange-500" />
             Search Your Journey
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-slate-600">
             Ask questions about your past reflections
           </CardDescription>
         </CardHeader>
@@ -774,6 +798,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              className="bg-white border-orange-200 text-slate-900 placeholder:text-slate-400"
             />
             <Button 
               onClick={handleSearch} 

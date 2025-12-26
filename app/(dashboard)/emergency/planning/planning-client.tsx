@@ -330,7 +330,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                 <CardTitle className="text-slate-900">AI Quick Plan Generator</CardTitle>
 
-                <CardDescription className="text-slate-900">
+                <CardDescription className="text-slate-600">
 
                   Generate an emergency lesson plan in seconds
 
@@ -528,7 +528,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                 <CardTitle className="text-slate-900">Quick Plan Templates</CardTitle>
 
-                <CardDescription className="text-slate-900">
+                <CardDescription className="text-slate-600">
 
                   No-prep activities you can use with any content
 
@@ -542,7 +542,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                   {quickPlanTemplates.map((template, index) => (
 
-                    <Card key={index} className="border-slate-200">
+                    <Card key={index} className="bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200">
 
                       <CardHeader>
 
@@ -558,7 +558,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                         </div>
 
-                        <CardDescription className="text-slate-900">
+                        <CardDescription className="text-slate-600">
 
                           {template.description}
 

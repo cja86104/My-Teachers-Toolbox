@@ -291,7 +291,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setSelectedMap(null)}>
+          <Button variant="ghost" onClick={() => setSelectedMap(null)} className="text-slate-700 hover:text-slate-900 hover:bg-orange-50">
             ← Back to Maps
           </Button>
           <Dialog open={unitDialogOpen} onOpenChange={(open) => { setUnitDialogOpen(open); if (!open) resetUnitForm(); }}>
@@ -303,25 +303,25 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
             </DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>{editingUnit ? 'Edit Unit' : 'Add Unit'}</DialogTitle>
+                <DialogTitle className="text-slate-900">{editingUnit ? 'Edit Unit' : 'Add Unit'}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Unit Name *</Label>
-                  <Input value={unitName} onChange={(e) => setUnitName(e.target.value)} placeholder="e.g., Fractions" />
+                  <Label className="text-slate-700">Unit Name *</Label>
+                  <Input value={unitName} onChange={(e) => setUnitName(e.target.value)} placeholder="e.g., Fractions" className="bg-white border-slate-300 text-slate-900" />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Start Week</Label>
-                    <Input type="number" min={1} max={40} value={unitStartWeek} onChange={(e) => setUnitStartWeek(parseInt(e.target.value))} />
+                    <Label className="text-slate-700">Start Week</Label>
+                    <Input type="number" min={1} max={40} value={unitStartWeek} onChange={(e) => setUnitStartWeek(parseInt(e.target.value))} className="bg-white border-slate-300 text-slate-900" />
                   </div>
                   <div className="space-y-2">
-                    <Label>End Week</Label>
-                    <Input type="number" min={1} max={40} value={unitEndWeek} onChange={(e) => setUnitEndWeek(parseInt(e.target.value))} />
+                    <Label className="text-slate-700">End Week</Label>
+                    <Input type="number" min={1} max={40} value={unitEndWeek} onChange={(e) => setUnitEndWeek(parseInt(e.target.value))} className="bg-white border-slate-300 text-slate-900" />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Color</Label>
+                  <Label className="text-slate-700">Color</Label>
                   <div className="flex gap-2 flex-wrap">
                     {UNIT_COLORS.map(c => (
                       <button
@@ -334,14 +334,14 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Standards (one per line)</Label>
-                  <Textarea value={unitStandards} onChange={(e) => setUnitStandards(e.target.value)} placeholder="3.NF.1&#10;3.NF.2" rows={3} />
+                  <Label className="text-slate-700">Standards (one per line)</Label>
+                  <Textarea value={unitStandards} onChange={(e) => setUnitStandards(e.target.value)} placeholder="3.NF.1&#10;3.NF.2" rows={3} className="bg-white border-slate-300 text-slate-900" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Essential Questions (one per line)</Label>
-                  <Textarea value={unitQuestions} onChange={(e) => setUnitQuestions(e.target.value)} placeholder="What is a fraction?" rows={3} />
+                  <Label className="text-slate-700">Essential Questions (one per line)</Label>
+                  <Textarea value={unitQuestions} onChange={(e) => setUnitQuestions(e.target.value)} placeholder="What is a fraction?" rows={3} className="bg-white border-slate-300 text-slate-900" />
                 </div>
-                <Button onClick={handleAddUnit} className="w-full" disabled={saving}>
+                <Button onClick={handleAddUnit} className="w-full bg-orange-500 hover:bg-orange-600 text-white" disabled={saving}>
                   {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   {editingUnit ? 'Update Unit' : 'Add Unit'}
                 </Button>
@@ -350,10 +350,10 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
           </Dialog>
         </div>
 
-        <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+        <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
           <CardHeader>
             <CardTitle className="text-slate-900">{selectedMap.name}</CardTitle>
-            <CardDescription>
+            <CardDescription className="text-slate-600">
               Grade {selectedMap.grade_level} • {selectedMap.subject} • {selectedMap.school_year}
             </CardDescription>
           </CardHeader>
@@ -362,11 +362,11 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
             <div className="overflow-x-auto">
               <div className="min-w-[1200px]">
                 {/* Week headers */}
-                <div className="flex border-b border-slate-200 pb-2 mb-4">
-                  <div className="w-32 flex-shrink-0 font-semibold text-slate-700">Unit</div>
+                <div className="flex border-b-2 border-slate-400 pb-2 mb-4">
+                  <div className="w-32 flex-shrink-0 font-semibold text-slate-800">Unit</div>
                   <div className="flex-1 flex">
                     {weeks.map(w => (
-                      <div key={w} className="flex-1 text-center text-xs text-slate-500 min-w-[28px]">
+                      <div key={w} className="flex-1 text-center text-xs font-medium text-slate-700 min-w-[28px]">
                         {w}
                       </div>
                     ))}
@@ -375,8 +375,8 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
 
                 {/* Units */}
                 {selectedMap.curriculum_units?.length === 0 ? (
-                  <div className="text-center py-8 text-slate-500">
-                    <Calendar className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                  <div className="text-center py-8 text-slate-600">
+                    <Calendar className="h-12 w-12 mx-auto mb-2 text-slate-400" />
                     <p>No units yet. Add your first unit to start mapping!</p>
                   </div>
                 ) : (
@@ -386,18 +386,18 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                         <div className="w-32 flex-shrink-0 pr-2">
                           <button
                             onClick={() => openEditUnit(unit)}
-                            className="text-left hover:text-blue-600 transition-colors"
+                            className="text-left hover:text-orange-600 transition-colors"
                           >
-                            <p className="font-medium text-sm truncate">{unit.name}</p>
+                            <p className="font-medium text-sm truncate text-slate-800">{unit.name}</p>
                             <p className="text-xs text-slate-500">Wk {unit.start_week}-{unit.end_week}</p>
                           </button>
                         </div>
                         <div className="flex-1 flex relative h-8">
                           {weeks.map(w => (
-                            <div key={w} className="flex-1 border-l border-slate-100 min-w-[28px]" />
+                            <div key={w} className="flex-1 border-l border-slate-400 min-w-[28px]" />
                           ))}
                           <div
-                            className="absolute h-6 top-1 rounded-full flex items-center justify-center text-white text-xs font-medium cursor-pointer hover:opacity-80"
+                            className="absolute h-6 top-1 rounded-full flex items-center justify-center text-white text-xs font-medium cursor-pointer hover:opacity-80 shadow-sm"
                             style={{
                               left: `${((unit.start_week - 1) / 40) * 100}%`,
                               width: `${((unit.end_week - unit.start_week + 1) / 40) * 100}%`,
@@ -414,7 +414,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                           size="sm"
                           variant="ghost"
                           onClick={() => handleDeleteUnit(unit.id)}
-                          className="opacity-0 group-hover:opacity-100 text-red-600 ml-2"
+                          className="opacity-0 group-hover:opacity-100 text-red-600 hover:text-red-700 hover:bg-red-50 ml-2"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -429,17 +429,17 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
 
         {/* Standards Coverage */}
         {selectedMap.curriculum_units && selectedMap.curriculum_units.length > 0 && (
-          <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+          <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
             <CardHeader>
               <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                <Target className="h-5 w-5" />
+                <Target className="h-5 w-5 text-orange-500" />
                 Standards Coverage
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
                 {Array.from(new Set(selectedMap.curriculum_units.flatMap(u => u.standards))).map(standard => (
-                  <Badge key={standard} variant="secondary">
+                  <Badge key={standard} variant="secondary" className="bg-orange-100 text-orange-800 border-orange-200">
                     {standard}
                   </Badge>
                 ))}
@@ -464,28 +464,28 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Create Curriculum Map</DialogTitle>
-              <DialogDescription>Plan your year with standards-aligned units</DialogDescription>
+              <DialogTitle className="text-slate-900">Create Curriculum Map</DialogTitle>
+              <DialogDescription className="text-slate-600">Plan your year with standards-aligned units</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Map Name *</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., 3rd Grade Math" />
+                <Label className="text-slate-700">Map Name *</Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g., 3rd Grade Math" className="bg-white border-slate-300 text-slate-900" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Grade Level *</Label>
+                  <Label className="text-slate-700">Grade Level *</Label>
                   <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger className="bg-white border-slate-300 text-slate-900"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {GRADE_LEVELS.map(g => <SelectItem key={g} value={g}>Grade {g}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Subject *</Label>
+                  <Label className="text-slate-700">Subject *</Label>
                   <Select value={subject} onValueChange={setSubject}>
-                    <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger className="bg-white border-slate-300 text-slate-900"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>
@@ -493,19 +493,19 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>School Year *</Label>
+                <Label className="text-slate-700">School Year *</Label>
                 <Select value={schoolYear} onValueChange={setSchoolYear}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white border-slate-300 text-slate-900"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {SCHOOL_YEARS.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Description</Label>
-                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional description" rows={2} />
+                <Label className="text-slate-700">Description</Label>
+                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Optional description" rows={2} className="bg-white border-slate-300 text-slate-900" />
               </div>
-              <Button onClick={handleCreateMap} className="w-full" disabled={saving}>
+              <Button onClick={handleCreateMap} className="w-full bg-orange-500 hover:bg-orange-600 text-white" disabled={saving}>
                 {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Create Map
               </Button>
@@ -515,12 +515,12 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
       </div>
 
       {maps.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
           <CardContent className="py-12 text-center">
             <Map className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Curriculum Maps Yet</h3>
             <p className="text-slate-600 mb-4">Create your first curriculum map to plan your year</p>
-            <Button onClick={() => setCreateDialogOpen(true)}>
+            <Button onClick={() => setCreateDialogOpen(true)} className="bg-orange-500 hover:bg-orange-600 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Create Your First Map
             </Button>
@@ -531,26 +531,26 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
           {maps.map(map => (
             <Card
               key={map.id}
-              className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-lg transition-all cursor-pointer group"
+              className="bg-white/80 backdrop-blur-sm border-orange-200 hover:shadow-lg transition-all cursor-pointer group"
               onClick={() => loadMapDetails(map.id)}
             >
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="outline">Grade {map.grade_level}</Badge>
-                      <Badge variant="outline">{map.subject}</Badge>
+                      <Badge variant="outline" className="border-orange-300 text-slate-700">Grade {map.grade_level}</Badge>
+                      <Badge variant="outline" className="border-orange-300 text-slate-700">{map.subject}</Badge>
                     </div>
                     <CardTitle className="text-lg text-slate-900">{map.name}</CardTitle>
-                    <CardDescription>{map.school_year}</CardDescription>
+                    <CardDescription className="text-slate-600">{map.school_year}</CardDescription>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-slate-400 group-hover:text-slate-600 transition-colors" />
+                  <ChevronRight className="h-5 w-5 text-slate-400 group-hover:text-orange-500 transition-colors" />
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-slate-600">
-                    <BookOpen className="h-4 w-4 inline mr-1" />
+                    <BookOpen className="h-4 w-4 inline mr-1 text-orange-500" />
                     {(map as CurriculumMap & { curriculum_units?: { count: number }[] }).curriculum_units?.[0]?.count || 0} units
                   </span>
                   <Button
@@ -561,7 +561,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                       setMapToDelete(map.id)
                       setDeleteDialogOpen(true)
                     }}
-                    className="text-red-600 opacity-0 group-hover:opacity-100"
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 opacity-0 group-hover:opacity-100"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -575,14 +575,14 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Curriculum Map?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="text-slate-900">Delete Curriculum Map?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-600">
               This will delete the map and all its units. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteMap} className="bg-red-600 hover:bg-red-700">Delete</AlertDialogAction>
+            <AlertDialogCancel className="text-slate-700">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteMap} className="bg-red-600 hover:bg-red-700 text-white">Delete</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
-import { Languages, Loader2, Copy } from "lucide-react";
+import { Languages, Loader2, Copy, BookOpen, AlertCircle, Lightbulb } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -25,12 +25,35 @@ interface Profile {
   grade_level: string | null;
 }
 
+interface TranslationResult {
+  translation: {
+    targetLanguage: string;
+    translatedText: string;
+    formality: string;
+  };
+  culturalNotes?: string[];
+  alternativePhrases?: Array<{
+    original: string;
+    alternative: string;
+    context: string;
+  }>;
+  keyTerms?: Array<{
+    english: string;
+    translated: string;
+    explanation: string;
+  }>;
+  readabilityCheck?: {
+    level: string;
+    suggestion: string;
+  };
+}
+
 export function TranslationHelper({ profile }: { profile: Profile }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState("");
   const [targetLanguage, setTargetLanguage] = useState("spanish");
-  const [translation, setTranslation] = useState<string | null>(null);
+  const [translationResult, setTranslationResult] = useState<TranslationResult | null>(null);
 
   const handleTranslate = async () => {
     if (!text) {
@@ -43,7 +66,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
     }
 
     setLoading(true);
-    setTranslation(null);
+    setTranslationResult(null);
 
     try {
       const response = await fetch("/api/emergency/translate", {
@@ -58,7 +81,11 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
       if (!response.ok) throw new Error("Failed to translate");
 
       const data = await response.json();
-      setTranslation(data.translation);
+      
+      // Handle the complex API response structure
+      if (data.translation) {
+        setTranslationResult(data.translation);
+      }
 
       toast({
         title: "Translation Complete!",
@@ -75,9 +102,26 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
     }
   };
 
+  const getTranslatedText = (): string => {
+    if (!translationResult) return "";
+    
+    // Handle nested translation object
+    if (translationResult.translation?.translatedText) {
+      return translationResult.translation.translatedText;
+    }
+    
+    // Fallback if structure is different
+    if (typeof translationResult.translation === 'string') {
+      return translationResult.translation;
+    }
+    
+    return "";
+  };
+
   const copyToClipboard = () => {
-    if (!translation) return;
-    navigator.clipboard.writeText(translation);
+    const translatedText = getTranslatedText();
+    if (!translatedText) return;
+    navigator.clipboard.writeText(translatedText);
     toast({ title: "Copied!", description: "Translation copied to clipboard" });
   };
 
@@ -108,12 +152,14 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
     },
   ];
 
+  const translatedText = getTranslatedText();
+
   return (
     <div className="space-y-6">
       <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Translation Helper</CardTitle>
-          <CardDescription className="text-slate-900">
+          <CardDescription className="text-slate-600">
             Translate parent communications into multiple languages
           </CardDescription>
         </CardHeader>
@@ -121,7 +167,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">Target Language *</Label>
             <Select value={targetLanguage} onValueChange={setTargetLanguage}>
-              <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+              <SelectTrigger className="bg-white border-slate-300 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -146,7 +192,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
               onChange={(e) => setText(e.target.value)}
               placeholder="Enter the text you want to translate..."
               rows={5}
-              className="bg-white/60 border-purple-300/50 text-slate-900"
+              className="bg-white border-slate-300 text-slate-900"
             />
           </div>
 
@@ -159,7 +205,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
                   variant="outline"
                   size="sm"
                   onClick={() => setText(phrase.text)}
-                  className="text-slate-900"
+                  className="bg-white border-slate-300 text-slate-700 hover:bg-purple-50"
                 >
                   {phrase.label}
                 </Button>
@@ -187,23 +233,98 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
         </CardContent>
       </Card>
 
-      {translation && (
+      {translationResult && translatedText && (
         <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">Translation</CardTitle>
-              <Button variant="outline" onClick={copyToClipboard}>
+              <Button variant="outline" onClick={copyToClipboard} className="bg-white border-slate-300 text-slate-700 hover:bg-purple-50">
                 <Copy className="h-4 w-4 mr-2" />
                 Copy
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="bg-purple-50 p-6 rounded-lg border border-purple-200">
               <p className="text-slate-900 text-lg leading-relaxed whitespace-pre-wrap">
-                {translation}
+                {translatedText}
               </p>
             </div>
+
+            {translationResult.translation?.formality && (
+              <div className="text-sm text-slate-600">
+                <span className="font-medium">Formality:</span> {translationResult.translation.formality}
+              </div>
+            )}
+
+            {translationResult.culturalNotes && translationResult.culturalNotes.length > 0 && (
+              <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
+                <h4 className="font-semibold text-amber-900 flex items-center gap-2 mb-2">
+                  <AlertCircle className="h-4 w-4" />
+                  Cultural Notes
+                </h4>
+                <ul className="space-y-1">
+                  {translationResult.culturalNotes.map((note, index) => (
+                    <li key={index} className="text-sm text-amber-800">• {note}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {translationResult.keyTerms && translationResult.keyTerms.length > 0 && (
+              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <h4 className="font-semibold text-blue-900 flex items-center gap-2 mb-2">
+                  <BookOpen className="h-4 w-4" />
+                  Key Terms
+                </h4>
+                <div className="space-y-2">
+                  {translationResult.keyTerms.map((term, index) => (
+                    <div key={index} className="text-sm">
+                      <span className="font-medium text-blue-900">{term.english}</span>
+                      <span className="text-blue-700"> → </span>
+                      <span className="text-blue-800">{term.translated}</span>
+                      {term.explanation && (
+                        <p className="text-blue-600 text-xs mt-0.5">{term.explanation}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {translationResult.alternativePhrases && translationResult.alternativePhrases.length > 0 && (
+              <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                <h4 className="font-semibold text-green-900 flex items-center gap-2 mb-2">
+                  <Lightbulb className="h-4 w-4" />
+                  Alternative Phrases
+                </h4>
+                <div className="space-y-2">
+                  {translationResult.alternativePhrases.map((phrase, index) => (
+                    <div key={index} className="text-sm bg-white p-2 rounded border border-green-100">
+                      <p className="text-green-800">
+                        <span className="font-medium">"{phrase.original}"</span> →{" "}
+                        <span className="italic">"{phrase.alternative}"</span>
+                      </p>
+                      {phrase.context && (
+                        <p className="text-green-600 text-xs mt-1">{phrase.context}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {translationResult.readabilityCheck && (
+              <div className="text-sm text-slate-600 flex items-center gap-2">
+                <span className="font-medium">Readability:</span>
+                <span className="px-2 py-0.5 bg-slate-100 rounded text-slate-700">
+                  {translationResult.readabilityCheck.level}
+                </span>
+                {translationResult.readabilityCheck.suggestion && (
+                  <span className="text-slate-500">- {translationResult.readabilityCheck.suggestion}</span>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

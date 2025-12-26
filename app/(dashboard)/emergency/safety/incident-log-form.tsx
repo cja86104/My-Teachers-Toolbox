@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
-import { Plus, Save, Eye, FileText } from "lucide-react";
+import { Plus, Save, Eye, FileText, Trash2, Edit2, Loader2, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -15,6 +15,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Profile {
   id: string;
@@ -41,7 +51,10 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(true);
   const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [loadingIncidents, setLoadingIncidents] = useState(true);
 
+  // Form state
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [studentName, setStudentName] = useState("");
   const [incidentType, setIncidentType] = useState("injury");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
@@ -53,18 +66,56 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
   const [parentContacted, setParentContacted] = useState(false);
   const [followUpNeeded, setFollowUpNeeded] = useState(false);
 
+  // Delete confirmation
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [incidentToDelete, setIncidentToDelete] = useState<string | null>(null);
+
   useEffect(() => {
     loadIncidents();
   }, []);
 
   const loadIncidents = async () => {
+    setLoadingIncidents(true);
     try {
-      const response = await fetch("/api/emergency/incidents");
-      const data = await response.json();
-      setIncidents(data);
+      const response = await fetch("/api/emergency/incidents-log");
+      if (response.ok) {
+        const data = await response.json();
+        setIncidents(Array.isArray(data) ? data : []);
+      }
     } catch (error) {
       console.error("Failed to load incidents:", error);
+    } finally {
+      setLoadingIncidents(false);
     }
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setStudentName("");
+    setIncidentType("injury");
+    setDate(new Date().toISOString().split("T")[0]);
+    setTime(new Date().toTimeString().slice(0, 5));
+    setLocation("");
+    setDescription("");
+    setActionTaken("");
+    setWitnesses("");
+    setParentContacted(false);
+    setFollowUpNeeded(false);
+  };
+
+  const startEdit = (incident: Incident) => {
+    setEditingId(incident.id);
+    setStudentName(incident.student_name);
+    setIncidentType(incident.incident_type);
+    setDate(incident.date);
+    setTime(incident.time);
+    setLocation(incident.location || "");
+    setDescription(incident.description);
+    setActionTaken(incident.action_taken || "");
+    setWitnesses(incident.witnesses || "");
+    setParentContacted(incident.parent_contacted);
+    setFollowUpNeeded(incident.follow_up_needed);
+    setShowForm(true);
   };
 
   const handleSubmit = async () => {
@@ -79,8 +130,12 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/emergency/incidents", {
-        method: "POST",
+      const url = editingId 
+        ? `/api/emergency/incident/${editingId}`
+        : "/api/emergency/incidents-log";
+      
+      const response = await fetch(url, {
+        method: editingId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           student_name: studentName,
@@ -99,27 +154,18 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
       if (!response.ok) throw new Error("Failed to submit");
 
       toast({
-        title: "Incident Logged",
-        description: "Incident has been recorded with timestamp",
+        title: editingId ? "Incident Updated" : "Incident Logged",
+        description: editingId 
+          ? "Incident has been updated successfully"
+          : "Incident has been recorded with timestamp",
       });
 
-      // Reset form
-      setStudentName("");
-      setIncidentType("injury");
-      setDate(new Date().toISOString().split("T")[0]);
-      setTime(new Date().toTimeString().slice(0, 5));
-      setLocation("");
-      setDescription("");
-      setActionTaken("");
-      setWitnesses("");
-      setParentContacted(false);
-      setFollowUpNeeded(false);
-
+      resetForm();
       loadIncidents();
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to log incident",
+        description: `Failed to ${editingId ? "update" : "log"} incident`,
         variant: "destructive",
       });
     } finally {
@@ -127,18 +173,55 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
     }
   };
 
+  const handleDelete = async () => {
+    if (!incidentToDelete) return;
+
+    try {
+      const response = await fetch(`/api/emergency/incident/${incidentToDelete}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) throw new Error("Failed to delete");
+
+      toast({
+        title: "Incident Deleted",
+        description: "The incident has been removed",
+      });
+
+      setDeleteDialogOpen(false);
+      setIncidentToDelete(null);
+      loadIncidents();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete incident",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const confirmDelete = (id: string) => {
+    setIncidentToDelete(id);
+    setDeleteDialogOpen(true);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Incident Log</h2>
-          <p className="text-slate-900 mt-1">
+          <p className="text-slate-600 mt-1">
             Document all student incidents with timestamps
           </p>
         </div>
         <Button
-          onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
+          onClick={() => {
+            if (showForm && editingId) {
+              resetForm();
+            }
+            setShowForm(!showForm);
+          }}
+          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
         >
           {showForm ? (
             <>
@@ -156,29 +239,40 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
 
       {showForm ? (
         <div className="space-y-6">
-          <Card className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900">
+          <Card className="bg-white/60 backdrop-blur-sm border-red-200">
             <CardHeader>
-              <CardTitle className="text-slate-900">Incident Details</CardTitle>
+              <div className="flex justify-between items-center">
+                <CardTitle className="text-slate-900">
+                  {editingId ? "Edit Incident" : "Incident Details"}
+                </CardTitle>
+                {editingId && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={resetForm}
+                    className="text-slate-600 hover:text-slate-900"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Cancel Edit
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
-                    Student Name *
-                  </Label>
+                  <Label className="text-slate-700">Student Name *</Label>
                   <Input
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="Full name"
-                    className="bg-white/60 border-red-300/50 text-slate-900"
+                    className="bg-white border-red-200 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
-                    Incident Type *
-                  </Label>
+                  <Label className="text-slate-700">Incident Type *</Label>
                   <Select value={incidentType} onValueChange={setIncidentType}>
-                    <SelectTrigger className="bg-white/60 border-red-300/50 text-slate-900">
+                    <SelectTrigger className="bg-white border-red-200 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -194,75 +288,63 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
-                    Date *
-                  </Label>
+                  <Label className="text-slate-700">Date *</Label>
                   <Input
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="bg-white/60 border-red-300/50 text-slate-900"
+                    className="bg-white border-red-200 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
-                    Time *
-                  </Label>
+                  <Label className="text-slate-700">Time *</Label>
                   <Input
                     type="time"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className="bg-white/60 border-red-300/50 text-slate-900"
+                    className="bg-white border-red-200 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
-                    Location
-                  </Label>
+                  <Label className="text-slate-700">Location</Label>
                   <Input
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="Classroom, playground, etc."
-                    className="bg-white/60 border-red-300/50 text-slate-900"
+                    className="bg-white border-red-200 text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
-                  Description *
-                </Label>
+                <Label className="text-slate-700">Description *</Label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What happened? Be specific and factual."
                   rows={4}
-                  className="bg-white/60 border-red-300/50 text-slate-900"
+                  className="bg-white border-red-200 text-slate-900"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
-                  Action Taken
-                </Label>
+                <Label className="text-slate-700">Action Taken</Label>
                 <Textarea
                   value={actionTaken}
                   onChange={(e) => setActionTaken(e.target.value)}
                   placeholder="Ice pack applied, sent to nurse, called parent, etc."
                   rows={3}
-                  className="bg-white/60 border-red-300/50 text-slate-900"
+                  className="bg-white border-red-200 text-slate-900"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
-                  Witnesses
-                </Label>
+                <Label className="text-slate-700">Witnesses</Label>
                 <Input
                   value={witnesses}
                   onChange={(e) => setWitnesses(e.target.value)}
                   placeholder="Names of adults or students who saw the incident"
-                  className="bg-white/60 border-red-300/50 text-slate-900"
+                  className="bg-white border-red-200 text-slate-900"
                 />
               </div>
 
@@ -275,11 +357,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                     onChange={(e) => setParentContacted(e.target.checked)}
                     className="h-4 w-4 rounded border-red-300"
                   />
-                  <Label
-                    className="text-slate-900"
-                    htmlFor="parent"
-                    className="text-slate-900 cursor-pointer"
-                  >
+                  <Label htmlFor="parent" className="text-slate-700 cursor-pointer">
                     Parent Contacted
                   </Label>
                 </div>
@@ -291,11 +369,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                     onChange={(e) => setFollowUpNeeded(e.target.checked)}
                     className="h-4 w-4 rounded border-red-300"
                   />
-                  <Label
-                    className="text-slate-900"
-                    htmlFor="followup"
-                    className="text-slate-900 cursor-pointer"
-                  >
+                  <Label htmlFor="followup" className="text-slate-700 cursor-pointer">
                     Follow-up Needed
                   </Label>
                 </div>
@@ -307,14 +381,17 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
             <Button
               onClick={handleSubmit}
               disabled={loading}
-              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
+              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
             >
               {loading ? (
-                <>Saving...</>
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
               ) : (
                 <>
                   <Save className="h-4 w-4 mr-2" />
-                  Log Incident
+                  {editingId ? "Update Incident" : "Log Incident"}
                 </>
               )}
             </Button>
@@ -322,19 +399,23 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
         </div>
       ) : (
         <div className="space-y-4">
-          {incidents.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+          {loadingIncidents ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+            </div>
+          ) : incidents.length === 0 ? (
+            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
               <CardContent className="py-12 text-center">
                 <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">
                   No Incidents Logged
                 </h3>
-                <p className="text-slate-900 mb-4">
+                <p className="text-slate-600 mb-4">
                   Incident reports will appear here once logged
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-slate-900"
+                  className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
                 >
                   Log First Incident
                 </Button>
@@ -344,7 +425,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
             incidents.map((incident) => (
               <Card
                 key={incident.id}
-                className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900"
+                className="bg-white/60 backdrop-blur-sm border-red-200 group"
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">
@@ -352,52 +433,72 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                       <CardTitle className="text-slate-900">
                         {incident.student_name}
                       </CardTitle>
-                      <p className="text-sm text-slate-900 mt-1">
+                      <p className="text-sm text-slate-600 mt-1">
                         {new Date(incident.date).toLocaleDateString()} at{" "}
                         {incident.time}
                         {incident.location && ` • ${incident.location}`}
                       </p>
                     </div>
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        incident.incident_type === "injury"
-                          ? "bg-red-100 text-red-800"
-                          : incident.incident_type === "illness"
-                            ? "bg-orange-100 text-orange-800"
-                            : incident.incident_type === "behavior"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-blue-100 text-blue-800"
-                      }`}
-                    >
-                      {incident.incident_type.replace("_", " ").toUpperCase()}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                          incident.incident_type === "injury"
+                            ? "bg-red-100 text-red-800"
+                            : incident.incident_type === "illness"
+                              ? "bg-orange-100 text-orange-800"
+                              : incident.incident_type === "behavior"
+                                ? "bg-yellow-100 text-yellow-800"
+                                : "bg-blue-100 text-blue-800"
+                        }`}
+                      >
+                        {incident.incident_type.replace("_", " ").toUpperCase()}
+                      </span>
+                      <div className="opacity-0 group-hover:opacity-100 flex gap-1 ml-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-slate-500 hover:text-orange-600"
+                          onClick={() => startEdit(incident)}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-slate-500 hover:text-red-600"
+                          onClick={() => confirmDelete(incident.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-700">
                       Description:
                     </p>
-                    <p className="text-sm text-slate-900 whitespace-pre-line">
+                    <p className="text-sm text-slate-600 whitespace-pre-line">
                       {incident.description}
                     </p>
                   </div>
                   {incident.action_taken && (
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-700">
                         Action Taken:
                       </p>
-                      <p className="text-sm text-slate-900 whitespace-pre-line">
+                      <p className="text-sm text-slate-600 whitespace-pre-line">
                         {incident.action_taken}
                       </p>
                     </div>
                   )}
                   {incident.witnesses && (
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-700">
                         Witnesses:
                       </p>
-                      <p className="text-sm text-slate-900">
+                      <p className="text-sm text-slate-600">
                         {incident.witnesses}
                       </p>
                     </div>
@@ -416,6 +517,26 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
           )}
         </div>
       )}
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-slate-900">Delete Incident?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-600">
+              This will permanently delete this incident record. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="text-slate-700">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

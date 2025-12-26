@@ -173,18 +173,18 @@ export function ActivityFeed({
 
   if (isLoading) {
     return (
-      <Card>
+      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
         {showHeader && (
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ActivityIcon className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-slate-900">
+              <ActivityIcon className="h-5 w-5 text-orange-500" />
               Recent Activity
             </CardTitle>
           </CardHeader>
         )}
         <CardContent>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
           </div>
         </CardContent>
       </Card>
@@ -193,28 +193,28 @@ export function ActivityFeed({
 
   if (error) {
     return (
-      <Card>
+      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
         {showHeader && (
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <ActivityIcon className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-slate-900">
+              <ActivityIcon className="h-5 w-5 text-orange-500" />
               Recent Activity
             </CardTitle>
           </CardHeader>
         )}
         <CardContent>
-          <p className="text-sm text-muted-foreground text-center py-4">{error}</p>
+          <p className="text-sm text-slate-500 text-center py-4">{error}</p>
         </CardContent>
       </Card>
     )
   }
 
   return (
-    <Card>
+    <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
       {showHeader && (
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ActivityIcon className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-slate-900">
+            <ActivityIcon className="h-5 w-5 text-orange-500" />
             Recent Activity
           </CardTitle>
         </CardHeader>
@@ -222,9 +222,9 @@ export function ActivityFeed({
       <CardContent>
         {activities.length === 0 ? (
           <div className="text-center py-8">
-            <ActivityIcon className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-50" />
-            <p className="text-sm text-muted-foreground">No recent activity</p>
-            <p className="text-xs text-muted-foreground mt-1">
+            <ActivityIcon className="h-10 w-10 mx-auto mb-3 text-slate-400 opacity-50" />
+            <p className="text-sm text-slate-500">No recent activity</p>
+            <p className="text-xs text-slate-400 mt-1">
               Activity will appear here as you work with students and teams
             </p>
           </div>
@@ -235,16 +235,16 @@ export function ActivityFeed({
                 const link = getActivityLink(activity)
                 const content = (
                   <div 
-                    className={`flex items-start gap-3 ${link ? 'hover:bg-muted/50 rounded-lg p-2 -m-2 transition-colors cursor-pointer' : ''}`}
+                    className={`flex items-start gap-3 ${link ? 'hover:bg-orange-50 rounded-lg p-2 -m-2 transition-colors cursor-pointer' : ''}`}
                   >
-                    <div className="mt-0.5 p-1.5 rounded-full bg-muted">
+                    <div className="mt-0.5 p-1.5 rounded-full bg-orange-100">
                       {getActivityIcon(activity.type)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-slate-700 leading-snug">
                         {getActivityMessage(activity)}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p className="text-xs text-slate-400 mt-1">
                         {formatTimeAgo(activity.createdAt)}
                       </p>
                     </div>

@@ -182,7 +182,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
               <CardTitle className="text-slate-900">
                 Automated Reminders
               </CardTitle>
-              <CardDescription className="text-slate-900">
+              <CardDescription className="text-slate-600">
                 Set up recurring reminders for important tasks
               </CardDescription>
             </div>
@@ -300,23 +300,23 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
       </Card>
 
       {loading ? (
-        <Card>
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
           <CardContent className="py-12 text-center">
             <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-cyan-500" />
-            <p className="text-slate-900">Loading reminders...</p>
+            <p className="text-slate-600">Loading reminders...</p>
           </CardContent>
         </Card>
       ) : reminders.length === 0 ? (
-        <Card>
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
           <CardContent className="py-12 text-center">
             <Bell className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
               No Reminders Yet
             </h3>
-            <p className="text-slate-900 mb-4">
+            <p className="text-slate-600 mb-4">
               Create your first automated reminder
             </p>
-            <Button onClick={() => setDialogOpen(true)}>
+            <Button onClick={() => setDialogOpen(true)} className="bg-orange-500 hover:bg-orange-600 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Create Reminder
             </Button>
@@ -327,7 +327,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
           {reminders.map((reminder) => (
             <Card
               key={reminder.id}
-              className={`border-slate-200 ${!reminder.is_active ? "opacity-60" : ""}`}
+              className={`bg-white/60 backdrop-blur-sm border-slate-200 ${!reminder.is_active ? "opacity-60" : ""}`}
             >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">

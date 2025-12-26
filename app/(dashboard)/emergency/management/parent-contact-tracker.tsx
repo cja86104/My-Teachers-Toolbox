@@ -423,23 +423,23 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
       )}
 
       {loading ? (
-        <Card>
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
           <CardContent className="py-12 text-center">
             <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-green-500" />
             <p className="text-slate-900">Loading contacts...</p>
           </CardContent>
         </Card>
       ) : contacts.length === 0 ? (
-        <Card>
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
           <CardContent className="py-12 text-center">
             <Phone className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
               No Contacts Logged
             </h3>
-            <p className="text-slate-900 mb-4">
+            <p className="text-slate-600 mb-4">
               Start tracking your parent communications
-            </p>
-            <Button onClick={() => setDialogOpen(true)}>
+              </p>
+            <Button onClick={() => setDialogOpen(true)} className="bg-orange-500 hover:bg-orange-600 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Log First Contact
             </Button>
@@ -450,7 +450,7 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
           {contacts.map((contact) => (
             <Card
               key={contact.id}
-              className={`border-slate-200 ${contact.follow_up_needed ? "border-l-4 border-l-yellow-400" : ""}`}
+              className={`bg-white/60 backdrop-blur-sm border-slate-200 ${contact.follow_up_needed ? "border-l-4 border-l-yellow-400" : ""}`}
             >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">

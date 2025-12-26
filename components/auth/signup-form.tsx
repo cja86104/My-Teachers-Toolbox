@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
 
 export function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -19,6 +22,16 @@ export function SignupForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!agreedToTerms) {
+      toast({
+        title: "Terms Required",
+        description: "Please agree to the Terms of Service and Privacy Policy to continue.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setLoading(true);
 
     try {
@@ -28,6 +41,8 @@ export function SignupForm() {
         options: {
           data: {
             full_name: fullName,
+            agreed_to_terms: true,
+            terms_agreed_at: new Date().toISOString(),
           },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
@@ -49,6 +64,7 @@ export function SignupForm() {
             id: data.user.id,
             email: data.user.email!,
             full_name: fullName,
+            terms_accepted_at: new Date().toISOString(),
           },
           { onConflict: "id" }
         );
@@ -124,9 +140,51 @@ export function SignupForm() {
           Must be at least 6 characters
         </p>
       </div>
-      <Button type="submit" className="w-full" disabled={loading}>
+      
+      {/* Terms of Service Checkbox */}
+      <div className="flex items-start space-x-3 py-2">
+        <Checkbox
+          id="terms"
+          checked={agreedToTerms}
+          onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+          disabled={loading}
+          className="mt-0.5"
+        />
+        <label
+          htmlFor="terms"
+          className="text-sm text-slate-600 leading-relaxed cursor-pointer"
+        >
+          I agree to the{" "}
+          <Link
+            href="/terms"
+            target="_blank"
+            className="text-orange-600 hover:text-orange-700 underline"
+          >
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/privacy"
+            target="_blank"
+            className="text-orange-600 hover:text-orange-700 underline"
+          >
+            Privacy Policy
+          </Link>
+        </label>
+      </div>
+      
+      <Button 
+        type="submit" 
+        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600" 
+        disabled={loading || !agreedToTerms}
+      >
         {loading ? "Creating account..." : "Create Account"}
       </Button>
+      
+      <p className="text-xs text-center text-slate-500">
+        By creating an account, you agree to receive product updates and marketing emails. 
+        You can unsubscribe at any time.
+      </p>
     </form>
   );
 }
