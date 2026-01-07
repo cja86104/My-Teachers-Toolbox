@@ -7,8 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "13.0.5"
   }
@@ -2684,9 +2682,18 @@ export type Database = {
         ]
       }
     }
-    Views: {
-      [_ in never]: never
-    }
+    Views: Record<string, {
+      Row: Record<string, unknown>
+      Insert: Record<string, unknown>
+      Update: Record<string, unknown>
+      Relationships: {
+        foreignKeyName: string
+        columns: string[]
+        isOneToOne?: boolean
+        referencedRelation: string
+        referencedColumns: string[]
+      }[]
+    }>
     Functions: {
       cleanup_unused_questions: { Args: never; Returns: number }
       extract_mentions: {
@@ -2772,9 +2779,7 @@ export type Database = {
     Enums: {
       team_scope: "PRIVATE" | "STUDENT_TEAM" | "GRADE_TEAM"
     }
-    CompositeTypes: {
-      [_ in never]: never
-    }
+    CompositeTypes: Record<string, unknown>
   }
 }
 

@@ -31,8 +31,8 @@ export default async function StandardsPage() {
       />
 
       <StandardsSearch 
-        defaultState={profile?.state}
-        defaultGradeLevel={profile?.grade_level}
+        defaultState={profile?.state ?? undefined}
+        defaultGradeLevel={profile?.grade_level ?? undefined}
       />
     </div>
   )

@@ -528,3 +528,183 @@ export function GradeTeamDetailClient({
     </div>
   )
 }
+
+// List view component for grade teams
+export function GradeTeamClient({ 
+  profile, 
+  userId 
+}: { 
+  profile: Profile
+  userId: string 
+}) {
+  const router = useRouter()
+  const { toast } = useToast()
+  
+  const [teams, setTeams] = useState<GradeTeam[]>([])
+  const [loading, setLoading] = useState(true)
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [teamName, setTeamName] = useState('')
+  const [teamDescription, setTeamDescription] = useState('')
+
+  useEffect(() => {
+    async function loadTeams() {
+      try {
+        const res = await fetch('/api/teams/grade')
+        const data = await res.json()
+        setTeams(Array.isArray(data) ? data : [])
+      } catch (error) {
+        console.error('Failed to load teams:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadTeams()
+  }, [])
+
+  const handleCreateTeam = async () => {
+    if (!teamName.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Please enter a team name',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    try {
+      const res = await fetch('/api/teams/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: teamName,
+          description: teamDescription,
+          grade_level: profile.grade_level,
+        }),
+      })
+
+      if (!res.ok) throw new Error('Failed to create team')
+
+      const newTeam = await res.json()
+      setTeams(prev => [...prev, newTeam])
+      setCreateDialogOpen(false)
+      setTeamName('')
+      setTeamDescription('')
+      
+      toast({
+        title: 'Success',
+        description: 'Team created successfully',
+      })
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to create team',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">Grade Level Teams</h2>
+          <p className="text-slate-600">Collaborate with teachers in your grade level</p>
+        </div>
+        <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Create Team
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create Grade Team</DialogTitle>
+              <DialogDescription>
+                Create a new team to collaborate with other teachers
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="teamName">Team Name</Label>
+                <Input
+                  id="teamName"
+                  value={teamName}
+                  onChange={(e) => setTeamName(e.target.value)}
+                  placeholder="e.g., 3rd Grade Team"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="teamDescription">Description</Label>
+                <Textarea
+                  id="teamDescription"
+                  value={teamDescription}
+                  onChange={(e) => setTeamDescription(e.target.value)}
+                  placeholder="What is this team about?"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreateTeam}>Create Team</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {teams.length === 0 ? (
+        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Users className="h-12 w-12 text-slate-400 mb-4" />
+            <h3 className="text-lg font-medium text-slate-900 mb-2">No teams yet</h3>
+            <p className="text-slate-600 text-center mb-4">
+              Create a team or ask a colleague to invite you to their team
+            </p>
+            <Button onClick={() => setCreateDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Create Your First Team
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {teams.map((team) => (
+            <Card 
+              key={team.id} 
+              className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-md transition-shadow cursor-pointer"
+              onClick={() => router.push(`/team/grade/${team.id}`)}
+            >
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="h-5 w-5 text-primary" />
+                  {team.name}
+                </CardTitle>
+                {team.description && (
+                  <CardDescription>{team.description}</CardDescription>
+                )}
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-4 text-sm text-slate-600">
+                  <span className="flex items-center gap-1">
+                    <Users className="h-4 w-4" />
+                    {team.grade_level || 'All grades'}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

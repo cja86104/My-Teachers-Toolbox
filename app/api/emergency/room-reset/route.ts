@@ -109,7 +109,7 @@ Provide 4-6 sections with 5-8 tasks each.`
 
 
 
-    const result = parseAIResponse(content.text)
+    const result = parseAIResponse<{ checklist: string[] }>(content.text)
 
     return NextResponse.json({ checklist: result.checklist })
 

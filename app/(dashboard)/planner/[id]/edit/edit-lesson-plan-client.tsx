@@ -19,34 +19,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import type { Tables } from "@/lib/types/database";
 
-interface LessonPlan {
-  id: string;
-  week_start_date: string;
-  grade_level: string;
-  status: string;
-}
+type LessonPlan = Tables<"lesson_plans">;
+type SubjectLesson = Tables<"subject_lessons">;
+type DailyLessonRow = Tables<"daily_lessons">;
 
-interface SubjectLesson {
-  id: string;
-  subject: string;
-  duration_minutes: number;
-  standards: string[] | null;
-  objectives: string[] | null;
-  materials: string[] | null;
-  lesson_flow: any[] | null;
-  differentiation: any | null;
-  assessment: string | null;
-  homework: string | null;
-  notes: string | null;
-}
-
-interface DailyLesson {
-  id: string;
-  day_of_week: string;
-  date: string;
-  morning_routine: string | null;
-  closing_routine: string | null;
+// Extended type for daily lessons with nested subjects
+interface DailyLesson extends DailyLessonRow {
   subjects: SubjectLesson[];
 }
 

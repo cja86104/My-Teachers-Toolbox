@@ -13,14 +13,9 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { Tables } from "@/lib/types/database";
 
-interface LessonPlan {
-  id: string;
-  week_start_date: string;
-  grade_level: string;
-  status: string;
-  created_at: string;
-}
+type LessonPlan = Tables<"lesson_plans">;
 
 interface PlannerClientProps {
   lessonPlans: LessonPlan[];
@@ -110,7 +105,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
                   <div className="flex items-center gap-1">
                     <Clock className="h-4 w-4" />
                     <span>
-                      Created {new Date(plan.created_at).toLocaleDateString()}
+                      Created {plan.created_at ? new Date(plan.created_at).toLocaleDateString() : 'Recently'}
                     </span>
                   </div>
                 </div>

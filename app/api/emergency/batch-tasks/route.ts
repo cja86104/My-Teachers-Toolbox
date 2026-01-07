@@ -325,7 +325,7 @@ Format as JSON:
 
 
 
-    const result = parseAIResponse(content.text)
+    const result = parseAIResponse<{ outputs: string[] }>(content.text)
 
     return NextResponse.json({ outputs: result.outputs })
 

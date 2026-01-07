@@ -3,6 +3,39 @@ import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/anthropic";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
+interface SubPlan {
+  header: {
+    date: string;
+    grade: string;
+    teacher_name: string;
+    room_number: string;
+  };
+  quick_reference: {
+    attention_signal: string;
+    bathroom_procedure: string;
+    voice_levels: string;
+    emergency_contacts: Array<{ role: string; extension: string }>;
+  };
+  schedule: Array<{
+    time: string;
+    activity: string;
+    detailed_instructions: string[];
+    materials_needed: string[];
+    tips: string;
+  }>;
+  lesson_plans: Array<{
+    subject: string;
+    time: string;
+    objective: string;
+    procedure: Array<{
+      step: number;
+      duration: string;
+      instruction: string;
+    }>;
+  }>;
+  thank_you_note: string;
+}
+
 const SYSTEM_PROMPT = `You are an expert substitute teacher plan creator. Create COMPLETE, DETAILED sub plans that a substitute teacher can follow minute-by-minute without any confusion.
 
 Your plans must include:
@@ -131,7 +164,7 @@ ${attention_signal ? `Attention Signal: ${attention_signal}` : ""}
 Create a complete, minute-by-minute sub plan.`;
 
     const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 6000);
-    const subPlan = parseAIResponse(response.content);
+    const subPlan = parseAIResponse<SubPlan>(response.content);
 
     // Generate formatted text version
     let bundle = `SUBSTITUTE TEACHER PLANS\n${"=".repeat(60)}\n`;
@@ -144,17 +177,17 @@ Create a complete, minute-by-minute sub plan.`;
     bundle += `Voice Levels: ${subPlan.quick_reference.voice_levels}\n\n`;
 
     bundle += `📅 DAILY SCHEDULE\n${"─".repeat(40)}\n`;
-    subPlan.schedule.forEach((block: any) => {
+    subPlan.schedule.forEach((block) => {
       bundle += `\n${block.time} - ${block.activity}\n`;
-      block.detailed_instructions.forEach((instruction: string, i: number) => {
+      block.detailed_instructions.forEach((instruction, i) => {
         bundle += `  ${i + 1}. ${instruction}\n`;
       });
     });
 
     bundle += `\n📚 LESSON PLANS\n${"─".repeat(40)}\n`;
-    subPlan.lesson_plans.forEach((lesson: any) => {
+    subPlan.lesson_plans.forEach((lesson) => {
       bundle += `\n${lesson.subject} (${lesson.time})\nObjective: ${lesson.objective}\n`;
-      lesson.procedure.forEach((step: any) => {
+      lesson.procedure.forEach((step) => {
         bundle += `  ${step.step}. (${step.duration}) ${step.instruction}\n`;
       });
     });

@@ -29,7 +29,7 @@ export default async function NewslettersPage() {
         description="Create weekly parent newsletters with AI"
       />
 
-      <NewsletterBuilder gradeLevel={profile?.grade_level} />
+      <NewsletterBuilder gradeLevel={profile?.grade_level ?? undefined} />
     </div>
   );
 }

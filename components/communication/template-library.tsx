@@ -11,16 +11,9 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
 import { Mail, Copy, Sparkles, Send, RefreshCw } from 'lucide-react'
+import type { Tables } from '@/lib/types/database'
 
-interface Template {
-  id: string
-  type: string
-  situation: string
-  subject_line: string | null
-  template_text: string
-  customizable_fields: string[]
-  tone: string | null
-}
+type Template = Tables<'communication_templates'>
 
 interface TemplateLibraryProps {
   templates: Template[]
@@ -38,7 +31,7 @@ const TEMPLATE_TYPES = [
   { value: 'progress_update', label: '📈 Progress Update' },
 ]
 
-const DEFAULT_TEMPLATES = [
+const DEFAULT_TEMPLATES: Template[] = [
   {
     id: 'default-1',
     type: 'positive_update',
@@ -58,6 +51,10 @@ Warm regards,
 [Teacher Name]`,
     customizable_fields: ['Parent Name', 'Student Name', 'Specific positive observation', 'Teacher Name'],
     tone: 'celebratory',
+    created_at: null,
+    updated_at: null,
+    user_id: null,
+    is_default: true,
   },
   {
     id: 'default-2',
@@ -77,6 +74,10 @@ Thank you for your partnership,
 [Teacher Name]`,
     customizable_fields: ['Parent Name', 'Student Name', 'specific behavior', 'time/activity', 'Strategies attempted', 'Teacher Name'],
     tone: 'concerned but supportive',
+    created_at: null,
+    updated_at: null,
+    user_id: null,
+    is_default: true,
   },
   {
     id: 'default-3',
@@ -97,6 +98,10 @@ Best regards,
 [Teacher Name]`,
     customizable_fields: ['Parent Name', 'Student Name', 'subject area', 'specific skill/concept', 'what you\'re doing', 'suggested activities', 'Teacher Name'],
     tone: 'supportive',
+    created_at: null,
+    updated_at: null,
+    user_id: null,
+    is_default: true,
   },
   {
     id: 'default-4',
@@ -116,6 +121,10 @@ Thank you,
 [Teacher Name]`,
     customizable_fields: ['Parent Name', 'Student Name', 'List available times', 'Teacher Name'],
     tone: 'professional',
+    created_at: null,
+    updated_at: null,
+    user_id: null,
+    is_default: true,
   },
 ]
 
@@ -193,6 +202,10 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
         template_text: data.email.body,
         customizable_fields: [],
         tone: customTone,
+        created_at: null,
+        updated_at: null,
+        user_id: null,
+        is_default: false,
       })
       setCustomizedText(data.email.body)
       setCustomizedSubject(data.email.subject)

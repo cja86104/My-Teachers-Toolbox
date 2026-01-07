@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -107,35 +107,36 @@ export function GradeTeamDetailClient({
   
   const [inviteEmail, setInviteEmail] = useState('')
 
-  useEffect(() => {
-    const loadTeamData = async () => {
-      try {
-        const [teamRes, membersRes, resourcesRes] = await Promise.all([
-          fetch(`/api/teams/grade/${teamId}`),
-          fetch(`/api/teams/grade/${teamId}/members`),
-          fetch(`/api/teams/grade/${teamId}/resources`)
-        ])
+  const loadTeamData = useCallback(async () => {
+    try {
+      const [teamRes, membersRes, resourcesRes] = await Promise.all([
+        fetch(`/api/teams/grade/${teamId}`),
+        fetch(`/api/teams/grade/${teamId}/members`),
+        fetch(`/api/teams/grade/${teamId}/resources`)
+      ])
 
-        const teamData = await teamRes.json()
-        const membersData = await membersRes.json()
-        const resourcesData = await resourcesRes.json()
+      const teamData = await teamRes.json()
+      const membersData = await membersRes.json()
+      const resourcesData = await resourcesRes.json()
 
-        setTeam(teamData)
-        setMembers(Array.isArray(membersData) ? membersData : [])
-        setResources(Array.isArray(resourcesData) ? resourcesData : [])
-      } catch (error) {
-        console.error('Failed to load team data:', error)
-        toast({
-          title: 'Error',
-          description: 'Failed to load team data',
-          variant: 'destructive',
-        })
-      } finally {
-        setLoading(false)
-      }
+      setTeam(teamData)
+      setMembers(Array.isArray(membersData) ? membersData : [])
+      setResources(Array.isArray(resourcesData) ? resourcesData : [])
+    } catch (error) {
+      console.error('Failed to load team data:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to load team data',
+        variant: 'destructive',
+      })
+    } finally {
+      setLoading(false)
     }
+  }, [teamId, toast])
+
+  useEffect(() => {
     loadTeamData()
-  }, [teamId])
+  }, [loadTeamData])
 
   const handleShareResource = async () => {
     if (!title || !content) {

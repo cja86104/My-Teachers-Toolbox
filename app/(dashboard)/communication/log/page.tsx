@@ -25,9 +25,16 @@ export default async function CommunicationLogPage() {
 
   // Get students for the dropdown
   const { data: students } = await supabase
-    .from('student_teams')
-    .select('id, student_name')
-    .order('student_name', { ascending: true })
+    .from('students')
+    .select('id, first_name, last_name')
+    .eq('created_by', user.id)
+    .order('last_name', { ascending: true })
+
+  // Format students for the component
+  const formattedStudents = (students || []).map(s => ({
+    id: s.id,
+    student_name: `${s.first_name} ${s.last_name}`
+  }))
 
   return (
     <div className="space-y-6">
@@ -39,7 +46,7 @@ export default async function CommunicationLogPage() {
 
       <CommunicationLog 
         logs={logs || []} 
-        students={students || []}
+        students={formattedStudents}
         userId={user.id}
       />
     </div>

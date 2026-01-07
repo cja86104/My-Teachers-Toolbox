@@ -55,12 +55,10 @@ export default async function LessonPlanPage({ params }: PageProps) {
     notFound();
   }
 
-  const lessonsByDay =
-    dailyLessons?.map((day) => ({
-      ...day,
-      subjects:
-        subjectLessons?.filter((s) => s.daily_lesson_id === day.id) || [],
-    })) || [];
+  const lessonsByDay = (dailyLessons || []).map((day) => ({
+    ...day,
+    subjects: (subjectLessons || []).filter((s) => s.daily_lesson_id === day.id),
+  }));
 
   return (
     <LessonPlanClient

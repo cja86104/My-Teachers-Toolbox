@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Database } from '@/lib/types/database'
 
 // Admin client uses service_role key to bypass RLS
 // Use ONLY for server-side operations where user is already authenticated
 // and we need to perform admin-level database operations
 
-let adminClient: ReturnType<typeof createClient> | null = null
+let adminClient: ReturnType<typeof createClient<Database>> | null = null
 
 export function createAdminClient() {
   if (adminClient) {
@@ -21,7 +22,7 @@ export function createAdminClient() {
     )
   }
 
-  adminClient = createClient(supabaseUrl, serviceRoleKey, {
+  adminClient = createClient<Database>(supabaseUrl, serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,

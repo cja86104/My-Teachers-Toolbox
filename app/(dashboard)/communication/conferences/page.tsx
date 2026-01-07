@@ -43,7 +43,7 @@ export default async function ConferencesPage() {
       />
 
       <ConferencePrep 
-        gradeLevel={profile?.grade_level} 
+        gradeLevel={profile?.grade_level ?? undefined} 
         students={formattedStudents}
         userId={user.id}
       />

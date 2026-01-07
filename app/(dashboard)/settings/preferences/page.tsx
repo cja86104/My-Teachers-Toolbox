@@ -15,12 +15,8 @@ export default async function PreferencesPage() {
     redirect('/login')
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('preferences')
-    .eq('id', user.id)
-    .single()
-
+  // Note: preferences column doesn't exist yet in profiles table
+  // Using empty object as default until preferences are implemented
   return (
     <div className="space-y-6">
       <PageHeader
@@ -31,7 +27,7 @@ export default async function PreferencesPage() {
 
       <PreferencesForm 
         userId={user.id} 
-        initialPreferences={profile?.preferences || {}} 
+        initialPreferences={{}} 
       />
     </div>
   )

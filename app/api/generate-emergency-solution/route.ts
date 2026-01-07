@@ -85,9 +85,9 @@ export async function POST(request: NextRequest) {
       2000
     )
 
-    let solutions
+    let solutions: { solutions: string[] }
     try {
-      solutions = parseAIResponse(response.content)
+      solutions = parseAIResponse<{ solutions: string[] }>(response.content)
     } catch (parseError) {
       console.error('Failed to parse AI response:', parseError)
       return NextResponse.json(

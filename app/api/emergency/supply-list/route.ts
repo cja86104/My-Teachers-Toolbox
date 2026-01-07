@@ -111,7 +111,7 @@ Provide 4-6 categories with 6-10 items each.`
 
 
 
-    const result = parseAIResponse(content.text)
+    const result = parseAIResponse<{ list: string[] }>(content.text)
 
     return NextResponse.json({ list: result.list })
 

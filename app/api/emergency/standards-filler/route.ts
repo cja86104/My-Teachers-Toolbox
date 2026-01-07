@@ -3,6 +3,21 @@ import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/anthropic";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 
+interface ActivityPlan {
+  suggestions: Array<{
+    title: string;
+    type: string;
+    time: string;
+    materials: string[];
+    procedure: string[];
+    differentiation: string;
+  }>;
+  standard_alignment: string;
+  quick_formative_assessments: string[];
+  if_extra_time: string;
+  if_short_on_time: string;
+}
+
 const SYSTEM_PROMPT = `You are an expert curriculum specialist helping teachers quickly fill gaps in their instruction with standards-aligned activities.
 
 Your activities should be:
@@ -97,7 +112,7 @@ ${materials_available ? `Materials Available: ${materials_available}` : ""}
 Create 4 different, ready-to-use activities.`;
 
     const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
-    const activityPlan = parseAIResponse(response.content);
+    const activityPlan = parseAIResponse<ActivityPlan>(response.content);
 
     return NextResponse.json({
       suggestions: activityPlan.suggestions,

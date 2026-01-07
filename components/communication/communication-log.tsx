@@ -11,19 +11,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useToast } from '@/components/ui/use-toast'
 import { Badge } from '@/components/ui/badge'
 import { Plus, Search, Phone, Mail, Users, MessageSquare, Filter, Trash2, Edit } from 'lucide-react'
+import type { Tables } from '@/lib/types/database'
 
-interface Log {
-  id: string
-  student_name: string
-  parent_name: string | null
-  date: string
-  type: string
-  subject: string
-  notes: string
-  follow_up_needed: boolean
-  follow_up_date: string | null
-  created_at: string
-}
+type Log = Tables<'communication_logs'>
 
 interface Student {
   id: string
@@ -67,7 +57,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
     const matchesSearch = 
       log.student_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       log.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.notes.toLowerCase().includes(searchTerm.toLowerCase())
+      (log.notes ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = filterType === 'all' || log.type === filterType
     return matchesSearch && matchesType
   })
@@ -92,8 +82,8 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
       setDate(log.date)
       setType(log.type)
       setSubject(log.subject)
-      setNotes(log.notes)
-      setFollowUpNeeded(log.follow_up_needed)
+      setNotes(log.notes ?? '')
+      setFollowUpNeeded(log.follow_up_needed ?? false)
       setFollowUpDate(log.follow_up_date || '')
     } else {
       resetForm()
