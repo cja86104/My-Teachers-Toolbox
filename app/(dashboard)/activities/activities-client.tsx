@@ -37,7 +37,7 @@ interface Activity {
   created_at?: string
 }
 
-export function ActivitiesClient({ profile }: { profile: Profile }) {
+export function ActivitiesClient({ profile }: { profile: Profile | null }) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [savedActivities, setSavedActivities] = useState<Activity[]>([])
@@ -80,7 +80,7 @@ export function ActivitiesClient({ profile }: { profile: Profile }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile?.grade_level,
           subject,
           duration: parseInt(duration),
           activity_type: activityType,

@@ -39,7 +39,6 @@ export function ActivityDetail({
               <CardTitle className="text-2xl">{activity.title}</CardTitle>
               <CardDescription
                 className="text-slate-900"
-                className="text-slate-900"
               >
                 {activity.description}
               </CardDescription>

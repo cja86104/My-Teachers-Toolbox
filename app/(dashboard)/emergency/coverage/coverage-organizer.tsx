@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
-import { Plus, Trash2, Save, Eye } from "lucide-react";
+import { Plus, Trash2, Save, Eye, Users } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -153,7 +153,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Date *
                 </Label>
                 <Input
@@ -164,7 +164,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Time/Period
                 </Label>
                 <Input
@@ -175,7 +175,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Period/Block
                 </Label>
                 <Input
@@ -189,7 +189,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Covering Teacher *
                 </Label>
                 <Input
@@ -200,7 +200,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Absent Teacher *
                 </Label>
                 <Input
@@ -213,7 +213,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Room/Location
               </Label>
               <Input
@@ -225,7 +225,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Notes
               </Label>
               <Textarea

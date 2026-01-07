@@ -109,7 +109,7 @@ export function ActivitySearch({
           {showFilters && (
             <div className="grid md:grid-cols-3 gap-4 pt-4 border-t">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Activity Type
                 </Label>
                 <Select value={selectedType} onValueChange={setSelectedType}>
@@ -128,7 +128,7 @@ export function ActivitySearch({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Energy Level
                 </Label>
                 <Select
@@ -150,7 +150,7 @@ export function ActivitySearch({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Grade Level
                 </Label>
                 <Select value={selectedGrade} onValueChange={setSelectedGrade}>

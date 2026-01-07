@@ -95,7 +95,7 @@ export async function POST(
     }
 
     // Create activity log
-    await adminClient.from('team_activity').insert({
+    adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'action_created',
@@ -104,7 +104,7 @@ export async function POST(
         action_title: title,
         assigned_to: assigned_to || user.id,
       },
-    }).catch(err => console.error('Error logging activity:', err))
+    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     // Notify assignee if different from creator
     const assigneeId = assigned_to || user.id
@@ -134,7 +134,7 @@ export async function POST(
         message: `${creatorName} assigned you an action for ${studentName}: "${title}"`,
         link: `/team/students/${id}`,
         metadata: { studentId: id, actionId: action.id },
-      }).catch(err => console.error('Error creating notification:', err))
+      }).catch((err: unknown) => console.error('Error creating notification:', err))
     }
 
     return NextResponse.json(action)
@@ -203,7 +203,7 @@ export async function PUT(
     }
 
     // Log activity
-    await adminClient.from('team_activity').insert({
+    adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'updated_action',
@@ -211,7 +211,7 @@ export async function PUT(
         action_id: actionId,
         changes: updates,
       },
-    }).catch(err => console.error('Error logging activity:', err))
+    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     return NextResponse.json(updatedAction)
   } catch (error) {

@@ -1,8 +1,8 @@
-import { supabaseServer } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentTeacher } from "@/lib/teachers";
 
 export async function GET() {
-  const supabase = supabaseServer();
+  const supabase = await createClient();
   const teacher = await getCurrentTeacher();
   if (!teacher) return Response.json([]);
 

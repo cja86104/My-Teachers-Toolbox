@@ -24,6 +24,10 @@ export default async function StudentDetailPage({
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return (
     <StudentDetailClient studentId={id} profile={profile} userId={user.id} />
   );

@@ -147,7 +147,7 @@ export async function POST(
     }
 
     // Create activity log
-    await adminClient.from('team_activity').insert({
+    adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'member_added',
@@ -156,7 +156,7 @@ export async function POST(
         member_user_id: targetUserId,
         role,
       },
-    }).catch(err => console.error('Error logging activity:', err))
+    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     // Get student info for notification
     const { data: student } = await adminClient
@@ -184,7 +184,7 @@ export async function POST(
       message: `${adderName} added you to ${studentName}'s support team as ${role || 'team member'}.`,
       link: `/team/students/${id}`,
       metadata: { studentId: id, role },
-    }).catch(err => console.error('Error creating notification:', err))
+    }).catch((err: unknown) => console.error('Error creating notification:', err))
 
     // Notify other team members
     await notifyTeamMembers(id, user.id, {
@@ -193,7 +193,7 @@ export async function POST(
       message: `A new ${role || 'team member'} was added to ${studentName}'s support team.`,
       link: `/team/students/${id}`,
       metadata: { studentId: id, newMemberId: targetUserId },
-    }).catch(err => console.error('Error notifying team:', err))
+    }).catch((err: unknown) => console.error('Error notifying team:', err))
 
     return NextResponse.json(member)
   } catch (error) {
@@ -321,7 +321,7 @@ export async function DELETE(
     }
 
     // Log activity
-    await adminClient.from('team_activity').insert({
+    adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'removed_team_member',
@@ -329,7 +329,7 @@ export async function DELETE(
         member_id: memberId,
         removed_user_id: member.user_id,
       },
-    }).catch(err => console.error('Error logging activity:', err))
+    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     return NextResponse.json({ success: true })
   } catch (error) {

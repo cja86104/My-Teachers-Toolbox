@@ -19,5 +19,9 @@ export default async function PlanningPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <PlanningClient profile={profile} />;
 }

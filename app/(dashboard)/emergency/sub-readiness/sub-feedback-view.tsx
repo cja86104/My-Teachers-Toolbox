@@ -145,7 +145,7 @@ export function SubFeedbackView() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Substitute Name *
                 </Label>
                 <Input
@@ -156,7 +156,7 @@ export function SubFeedbackView() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Date
                 </Label>
                 <Input
@@ -169,7 +169,7 @@ export function SubFeedbackView() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Overall Class Behavior
               </Label>
               <Select
@@ -189,7 +189,7 @@ export function SubFeedbackView() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Work Completed
               </Label>
               <Textarea
@@ -202,7 +202,7 @@ export function SubFeedbackView() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Issues or Concerns
               </Label>
               <Textarea
@@ -215,7 +215,7 @@ export function SubFeedbackView() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Positive Notes
               </Label>
               <Textarea

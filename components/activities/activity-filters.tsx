@@ -25,7 +25,7 @@ export function ActivityFilters({ onFilterChange }: ActivityFiltersProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">
+          <Label className="text-slate-900">
             Duration
           </Label>
           <Slider defaultValue={[5, 30]} max={60} step={5} className="w-full" />
@@ -36,7 +36,7 @@ export function ActivityFilters({ onFilterChange }: ActivityFiltersProps) {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">
+          <Label className="text-slate-900">
             Setup Time
           </Label>
           <Select>
@@ -53,7 +53,7 @@ export function ActivityFilters({ onFilterChange }: ActivityFiltersProps) {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">
+          <Label className="text-slate-900">
             Space Needed
           </Label>
           <div className="flex flex-wrap gap-2">
@@ -73,7 +73,7 @@ export function ActivityFilters({ onFilterChange }: ActivityFiltersProps) {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-slate-900" className="text-slate-900">
+          <Label className="text-slate-900">
             Materials
           </Label>
           <div className="flex flex-wrap gap-2">

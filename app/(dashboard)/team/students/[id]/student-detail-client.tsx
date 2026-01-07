@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -166,11 +166,7 @@ export function StudentDetailClient({
   const [actionDueDate, setActionDueDate] = useState("");
   const [actionAssignedTo, setActionAssignedTo] = useState("");
 
-  useEffect(() => {
-    loadStudentData();
-  }, [studentId]);
-
-  const loadStudentData = async () => {
+  const loadStudentData = useCallback(async () => {
     try {
       const [studentRes, membersRes, notesRes, goalsRes, commsRes, actionsRes] =
         await Promise.all([
@@ -205,7 +201,11 @@ export function StudentDetailClient({
     } finally {
       setLoading(false);
     }
-  };
+  }, [studentId, toast]);
+
+  useEffect(() => {
+    loadStudentData();
+  }, [loadStudentData]);
 
   const handleAddMember = async () => {
     if (!memberEmail) {

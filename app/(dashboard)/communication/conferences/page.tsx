@@ -23,9 +23,16 @@ export default async function ConferencesPage() {
 
   // Get student list if available
   const { data: students } = await supabase
-    .from('student_teams')
-    .select('id, student_name')
-    .order('student_name', { ascending: true })
+    .from('students')
+    .select('id, first_name, last_name')
+    .eq('created_by', user.id)
+    .order('last_name', { ascending: true })
+
+  // Transform students to include student_name for compatibility
+  const formattedStudents = (students || []).map(s => ({
+    id: s.id,
+    student_name: `${s.first_name} ${s.last_name}`
+  }))
 
   return (
     <div className="space-y-6">
@@ -37,7 +44,7 @@ export default async function ConferencesPage() {
 
       <ConferencePrep 
         gradeLevel={profile?.grade_level} 
-        students={students || []}
+        students={formattedStudents}
         userId={user.id}
       />
     </div>

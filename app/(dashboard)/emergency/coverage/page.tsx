@@ -19,5 +19,9 @@ export default async function CoveragePage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <CoverageClient profile={profile} />;
 }

@@ -112,7 +112,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Subject *
               </Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -129,7 +129,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Unit/Topic *
               </Label>
               <Input
@@ -143,7 +143,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
 
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Days Until Assessment *
               </Label>
               <Input
@@ -155,7 +155,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Current Lesson
               </Label>
               <Input
@@ -166,7 +166,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Lessons Left to Cover *
               </Label>
               <Input
@@ -180,7 +180,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Specific Challenges (Optional)
             </Label>
             <Textarea

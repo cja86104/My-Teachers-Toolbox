@@ -178,7 +178,6 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
               </CardTitle>
               <CardDescription
                 className="text-slate-900"
-                className="text-slate-900"
               >
                 Set up recurring reminders for important tasks
               </CardDescription>
@@ -207,7 +206,6 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                   <div className="space-y-2">
                     <Label
                       className="text-slate-900"
-                      className="text-slate-900"
                     >
                       Reminder Title *
                     </Label>
@@ -220,7 +218,6 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
 
                   <div className="space-y-2">
                     <Label
-                      className="text-slate-900"
                       className="text-slate-900"
                     >
                       Description *
@@ -236,7 +233,6 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label
-                        className="text-slate-900"
                         className="text-slate-900"
                       >
                         Frequency
@@ -256,7 +252,6 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                     {frequency === "weekly" && (
                       <div className="space-y-2">
                         <Label
-                          className="text-slate-900"
                           className="text-slate-900"
                         >
                           Day of Week
@@ -278,7 +273,6 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
 
                     <div className="space-y-2">
                       <Label
-                        className="text-slate-900"
                         className="text-slate-900"
                       >
                         Time of Day

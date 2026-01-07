@@ -19,5 +19,9 @@ export default async function CommunicationPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <CommunicationClient profile={profile} />;
 }

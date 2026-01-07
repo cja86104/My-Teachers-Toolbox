@@ -111,7 +111,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Date
             </Label>
             <Input
@@ -124,8 +124,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
 
           <div className="space-y-3">
             <Label
-              className="text-slate-900"
-              className="text-slate-900 font-semibold"
+              className="text-slate-900 text-slate-900 font-semibold"
             >
               Daily Schedule
             </Label>
@@ -136,8 +135,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
               >
                 <div className="space-y-2">
                   <Label
-                    className="text-slate-900"
-                    className="text-sm text-slate-900"
+                    className="text-slate-900 text-sm text-slate-900"
                   >
                     Time
                   </Label>
@@ -152,8 +150,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
                 </div>
                 <div className="space-y-2">
                   <Label
-                    className="text-slate-900"
-                    className="text-sm text-slate-900"
+                    className="text-slate-900 text-sm text-slate-900"
                   >
                     Activity
                   </Label>
@@ -168,8 +165,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
                 </div>
                 <div className="space-y-2">
                   <Label
-                    className="text-slate-900"
-                    className="text-sm text-slate-900"
+                    className="text-slate-900 text-sm text-slate-900"
                   >
                     Notes
                   </Label>
@@ -194,7 +190,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Quick Reference (Fire, Lockdown, Medical)
             </Label>
             <Textarea
@@ -214,7 +210,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Generic Backup Activity
             </Label>
             <Textarea
@@ -234,7 +230,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Who to Call for Help
             </Label>
             <Textarea

@@ -19,5 +19,9 @@ export default async function SELPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <SELClient profile={profile} />;
 }

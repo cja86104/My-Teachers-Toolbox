@@ -100,7 +100,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Subject *
               </Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -116,7 +116,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Time Available (minutes)
               </Label>
               <Input
@@ -130,7 +130,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Standard or Skill *
             </Label>
             <Textarea
@@ -143,7 +143,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Constraints (Optional)
             </Label>
             <Textarea

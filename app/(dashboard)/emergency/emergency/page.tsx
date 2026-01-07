@@ -19,5 +19,9 @@ export default async function EmergencyToolsPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <EmergencyToolsClient profile={profile} />;
 }

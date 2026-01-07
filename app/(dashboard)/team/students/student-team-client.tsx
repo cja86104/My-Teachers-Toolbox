@@ -155,7 +155,7 @@ export function StudentTeamClient({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     First Name *
                   </Label>
                   <Input
@@ -165,7 +165,7 @@ export function StudentTeamClient({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     Last Name *
                   </Label>
                   <Input
@@ -176,7 +176,7 @@ export function StudentTeamClient({
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Student ID (Optional)
                 </Label>
                 <Input
@@ -186,7 +186,7 @@ export function StudentTeamClient({
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Grade Level
                 </Label>
                 <Select value={gradeLevel} onValueChange={setGradeLevel}>

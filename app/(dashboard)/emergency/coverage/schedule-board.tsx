@@ -147,7 +147,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Date *
                 </Label>
                 <Input
@@ -158,7 +158,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Change Type
                 </Label>
                 <Select value={changeType} onValueChange={setChangeType}>
@@ -186,7 +186,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Original Activity *
                 </Label>
                 <Input
@@ -197,7 +197,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   New Activity
                 </Label>
                 <Input
@@ -211,7 +211,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Time
                 </Label>
                 <Input
@@ -222,7 +222,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Location
                 </Label>
                 <Input
@@ -235,7 +235,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Notes
               </Label>
               <Input

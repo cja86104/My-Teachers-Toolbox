@@ -185,7 +185,6 @@ export function EmergencyToolsClient({ profile }: EmergencyToolsClientProps) {
                 </CardTitle>
                 <CardDescription
                   className="text-slate-900"
-                  className="text-slate-900"
                 >
                   {category.description}
                 </CardDescription>

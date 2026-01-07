@@ -30,7 +30,7 @@ const PHYSICAL_KEYWORDS = [
   'chair', 'desk', 'table', 'carpet', 'bucket', 'bin', 'container'
 ]
 
-export function canGenerateMaterial(material: string): boolean {
+function canGenerateMaterial(material: string): boolean {
   const lower = material.toLowerCase()
   
   // Check if it's purely physical

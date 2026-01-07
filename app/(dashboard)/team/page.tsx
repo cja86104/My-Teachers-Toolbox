@@ -19,5 +19,9 @@ export default async function TeamPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <TeamDashboard profile={profile} />;
 }

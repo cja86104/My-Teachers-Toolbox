@@ -27,16 +27,3 @@ export default async function SubscriptionPage() {
     </div>
   )
 }
-```
-
----
-
-## Environment Variables Needed
-
-Add to your `.env.local`:
-```
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_ESSENTIAL_PRICE_ID=price_...
-STRIPE_PROFESSIONAL_PRICE_ID=price_...
-NEXT_PUBLIC_APP_URL=http://localhost:3000

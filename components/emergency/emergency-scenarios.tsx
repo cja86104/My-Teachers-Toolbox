@@ -68,7 +68,6 @@ export function EmergencyScenarios({
           </CardTitle>
           <CardDescription
             className="text-slate-900"
-            className="text-slate-900"
           >
             Get instant solutions for common classroom challenges
           </CardDescription>
@@ -92,8 +91,7 @@ export function EmergencyScenarios({
                         {scenario.title}
                       </CardTitle>
                       <CardDescription
-                        className="text-slate-900"
-                        className="text-sm mt-1"
+                        className="text-slate-900 text-sm mt-1"
                       >
                         {scenario.description}
                       </CardDescription>

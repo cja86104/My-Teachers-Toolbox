@@ -74,7 +74,6 @@ export function SafetyClient({ profile }: SafetyClientProps) {
             </CardTitle>
             <CardDescription
               className="text-slate-900"
-              className="text-slate-900"
             >
               Document injuries, nurse visits, and behavior incidents with
               timestamps
@@ -90,7 +89,6 @@ export function SafetyClient({ profile }: SafetyClientProps) {
             </CardTitle>
             <CardDescription
               className="text-slate-900"
-              className="text-slate-900"
             >
               Quick-reference cards for fire, lockdown, medical emergencies
             </CardDescription>
@@ -104,7 +102,6 @@ export function SafetyClient({ profile }: SafetyClientProps) {
               Allergy/Medical Cards
             </CardTitle>
             <CardDescription
-              className="text-slate-900"
               className="text-slate-900"
             >
               Critical student medical info at a glance for any adult

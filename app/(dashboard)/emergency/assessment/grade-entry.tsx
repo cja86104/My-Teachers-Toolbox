@@ -125,14 +125,13 @@ export function GradeEntry() {
             </CardTitle>
             <CardDescription
               className="text-slate-900"
-              className="text-slate-900"
             >
               Calculate letter grades from points or percentages
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Calculation Mode
               </Label>
               <Select
@@ -151,7 +150,7 @@ export function GradeEntry() {
 
             {calculationMode === "percentage" ? (
               <div className="space-y-2">
-                <Label className="text-slate-900" className="text-slate-900">
+                <Label className="text-slate-900">
                   Percentage
                 </Label>
                 <Input
@@ -165,7 +164,7 @@ export function GradeEntry() {
             ) : (
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     Points Earned
                   </Label>
                   <Input
@@ -177,7 +176,7 @@ export function GradeEntry() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     Total Points
                   </Label>
                   <Input
@@ -227,14 +226,13 @@ export function GradeEntry() {
             <CardTitle className="text-slate-900">Batch Grade Entry</CardTitle>
             <CardDescription
               className="text-slate-900"
-              className="text-slate-900"
             >
               Enter multiple scores at once (comma or line separated)
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Total Points Possible
               </Label>
               <Input
@@ -247,7 +245,7 @@ export function GradeEntry() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Student Scores
               </Label>
               <textarea
@@ -270,7 +268,7 @@ export function GradeEntry() {
             {batchResults && (
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     Results
                   </Label>
                   <Button

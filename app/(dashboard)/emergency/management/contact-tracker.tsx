@@ -158,7 +158,6 @@ export function ContactTracker() {
               </CardTitle>
               <CardDescription
                 className="text-slate-900"
-                className="text-slate-900"
               >
                 Track all parent communication for documentation and follow-up
               </CardDescription>
@@ -181,7 +180,6 @@ export function ContactTracker() {
                   <div className="space-y-2">
                     <Label
                       className="text-slate-900"
-                      className="text-slate-900"
                     >
                       Student Name *
                     </Label>
@@ -194,7 +192,6 @@ export function ContactTracker() {
 
                   <div className="space-y-2">
                     <Label
-                      className="text-slate-900"
                       className="text-slate-900"
                     >
                       Parent/Guardian Name *
@@ -209,7 +206,6 @@ export function ContactTracker() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label
-                        className="text-slate-900"
                         className="text-slate-900"
                       >
                         Contact Type *
@@ -235,7 +231,6 @@ export function ContactTracker() {
                     <div className="space-y-2">
                       <Label
                         className="text-slate-900"
-                        className="text-slate-900"
                       >
                         Date *
                       </Label>
@@ -250,7 +245,6 @@ export function ContactTracker() {
                   <div className="space-y-2">
                     <Label
                       className="text-slate-900"
-                      className="text-slate-900"
                     >
                       Reason for Contact *
                     </Label>
@@ -264,7 +258,6 @@ export function ContactTracker() {
 
                   <div className="space-y-2">
                     <Label
-                      className="text-slate-900"
                       className="text-slate-900"
                     >
                       Outcome/Notes
@@ -286,9 +279,8 @@ export function ContactTracker() {
                       className="h-4 w-4 rounded border-slate-300"
                     />
                     <Label
-                      className="text-slate-900"
+                      className="text-slate-900 cursor-pointer"
                       htmlFor="followup"
-                      className="cursor-pointer"
                     >
                       Follow-up needed
                     </Label>

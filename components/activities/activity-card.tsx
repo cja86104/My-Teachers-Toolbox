@@ -61,8 +61,7 @@ export function ActivityCard({ activity, userId }: ActivityCardProps) {
           <div className="space-y-1 flex-1">
             <CardTitle className="text-lg">{activity.title}</CardTitle>
             <CardDescription
-              className="text-slate-900"
-              className="line-clamp-2"
+              className="text-slate-900 line-clamp-2"
             >
               {activity.description}
             </CardDescription>

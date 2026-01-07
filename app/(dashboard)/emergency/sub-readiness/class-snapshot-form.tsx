@@ -108,7 +108,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
             <div key={student.id} className="flex gap-3 items-start">
               <div className="flex-1 grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     Student Name
                   </Label>
                   <Input
@@ -121,7 +121,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-900" className="text-slate-900">
+                  <Label className="text-slate-900">
                     Quick Notes
                   </Label>
                   <Input
@@ -165,7 +165,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Classroom Helpers
             </Label>
             <Textarea
@@ -178,7 +178,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Seating Chart Notes
             </Label>
             <Textarea
@@ -191,7 +191,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Key Routines
             </Label>
             <Textarea
@@ -204,7 +204,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Emergency Contacts
             </Label>
             <Textarea

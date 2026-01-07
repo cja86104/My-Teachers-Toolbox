@@ -19,5 +19,9 @@ export default async function StudentTeamPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <StudentTeamClient profile={profile} userId={user.id} />;
 }

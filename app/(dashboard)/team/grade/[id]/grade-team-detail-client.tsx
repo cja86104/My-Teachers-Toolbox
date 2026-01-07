@@ -108,35 +108,34 @@ export function GradeTeamDetailClient({
   const [inviteEmail, setInviteEmail] = useState('')
 
   useEffect(() => {
+    const loadTeamData = async () => {
+      try {
+        const [teamRes, membersRes, resourcesRes] = await Promise.all([
+          fetch(`/api/teams/grade/${teamId}`),
+          fetch(`/api/teams/grade/${teamId}/members`),
+          fetch(`/api/teams/grade/${teamId}/resources`)
+        ])
+
+        const teamData = await teamRes.json()
+        const membersData = await membersRes.json()
+        const resourcesData = await resourcesRes.json()
+
+        setTeam(teamData)
+        setMembers(Array.isArray(membersData) ? membersData : [])
+        setResources(Array.isArray(resourcesData) ? resourcesData : [])
+      } catch (error) {
+        console.error('Failed to load team data:', error)
+        toast({
+          title: 'Error',
+          description: 'Failed to load team data',
+          variant: 'destructive',
+        })
+      } finally {
+        setLoading(false)
+      }
+    }
     loadTeamData()
   }, [teamId])
-
-  const loadTeamData = async () => {
-    try {
-      const [teamRes, membersRes, resourcesRes] = await Promise.all([
-        fetch(`/api/teams/grade/${teamId}`),
-        fetch(`/api/teams/grade/${teamId}/members`),
-        fetch(`/api/teams/grade/${teamId}/resources`)
-      ])
-
-      const teamData = await teamRes.json()
-      const membersData = await membersRes.json()
-      const resourcesData = await resourcesRes.json()
-
-      setTeam(teamData)
-      setMembers(Array.isArray(membersData) ? membersData : [])
-      setResources(Array.isArray(resourcesData) ? resourcesData : [])
-    } catch (error) {
-      console.error('Failed to load team data:', error)
-      toast({
-        title: 'Error',
-        description: 'Failed to load team data',
-        variant: 'destructive',
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleShareResource = async () => {
     if (!title || !content) {

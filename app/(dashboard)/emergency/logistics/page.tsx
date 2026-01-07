@@ -19,5 +19,9 @@ export default async function LogisticsPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <LogisticsClient profile={profile} />;
 }

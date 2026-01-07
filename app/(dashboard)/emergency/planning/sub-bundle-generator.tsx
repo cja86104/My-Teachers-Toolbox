@@ -97,7 +97,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Date
               </Label>
               <Input
@@ -108,7 +108,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-slate-900" className="text-slate-900">
+              <Label className="text-slate-900">
                 Subject Focus (Optional)
               </Label>
               <Select value={subject} onValueChange={setSubject}>
@@ -128,7 +128,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Topic/Unit (Optional)
             </Label>
             <Input
@@ -140,7 +140,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Available Materials (Optional)
             </Label>
             <Textarea
@@ -153,7 +153,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-slate-900" className="text-slate-900">
+            <Label className="text-slate-900">
               Special Instructions (Optional)
             </Label>
             <Textarea

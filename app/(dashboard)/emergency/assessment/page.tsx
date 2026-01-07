@@ -19,5 +19,9 @@ export default async function AssessmentPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <AssessmentClient profile={profile} />;
 }

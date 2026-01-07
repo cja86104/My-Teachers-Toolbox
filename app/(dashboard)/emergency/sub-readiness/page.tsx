@@ -19,5 +19,9 @@ export default async function SubReadinessPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <SubReadinessClient profile={profile} />;
 }

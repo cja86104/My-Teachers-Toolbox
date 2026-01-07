@@ -88,7 +88,6 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
                       </CardTitle>
                       <CardDescription
                         className="text-slate-900"
-                        className="text-slate-900"
                       >
                         Grade {plan.grade_level}
                       </CardDescription>

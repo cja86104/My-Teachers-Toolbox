@@ -245,7 +245,7 @@ export function ActivityFeed({
                         {getActivityMessage(activity)}
                       </p>
                       <p className="text-xs text-slate-400 mt-1">
-                        {formatTimeAgo(activity.createdAt)}
+                        {formatTimeAgo(activity.created_at)}
                       </p>
                     </div>
                   </div>

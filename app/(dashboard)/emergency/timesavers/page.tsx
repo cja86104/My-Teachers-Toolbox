@@ -19,5 +19,9 @@ export default async function TimesaversPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <TimesaversClient profile={profile} />;
 }

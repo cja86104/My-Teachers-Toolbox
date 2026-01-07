@@ -15,6 +15,15 @@ import {
   Clock,
 } from 'lucide-react'
 
+interface Profile {
+  id: string
+  grade_level: string | null
+}
+
+interface EmergencyClientProps {
+  profile: Profile | null
+}
+
 const categories = [
   {
     title: 'Sub Readiness',
@@ -88,7 +97,7 @@ const categories = [
   },
 ]
 
-export function EmergencyClient() {
+export function EmergencyClient({ profile }: EmergencyClientProps) {
   const router = useRouter()
 
   return (

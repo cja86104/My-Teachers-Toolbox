@@ -1,308 +1,162 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
-import { Key, Trash2, Loader2, AlertTriangle } from 'lucide-react'
+import { User, Loader2, Save } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
-interface PrivacyFormProps {
+interface Profile {
+  id: string
+  full_name?: string | null
+  grade_level?: string | null
+  school_name?: string | null
+  subjects?: string[] | null
+}
+
+interface ProfileFormProps {
+  profile: Profile | null
   userId: string
 }
 
-export function PrivacyForm({ userId }: PrivacyFormProps) {
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [changingPassword, setChangingPassword] = useState(false)
-  const [deletingAccount, setDeletingAccount] = useState(false)
-  const router = useRouter()
+const GRADE_LEVELS = ['K', '1', '2', '3', '4', '5']
+
+export function ProfileForm({ profile, userId }: ProfileFormProps) {
+  const [fullName, setFullName] = useState(profile?.full_name || '')
+  const [gradeLevel, setGradeLevel] = useState(profile?.grade_level || '')
+  const [schoolName, setSchoolName] = useState(profile?.school_name || '')
+  const [saving, setSaving] = useState(false)
   const { toast } = useToast()
   const supabase = createClient()
 
-  const handleChangePassword = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (newPassword !== confirmPassword) {
+    if (!fullName.trim()) {
       toast({
         title: 'Error',
-        description: 'New passwords do not match.',
+        description: 'Please enter your name.',
         variant: 'destructive',
       })
       return
     }
 
-    if (newPassword.length < 8) {
-      toast({
-        title: 'Error',
-        description: 'Password must be at least 8 characters.',
-        variant: 'destructive',
-      })
-      return
-    }
-
-    setChangingPassword(true)
+    setSaving(true)
     try {
-      const { error } = await supabase.auth.updateUser({
-        password: newPassword,
-      })
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: fullName.trim(),
+          grade_level: gradeLevel || null,
+          school_name: schoolName.trim() || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', userId)
 
       if (error) throw error
 
       toast({
-        title: 'Password Updated',
-        description: 'Your password has been changed successfully.',
+        title: 'Profile Updated',
+        description: 'Your profile has been saved successfully.',
       })
-
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
-    } catch (error: any) {
-      console.error('Error changing password:', error)
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update profile.'
       toast({
         title: 'Error',
-        description: error.message || 'Failed to change password.',
+        description: errorMessage,
         variant: 'destructive',
       })
     } finally {
-      setChangingPassword(false)
-    }
-  }
-
-  const handleDeleteAccount = async () => {
-    setDeletingAccount(true)
-    try {
-      // Delete user data from profiles
-      await supabase.from('profiles').delete().eq('id', userId)
-
-      // Sign out
-      await supabase.auth.signOut()
-
-      toast({
-        title: 'Account Deleted',
-        description: 'Your account has been permanently deleted.',
-      })
-
-      router.push('/')
-    } catch (error: any) {
-      console.error('Error deleting account:', error)
-      toast({
-        title: 'Error',
-        description: error.message || 'Failed to delete account.',
-        variant: 'destructive',
-      })
-    } finally {
-      setDeletingAccount(false)
-    }
-  }
-
-  const handleExportData = async () => {
-    try {
-      // Fetch all user data
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
-
-      const { data: lessonPlans } = await supabase
-        .from('lesson_plans')
-        .select('*')
-        .eq('user_id', userId)
-
-      const { data: activities } = await supabase
-        .from('activities')
-        .select('*')
-        .eq('user_id', userId)
-
-      const exportData = {
-        exported_at: new Date().toISOString(),
-        profile,
-        lesson_plans: lessonPlans,
-        activities,
-      }
-
-      // Download as JSON
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' })
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `my-teachers-toolbox-data-${new Date().toISOString().split('T')[0]}.json`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
-
-      toast({
-        title: 'Data Exported',
-        description: 'Your data has been downloaded.',
-      })
-    } catch (error: any) {
-      console.error('Error exporting data:', error)
-      toast({
-        title: 'Error',
-        description: 'Failed to export data.',
-        variant: 'destructive',
-      })
+      setSaving(false)
     }
   }
 
   return (
-    <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Key className="h-5 w-5 text-slate-700" />
-            <CardTitle className="text-slate-900">Change Password</CardTitle>
+    <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <CardHeader>
+        <div className="flex items-center gap-2">
+          <User className="h-5 w-5 text-slate-700" />
+          <CardTitle className="text-slate-900">Profile Information</CardTitle>
+        </div>
+        <CardDescription className="text-slate-600">
+          Update your personal details
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label className="text-slate-900" htmlFor="fullName">
+              Full Name
+            </Label>
+            <Input
+              id="fullName"
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Your name"
+              className="bg-white/60 border-orange-300/50 text-slate-900"
+              disabled={saving}
+            />
           </div>
-          <CardDescription className="text-slate-600">
-            Update your account password
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <div className="space-y-2">
-              <Label className="text-slate-900" htmlFor="currentPassword">Current Password</Label>
-              <Input
-                id="currentPassword"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
-                disabled={changingPassword}
-              />
-            </div>
 
-            <div className="space-y-2">
-              <Label className="text-slate-900" htmlFor="newPassword">New Password</Label>
-              <Input
-                id="newPassword"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
-                disabled={changingPassword}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label className="text-slate-900" htmlFor="confirmPassword">Confirm New Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
-                disabled={changingPassword}
-              />
-            </div>
-
-            <Button type="submit" disabled={changingPassword || !newPassword || !confirmPassword}>
-              {changingPassword ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Updating...
-                </>
-              ) : (
-                'Change Password'
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
-        <CardHeader>
-          <CardTitle className="text-slate-900">Your Data</CardTitle>
-          <CardDescription className="text-slate-600">
-            Export or manage your personal data
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-slate-900">Export All Data</p>
-              <p className="text-sm text-slate-600">Download a copy of all your data</p>
-            </div>
-            <Button 
-              variant="outline" 
-              onClick={handleExportData}
-              className="bg-white border-slate-300 text-slate-900 hover:bg-slate-100"
-            >
-              Export Data
-            </Button>
+          <div className="space-y-2">
+            <Label className="text-slate-900" htmlFor="gradeLevel">
+              Grade Level
+            </Label>
+            <Select value={gradeLevel} onValueChange={setGradeLevel} disabled={saving}>
+              <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectValue placeholder="Select grade level" />
+              </SelectTrigger>
+              <SelectContent>
+                {GRADE_LEVELS.map((grade) => (
+                  <SelectItem key={grade} value={grade}>
+                    {grade === 'K' ? 'Kindergarten' : `Grade ${grade}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-        </CardContent>
-      </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-red-300/50">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-red-600" />
-            <CardTitle className="text-red-900">Danger Zone</CardTitle>
+          <div className="space-y-2">
+            <Label className="text-slate-900" htmlFor="schoolName">
+              School Name
+            </Label>
+            <Input
+              id="schoolName"
+              type="text"
+              value={schoolName}
+              onChange={(e) => setSchoolName(e.target.value)}
+              placeholder="Your school"
+              className="bg-white/60 border-orange-300/50 text-slate-900"
+              disabled={saving}
+            />
           </div>
-          <CardDescription className="text-slate-600">
-            Irreversible actions for your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-medium text-slate-900">Delete Account</p>
-              <p className="text-sm text-slate-600">Permanently delete your account and all data</p>
-            </div>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="destructive">
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Delete Account
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete your account
-                    and remove all your data including lesson plans, activities, and settings.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleDeleteAccount}
-                    className="bg-red-600 hover:bg-red-700"
-                    disabled={deletingAccount}
-                  >
-                    {deletingAccount ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Deleting...
-                      </>
-                    ) : (
-                      'Yes, delete my account'
-                    )}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+
+          <Button type="submit" disabled={saving}>
+            {saving ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4 mr-2" />
+                Save Changes
+              </>
+            )}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

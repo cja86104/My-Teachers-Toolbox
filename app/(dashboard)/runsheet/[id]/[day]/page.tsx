@@ -9,8 +9,9 @@ import { getDayName } from "@/lib/utils/date-utils";
 export default async function RunsheetDayPage({
   params,
 }: {
-  params: { id: string; day: string };
+  params: Promise<{ id: string; day: string }>;
 }) {
+  const { id, day } = await params;
   const supabase = await createClient();
 
   const {
@@ -29,8 +30,8 @@ export default async function RunsheetDayPage({
       lesson_plans (week_start_date, grade_level)
     `,
     )
-    .eq("lesson_plan_id", params.id)
-    .eq("day_of_week", parseInt(params.day))
+    .eq("lesson_plan_id", id)
+    .eq("day_of_week", parseInt(day))
     .single();
 
   if (!dailyLesson) {

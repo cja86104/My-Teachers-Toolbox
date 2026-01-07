@@ -19,5 +19,9 @@ export default async function GradeTeamPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <GradeTeamClient profile={profile} userId={user.id} />;
 }

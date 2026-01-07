@@ -19,5 +19,9 @@ export default async function SafetyPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <SafetyClient profile={profile} />;
 }

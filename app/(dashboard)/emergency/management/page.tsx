@@ -19,5 +19,9 @@ export default async function ManagementPage() {
     .eq("id", user.id)
     .single();
 
+  if (!profile) {
+    redirect("/onboarding");
+  }
+
   return <ManagementClient profile={profile} />;
 }

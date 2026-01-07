@@ -60,7 +60,6 @@ export function SubjectInput({
               <Label
                 className="text-slate-900"
                 htmlFor={`subject-${subject.id}-name`}
-                className="text-slate-900"
               >
                 Subject Name *
               </Label>
@@ -71,14 +70,13 @@ export function SubjectInput({
                 value={subject.name}
                 onChange={(e) => onUpdate(subject.id, "name", e.target.value)}
                 disabled={disabled}
-                className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
+                className="bg-white/60 border-slate-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
               <Label
                 className="text-slate-900"
                 htmlFor={`subject-${subject.id}-duration`}
-                className="text-slate-900"
               >
                 Duration (minutes) *
               </Label>
@@ -91,14 +89,13 @@ export function SubjectInput({
                 value={subject.duration || ""}
                 onChange={handleDurationChange}
                 disabled={disabled}
-                className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
+                className="bg-white/60 border-slate-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
               <Label
                 className="text-slate-900"
                 htmlFor={`subject-${subject.id}-days`}
-                className="text-slate-900"
               >
                 Days Per Week *
               </Label>
@@ -109,7 +106,7 @@ export function SubjectInput({
                 }
                 disabled={disabled}
               >
-                <SelectTrigger className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900">
+                <SelectTrigger className="bg-white/60 border-slate-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,7 +135,6 @@ export function SubjectInput({
           <Label
             className="text-slate-900"
             htmlFor={`subject-${subject.id}-standards`}
-            className="text-slate-900"
           >
             Standards (optional)
           </Label>
@@ -149,7 +145,7 @@ export function SubjectInput({
             value={subject.standards}
             onChange={(e) => onUpdate(subject.id, "standards", e.target.value)}
             disabled={disabled}
-            className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
+            className="bg-white/60 border-slate-300/50 text-slate-900"
           />
         </div>
 
@@ -157,7 +153,6 @@ export function SubjectInput({
           <Label
             className="text-slate-900"
             htmlFor={`subject-${subject.id}-objectives`}
-            className="text-slate-900"
           >
             Learning Objectives (optional)
           </Label>
@@ -168,7 +163,7 @@ export function SubjectInput({
             onChange={(e) => onUpdate(subject.id, "objectives", e.target.value)}
             disabled={disabled}
             rows={2}
-            className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
+            className="bg-white/60 border-slate-300/50 text-slate-900"
           />
         </div>
 
@@ -176,7 +171,6 @@ export function SubjectInput({
           <Label
             className="text-slate-900"
             htmlFor={`subject-${subject.id}-notes`}
-            className="text-slate-900"
           >
             Notes / Focus Areas (optional)
           </Label>
@@ -187,7 +181,7 @@ export function SubjectInput({
             onChange={(e) => onUpdate(subject.id, "notes", e.target.value)}
             disabled={disabled}
             rows={2}
-            className="bg-white/60 border-slate-300/50 text-slate-900 text-slate-900"
+            className="bg-white/60 border-slate-300/50 text-slate-900"
           />
         </div>
       </CardContent>
