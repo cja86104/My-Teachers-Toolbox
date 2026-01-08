@@ -116,7 +116,7 @@ Provide exactly 3 strategies.`
 
 
 
-    const result = parseAIResponse(content)
+    const result = parseAIResponse<{ strategies: string[] }>(content)
 
     return NextResponse.json({ strategies: result.strategies })
 

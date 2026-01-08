@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { NotificationType } from '@/types/notification'
+import type { Json } from '@/lib/types/database'
 
 interface CreateNotificationParams {
   userId: string
@@ -32,7 +33,7 @@ export async function createNotification({
       title,
       message,
       link,
-      metadata,
+      metadata: metadata as Json,
     })
     .select()
     .single()
@@ -60,7 +61,7 @@ export async function createBulkNotifications(
     title: params.title,
     message: params.message,
     link: params.link,
-    metadata: params.metadata || {},
+    metadata: (params.metadata || {}) as Json,
   }))
 
   const { data, error } = await adminClient

@@ -87,7 +87,7 @@ export async function POST(
       `)
       .eq('team_id', teamId)
 
-    const membersList = (teamMembers || []).map(m => ({
+    const membersList = ((teamMembers || []) as any[]).map(m => ({
       id: m.user_id,
       name: m.profiles?.full_name || m.profiles?.email || '',
     }))

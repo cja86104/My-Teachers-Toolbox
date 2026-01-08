@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
     let queryEmbedding: number[]
     try {
       const embeddingResult = await generateEmbedding(query)
-      queryEmbedding = embeddingResult.embedding
+      queryEmbedding = embeddingResult
     } catch (embeddingError) {
       console.error('Query embedding failed:', embeddingError)
       return NextResponse.json(

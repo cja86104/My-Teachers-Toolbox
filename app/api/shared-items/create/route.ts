@@ -2,7 +2,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getCurrentTeacher } from "@/lib/teachers";
 
 export async function POST(req: Request) {
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const teacher = await getCurrentTeacher();
   if (!teacher) return Response.json({ error: "no-user" });
 

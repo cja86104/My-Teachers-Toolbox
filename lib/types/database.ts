@@ -6,6 +6,9 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+// Helper type for casting Record<string, unknown> to Json
+export type JsonCompatible = Json | Record<string, unknown>
+
 export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "13.0.5"

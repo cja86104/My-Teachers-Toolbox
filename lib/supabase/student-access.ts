@@ -42,7 +42,7 @@ export async function checkStudentLeadAccess(studentId: string, userId: string):
     .eq('user_id', userId)
     .single()
 
-  if (membership && ['lead_teacher', 'admin'].includes(membership.role)) {
+  if (membership && membership.role && ['lead_teacher', 'admin'].includes(membership.role)) {
     return true
   }
 

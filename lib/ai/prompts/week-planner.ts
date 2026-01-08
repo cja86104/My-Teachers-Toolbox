@@ -15,30 +15,52 @@ interface DayInput {
 interface WeekPlannerInput {
   grade_level: string;
   week_start_date: string;
-  days: DayInput[];
+  days?: DayInput[];
+  subjects?: SubjectInput[]; // Alternative: pass subjects directly without day structure
 }
 
 export function buildWeekPlannerPrompt(input: WeekPlannerInput): string {
-  const { grade_level, week_start_date, days } = input;
+  const { grade_level, week_start_date, days, subjects } = input;
 
   // Build detailed day-by-day context
-  const daysContext = days
-    .map((day) => {
-      const subjectsText = day.subjects
-        .map((subject) => {
-          let subjectInfo = `    - ${subject.name} (${subject.duration} minutes)`;
-          if (subject.standards)
-            subjectInfo += `\n      Standards: ${subject.standards}`;
-          if (subject.objectives)
-            subjectInfo += `\n      Objectives: ${subject.objectives}`;
-          if (subject.notes) subjectInfo += `\n      Focus: ${subject.notes}`;
-          return subjectInfo;
-        })
-        .join("\n");
+  let daysContext: string;
+  
+  if (days && days.length > 0) {
+    // Use provided days structure
+    daysContext = days
+      .map((day) => {
+        const subjectsText = day.subjects
+          .map((subject) => {
+            let subjectInfo = `    - ${subject.name} (${subject.duration} minutes)`;
+            if (subject.standards)
+              subjectInfo += `\n      Standards: ${subject.standards}`;
+            if (subject.objectives)
+              subjectInfo += `\n      Objectives: ${subject.objectives}`;
+            if (subject.notes) subjectInfo += `\n      Focus: ${subject.notes}`;
+            return subjectInfo;
+          })
+          .join("\n");
 
-      return `  ${day.day_of_week} (${day.date}):\n${subjectsText || "    No subjects planned"}`;
-    })
-    .join("\n\n");
+        return `  ${day.day_of_week} (${day.date}):\n${subjectsText || "    No subjects planned"}`;
+      })
+      .join("\n\n");
+  } else if (subjects && subjects.length > 0) {
+    // Generate days from subjects (legacy format)
+    const subjectsText = subjects
+      .map((subject) => {
+        let subjectInfo = `    - ${subject.name} (${subject.duration} minutes)`;
+        if (subject.standards)
+          subjectInfo += `\n      Standards: ${subject.standards}`;
+        if (subject.objectives)
+          subjectInfo += `\n      Objectives: ${subject.objectives}`;
+        if (subject.notes) subjectInfo += `\n      Focus: ${subject.notes}`;
+        return subjectInfo;
+      })
+      .join("\n");
+    daysContext = `  Daily subjects:\n${subjectsText}`;
+  } else {
+    daysContext = "  No subjects planned";
+  }
 
   return `Generate a complete weekly lesson plan for Grade ${grade_level}.
 

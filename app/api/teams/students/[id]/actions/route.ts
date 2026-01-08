@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { checkStudentAccess } from '@/lib/supabase/student-access'
 import { createNotification } from '@/lib/notifications'
+import type { Json } from '@/lib/types/database'
 
 export async function GET(
   request: NextRequest,
@@ -95,7 +96,7 @@ export async function POST(
     }
 
     // Create activity log
-    adminClient.from('team_activity').insert({
+    Promise.resolve(adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'action_created',
@@ -104,7 +105,7 @@ export async function POST(
         action_title: title,
         assigned_to: assigned_to || user.id,
       },
-    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
+    })).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     // Notify assignee if different from creator
     const assigneeId = assigned_to || user.id
@@ -203,15 +204,15 @@ export async function PUT(
     }
 
     // Log activity
-    adminClient.from('team_activity').insert({
+    Promise.resolve(adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'updated_action',
       activity_data: {
         action_id: actionId,
         changes: updates,
-      },
-    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
+      } as Json,
+    })).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     return NextResponse.json(updatedAction)
   } catch (error) {

@@ -323,7 +323,9 @@ export class LessonPlanExporter {
 
         if (subject.objectives?.length) {
           sections.push(
-            new Paragraph({ text: "Learning Objectives:", bold: true }),
+            new Paragraph({
+              children: [new TextRun({ text: "Learning Objectives:", bold: true })],
+            }),
           );
           subject.objectives.forEach((obj: string) => {
             sections.push(
@@ -335,7 +337,9 @@ export class LessonPlanExporter {
 
         if (subject.assessment) {
           sections.push(
-            new Paragraph({ text: "Assessment:", bold: true }),
+            new Paragraph({
+              children: [new TextRun({ text: "Assessment:", bold: true })],
+            }),
             new Paragraph({ text: subject.assessment }),
             new Paragraph({ text: "" }),
           );

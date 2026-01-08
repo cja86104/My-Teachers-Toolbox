@@ -70,7 +70,7 @@ export async function logApiUsage(
     output_tokens: outputTokens,
     cache_read_tokens: cacheReadTokens,
     cache_creation_tokens: cacheCreationTokens,
-    cost_usd: totalCost.toFixed(6),
+    cost_usd: parseFloat(totalCost.toFixed(6)),
   });
 
   if (error) {

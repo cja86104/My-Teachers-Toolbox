@@ -20,7 +20,7 @@ export async function getUserProfile(
     return null;
   }
 
-  return data;
+  return data as UserProfile;
 }
 
 export async function getLessonPlans(
@@ -41,7 +41,7 @@ export async function getLessonPlans(
     return [];
   }
 
-  return data || [];
+  return (data || []) as LessonPlan[];
 }
 
 export async function getLessonPlanById(
@@ -73,7 +73,7 @@ export async function getLessonPlanById(
     return null;
   }
 
-  return data;
+  return data as LessonPlan;
 }
 
 export async function searchActivities(
@@ -119,7 +119,7 @@ export async function searchActivities(
     return [];
   }
 
-  return data || [];
+  return (data || []) as unknown as Activity[];
 }
 
 export async function getUserFavoriteActivities(
@@ -137,7 +137,7 @@ export async function getUserFavoriteActivities(
     return [];
   }
 
-  return data?.map((item) => item.activities).filter(Boolean) || [];
+  return (data?.map((item) => item.activities).filter(Boolean) || []) as unknown as Activity[];
 }
 
 export async function searchStandards(
@@ -173,7 +173,7 @@ export async function searchStandards(
     return [];
   }
 
-  return data || [];
+  return (data || []) as unknown as Standard[];
 }
 
 export async function getApiUsageSummary(userId: string, days: number = 30) {

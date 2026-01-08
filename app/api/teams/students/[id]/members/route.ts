@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { checkStudentAccess, checkStudentLeadAccess } from '@/lib/supabase/student-access'
 import { createNotification, notifyTeamMembers } from '@/lib/notifications'
+import type { Json } from '@/lib/types/database'
 
 export async function GET(
   request: NextRequest,
@@ -147,7 +148,7 @@ export async function POST(
     }
 
     // Create activity log
-    adminClient.from('team_activity').insert({
+    Promise.resolve(adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'member_added',
@@ -155,8 +156,8 @@ export async function POST(
         member_id: member.id,
         member_user_id: targetUserId,
         role,
-      },
-    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
+      } as Json,
+    })).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     // Get student info for notification
     const { data: student } = await adminClient
@@ -321,15 +322,15 @@ export async function DELETE(
     }
 
     // Log activity
-    adminClient.from('team_activity').insert({
+    Promise.resolve(adminClient.from('team_activity').insert({
       student_id: id,
       user_id: user.id,
       activity_type: 'removed_team_member',
       activity_data: {
         member_id: memberId,
         removed_user_id: member.user_id,
-      },
-    }).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
+      } as Json,
+    })).then(() => {}).catch((err: unknown) => console.error('Error logging activity:', err))
 
     return NextResponse.json({ success: true })
   } catch (error) {

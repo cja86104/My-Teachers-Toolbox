@@ -17,11 +17,45 @@ import {
 import { PrintSettingsDialog, PrintSettings } from './print-settings-dialog'
 import { CloudSaveDialog } from './cloud-save-dialog'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
-import type { Tables } from '@/lib/types/database'
+import type { Tables, Json } from '@/lib/types/database'
 
 type LessonPlan = Tables<'lesson_plans'>
 type SubjectLesson = Tables<'subject_lessons'>
 type DailyLessonRow = Tables<'daily_lessons'>
+
+// Helper types for Json fields
+interface LessonFlowSection {
+  section: string
+  duration_minutes: number
+  description?: string
+  teacher_actions?: string
+  student_actions?: string
+}
+
+interface Differentiation {
+  below_grade_level?: string
+  on_grade_level?: string
+  above_grade_level?: string
+  ell_support?: string
+  special_needs?: string
+}
+
+// Helper functions to safely cast Json types
+function asStringArray(value: Json | null | undefined): string[] {
+  if (!value) return []
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === 'string')
+  return []
+}
+
+function asLessonFlow(value: Json | null | undefined): LessonFlowSection[] {
+  if (!value || !Array.isArray(value)) return []
+  return value as unknown as LessonFlowSection[]
+}
+
+function asDifferentiation(value: Json | null | undefined): Differentiation | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  return value as Differentiation
+}
 
 // Extended type for daily lessons with nested subjects
 interface DailyLesson extends DailyLessonRow {
@@ -175,8 +209,8 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           material,
           subject: subject.subject,
           gradeLevel: lessonPlan.grade_level,
-          lessonContext: subject.lesson_flow?.[0]?.description || subject.subject,
-          objectives: subject.objectives,
+          lessonContext: asLessonFlow(subject.lesson_flow)[0]?.description || subject.subject,
+          objectives: asStringArray(subject.objectives),
         }),
       })
 
@@ -478,13 +512,13 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {subject.objectives && subject.objectives.length > 0 && (
+                          {asStringArray(subject.objectives).length > 0 && (
                             <div className="group">
                               <div className="flex items-center justify-between mb-2">
                                 <h5 className="font-semibold text-slate-900">🎯 Learning Objectives</h5>
                                 <div className="print:hidden">
                                   <RefineToolbar
-                                    content={Array.isArray(subject.objectives) ? subject.objectives.join('\n') : String(subject.objectives)}
+                                    content={asStringArray(subject.objectives).join('\n')}
                                     onContentUpdate={(newContent) => {
                                       const newObjectives = newContent.split('\n').filter(line => line.trim())
                                       updateSubjectSection(subject.id, 'objectives', JSON.stringify(newObjectives))
@@ -495,18 +529,18 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                 </div>
                               </div>
                               <ul className="list-disc list-inside space-y-1 text-slate-700">
-                                {(Array.isArray(subject.objectives) ? subject.objectives : [subject.objectives]).map((obj, idx) => (
+                                {asStringArray(subject.objectives).map((obj, idx) => (
                                   <li key={idx}>{obj}</li>
                                 ))}
                               </ul>
                             </div>
                           )}
 
-                          {subject.materials && subject.materials.length > 0 && (
+                          {asStringArray(subject.materials).length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-2">🛠️ Materials Needed</h5>
                               <div className="flex flex-wrap gap-2">
-                                {subject.materials.map((material, idx) => {
+                                {asStringArray(subject.materials).map((material, idx) => {
                                   const isGeneratable = canGenerateMaterial(material)
                                   const materialKey = `${subject.id}-${material}`
                                   const isGenerating = generatingMaterial === materialKey
@@ -550,11 +584,11 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
                           <Separator className="print:border-gray-300" />
 
-                          {subject.lesson_flow && subject.lesson_flow.length > 0 && (
+                          {asLessonFlow(subject.lesson_flow).length > 0 && (
                             <div>
                               <h5 className="font-semibold text-slate-900 mb-3">📖 Lesson Flow</h5>
                               <div className="space-y-4">
-                                {subject.lesson_flow.map((section: any, idx: number) => (
+                                {asLessonFlow(subject.lesson_flow).map((section, idx) => (
                                   <div key={idx} className="bg-slate-50 rounded-lg p-4 print:bg-transparent print:border print:border-gray-300">
                                     <div className="flex items-center justify-between mb-2">
                                       <h6 className="font-semibold text-slate-900">{section.section}</h6>
@@ -577,10 +611,10 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.student_actions}</p>
                                       </div>
                                     )}
-                                    {section.management_tips && (
+                                    {(section as any).management_tips && (
                                       <div className="bg-yellow-50 rounded p-2 mt-2 print:bg-transparent print:border print:border-gray-300">
                                         <p className="text-sm font-semibold text-yellow-800 print:text-black">💡 Management Tip:</p>
-                                        <p className="text-sm text-slate-700 whitespace-pre-line">{section.management_tips}</p>
+                                        <p className="text-sm text-slate-700 whitespace-pre-line">{(section as any).management_tips}</p>
                                       </div>
                                     )}
                                   </div>
@@ -589,7 +623,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                             </div>
                           )}
 
-                          {subject.differentiation && (
+                          {asDifferentiation(subject.differentiation) && (
                             <div className="group">
                               <div className="flex items-center justify-between mb-3">
                                 <h5 className="font-semibold text-slate-900">🎨 Differentiation</h5>
@@ -611,34 +645,34 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                 </div>
                               </div>
                               <div className="grid gap-3">
-                                {subject.differentiation.below_grade_level && (
+                                {asDifferentiation(subject.differentiation)?.below_grade_level && (
                                   <div className="bg-blue-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
                                     <p className="text-sm font-semibold text-blue-900 mb-1 print:text-black">Below Grade Level:</p>
-                                    <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.below_grade_level}</p>
+                                    <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.below_grade_level}</p>
                                   </div>
                                 )}
-                                {subject.differentiation.on_grade_level && (
+                                {asDifferentiation(subject.differentiation)?.on_grade_level && (
                                   <div className="bg-slate-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
                                     <p className="text-sm font-semibold text-slate-900 mb-1">On Grade Level:</p>
-                                    <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.on_grade_level}</p>
+                                    <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.on_grade_level}</p>
                                   </div>
                                 )}
-                                {subject.differentiation.above_grade_level && (
+                                {asDifferentiation(subject.differentiation)?.above_grade_level && (
                                   <div className="bg-purple-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
                                     <p className="text-sm font-semibold text-purple-900 mb-1 print:text-black">Above Grade Level:</p>
-                                    <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.above_grade_level}</p>
+                                    <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.above_grade_level}</p>
                                   </div>
                                 )}
-                                {subject.differentiation.ell_support && (
+                                {asDifferentiation(subject.differentiation)?.ell_support && (
                                   <div className="bg-green-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
                                     <p className="text-sm font-semibold text-green-900 mb-1 print:text-black">ELL Support:</p>
-                                    <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.ell_support}</p>
+                                    <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.ell_support}</p>
                                   </div>
                                 )}
-                                {subject.differentiation.special_needs && (
+                                {asDifferentiation(subject.differentiation)?.special_needs && (
                                   <div className="bg-orange-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
                                     <p className="text-sm font-semibold text-orange-900 mb-1 print:text-black">Special Needs:</p>
-                                    <p className="text-sm text-slate-700 whitespace-pre-line">{subject.differentiation.special_needs}</p>
+                                    <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.special_needs}</p>
                                   </div>
                                 )}
                               </div>

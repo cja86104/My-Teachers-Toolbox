@@ -19,11 +19,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { Tables } from "@/lib/types/database";
+import type { Tables, Json } from "@/lib/types/database";
 
 type LessonPlan = Tables<"lesson_plans">;
 type SubjectLesson = Tables<"subject_lessons">;
 type DailyLessonRow = Tables<"daily_lessons">;
+
+// Helper types for Json fields
+interface LessonFlowSection {
+  section: string;
+  duration_minutes: number;
+  description?: string;
+  teacher_actions?: string;
+  student_actions?: string;
+}
+
+// Helper function to safely cast Json to LessonFlowSection[]
+function asLessonFlow(value: Json | null | undefined): LessonFlowSection[] {
+  if (!value || !Array.isArray(value)) return [];
+  return value as unknown as LessonFlowSection[];
+}
 
 // Extended type for daily lessons with nested subjects
 interface DailyLesson extends DailyLessonRow {
@@ -117,11 +132,11 @@ export function EditLessonPlanClient({
                   ? {
                       ...subject,
                       lesson_flow:
-                        subject.lesson_flow?.map((section, idx) =>
+                        asLessonFlow(subject.lesson_flow).map((section, idx) =>
                           idx === sectionIndex
                             ? { ...section, [field]: value }
                             : section,
-                        ) || [],
+                        ) as unknown as Json,
                     }
                   : subject,
               ),
@@ -452,13 +467,13 @@ export function EditLessonPlanClient({
                       />
                     </div>
 
-                    {subject.lesson_flow && subject.lesson_flow.length > 0 && (
+                    {asLessonFlow(subject.lesson_flow).length > 0 && (
                       <div className="space-y-3">
                         <Label className="text-slate-900 font-semibold">
                           Lesson Flow
                         </Label>
-                        {subject.lesson_flow.map(
-                          (section: any, idx: number) => (
+                        {asLessonFlow(subject.lesson_flow).map(
+                          (section, idx) => (
                             <Card key={idx} className="bg-slate-50">
                               <CardContent className="pt-4 space-y-2">
                                 <div className="space-y-2">

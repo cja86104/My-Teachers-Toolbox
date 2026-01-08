@@ -97,7 +97,7 @@ export async function GET(
     return NextResponse.json({
       resource,
       comments: comments || [],
-      teamMembers: (teamMembers || []).map(m => ({
+      teamMembers: ((teamMembers || []) as any[]).map(m => ({
         id: m.user_id,
         name: m.profiles?.full_name || m.profiles?.email || 'Unknown',
         email: m.profiles?.email,

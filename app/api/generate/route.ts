@@ -98,8 +98,7 @@ export async function POST(request: NextRequest) {
 
     let lessonPlanData;
     try {
-      const textContent =
-        response.content.find((c: any) => c.type === "text")?.text || "";
+      const textContent = response.content || "";
 
       console.log(
         "Raw Claude response (first 1000 chars):",
@@ -194,7 +193,7 @@ export async function POST(request: NextRequest) {
       if (day.subjects && Array.isArray(day.subjects)) {
         day.subjects.forEach((subject: any) => {
           subjectLessonsPromises.push(
-            supabase.from("subject_lessons").insert({
+            Promise.resolve(supabase.from("subject_lessons").insert({
               daily_lesson_id: dailyLessons[dayIndex].id,
               subject: subject.subject,
               duration_minutes: subject.duration_minutes,
@@ -206,7 +205,7 @@ export async function POST(request: NextRequest) {
               assessment: subject.assessment || null,
               homework: subject.homework || null,
               notes: subject.notes || null,
-            }),
+            })),
           );
         });
       }

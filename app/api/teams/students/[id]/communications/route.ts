@@ -74,7 +74,7 @@ export async function POST(
         subject,
         content,
         participants: participants || [],
-        date: date || new Date().toISOString().split("T")[0],
+        communication_date: date || new Date().toISOString().split("T")[0],
       })
       .select()
       .single();

@@ -7,12 +7,20 @@ export async function createLessonPlan(
 ): Promise<string | null> {
   const supabase = await createClient();
 
+  // Extract only the fields that exist in the database schema
+  const dbData: Record<string, unknown> = {
+    user_id: userId,
+  };
+  
+  if (planData.grade_level) dbData.grade_level = planData.grade_level;
+  if (planData.week_start_date) dbData.week_start_date = planData.week_start_date;
+  if (planData.status !== undefined) dbData.status = planData.status;
+  if (planData.shared_with_team !== undefined) dbData.shared_with_team = planData.shared_with_team;
+  if (planData.team_id !== undefined) dbData.team_id = planData.team_id;
+
   const { data, error } = await supabase
     .from("lesson_plans")
-    .insert({
-      user_id: userId,
-      ...planData,
-    })
+    .insert(dbData as any)
     .select("id")
     .single();
 
@@ -30,9 +38,20 @@ export async function updateLessonPlan(
 ): Promise<boolean> {
   const supabase = await createClient();
 
+  // Extract only the fields that exist in the database schema
+  const dbUpdates: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+  
+  if (updates.grade_level !== undefined) dbUpdates.grade_level = updates.grade_level;
+  if (updates.week_start_date !== undefined) dbUpdates.week_start_date = updates.week_start_date;
+  if (updates.status !== undefined) dbUpdates.status = updates.status;
+  if (updates.shared_with_team !== undefined) dbUpdates.shared_with_team = updates.shared_with_team;
+  if (updates.team_id !== undefined) dbUpdates.team_id = updates.team_id;
+
   const { error } = await supabase
     .from("lesson_plans")
-    .update({ ...updates, updated_at: new Date().toISOString() })
+    .update(dbUpdates as any)
     .eq("id", planId);
 
   if (error) {

@@ -150,7 +150,7 @@ Provide the most relevant and accurate standards. Include standard codes, full t
       throw new Error('Unexpected response type')
     }
 
-    const data = parseAIResponse(content)
+    const data = parseAIResponse<Record<string, unknown>>(content)
 
     const processingTime = Date.now() - startTime
 

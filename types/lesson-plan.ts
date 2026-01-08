@@ -148,13 +148,15 @@ export interface Activity {
 export interface LessonPlan {
   id: string
   user_id: string
-  title: string
-  grade_level: GradeLevel
+  grade_level: string
   week_start_date: string
-  status: 'draft' | 'published' | 'archived'
+  status?: string | null
+  shared_with_team?: boolean | null
+  team_id?: string | null
   days?: DailyLesson[]
-  created_at: string
-  updated_at?: string
+  daily_lessons?: any[]  // For joined query results
+  created_at?: string | null
+  updated_at?: string | null
 }
 
 export interface DailyLesson {

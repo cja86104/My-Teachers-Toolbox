@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
     let embedding: number[] | null = null
     try {
       const embeddingResult = await generateEmbedding(transcript)
-      embedding = embeddingResult.embedding
+      embedding = embeddingResult
     } catch (embeddingError) {
       console.error('Embedding generation failed:', embeddingError)
       // Continue without embedding - semantic search won't work but reflection saves

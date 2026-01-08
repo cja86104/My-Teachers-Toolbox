@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase
       .from('safety_settings')
-      .select('procedures, contacts')
+      .select('emergency_procedures, allergy_students')
       .eq('user_id', user.id)
       .single()
 
@@ -21,8 +21,8 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      procedures: data?.procedures || null,
-      contacts: data?.contacts || null
+      procedures: data?.emergency_procedures || null,
+      contacts: data?.allergy_students || null
     })
   } catch (error) {
     console.error('Safety settings GET error:', error)
@@ -45,8 +45,8 @@ export async function POST(request: NextRequest) {
       .from('safety_settings')
       .upsert({
         user_id: user.id,
-        procedures,
-        contacts,
+        emergency_procedures: procedures,
+        allergy_students: contacts,
         updated_at: new Date().toISOString()
       }, {
         onConflict: 'user_id'

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { stripe, getPlanByPriceId } from '@/lib/stripe/config'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Stripe from 'stripe'
+import type { Json } from '@/lib/types/database'
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
 
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
   await adminClient.from('stripe_webhook_events').insert({
     stripe_event_id: event.id,
     event_type: event.type,
-    payload: event.data.object as object,
+    payload: event.data.object as unknown as Json,
   })
 
   try {

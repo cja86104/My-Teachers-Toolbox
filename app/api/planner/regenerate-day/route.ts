@@ -66,8 +66,7 @@ Return ONLY valid JSON (no markdown):
 
     let dayData;
     try {
-      const textContent =
-        response.content.find((c: any) => c.type === "text")?.text || "";
+      const textContent = response.content || "";
       let jsonText = textContent.trim();
       if (jsonText.startsWith("```json")) {
         jsonText = jsonText.replace(/^```json\n?/, "").replace(/\n?```$/, "");

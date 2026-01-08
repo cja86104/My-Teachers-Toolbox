@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getLessonLimit } from '@/lib/stripe/config'
+import type { Json } from '@/lib/types/database'
 
 type ActionType = 'lesson_plan' | 'newsletter' | 'activity' | 'ai_refinement' | 'document_generation'
 
@@ -139,7 +140,7 @@ export async function POST(request: NextRequest) {
       .insert({
         user_id: user.id,
         action_type: actionType,
-        metadata: metadata || {},
+        metadata: (metadata || {}) as Json,
       })
       .select()
       .single()

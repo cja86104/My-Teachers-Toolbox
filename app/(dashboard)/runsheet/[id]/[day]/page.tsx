@@ -31,14 +31,14 @@ export default async function RunsheetDayPage({
     `,
     )
     .eq("lesson_plan_id", id)
-    .eq("day_of_week", parseInt(day))
+    .eq("day_of_week", day)
     .single();
 
   if (!dailyLesson) {
     redirect("/dashboard");
   }
 
-  const dayName = getDayName(dailyLesson.day_of_week);
+  const dayName = getDayName(parseInt(dailyLesson.day_of_week));
   const lessonPlan = (dailyLesson as any).lesson_plans;
 
   return (

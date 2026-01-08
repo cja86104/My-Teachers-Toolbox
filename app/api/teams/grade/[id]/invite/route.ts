@@ -31,7 +31,7 @@ export async function POST(
       .eq("user_id", user.id)
       .single();
 
-    if (!membership || !["owner", "admin"].includes(membership.role)) {
+    if (!membership || !membership.role || !["owner", "admin"].includes(membership.role)) {
       return NextResponse.json(
         { error: "Only team owners and admins can invite members" },
         { status: 403 },
