@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
-import { generateWithClaude } from '@/lib/ai/anthropic'
+import { generateWithClaude } from '@/lib/ai/deepseek'
 import { LESSON_GENERATION_SYSTEM_PROMPT, buildLessonGenerationPrompt } from '@/lib/ai/prompts/lesson-generation'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage, createLessonPlan } from '@/lib/database/mutations'

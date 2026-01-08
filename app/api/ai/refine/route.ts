@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { generateWithClaude } from '@/lib/ai/anthropic'
+import { generateWithClaude } from '@/lib/ai/deepseek'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
 

@@ -125,7 +125,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
   const fetchGoals = async () => {
     try {
-      const response = await fetch('/api/ai/goals?status=active');
+      const response = await fetch('/api/goals?status=active');
       if (response.ok) {
         const data = await response.json();
         setGoals(data.goals || []);

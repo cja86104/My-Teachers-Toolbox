@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 import { parseAIResponse } from '@/lib/api-utils'
 
-const anthropic = new Anthropic()
+const openrouter = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY!,
+  baseURL: 'https://openrouter.ai/api/v1',
+})
 
 // Document categories that DON'T overlap with other app features
 const DOCUMENT_CATEGORIES = {
@@ -128,17 +131,14 @@ ${specific_details ? `Specific requirements: ${specific_details}` : ''}
 
 Make it complete and ready to print.`
 
-    const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+    const response = await openrouter.chat.completions.create({
+      model: 'deepseek/deepseek-r1-distill-llama-70b',
       max_tokens: 4096,
-      system: [
-        {
-          type: 'text',
-          text: systemPrompt,
-          cache_control: { type: 'ephemeral' },
-        },
-      ],
       messages: [
+        {
+          role: 'system',
+          content: systemPrompt,
+        },
         {
           role: 'user',
           content: userMessage
@@ -146,21 +146,21 @@ Make it complete and ready to print.`
       ],
     })
 
-    const content = response.content[0]
-    if (content.type !== 'text') {
+    const content = response.choices[0]?.message?.content || ''
+    if (!content) {
       throw new Error('Unexpected response type')
     }
 
-    const data = parseAIResponse(content.text)
+    const data = parseAIResponse(content)
     const processingTime = Date.now() - startTime
 
     return NextResponse.json({
       ...data,
       usage: {
-        input_tokens: response.usage.input_tokens,
-        output_tokens: response.usage.output_tokens,
-        cache_creation_input_tokens: response.usage.cache_creation_input_tokens || 0,
-        cache_read_input_tokens: response.usage.cache_read_input_tokens || 0,
+        input_tokens: response.usage?.prompt_tokens || 0,
+        output_tokens: response.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
         processing_time_ms: processingTime,
       }
     })

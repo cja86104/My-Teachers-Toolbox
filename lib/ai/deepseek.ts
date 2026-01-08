@@ -1,17 +1,26 @@
 import OpenAI from "openai";
 
-const deepseek = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY!,
-  baseURL: "https://api.deepseek.com",
+// Using OpenRouter to access DeepSeek R1 Distill Llama 70B
+// Cost: ~$0.03/M input, ~$0.11/M output - excellent value
+const openrouter = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY!,
+  baseURL: "https://openrouter.ai/api/v1",
+  defaultHeaders: {
+    "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://myteacherstoolbox.com",
+    "X-Title": "My Teachers Toolbox",
+  },
 });
 
-export const MODEL = "deepseek-chat";
+// DeepSeek R1 Distill Llama 70B - best value model
+export const MODEL = "deepseek/deepseek-r1-distill-llama-70b";
 
 export interface AIResponse {
   content: string;
   usage: {
     input_tokens: number;
     output_tokens: number;
+    cache_creation_input_tokens: number;
+    cache_read_input_tokens: number;
   };
 }
 
@@ -21,7 +30,7 @@ export async function generateWithAI(
   maxTokens: number = 4000
 ): Promise<AIResponse> {
   try {
-    const response = await deepseek.chat.completions.create({
+    const response = await openrouter.chat.completions.create({
       model: MODEL,
       max_tokens: maxTokens,
       messages: [
@@ -43,11 +52,13 @@ export async function generateWithAI(
       usage: {
         input_tokens: response.usage?.prompt_tokens || 0,
         output_tokens: response.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
       },
     };
   } catch (error) {
-    console.error("DeepSeek API error:", error);
-    throw new Error("Failed to generate content with DeepSeek");
+    console.error("OpenRouter/DeepSeek API error:", error);
+    throw new Error("Failed to generate content with DeepSeek via OpenRouter");
   }
 }
 
@@ -57,7 +68,7 @@ export async function generateStreamWithAI(
   maxTokens: number = 4000
 ): Promise<ReadableStream> {
   try {
-    const stream = await deepseek.chat.completions.create({
+    const stream = await openrouter.chat.completions.create({
       model: MODEL,
       max_tokens: maxTokens,
       stream: true,
@@ -85,8 +96,8 @@ export async function generateStreamWithAI(
       },
     });
   } catch (error) {
-    console.error("DeepSeek streaming error:", error);
-    throw new Error("Failed to stream content with DeepSeek");
+    console.error("OpenRouter/DeepSeek streaming error:", error);
+    throw new Error("Failed to stream content with DeepSeek via OpenRouter");
   }
 }
 

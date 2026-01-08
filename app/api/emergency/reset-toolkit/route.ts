@@ -3,14 +3,17 @@ import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
 
-import Anthropic from '@anthropic-ai/sdk'
+import OpenAI from 'openai'
 
 
 
-const anthropic = new Anthropic({
-
-  apiKey: process.env.ANTHROPIC_API_KEY,
-
+const openrouter = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY!,
+  baseURL: 'https://openrouter.ai/api/v1',
+  defaultHeaders: {
+    'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://myteacherstoolbox.com',
+    'X-Title': 'My Teachers Toolbox',
+  },
 })
 
 
@@ -79,9 +82,9 @@ Format as JSON:
 
 
 
-    const message = await anthropic.messages.create({
+    const message = await openrouter.chat.completions.create({
 
-      model: 'claude-sonnet-4-20250514',
+      model: 'deepseek/deepseek-r1-distill-llama-70b',
 
       max_tokens: 2000,
 
@@ -91,9 +94,9 @@ Format as JSON:
 
 
 
-    const content = message.content[0]
+    const content = message.choices[0]?.message?.content || ''
 
-    if (content.type !== 'text') {
+    if (!content) {
 
       throw new Error('Unexpected response type')
 
@@ -101,7 +104,7 @@ Format as JSON:
 
 
 
-    const strategies = parseAIResponse(content.text)
+    const strategies = parseAIResponse(content)
 
     return NextResponse.json({ strategies })
 

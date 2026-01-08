@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/anthropic";
+import { generateWithClaude } from "@/lib/ai/deepseek";
 import {
   RUNSHEET_SYSTEM_PROMPT,
   buildRunsheetPrompt,

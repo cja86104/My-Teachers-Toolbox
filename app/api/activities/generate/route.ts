@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
+const openrouter = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY!,
+  baseURL: 'https://openrouter.ai/api/v1',
 });
 
 export async function POST(request: NextRequest) {
@@ -48,8 +49,8 @@ Format as JSON:
 
 Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level}.`;
 
-    const message = await anthropic.messages.create({
-      model: "claude-haiku-4-5-20251001",
+    const message = await openrouter.chat.completions.create({
+      model: 'deepseek/deepseek-r1-distill-llama-70b',
       max_tokens: 1500,
       messages: [
         {
@@ -60,7 +61,7 @@ Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level
     });
 
     const responseText =
-      message.content[0].type === "text" ? message.content[0].text : "";
+      message.choices[0]?.message?.content || '';
 
     // Parse JSON from response
     const jsonMatch = responseText.match(/\{[\s\S]*\}/);

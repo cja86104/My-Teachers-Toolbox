@@ -13,11 +13,13 @@ export interface CostBreakdown {
   total_cost: number;
 }
 
+// DeepSeek R1 Distill Llama 70B via OpenRouter
+// Pricing: $0.03/M input, $0.11/M output
 const PRICING = {
-  INPUT_PER_MILLION: 3.0,
-  OUTPUT_PER_MILLION: 15.0,
-  CACHE_WRITE_PER_MILLION: 3.75,
-  CACHE_READ_PER_MILLION: 0.3,
+  INPUT_PER_MILLION: 0.03,
+  OUTPUT_PER_MILLION: 0.11,
+  CACHE_WRITE_PER_MILLION: 0.0, // Not supported
+  CACHE_READ_PER_MILLION: 0.0, // Not supported
 };
 
 export function calculateCost(usage: TokenUsage): CostBreakdown {
