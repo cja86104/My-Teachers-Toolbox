@@ -20,11 +20,23 @@ interface ReflectionRequest {
 
 interface ProcessedReflection {
   summary: string
-  wins: string
-  challenges: string
-  next_steps: string
+  wins: string | string[]
+  challenges: string | string[]
+  next_steps: string | string[]
   tags: string[]
   follow_up_questions: string[]
+}
+
+// Helper to convert bullet-point strings to arrays
+function parseBulletString(input: string | string[]): string[] {
+  if (Array.isArray(input)) return input
+  if (!input || typeof input !== 'string') return []
+  
+  // Split by bullet points (•) or newlines, filter empty strings
+  return input
+    .split(/[•\n]/)
+    .map(s => s.trim())
+    .filter(s => s.length > 0)
 }
 
 export async function POST(request: NextRequest) {
@@ -123,15 +135,21 @@ export async function POST(request: NextRequest) {
 
     // Store reflection in database
     const adminClient = createAdminClient()
+    
+    // Parse bullet strings into arrays
+    const parsedWins = parseBulletString(processed.wins)
+    const parsedChallenges = parseBulletString(processed.challenges)
+    const parsedNextSteps = parseBulletString(processed.next_steps)
+    
     const { data: reflection, error: insertError } = await adminClient
       .from('teacher_reflections')
       .insert({
         user_id: user.id,
         raw_transcript: transcript,
         summary: processed.summary,
-        wins: processed.wins,
-        challenges: processed.challenges,
-        next_steps: processed.next_steps,
+        wins: parsedWins,
+        challenges: parsedChallenges,
+        next_steps: parsedNextSteps,
         follow_up_questions: processed.follow_up_questions,
         tags: processed.tags,
         subject: subject || null,

@@ -43,11 +43,23 @@ interface Goal {
 
 interface ProcessedReflection {
   summary: string;
-  wins: string[];
-  challenges: string[];
-  next_steps: string[];
+  wins: string[] | string;
+  challenges: string[] | string;
+  next_steps: string[] | string;
   tags: string[];
   follow_up_questions: string[];
+}
+
+// Helper to safely convert string or array to array (handles both old and new data formats)
+function toArray(input: string | string[] | undefined | null): string[] {
+  if (!input) return [];
+  if (Array.isArray(input)) return input;
+  if (typeof input !== 'string') return [];
+  // Split by bullet points (•), dashes, or newlines
+  return input
+    .split(/[•\-\n]/)
+    .map(s => s.trim())
+    .filter(s => s.length > 0);
 }
 
 // Support both snake_case and camelCase from API
@@ -627,14 +639,14 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             </div>
 
             {/* Wins */}
-            {reflection.wins && reflection.wins.length > 0 && (
+            {reflection.wins && toArray(reflection.wins).length > 0 && (
               <div>
                 <h4 className="font-medium text-green-700 mb-2 flex items-center gap-2">
                   <Trophy className="h-4 w-4" />
                   Wins
                 </h4>
                 <ul className="space-y-2">
-                  {reflection.wins.map((win, i) => (
+                  {toArray(reflection.wins).map((win, i) => (
                     <li key={i} className="flex items-start gap-2 text-gray-600">
                       <span className="text-green-500 mt-1">✓</span>
                       {win}
@@ -645,14 +657,14 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             )}
 
             {/* Challenges */}
-            {reflection.challenges && reflection.challenges.length > 0 && (
+            {reflection.challenges && toArray(reflection.challenges).length > 0 && (
               <div>
                 <h4 className="font-medium text-amber-700 mb-2 flex items-center gap-2">
                   <AlertCircle className="h-4 w-4" />
                   Challenges
                 </h4>
                 <ul className="space-y-2">
-                  {reflection.challenges.map((challenge, i) => (
+                  {toArray(reflection.challenges).map((challenge, i) => (
                     <li key={i} className="flex items-start gap-2 text-gray-600">
                       <span className="text-amber-500 mt-1">•</span>
                       {challenge}
@@ -663,14 +675,14 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             )}
 
             {/* Next Steps */}
-            {reflection.next_steps && reflection.next_steps.length > 0 && (
+            {reflection.next_steps && toArray(reflection.next_steps).length > 0 && (
               <div>
                 <h4 className="font-medium text-blue-700 mb-2 flex items-center gap-2">
                   <ArrowRight className="h-4 w-4" />
                   Next Steps
                 </h4>
                 <ul className="space-y-2">
-                  {reflection.next_steps.map((step, i) => (
+                  {toArray(reflection.next_steps).map((step, i) => (
                     <li key={i} className="flex items-start gap-2 text-gray-600">
                       <span className="text-blue-500 mt-1">→</span>
                       {step}
