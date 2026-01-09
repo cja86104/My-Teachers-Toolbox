@@ -178,7 +178,7 @@ Objectives: ${objectives?.join(', ') || 'Grade-level objectives'}
 Make it complete and ready to print.`
 
     const response = await openrouter.chat.completions.create({
-      model: 'deepseek/deepseek-r1-distill-llama-70b',
+      model: 'qwen/qwen3-coder-30b-a3b-instruct',
       max_tokens: 4000,
       messages: [
         {

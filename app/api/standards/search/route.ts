@@ -131,7 +131,7 @@ ${specific_request ? `Specific Request: ${specific_request}` : ''}
 Provide the most relevant and accurate standards. Include standard codes, full text, and teaching tips.`
 
     const response = await openrouter.chat.completions.create({
-      model: 'deepseek/deepseek-r1-distill-llama-70b',
+      model: 'qwen/qwen3-coder-30b-a3b-instruct',
       max_tokens: 4096,
       messages: [
         {

@@ -96,7 +96,7 @@ Provide exactly 3 strategies.`
 
     const message = await openrouter.chat.completions.create({
 
-      model: 'deepseek/deepseek-r1-distill-llama-70b',
+      model: 'qwen/qwen3-coder-30b-a3b-instruct',
 
       max_tokens: 2000,
 

@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 
-// Using OpenRouter to access DeepSeek R1 Distill Llama 70B
-// Cost: ~$0.03/M input, ~$0.11/M output - excellent value
+// Using OpenRouter to access Qwen3 Coder 30B A3B Instruct
+// Cost: ~$0.07/M input, ~$0.30/M output via Novita
 const openrouter = new OpenAI({
   apiKey: process.env.OPENROUTER_API_KEY!,
   baseURL: "https://openrouter.ai/api/v1",
@@ -11,8 +11,8 @@ const openrouter = new OpenAI({
   },
 });
 
-// DeepSeek R1 Distill Llama 70B - best value model
-export const MODEL = "deepseek/deepseek-r1-distill-llama-70b";
+// Qwen3 Coder 30B A3B Instruct - MoE model optimized for structured output
+export const MODEL = "qwen/qwen3-coder-30b-a3b-instruct";
 
 export interface AIResponse {
   content: string;

@@ -94,7 +94,7 @@ Provide 4-6 categories with 6-10 items each.`
 
     const message = await openrouter.chat.completions.create({
 
-      model: 'deepseek/deepseek-r1-distill-llama-70b',
+      model: 'qwen/qwen3-coder-30b-a3b-instruct',
 
       max_tokens: 3000,
 
