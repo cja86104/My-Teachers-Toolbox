@@ -3,6 +3,19 @@ import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { buildWeekPlannerPrompt } from "@/lib/ai/prompts/week-planner";
 
+const WEEK_PLANNER_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer and lesson planner. Your task is to create detailed, standards-aligned, and engaging weekly lesson plans.
+
+CRITICAL: You must respond with ONLY valid JSON. No markdown, no code blocks, no explanations before or after. Just the raw JSON object.
+
+Your lesson plans should:
+- Be developmentally appropriate for the specified grade level
+- Include clear learning objectives aligned to standards
+- Provide detailed lesson flows with timing
+- Include differentiation strategies for diverse learners
+- Suggest meaningful assessments
+- List all required materials
+- Be practical and immediately usable by teachers`;
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();
@@ -88,7 +101,7 @@ export async function POST(request: NextRequest) {
 
     console.log("Generating lesson plan with Claude API...");
 
-    const response = await generateWithClaude(prompt, user.id);
+    const response = await generateWithClaude(WEEK_PLANNER_SYSTEM_PROMPT, prompt, 25000);
 
     console.log("Claude API response received:", {
       inputTokens: response.usage.input_tokens,

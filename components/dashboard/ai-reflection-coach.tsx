@@ -150,7 +150,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   const fetchInsights = async () => {
     setIsLoadingInsights(true);
     try {
-      const response = await fetch('/api/ai/reflection-insights?days=30');
+      const response = await fetch('/api/ai/reflection-insights?period=30');
       if (response.ok) {
         const data = await response.json();
         setStats(data.stats || null);

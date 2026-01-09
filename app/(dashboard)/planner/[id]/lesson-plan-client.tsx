@@ -220,21 +220,32 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         throw new Error(data.error || 'Failed to generate material')
       }
 
-      // Download the generated HTML
+      // Open in new tab for easy printing (better UX than download)
       const blob = new Blob([data.html], { type: 'text/html' })
       const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = data.filename || 'material.html'
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
-      document.body.removeChild(a)
-
-      toast({
-        title: 'Material Generated!',
-        description: `${material} is ready to print`,
-      })
+      
+      // Try to open in new tab - may be blocked by popup blocker
+      const newWindow = window.open(url, '_blank')
+      
+      if (newWindow) {
+        toast({
+          title: 'Material Generated!',
+          description: `${material} opened in new tab - ready to print!`,
+        })
+      } else {
+        // Popup was blocked - fall back to download
+        const a = document.createElement('a')
+        a.href = url
+        a.download = data.filename || 'material.html'
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        
+        toast({
+          title: 'Material Downloaded!',
+          description: `${material} saved to your Downloads folder. Open it to print!`,
+        })
+      }
     } catch (error) {
       toast({
         title: 'Generation Failed',

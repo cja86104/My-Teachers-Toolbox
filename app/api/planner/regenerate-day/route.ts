@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 
+const REGENERATE_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer. Your task is to regenerate lesson content while maintaining quality and standards alignment.
+
+CRITICAL: You must respond with ONLY valid JSON. No markdown, no code blocks, no explanations before or after. Just the raw JSON object.`;
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient();
@@ -62,7 +66,7 @@ Return ONLY valid JSON (no markdown):
 
     console.log("Regenerating day:", day_of_week);
 
-    const response = await generateWithClaude(prompt, user.id);
+    const response = await generateWithClaude(REGENERATE_SYSTEM_PROMPT, prompt, 8000);
 
     let dayData;
     try {
