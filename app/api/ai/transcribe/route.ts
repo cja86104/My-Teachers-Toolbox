@@ -2,12 +2,13 @@ import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+// Using Groq's Whisper - Production-ready, 10x cheaper than OpenAI
+// OpenAI Whisper: $0.006/minute
+// Groq Whisper: $0.0006/minute (distil-whisper) or $0.001/minute (whisper-large-v3)
+const groq = new OpenAI({
+  apiKey: process.env.GROQ_API_KEY || '',
+  baseURL: 'https://api.groq.com/openai/v1',
 });
-
-// Whisper pricing: $0.006 per minute of audio
-// Average reflection: 2-3 minutes = ~$0.015-0.02 per reflection
 
 export async function POST(request: NextRequest) {
   try {
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file size (max 25MB for Whisper)
+    // Validate file size (max 25MB)
     const MAX_SIZE = 25 * 1024 * 1024; // 25MB
     if (audioFile.size > MAX_SIZE) {
       return NextResponse.json(
@@ -56,27 +57,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Transcribe with Whisper
-    const transcription = await openai.audio.transcriptions.create({
+    // Transcribe with Groq Whisper (production-ready, 10x cheaper)
+    const transcription = await groq.audio.transcriptions.create({
       file: audioFile,
-      model: 'whisper-1',
-      language: 'en', // Optimize for English
+      model: 'whisper-large-v3',
+      language: 'en',
       response_format: 'text',
       prompt: 'This is a teacher reflecting on their school day, discussing classroom activities, student behavior, lessons, and teaching experiences.',
     });
 
-    // Calculate approximate cost for logging
-    // Whisper charges per minute, estimate based on file size
-    // Average: ~1MB per minute of audio at reasonable quality
+    // Calculate cost - Groq whisper-large-v3 is $0.001/minute
     const estimatedMinutes = audioFile.size / (1024 * 1024);
-    const estimatedCost = estimatedMinutes * 0.006;
+    const estimatedCost = estimatedMinutes * 0.001;
 
     // Log API usage
     await supabase.from('api_usage_logs').insert({
       user_id: user.id,
       feature: 'voice_transcription',
-      model: 'whisper-1',
-      input_tokens: Math.round(estimatedMinutes * 100), // Rough estimate for logging
+      model: 'groq-whisper-large-v3',
+      input_tokens: Math.round(estimatedMinutes * 100),
       output_tokens: transcription.length,
       cost_estimate: estimatedCost,
     });
@@ -91,7 +90,6 @@ export async function POST(request: NextRequest) {
     console.error('Transcription error:', error);
     
     if (error instanceof Error) {
-      // Handle specific OpenAI errors
       if (error.message.includes('Invalid file format')) {
         return NextResponse.json(
           { error: 'Invalid audio format. Please use MP3, WAV, M4A, or WebM.' },
