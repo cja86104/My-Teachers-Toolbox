@@ -44,7 +44,7 @@ export function SignupForm() {
             agreed_to_terms: true,
             terms_agreed_at: new Date().toISOString(),
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/callback`,
         },
       });
 
