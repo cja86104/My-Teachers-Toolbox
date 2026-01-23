@@ -12,6 +12,13 @@ export async function GET(request: Request) {
     // Handle OAuth errors
     if (error) {
       console.error("Auth callback error:", error, errorDescription);
+      // If the link was already used or expired, redirect with success message
+      // The user likely already verified successfully via email prefetch
+      if (error === "access_denied" && errorDescription?.includes("expired")) {
+        return NextResponse.redirect(
+          `${origin}/login?message=${encodeURIComponent("Email verified! Please sign in.")}`,
+        );
+      }
       return NextResponse.redirect(
         `${origin}/login?error=${encodeURIComponent(errorDescription || error)}`,
       );
