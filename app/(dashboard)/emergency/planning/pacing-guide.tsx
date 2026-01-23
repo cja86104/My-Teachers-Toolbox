@@ -44,6 +44,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
   const [loading, setLoading] = useState(false);
   const [subject, setSubject] = useState("");
   const [timePeriod, setTimePeriod] = useState("quarter");
+  const [customTimePeriod, setCustomTimePeriod] = useState("");
   const [currentUnit, setCurrentUnit] = useState("");
   const [guide, setGuide] = useState<PacingGuide | null>(null);
 
@@ -57,8 +58,20 @@ export function PacingGuide({ profile }: { profile: Profile }) {
       return;
     }
 
+    if (timePeriod === "custom" && !customTimePeriod.trim()) {
+      toast({
+        title: "Missing Information",
+        description: "Please specify your custom time period",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
     setGuide(null);
+
+    // Determine the actual time period to send
+    const actualTimePeriod = timePeriod === "custom" ? customTimePeriod.trim() : timePeriod;
 
     try {
       const response = await fetch("/api/emergency/pacing", {
@@ -67,7 +80,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
         body: JSON.stringify({
           grade_level: profile.grade_level || "Elementary",
           subject,
-          time_period: timePeriod,
+          time_period: actualTimePeriod,
           current_unit: currentUnit,
         }),
       });
@@ -147,8 +160,17 @@ export function PacingGuide({ profile }: { profile: Profile }) {
                   <SelectItem value="quarter">Quarter (9 weeks)</SelectItem>
                   <SelectItem value="semester">Semester</SelectItem>
                   <SelectItem value="year">Full Year</SelectItem>
+                  <SelectItem value="custom">Custom...</SelectItem>
                 </SelectContent>
               </Select>
+              {timePeriod === "custom" && (
+                <Input
+                  value={customTimePeriod}
+                  onChange={(e) => setCustomTimePeriod(e.target.value)}
+                  placeholder="e.g., 3 weeks, 10 days, 6 weeks"
+                  className="bg-white/60 border-purple-300/50 text-slate-900 mt-2"
+                />
+              )}
             </div>
           </div>
 
