@@ -377,7 +377,7 @@ export function PortalSettingsClient({
                     <div className="space-y-2">
                       <Label>Post Type</Label>
                       <Select value={postType} onValueChange={setPostType}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Selection"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {POST_TYPES.map(t => (
                             <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -547,7 +547,8 @@ export function PortalSettingsClient({
               <div className="space-y-2">
                 <Label>Grade Level *</Label>
                 <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                  <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+                  <SelectTrigger aria-label="Selection">
+<SelectValue placeholder="Select" /></SelectTrigger>
                   <SelectContent>
                     {GRADE_LEVELS.map(g => <SelectItem key={g} value={g}>Grade {g}</SelectItem>)}
                   </SelectContent>

@@ -176,7 +176,7 @@ export function SubFeedbackView() {
                 value={overallBehavior}
                 onValueChange={setOverallBehavior}
               >
-                <SelectTrigger className="bg-white/60 border-pink-300/50 text-slate-900">
+                <SelectTrigger aria-label="Filter" className="bg-white/60 border-pink-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

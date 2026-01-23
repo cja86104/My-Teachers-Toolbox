@@ -162,7 +162,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                   Change Type
                 </Label>
                 <Select value={changeType} onValueChange={setChangeType}>
-                  <SelectTrigger className="bg-white/60 border-teal-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Coverage Period" className="bg-white/60 border-teal-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

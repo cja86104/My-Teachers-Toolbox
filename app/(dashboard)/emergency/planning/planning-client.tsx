@@ -348,9 +348,8 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                     <Select value={subject} onValueChange={setSubject}>
 
-                      <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
-
-                        <SelectValue placeholder="Select subject" />
+                      <SelectTrigger aria-label="Subject" className="bg-white/60 border-orange-300/50 text-slate-900">
+<SelectValue placeholder="Select subject" />
 
                       </SelectTrigger>
 
@@ -380,7 +379,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                     <Select value={duration} onValueChange={setDuration}>
 
-                      <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                      <SelectTrigger aria-label="Selection" className="bg-white/60 border-orange-300/50 text-slate-900">
 
                         <SelectValue />
 

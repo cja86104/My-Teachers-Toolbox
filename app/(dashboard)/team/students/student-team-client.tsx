@@ -190,8 +190,8 @@ export function StudentTeamClient({
                   Grade Level
                 </Label>
                 <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select grade" />
+                  <SelectTrigger aria-label="Grade Level">
+<SelectValue placeholder="Select grade" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="K">Kindergarten</SelectItem>

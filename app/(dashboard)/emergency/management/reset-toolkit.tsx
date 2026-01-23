@@ -118,7 +118,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">What's Not Working? *</Label>
             <Select value={issue} onValueChange={setIssue}>
-              <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Reset Type" className="bg-white/60 border-orange-300/50 text-slate-900">
                 <SelectValue placeholder="Select the issue" />
               </SelectTrigger>
               <SelectContent>

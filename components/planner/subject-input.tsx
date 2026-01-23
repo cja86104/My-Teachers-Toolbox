@@ -106,7 +106,7 @@ export function SubjectInput({
                 }
                 disabled={disabled}
               >
-                <SelectTrigger className="bg-white/60 border-slate-300/50 text-slate-900">
+                <SelectTrigger aria-label="Subject" className="bg-white/60 border-slate-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

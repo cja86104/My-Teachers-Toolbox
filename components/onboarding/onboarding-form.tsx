@@ -145,7 +145,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           onValueChange={setGradeLevel}
           disabled={loading}
         >
-          <SelectTrigger className="bg-white border-orange-300/50 text-slate-900 focus:border-orange-500 focus:ring-orange-500">
+          <SelectTrigger aria-label="Grade Level" className="bg-white border-orange-300/50 text-slate-900 focus:border-orange-500 focus:ring-orange-500">
             <SelectValue placeholder="Select grade level" />
           </SelectTrigger>
           <SelectContent>

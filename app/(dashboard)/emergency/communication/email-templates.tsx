@@ -103,8 +103,8 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Email Type *</Label>
               <Select value={emailType} onValueChange={setEmailType}>
-                <SelectTrigger className="bg-white/60 border-blue-300/50 text-slate-900">
-                  <SelectValue placeholder="Select type" />
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-blue-300/50 text-slate-900">
+<SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="positive">Positive Update</SelectItem>
@@ -126,7 +126,7 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Tone *</Label>
               <Select value={tone} onValueChange={setTone}>
-                <SelectTrigger className="bg-white/60 border-blue-300/50 text-slate-900">
+                <SelectTrigger aria-label="Selection" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

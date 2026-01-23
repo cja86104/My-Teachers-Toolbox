@@ -138,7 +138,7 @@ export function GradeEntry() {
                 value={calculationMode}
                 onValueChange={setCalculationMode}
               >
-                <SelectTrigger className="bg-white/60 border-green-300/50 text-slate-900">
+                <SelectTrigger aria-label="Assignment Type" className="bg-white/60 border-green-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

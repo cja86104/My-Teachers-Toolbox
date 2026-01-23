@@ -40,7 +40,7 @@ export function ActivityFilters({ onFilterChange }: ActivityFiltersProps) {
             Setup Time
           </Label>
           <Select>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Filter">
               <SelectValue placeholder="Any" />
             </SelectTrigger>
             <SelectContent>

@@ -19,7 +19,8 @@ import {
   Calendar,
   Target,
   Book,
-  Activity
+  Activity,
+  Trash2
 } from 'lucide-react'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import {
@@ -30,6 +31,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import {
   Select,
   SelectContent,
@@ -334,7 +345,7 @@ export function GradeTeamDetailClient({
                 <div className="space-y-2">
                   <Label>Resource Type *</Label>
                   <Select value={resourceType} onValueChange={setResourceType}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Resource Type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -543,6 +554,8 @@ export function GradeTeamClient({
   const [teams, setTeams] = useState<GradeTeam[]>([])
   const [loading, setLoading] = useState(true)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [teamToDelete, setTeamToDelete] = useState<GradeTeam | null>(null)
   const [teamName, setTeamName] = useState('')
   const [teamDescription, setTeamDescription] = useState('')
 
@@ -601,6 +614,39 @@ export function GradeTeamClient({
         variant: 'destructive',
       })
     }
+  }
+
+  const handleDeleteTeam = async () => {
+    if (!teamToDelete) return
+
+    try {
+      const res = await fetch(`/api/teams/grade/${teamToDelete.id}`, {
+        method: 'DELETE',
+      })
+
+      if (!res.ok) throw new Error('Failed to delete team')
+
+      setTeams(prev => prev.filter(t => t.id !== teamToDelete.id))
+      setDeleteDialogOpen(false)
+      setTeamToDelete(null)
+      
+      toast({
+        title: 'Team Deleted',
+        description: 'The team has been permanently deleted',
+      })
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to delete team',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  const confirmDeleteTeam = (e: React.MouseEvent, team: GradeTeam) => {
+    e.stopPropagation()
+    setTeamToDelete(team)
+    setDeleteDialogOpen(true)
   }
 
   if (loading) {
@@ -685,12 +731,23 @@ export function GradeTeamClient({
               onClick={() => router.push(`/team/grade/${team.id}`)}
             >
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-primary" />
-                  {team.name}
-                </CardTitle>
+                <div className="flex items-start justify-between">
+                  <CardTitle className="flex items-center gap-2 text-slate-900">
+                    <Users className="h-5 w-5 text-orange-500" />
+                    {team.name}
+                  </CardTitle>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 w-8 p-0 text-slate-400 hover:text-red-600 hover:bg-red-50"
+                    onClick={(e) => confirmDeleteTeam(e, team)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">Delete team</span>
+                  </Button>
+                </div>
                 {team.description && (
-                  <CardDescription>{team.description}</CardDescription>
+                  <CardDescription className="text-slate-600">{team.description}</CardDescription>
                 )}
               </CardHeader>
               <CardContent>
@@ -705,6 +762,26 @@ export function GradeTeamClient({
           ))}
         </div>
       )}
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Team</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete &quot;{teamToDelete?.name}&quot;? This will permanently remove the team, all shared resources, and member associations. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setTeamToDelete(null)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteTeam}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete Team
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

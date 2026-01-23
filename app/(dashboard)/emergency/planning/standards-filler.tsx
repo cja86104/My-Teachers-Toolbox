@@ -104,7 +104,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
                 Subject *
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger className="bg-white/60 border-rose-300/50 text-slate-900">
+                <SelectTrigger aria-label="Subject" className="bg-white/60 border-rose-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

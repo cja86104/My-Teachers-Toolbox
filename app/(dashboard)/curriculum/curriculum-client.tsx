@@ -476,7 +476,8 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                 <div className="space-y-2">
                   <Label className="text-slate-700">Grade Level *</Label>
                   <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                    <SelectTrigger className="bg-white border-slate-300 text-slate-900"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger aria-label="Selection" className="bg-white border-slate-300 text-slate-900">
+<SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {GRADE_LEVELS.map(g => <SelectItem key={g} value={g}>Grade {g}</SelectItem>)}
                     </SelectContent>
@@ -485,7 +486,8 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
                 <div className="space-y-2">
                   <Label className="text-slate-700">Subject *</Label>
                   <Select value={subject} onValueChange={setSubject}>
-                    <SelectTrigger className="bg-white border-slate-300 text-slate-900"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger aria-label="Selection" className="bg-white border-slate-300 text-slate-900">
+<SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>
@@ -495,7 +497,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
               <div className="space-y-2">
                 <Label className="text-slate-700">School Year *</Label>
                 <Select value={schoolYear} onValueChange={setSchoolYear}>
-                  <SelectTrigger className="bg-white border-slate-300 text-slate-900"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Selection" className="bg-white border-slate-300 text-slate-900"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {SCHOOL_YEARS.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}
                   </SelectContent>

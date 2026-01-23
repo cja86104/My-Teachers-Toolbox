@@ -252,7 +252,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
                     value={student.severity}
                     onValueChange={(value) => updateStudent(student.id, "severity", value)}
                   >
-                    <SelectTrigger className="bg-white border-amber-200 text-slate-900">
+                    <SelectTrigger aria-label="Severity" className="bg-white border-amber-200 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

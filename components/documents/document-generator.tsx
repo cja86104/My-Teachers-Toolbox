@@ -318,7 +318,7 @@ export function DocumentGenerator() {
           <div className="space-y-2">
             <Label className="text-slate-700">Category (optional)</Label>
             <Select value={selectedCategory} onValueChange={setSelectedCategory} disabled={loadingCategories}>
-              <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+              <SelectTrigger aria-label="Selection" className="bg-white border-slate-200 text-slate-900">
                 <SelectValue placeholder="All categories" />
               </SelectTrigger>
               <SelectContent>
@@ -372,8 +372,8 @@ export function DocumentGenerator() {
             <div className="space-y-2">
               <Label className="text-slate-700">Grade Level</Label>
               <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                <SelectTrigger className="bg-white border-slate-200 text-slate-900">
-                  <SelectValue placeholder="Select grade" />
+                <SelectTrigger aria-label="Grade Level" className="bg-white border-slate-200 text-slate-900">
+<SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Grades / General</SelectItem>

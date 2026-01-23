@@ -124,7 +124,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Meeting Type *</Label>
               <Select value={meetingType} onValueChange={setMeetingType}>
-                <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectTrigger aria-label="Data Type" className="bg-white/60 border-orange-300/50 text-slate-900">
                   <SelectValue placeholder="Select meeting type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -141,7 +141,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Data Type</Label>
               <Select value={dataType} onValueChange={setDataType}>
-                <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectTrigger aria-label="Data Type" className="bg-white/60 border-orange-300/50 text-slate-900">
                   <SelectValue placeholder="Select data type" />
                 </SelectTrigger>
                 <SelectContent>

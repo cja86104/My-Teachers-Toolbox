@@ -131,7 +131,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Time Available *</Label>
               <Select value={timeAvailable} onValueChange={setTimeAvailable}>
-                <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectTrigger aria-label="Number of Priorities" className="bg-white/60 border-orange-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

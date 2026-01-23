@@ -138,8 +138,8 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Conference Type *</Label>
               <Select value={conferenceType} onValueChange={setConferenceType}>
-                <SelectTrigger className="bg-white/60 border-green-300/50 text-slate-900">
-                  <SelectValue placeholder="Select type" />
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-green-300/50 text-slate-900">
+<SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="regular">Regular Check-in</SelectItem>

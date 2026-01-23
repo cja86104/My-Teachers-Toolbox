@@ -254,7 +254,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
             <div className="space-y-2">
               <Label className="text-slate-700">Tone</Label>
               <Select value={customTone} onValueChange={setCustomTone}>
-                <SelectTrigger className="bg-white border-slate-200">
+                <SelectTrigger aria-label="Selection" className="bg-white border-slate-200">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -307,7 +307,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <Select value={selectedType} onValueChange={setSelectedType}>
-            <SelectTrigger className="bg-white border-slate-200">
+            <SelectTrigger aria-label="Selection" className="bg-white border-slate-200">
               <SelectValue placeholder="Filter by type..." />
             </SelectTrigger>
             <SelectContent>

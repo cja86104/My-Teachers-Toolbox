@@ -573,7 +573,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                   <div>
                     <label className="text-sm text-slate-600">Mood</label>
                     <Select value={mood} onValueChange={setMood}>
-                      <SelectTrigger className="bg-white border-orange-200 text-slate-900">
+                      <SelectTrigger aria-label="Selection" className="bg-white border-orange-200 text-slate-900">
                         <SelectValue placeholder="How do you feel?" />
                       </SelectTrigger>
                       <SelectContent>
@@ -589,7 +589,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                     <div>
                       <label className="text-sm text-slate-600">Related Goal</label>
                       <Select value={selectedGoal} onValueChange={setSelectedGoal}>
-                        <SelectTrigger className="bg-white border-orange-200 text-slate-900">
+                        <SelectTrigger aria-label="Selection" className="bg-white border-orange-200 text-slate-900">
                           <SelectValue placeholder="Link to goal" />
                         </SelectTrigger>
                         <SelectContent>

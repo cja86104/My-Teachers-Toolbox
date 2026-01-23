@@ -114,7 +114,7 @@ export function BatchTasks({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">Task Type *</Label>
             <Select value={taskType} onValueChange={setTaskType}>
-              <SelectTrigger className="bg-white/60 border-yellow-300/50 text-slate-900">
+              <SelectTrigger aria-label="Task Type" className="bg-white/60 border-yellow-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

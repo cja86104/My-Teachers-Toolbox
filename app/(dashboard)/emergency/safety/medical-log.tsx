@@ -134,8 +134,8 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Incident Type *</Label>
               <Select value={incidentType} onValueChange={setIncidentType}>
-                <SelectTrigger className="bg-white/60 border-pink-300/50 text-slate-900">
-                  <SelectValue placeholder="Select type" />
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-pink-300/50 text-slate-900">
+<SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="illness">Illness</SelectItem>

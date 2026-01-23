@@ -177,7 +177,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">List Type *</Label>
               <Select value={listType} onValueChange={setListType}>
-                <SelectTrigger className="bg-white border-slate-300 text-slate-900">
+                <SelectTrigger aria-label="Category" className="bg-white border-slate-300 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -197,7 +197,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Specific Need *</Label>
               <Select value={specificNeed} onValueChange={setSpecificNeed}>
-                <SelectTrigger className="bg-white border-slate-300 text-slate-900">
+                <SelectTrigger aria-label="Category" className="bg-white border-slate-300 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

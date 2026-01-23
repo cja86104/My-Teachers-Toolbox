@@ -204,7 +204,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
                   <div className="space-y-2">
                     <Label className="text-slate-700">Select Student</Label>
                     <Select value={selectedStudent} onValueChange={setSelectedStudent}>
-                      <SelectTrigger className="bg-white border-slate-200">
+                      <SelectTrigger aria-label="Conference Type" className="bg-white border-slate-200">
                         <SelectValue placeholder="Choose a student..." />
                       </SelectTrigger>
                       <SelectContent>

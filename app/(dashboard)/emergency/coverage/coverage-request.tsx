@@ -127,8 +127,8 @@ export function CoverageRequest({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Coverage Type *</Label>
               <Select value={coverageType} onValueChange={setCoverageType}>
-                <SelectTrigger className="bg-white/60 border-blue-300/50 text-slate-900">
-                  <SelectValue placeholder="Select type" />
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-blue-300/50 text-slate-900">
+<SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="meeting">

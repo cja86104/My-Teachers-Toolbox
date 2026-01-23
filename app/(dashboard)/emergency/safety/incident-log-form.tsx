@@ -272,7 +272,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                 <div className="space-y-2">
                   <Label className="text-slate-700">Incident Type *</Label>
                   <Select value={incidentType} onValueChange={setIncidentType}>
-                    <SelectTrigger className="bg-white border-red-200 text-slate-900">
+                    <SelectTrigger aria-label="Severity Level" className="bg-white border-red-200 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

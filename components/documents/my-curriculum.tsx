@@ -288,7 +288,7 @@ export function MyCurriculum() {
                 <div className="space-y-2">
                   <Label className="text-slate-700">Document Type</Label>
                   <Select value={documentType} onValueChange={setDocumentType}>
-                    <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+                    <SelectTrigger aria-label="Filter" className="bg-white border-slate-200 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -304,7 +304,7 @@ export function MyCurriculum() {
                 <div className="space-y-2">
                   <Label className="text-slate-700">Grade Level</Label>
                   <Select value={gradeLevel} onValueChange={setGradeLevel}>
-                    <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+                    <SelectTrigger aria-label="Filter" className="bg-white border-slate-200 text-slate-900">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -322,7 +322,7 @@ export function MyCurriculum() {
               <div className="space-y-2">
                 <Label className="text-slate-700">Subject</Label>
                 <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white border-slate-200 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

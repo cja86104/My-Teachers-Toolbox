@@ -116,7 +116,7 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Referral Type *</Label>
               <Select value={referralType} onValueChange={setReferralType}>
-                <SelectTrigger className="bg-white/60 border-indigo-300/50 text-slate-900">
+                <SelectTrigger aria-label="Referral Type" className="bg-white/60 border-indigo-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,7 +161,7 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">Urgency Level *</Label>
             <Select value={urgency} onValueChange={setUrgency}>
-              <SelectTrigger className="bg-white/60 border-indigo-300/50 text-slate-900">
+              <SelectTrigger aria-label="Referral Type" className="bg-white/60 border-indigo-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

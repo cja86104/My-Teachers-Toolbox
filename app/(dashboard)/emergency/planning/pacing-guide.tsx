@@ -152,7 +152,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Time Period *</Label>
               <Select value={timePeriod} onValueChange={setTimePeriod}>
-                <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                <SelectTrigger aria-label="Time Period" className="bg-white/60 border-purple-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

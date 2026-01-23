@@ -112,7 +112,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
                 Subject Focus (Optional)
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger className="bg-white/60 border-pink-300/50 text-slate-900">
+                <SelectTrigger aria-label="Number of Days" className="bg-white/60 border-pink-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

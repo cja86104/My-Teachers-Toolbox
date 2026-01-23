@@ -214,7 +214,7 @@ export function ContactTracker() {
                         value={contactType}
                         onValueChange={setContactType}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Contact Type">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

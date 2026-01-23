@@ -581,7 +581,7 @@ export function StudentDetailClient({
                             value={memberRole}
                             onValueChange={setMemberRole}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Selection">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -671,7 +671,7 @@ export function StudentDetailClient({
                         <div className="space-y-2">
                           <Label>Note Type</Label>
                           <Select value={noteType} onValueChange={setNoteType}>
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Selection">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -700,7 +700,7 @@ export function StudentDetailClient({
                             value={noteVisibility}
                             onValueChange={setNoteVisibility}
                           >
-                            <SelectTrigger>
+                            <SelectTrigger aria-label="Selection">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -779,7 +779,7 @@ export function StudentDetailClient({
                       <div className="space-y-2">
                         <Label>Goal Type</Label>
                         <Select value={goalType} onValueChange={setGoalType}>
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Selection">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -975,7 +975,7 @@ export function StudentDetailClient({
                       <div className="space-y-2">
                         <Label>Type</Label>
                         <Select value={commType} onValueChange={setCommType}>
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Selection">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

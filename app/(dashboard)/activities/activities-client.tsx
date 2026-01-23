@@ -207,7 +207,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Subject *</Label>
                 <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -226,7 +226,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Duration *</Label>
                 <Select value={duration} onValueChange={setDuration}>
-                  <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -243,7 +243,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Activity Type *</Label>
                 <Select value={activityType} onValueChange={setActivityType}>
-                  <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -259,7 +259,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Materials Available *</Label>
                 <Select value={materials} onValueChange={setMaterials}>
-                  <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

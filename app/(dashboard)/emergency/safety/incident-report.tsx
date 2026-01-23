@@ -120,8 +120,8 @@ export function IncidentReport({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Incident Type *</Label>
               <Select value={incidentType} onValueChange={setIncidentType}>
-                <SelectTrigger className="bg-white/60 border-red-300/50 text-slate-900">
-                  <SelectValue placeholder="Select type" />
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-red-300/50 text-slate-900">
+<SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="behavior">Behavior Incident</SelectItem>
@@ -138,7 +138,7 @@ export function IncidentReport({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Severity Level *</Label>
               <Select value={severity} onValueChange={setSeverity}>
-                <SelectTrigger className="bg-white/60 border-red-300/50 text-slate-900">
+                <SelectTrigger aria-label="Selection" className="bg-white/60 border-red-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

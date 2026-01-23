@@ -376,7 +376,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
               </Label>
 
               <Select value={noiseFilter} onValueChange={setNoiseFilter}>
-                <SelectTrigger className="bg-white/60 border-cyan-300/50 text-slate-900">
+                <SelectTrigger aria-label="Activity Type" className="bg-white/60 border-cyan-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
 
@@ -398,7 +398,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
               </Label>
 
               <Select value={durationFilter} onValueChange={setDurationFilter}>
-                <SelectTrigger className="bg-white/60 border-cyan-300/50 text-slate-900">
+                <SelectTrigger aria-label="Activity Type" className="bg-white/60 border-cyan-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
 

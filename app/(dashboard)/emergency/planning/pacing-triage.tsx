@@ -116,7 +116,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
                 Subject *
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger className="bg-white/60 border-purple-300/50 text-slate-900">
+                <SelectTrigger aria-label="Time Period" className="bg-white/60 border-purple-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

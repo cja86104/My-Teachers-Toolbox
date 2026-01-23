@@ -102,7 +102,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">Reset Type *</Label>
             <Select value={resetType} onValueChange={setResetType}>
-              <SelectTrigger className="bg-white/60 border-green-300/50 text-slate-900">
+              <SelectTrigger aria-label="Reset Level" className="bg-white/60 border-green-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

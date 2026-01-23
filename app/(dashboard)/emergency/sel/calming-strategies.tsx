@@ -88,7 +88,7 @@ export function CalmingStrategies({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Situation *</Label>
               <Select value={situation} onValueChange={setSituation}>
-                <SelectTrigger className="bg-white/60 border-teal-300/50 text-slate-900">
+                <SelectTrigger aria-label="Strategy Type" className="bg-white/60 border-teal-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -107,7 +107,7 @@ export function CalmingStrategies({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Time Available *</Label>
               <Select value={timeAvailable} onValueChange={setTimeAvailable}>
-                <SelectTrigger className="bg-white/60 border-teal-300/50 text-slate-900">
+                <SelectTrigger aria-label="Strategy Type" className="bg-white/60 border-teal-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

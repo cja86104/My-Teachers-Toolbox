@@ -162,7 +162,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
                         setNewItem({ ...newItem, category: value })
                       }
                     >
-                      <SelectTrigger className="bg-white border-slate-200">
+                      <SelectTrigger aria-label="Category" className="bg-white border-slate-200">
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>

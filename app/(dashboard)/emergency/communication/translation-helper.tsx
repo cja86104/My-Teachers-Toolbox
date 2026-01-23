@@ -167,7 +167,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">Target Language *</Label>
             <Select value={targetLanguage} onValueChange={setTargetLanguage}>
-              <SelectTrigger className="bg-white border-slate-300 text-slate-900">
+              <SelectTrigger aria-label="Target Language" className="bg-white border-slate-300 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

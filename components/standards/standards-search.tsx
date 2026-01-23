@@ -186,7 +186,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
               State <span className="text-red-500">*</span>
             </Label>
             <Select value={selectedState} onValueChange={setSelectedState} disabled={loadingStates}>
-              <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+              <SelectTrigger aria-label="Filter" className="bg-white border-slate-200 text-slate-900">
                 <SelectValue placeholder={loadingStates ? "Loading states..." : "Select your state"} />
               </SelectTrigger>
               <SelectContent className="max-h-[300px]">
@@ -209,7 +209,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
             <div className="space-y-2">
               <Label className="text-slate-700">Grade Level</Label>
               <Select value={selectedGrade} onValueChange={setSelectedGrade}>
-                <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+                <SelectTrigger aria-label="Filter" className="bg-white border-slate-200 text-slate-900">
                   <SelectValue placeholder="All grades" />
                 </SelectTrigger>
                 <SelectContent>
@@ -227,7 +227,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
             <div className="space-y-2">
               <Label className="text-slate-700">Subject</Label>
               <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-                <SelectTrigger className="bg-white border-slate-200 text-slate-900">
+                <SelectTrigger aria-label="Filter" className="bg-white border-slate-200 text-slate-900">
                   <SelectValue placeholder="All subjects" />
                 </SelectTrigger>
                 <SelectContent>

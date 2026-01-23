@@ -238,7 +238,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                         Frequency
                       </Label>
                       <Select value={frequency} onValueChange={setFrequency}>
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Reminder Setting">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -257,7 +257,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                           Day of Week
                         </Label>
                         <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
-                          <SelectTrigger>
+                          <SelectTrigger aria-label="Reminder Setting">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -278,7 +278,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
                         Time of Day
                       </Label>
                       <Select value={timeOfDay} onValueChange={setTimeOfDay}>
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Reminder Setting">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

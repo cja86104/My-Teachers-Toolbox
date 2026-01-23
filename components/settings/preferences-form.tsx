@@ -117,7 +117,7 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
           <div className="space-y-2">
             <Label className="text-slate-900">Default Lesson Length</Label>
             <Select value={defaultLessonLength} onValueChange={setDefaultLessonLength}>
-              <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Preference" className="bg-white/60 border-orange-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -132,7 +132,7 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
           <div className="space-y-2">
             <Label className="text-slate-900">Preferred Subjects</Label>
             <Select value={preferredSubjects} onValueChange={setPreferredSubjects}>
-              <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Preference" className="bg-white/60 border-orange-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

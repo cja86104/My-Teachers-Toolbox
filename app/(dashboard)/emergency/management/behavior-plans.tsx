@@ -137,7 +137,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Behavior Concern *</Label>
               <Select value={behavior} onValueChange={setBehavior}>
-                <SelectTrigger className="bg-white/60 border-blue-300/50 text-slate-900">
+                <SelectTrigger aria-label="Behavior Type" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue placeholder="Select behavior" />
                 </SelectTrigger>
                 <SelectContent>

@@ -113,7 +113,7 @@ export function ActivitySearch({
                   Activity Type
                 </Label>
                 <Select value={selectedType} onValueChange={setSelectedType}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filter">
                     <SelectValue placeholder="All types" />
                   </SelectTrigger>
                   <SelectContent>
@@ -135,7 +135,7 @@ export function ActivitySearch({
                   value={selectedEnergy}
                   onValueChange={setSelectedEnergy}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filter">
                     <SelectValue placeholder="All levels" />
                   </SelectTrigger>
                   <SelectContent>
@@ -154,7 +154,7 @@ export function ActivitySearch({
                   Grade Level
                 </Label>
                 <Select value={selectedGrade} onValueChange={setSelectedGrade}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Filter">
                     <SelectValue placeholder="All grades" />
                   </SelectTrigger>
                   <SelectContent>

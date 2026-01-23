@@ -114,7 +114,7 @@ export function ProfileForm({ profile, userId }: ProfileFormProps) {
               Grade Level
             </Label>
             <Select value={gradeLevel} onValueChange={setGradeLevel} disabled={saving}>
-              <SelectTrigger className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Grade Level" className="bg-white/60 border-orange-300/50 text-slate-900">
                 <SelectValue placeholder="Select grade level" />
               </SelectTrigger>
               <SelectContent>

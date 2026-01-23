@@ -294,7 +294,7 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
                         value={contactType}
                         onValueChange={setContactType}
                       >
-                        <SelectTrigger className="text-slate-900">
+                        <SelectTrigger aria-label="Contact Method" className="text-slate-900">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

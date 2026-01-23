@@ -334,7 +334,7 @@ export function GradeTeamDetailClient({
                 <div className="space-y-2">
                   <Label>Resource Type *</Label>
                   <Select value={resourceType} onValueChange={setResourceType}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Resource Type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

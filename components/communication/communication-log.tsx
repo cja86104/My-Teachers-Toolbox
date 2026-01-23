@@ -212,7 +212,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
             />
           </div>
           <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger className="w-[180px] bg-white border-slate-200">
+            <SelectTrigger aria-label="Filter Type" className="w-[180px] bg-white border-slate-200">
               <Filter className="h-4 w-4 mr-2" />
               <SelectValue placeholder="All types" />
             </SelectTrigger>
@@ -360,7 +360,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
                 <Label className="text-slate-700">Student Name *</Label>
                 {students.length > 0 ? (
                   <Select value={studentName} onValueChange={setStudentName}>
-                    <SelectTrigger className="bg-white border-slate-200">
+                    <SelectTrigger aria-label="Option" className="bg-white border-slate-200">
                       <SelectValue placeholder="Select student..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -404,7 +404,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
               <div className="space-y-2">
                 <Label className="text-slate-700">Type</Label>
                 <Select value={type} onValueChange={setType}>
-                  <SelectTrigger className="bg-white border-slate-200">
+                  <SelectTrigger aria-label="Option" className="bg-white border-slate-200">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
