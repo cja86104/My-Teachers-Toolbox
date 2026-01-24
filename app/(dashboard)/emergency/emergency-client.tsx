@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 
@@ -107,9 +107,11 @@ const quickAccessItems = [
   { icon: '🧘', label: 'Calming\nStrategy', href: '/emergency/sel', colorClass: 'green' },
 ]
 
+// Global flag outside component to survive strict mode remounts
+let animationHasRun = false
+
 export function EmergencyClient({ profile }: EmergencyClientProps) {
   const router = useRouter()
-  const initialized = useRef(false)
 
   // Get greeting based on time
   const getGreeting = () => {
@@ -122,8 +124,9 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
   const firstName = profile?.first_name || 'Teacher'
 
   useEffect(() => {
-    if (initialized.current) return
-    initialized.current = true
+    // Skip if already animated
+    if (animationHasRun) return
+    animationHasRun = true
 
     const initAnimations = () => {
       if (typeof window === 'undefined') return
