@@ -1,7 +1,5 @@
 'use client'
 
-import { useEffect } from 'react'
-import Script from 'next/script'
 import { QuickActions } from '@/components/dashboard/quick-actions'
 import { RecentPlans } from '@/components/dashboard/recent-plans'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
@@ -15,9 +13,6 @@ interface DashboardClientProps {
   userId: string
 }
 
-// Global flag outside component to survive strict mode remounts
-let dashboardAnimationHasRun = false
-
 export function DashboardClient({
   totalPlans,
   plansThisMonth,
@@ -26,119 +21,8 @@ export function DashboardClient({
   userId
 }: DashboardClientProps) {
 
-  useEffect(() => {
-    // Skip if already animated
-    if (dashboardAnimationHasRun) return
-    dashboardAnimationHasRun = true
-
-    const initAnimations = () => {
-      if (typeof window === 'undefined') return
-      const gsap = (window as any).gsap
-      
-      if (!gsap) {
-        // Fallback: make everything visible
-        document.querySelectorAll('.dashboard-header, .stat-card-wrapper, .reflection-section, .journey-section, .search-section, .quick-actions-section, .recent-plans-section, .activity-section').forEach((el) => {
-          (el as HTMLElement).style.opacity = '1';
-          (el as HTMLElement).style.transform = 'none';
-        })
-        return
-      }
-
-      // Header
-      gsap.from('.dashboard-header', {
-        y: -20,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        onComplete: function() {
-          gsap.set('.dashboard-header', { clearProps: 'all' })
-        }
-      })
-
-      // Stat cards
-      gsap.from('.stat-card-wrapper', {
-        y: 20,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: 'power3.out',
-        delay: 0.1,
-        onComplete: function() {
-          gsap.set('.stat-card-wrapper', { clearProps: 'all' })
-        }
-      })
-
-      // Reflection coach
-      gsap.from('.reflection-section', {
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        delay: 0.2,
-        onComplete: function() {
-          gsap.set('.reflection-section', { clearProps: 'all' })
-        }
-      })
-
-      // Two column sections
-      gsap.from('.quick-actions-section', {
-        x: -30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        delay: 0.4,
-        onComplete: function() {
-          gsap.set('.quick-actions-section', { clearProps: 'all' })
-        }
-      })
-
-      gsap.from('.recent-plans-section', {
-        x: 30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        delay: 0.4,
-        onComplete: function() {
-          gsap.set('.recent-plans-section', { clearProps: 'all' })
-        }
-      })
-
-      // Activity section
-      gsap.from('.activity-section', {
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        delay: 0.5,
-        onComplete: function() {
-          gsap.set('.activity-section', { clearProps: 'all' })
-        }
-      })
-    }
-
-    // Wait for GSAP to load
-    const checkGsap = setInterval(() => {
-      if ((window as any).gsap) {
-        clearInterval(checkGsap)
-        initAnimations()
-      }
-    }, 100)
-
-    // Timeout fallback
-    setTimeout(() => {
-      clearInterval(checkGsap)
-      initAnimations()
-    }, 2000)
-
-    return () => clearInterval(checkGsap)
-  }, [])
-
   return (
     <>
-      <Script 
-        src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" 
-        strategy="afterInteractive"
-      />
 
       <style jsx global>{`
         /* ============ DASHBOARD STYLES ============ */
