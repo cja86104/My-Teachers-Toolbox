@@ -1,8 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import Script from 'next/script'
 
 interface Profile {
   id: string
@@ -107,9 +105,6 @@ const quickAccessItems = [
   { icon: '🧘', label: 'Calming\nStrategy', href: '/emergency/sel', colorClass: 'green' },
 ]
 
-// Global flag outside component to survive strict mode remounts
-let animationHasRun = false
-
 export function EmergencyClient({ profile }: EmergencyClientProps) {
   const router = useRouter()
 
@@ -123,150 +118,9 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
 
   const firstName = profile?.first_name || 'Teacher'
 
-  useEffect(() => {
-    // Skip if already animated
-    if (animationHasRun) return
-    animationHasRun = true
-
-    const initAnimations = () => {
-      if (typeof window === 'undefined') return
-      const gsap = (window as any).gsap
-      
-      if (!gsap) {
-        // Fallback: make everything visible
-        document.querySelectorAll('.stat-card, .quick-card, .category-card, .page-header').forEach((el) => {
-          (el as HTMLElement).style.opacity = '1';
-          (el as HTMLElement).style.transform = 'none';
-        })
-        return
-      }
-
-      // Animate header
-      gsap.from('.page-header', { 
-        y: -15, 
-        opacity: 0, 
-        duration: 0.6, 
-        ease: 'power3.out',
-        onComplete: function() {
-          gsap.set('.page-header', { clearProps: 'all' })
-        }
-      })
-
-      // Animate stat cards
-      gsap.from('.stat-card', { 
-        y: 20, 
-        opacity: 0, 
-        duration: 0.5, 
-        stagger: 0.08, 
-        ease: 'power3.out',
-        delay: 0.1,
-        onComplete: function() {
-          gsap.set('.stat-card', { clearProps: 'all' })
-        }
-      })
-
-      // Animate quick cards
-      gsap.from('.quick-card', { 
-        y: 20, 
-        opacity: 0, 
-        duration: 0.5, 
-        stagger: 0.06, 
-        ease: 'power3.out', 
-        delay: 0.3,
-        onComplete: function() {
-          gsap.set('.quick-card', { clearProps: 'all' })
-        }
-      })
-
-      // Animate category cards
-      gsap.from('.category-card', { 
-        y: 30, 
-        opacity: 0, 
-        duration: 0.5, 
-        stagger: 0.05, 
-        ease: 'power3.out', 
-        delay: 0.5,
-        onComplete: function() {
-          gsap.set('.category-card', { clearProps: 'all' })
-        }
-      })
-    }
-
-    // Wait for GSAP to load
-    const checkGsap = setInterval(() => {
-      if ((window as any).gsap) {
-        clearInterval(checkGsap)
-        initAnimations()
-      }
-    }, 100)
-
-    // Timeout fallback
-    setTimeout(() => {
-      clearInterval(checkGsap)
-      initAnimations()
-    }, 2000)
-
-    return () => clearInterval(checkGsap)
-  }, [])
-
   return (
     <>
-      <Script 
-        src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" 
-        strategy="afterInteractive"
-      />
-
       <style jsx global>{`
-        /* ============ STATS ROW ============ */
-        .stats-row {
-          display: flex;
-          gap: 1rem;
-          margin-bottom: 1.75rem;
-        }
-
-        .stat-card {
-          background: #ffffff;
-          border-radius: 14px;
-          padding: 1rem 1.25rem;
-          display: flex;
-          align-items: center;
-          gap: 0.85rem;
-          border: 1px solid #e5e5e5;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-          transition: all 0.3s ease;
-        }
-
-        .stat-card:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .stat-icon {
-          width: 44px;
-          height: 44px;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 1.25rem;
-        }
-
-        .stat-icon.orange { background: #ffedd5; }
-        .stat-icon.pink { background: #fce7f3; }
-        .stat-icon.purple { background: #f3e8ff; }
-        .stat-icon.green { background: #dcfce7; }
-
-        .stat-info h4 {
-          font-size: 1.35rem;
-          font-weight: 700;
-          color: #1e293b;
-        }
-
-        .stat-info p {
-          font-size: 0.8rem;
-          color: #64748b;
-        }
-
         /* ============ SECTION HEADERS ============ */
         .section-header {
           display: flex;
@@ -476,38 +330,6 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           <h1 className="text-3xl font-bold text-orange-500 mb-1">Emergency Tools</h1>
           <p className="text-slate-600">Quick solutions for every &quot;oh no&quot; moment in your teaching day</p>
         </header>
-
-        {/* Stats Row */}
-        <div className="stats-row">
-          <div className="stat-card">
-            <div className="stat-icon orange">📋</div>
-            <div className="stat-info">
-              <h4>12</h4>
-              <p>Tools used this week</p>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon pink">⏱️</div>
-            <div className="stat-info">
-              <h4>3.5 hrs</h4>
-              <p>Time saved</p>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon purple">📝</div>
-            <div className="stat-info">
-              <h4>8</h4>
-              <p>Sub plans created</p>
-            </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-icon green">⭐</div>
-            <div className="stat-info">
-              <h4>5</h4>
-              <p>Favorites saved</p>
-            </div>
-          </div>
-        </div>
 
         {/* Quick Access */}
         <div className="section-header">

@@ -215,7 +215,7 @@ export function DashboardClient({
           <p>Overview of your teaching toolkit</p>
         </header>
 
-        {/* Stats Row */}
+        {/* Stats Row - REAL DATA ONLY */}
         <div className="stats-row">
           <div className="stat-card">
             <div>
@@ -231,7 +231,7 @@ export function DashboardClient({
               <div className="value">{plansThisMonth}</div>
               <div className="sub-label">Current month</div>
             </div>
-            <div className="icon-btn">↗️</div>
+            <div className="icon-btn">📈</div>
           </div>
         </div>
 
