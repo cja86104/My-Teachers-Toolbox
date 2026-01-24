@@ -23,51 +23,70 @@ export function DashboardClient({
 
   return (
     <>
-
       <style jsx global>{`
-        /* ============ DASHBOARD STYLES ============ */
-        
-        /* Stats Cards Override */
-        .stats-grid {
+        /* ============ PAGE HEADER ============ */
+        .page-header {
+          margin-bottom: 1.5rem;
+        }
+
+        .page-header h1 {
+          font-size: 2rem;
+          font-weight: 700;
+          color: #1e293b;
+          margin-bottom: 0.25rem;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .page-header p {
+          color: #64748b;
+          font-size: 0.95rem;
+        }
+
+        /* ============ STATS ROW ============ */
+        .stats-row {
           display: grid;
           grid-template-columns: repeat(2, 1fr);
           gap: 1rem;
           margin-bottom: 1.5rem;
         }
 
-        .stat-card-wrapper {
+        .stat-card {
           background: #ffffff;
           border-radius: 16px;
           padding: 1.25rem 1.5rem;
           border: 1px solid #e5e5e5;
           box-shadow: 0 1px 3px rgba(0,0,0,0.06);
           transition: all 0.3s ease;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
         }
 
-        .stat-card-wrapper:hover {
+        .stat-card:hover {
           transform: translateY(-2px);
           box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        .stat-card-wrapper .stat-label {
+        .stat-card .label {
           font-size: 0.85rem;
           color: #64748b;
           margin-bottom: 0.5rem;
         }
 
-        .stat-card-wrapper .stat-value {
-          font-family: 'Outfit', sans-serif;
+        .stat-card .value {
           font-size: 2.5rem;
           font-weight: 700;
           color: #1e293b;
         }
 
-        .stat-card-wrapper .stat-sublabel {
+        .stat-card .sub-label {
           font-size: 0.75rem;
           color: #94a3b8;
         }
 
-        .stat-card-wrapper .stat-icon {
+        .stat-card .icon-btn {
           width: 32px;
           height: 32px;
           border-radius: 8px;
@@ -76,10 +95,21 @@ export function DashboardClient({
           display: flex;
           align-items: center;
           justify-content: center;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.2s;
         }
 
-        /* Section Wrapper Styles */
-        .section-wrapper {
+        .stat-card .icon-btn:hover {
+          background: #fff7ed;
+          border-color: #f97316;
+        }
+
+        /* ============ SECTION WRAPPERS ============ */
+        .reflection-coach-wrapper,
+        .quick-actions-wrapper,
+        .recent-plans-wrapper,
+        .recent-activity-wrapper {
           background: #ffffff;
           border-radius: 20px;
           padding: 1.5rem;
@@ -89,160 +119,139 @@ export function DashboardClient({
           transition: all 0.3s ease;
         }
 
-        .section-wrapper:hover {
+        .reflection-coach-wrapper:hover,
+        .quick-actions-wrapper:hover,
+        .recent-plans-wrapper:hover,
+        .recent-activity-wrapper:hover {
           box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        .section-header-custom {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          margin-bottom: 0.25rem;
-        }
-
-        .section-header-custom h2 {
-          font-family: 'Outfit', sans-serif;
-          font-size: 1.25rem;
-          font-weight: 700;
-          color: #1e293b;
-        }
-
-        .section-header-custom .icon {
-          font-size: 1.25rem;
-        }
-
-        .section-subtitle {
-          color: #64748b;
-          font-size: 0.9rem;
-          margin-bottom: 1rem;
-        }
-
-        /* Two Column Layout */
-        .two-column-grid {
+        /* ============ TWO COLUMN LAYOUT ============ */
+        .two-column {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 1.5rem;
           margin-bottom: 1.5rem;
         }
 
-        @media (max-width: 1024px) {
-          .two-column-grid {
-            grid-template-columns: 1fr;
-          }
-          .stats-grid {
-            grid-template-columns: 1fr;
-          }
+        .two-column .quick-actions-wrapper,
+        .two-column .recent-plans-wrapper {
+          margin-bottom: 0;
         }
 
-        /* Override existing component Card styles */
-        .reflection-section [class*="Card"],
-        .quick-actions-section [class*="Card"],
-        .recent-plans-section [class*="Card"],
-        .activity-section [class*="Card"] {
+        /* ============ OVERRIDE EXISTING COMPONENT STYLES ============ */
+        .reflection-coach-wrapper > div,
+        .quick-actions-wrapper > div,
+        .recent-plans-wrapper > div,
+        .recent-activity-wrapper > div {
           background: transparent !important;
           border: none !important;
           box-shadow: none !important;
           backdrop-filter: none !important;
         }
 
-        .reflection-section [class*="CardHeader"],
-        .quick-actions-section [class*="CardHeader"],
-        .recent-plans-section [class*="CardHeader"],
-        .activity-section [class*="CardHeader"] {
+        .reflection-coach-wrapper [class*="CardHeader"],
+        .quick-actions-wrapper [class*="CardHeader"],
+        .recent-plans-wrapper [class*="CardHeader"],
+        .recent-activity-wrapper [class*="CardHeader"] {
           padding: 0 !important;
-          padding-bottom: 1rem !important;
+          padding-bottom: 0.5rem !important;
         }
 
-        .reflection-section [class*="CardContent"],
-        .quick-actions-section [class*="CardContent"],
-        .recent-plans-section [class*="CardContent"],
-        .activity-section [class*="CardContent"] {
+        .reflection-coach-wrapper [class*="CardContent"],
+        .quick-actions-wrapper [class*="CardContent"],
+        .recent-plans-wrapper [class*="CardContent"],
+        .recent-activity-wrapper [class*="CardContent"] {
           padding: 0 !important;
         }
 
-        /* Quick Actions Override */
-        .quick-actions-section button {
+        /* ============ QUICK ACTIONS BUTTON OVERRIDE ============ */
+        .quick-actions-wrapper button {
           background: #f8fafc !important;
           border: 1px solid #e5e5e5 !important;
           border-radius: 12px !important;
           transition: all 0.3s ease !important;
         }
 
-        .quick-actions-section button:hover {
+        .quick-actions-wrapper button:hover {
           background: #fff7ed !important;
           border-color: #f97316 !important;
           transform: translateX(4px);
         }
 
-        /* Recent Plans Override */
-        .recent-plans-section [class*="border"] {
+        /* ============ RECENT PLANS ITEM OVERRIDE ============ */
+        .recent-plans-wrapper [class*="rounded-lg"][class*="border"] {
           background: #f8fafc !important;
           border: 1px solid #e5e5e5 !important;
           border-radius: 10px !important;
           transition: all 0.3s ease !important;
         }
 
-        .recent-plans-section [class*="border"]:hover {
+        .recent-plans-wrapper [class*="rounded-lg"][class*="border"]:hover {
           background: #fff7ed !important;
           border-color: #f97316 !important;
         }
 
-        /* Activity Section Override */
-        .activity-section .empty-icon {
-          opacity: 0.5;
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1200px) {
+          .two-column {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .stats-row {
+            grid-template-columns: 1fr;
+          }
         }
       `}</style>
 
-      <div className="space-y-6 max-w-7xl mx-auto">
+      <div className="space-y-0 max-w-7xl mx-auto">
         {/* Header */}
-        <header className="dashboard-header">
-          <h1 className="text-3xl font-bold text-slate-800 mb-1 flex items-center gap-3">
-            <span className="text-2xl">📊</span> Dashboard
+        <header className="page-header">
+          <h1>
+            <span>📊</span> Dashboard
           </h1>
-          <p className="text-slate-600">Overview of your teaching toolkit</p>
+          <p>Overview of your teaching toolkit</p>
         </header>
 
         {/* Stats Row */}
-        <div className="stats-grid">
-          <div className="stat-card-wrapper">
-            <div className="flex justify-between items-start">
-              <div>
-                <div className="stat-label">Total Lesson Plans</div>
-                <div className="stat-value">{totalPlans}</div>
-                <div className="stat-sublabel">All time</div>
-              </div>
-              <div className="stat-icon">📋</div>
+        <div className="stats-row">
+          <div className="stat-card">
+            <div>
+              <div className="label">Total Lesson Plans</div>
+              <div className="value">{totalPlans}</div>
+              <div className="sub-label">All time</div>
             </div>
+            <div className="icon-btn">📋</div>
           </div>
-          <div className="stat-card-wrapper">
-            <div className="flex justify-between items-start">
-              <div>
-                <div className="stat-label">Plans This Month</div>
-                <div className="stat-value">{plansThisMonth}</div>
-                <div className="stat-sublabel">Current month</div>
-              </div>
-              <div className="stat-icon">↗️</div>
+          <div className="stat-card">
+            <div>
+              <div className="label">Plans This Month</div>
+              <div className="value">{plansThisMonth}</div>
+              <div className="sub-label">Current month</div>
             </div>
+            <div className="icon-btn">↗️</div>
           </div>
         </div>
 
         {/* AI Reflection Coach */}
-        <div className="section-wrapper reflection-section">
+        <div className="reflection-coach-wrapper">
           <AIReflectionCoach isPro={isPro} userId={userId} />
         </div>
 
         {/* Two Column: Quick Actions & Recent Plans */}
-        <div className="two-column-grid">
-          <div className="section-wrapper quick-actions-section">
+        <div className="two-column">
+          <div className="quick-actions-wrapper">
             <QuickActions />
           </div>
-          <div className="section-wrapper recent-plans-section">
+          <div className="recent-plans-wrapper">
             <RecentPlans plans={lessonPlans} />
           </div>
         </div>
 
         {/* Activity Feed */}
-        <div className="section-wrapper activity-section">
+        <div className="recent-activity-wrapper">
           <ActivityFeed limit={10} />
         </div>
       </div>
