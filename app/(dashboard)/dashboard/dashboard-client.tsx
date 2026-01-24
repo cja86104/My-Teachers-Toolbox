@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react'
 import Script from 'next/script'
-import { StatsCards } from '@/components/dashboard/stats-cards'
 import { QuickActions } from '@/components/dashboard/quick-actions'
 import { RecentPlans } from '@/components/dashboard/recent-plans'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
@@ -14,7 +13,6 @@ interface DashboardClientProps {
   lessonPlans: any[]
   isPro: boolean
   userId: string
-  firstName?: string
 }
 
 // Global flag outside component to survive strict mode remounts
@@ -25,8 +23,7 @@ export function DashboardClient({
   plansThisMonth,
   lessonPlans,
   isPro,
-  userId,
-  firstName = 'Teacher'
+  userId
 }: DashboardClientProps) {
 
   useEffect(() => {
