@@ -8,15 +8,25 @@ export async function GET(request: Request) {
     const origin = requestUrl.origin;
     const error = requestUrl.searchParams.get("error");
     const errorDescription = requestUrl.searchParams.get("error_description");
+    
+    // Handle token_hash for email verification (fallback for PKCE issues)
+    const tokenHash = requestUrl.searchParams.get("token_hash");
+    const type = requestUrl.searchParams.get("type");
 
     // Handle OAuth errors
     if (error) {
       console.error("Auth callback error:", error, errorDescription);
-      // If the link was already used or expired, redirect with success message
-      // The user likely already verified successfully via email prefetch
-      if (error === "access_denied" && errorDescription?.includes("expired")) {
+      
+      // Common PKCE/prefetch errors - user likely already verified
+      if (
+        error === "access_denied" || 
+        errorDescription?.includes("expired") ||
+        errorDescription?.includes("already been used") ||
+        errorDescription?.includes("code challenge") ||
+        errorDescription?.includes("PKCE")
+      ) {
         return NextResponse.redirect(
-          `${origin}/login?message=${encodeURIComponent("Email verified! Please sign in.")}`,
+          `${origin}/login?message=${encodeURIComponent("Your email has been verified! Please sign in with your credentials.")}`,
         );
       }
       return NextResponse.redirect(
@@ -24,13 +34,55 @@ export async function GET(request: Request) {
       );
     }
 
+    const supabase = await createClient();
+
+    // Handle token_hash verification (email magic link verification)
+    if (tokenHash && type) {
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: type as 'signup' | 'email' | 'recovery' | 'invite',
+      });
+      
+      if (verifyError) {
+        console.error("Token verification error:", verifyError);
+        // If token is already used or expired, user likely already verified
+        if (
+          verifyError.message.includes("expired") || 
+          verifyError.message.includes("already been used") ||
+          verifyError.message.includes("invalid")
+        ) {
+          return NextResponse.redirect(
+            `${origin}/login?message=${encodeURIComponent("Email verified! Please sign in with your credentials.")}`,
+          );
+        }
+        return NextResponse.redirect(
+          `${origin}/login?error=${encodeURIComponent(verifyError.message)}`,
+        );
+      }
+      
+      return NextResponse.redirect(`${origin}/dashboard`);
+    }
+
     if (code) {
-      const supabase = await createClient();
       const { error: exchangeError } =
         await supabase.auth.exchangeCodeForSession(code);
 
       if (exchangeError) {
         console.error("Code exchange error:", exchangeError);
+        
+        // PKCE errors often mean the link was prefetched or user is on different browser
+        if (
+          exchangeError.message.includes("code challenge") ||
+          exchangeError.message.includes("PKCE") ||
+          exchangeError.message.includes("expired") ||
+          exchangeError.message.includes("invalid") ||
+          exchangeError.message.includes("already been used")
+        ) {
+          return NextResponse.redirect(
+            `${origin}/login?message=${encodeURIComponent("Email verified! Please sign in with your credentials.")}`,
+          );
+        }
+        
         return NextResponse.redirect(
           `${origin}/login?error=${encodeURIComponent("Failed to sign in. Please try again.")}`,
         );

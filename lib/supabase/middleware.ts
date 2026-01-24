@@ -38,18 +38,23 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (
-    !user &&
-    !request.nextUrl.pathname.startsWith('/login') &&
-    !request.nextUrl.pathname.startsWith('/signup') &&
-    !request.nextUrl.pathname.startsWith('/auth') &&
-    !request.nextUrl.pathname.startsWith('/callback') &&
-    !request.nextUrl.pathname.startsWith('/forgot-password') &&
-    !request.nextUrl.pathname.startsWith('/reset-password') &&
-    !request.nextUrl.pathname.startsWith('/portal') &&
-    !request.nextUrl.pathname.startsWith('/api/portal') &&
-    request.nextUrl.pathname !== '/'
-  ) {
+  // Allow public paths without authentication
+  const publicPaths = [
+    '/login',
+    '/signup',
+    '/auth',
+    '/callback',
+    '/forgot-password',
+    '/reset-password',
+    '/portal',
+    '/api/portal',
+    '/api/auth',  // Auth API routes (callback, signout, etc.)
+  ]
+  
+  const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))
+  const isHomePage = request.nextUrl.pathname === '/'
+  
+  if (!user && !isPublicPath && !isHomePage) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)
