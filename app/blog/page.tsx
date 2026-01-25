@@ -6,47 +6,38 @@ export const metadata: Metadata = {
   description: 'Free lesson plan templates, classroom management tips, and time-saving strategies for elementary teachers.',
 }
 
-// This would come from a CMS or MDX files in production
 const posts = [
   {
-    slug: 'free-weekly-lesson-plan-template-elementary',
-    title: 'Free Weekly Lesson Plan Template for Elementary Teachers [Printable]',
-    description: 'Download our free weekly lesson plan template designed specifically for K-5 teachers. Includes editable sections for standards, objectives, materials, and more.',
-    date: '2026-01-25',
-    category: 'Lesson Planning',
-    readTime: '5 min read',
+    slug: 'indoor-recess-ideas-no-prep',
+    title: '25 Indoor Recess Ideas That Require Zero Prep',
+    description: 'Stuck inside with 25 energetic kids? These no-prep indoor recess activities will save your sanity on rainy days.',
+    date: 'January 25, 2026',
+    category: 'Classroom Management',
+    readTime: '6 min read',
   },
   {
     slug: 'how-to-write-sub-plans-fast',
     title: 'How to Write Sub Plans in 15 Minutes (With Free Template)',
-    description: 'Stop spending hours on sub plans. Learn the system that lets you create thorough substitute teacher plans in under 15 minutes.',
-    date: '2026-01-20',
-    category: 'Time Savers',
+    description: 'Stop spending hours on sub plans. This simple system lets you create thorough substitute teacher plans in under 15 minutes.',
+    date: 'January 24, 2026',
+    category: 'Lesson Planning',
     readTime: '7 min read',
   },
   {
-    slug: 'emergency-sub-plans-template',
-    title: 'Emergency Sub Plans That Actually Work - Ready to Print',
-    description: 'Be prepared for sick days with these ready-to-go emergency sub plans. Just print and leave in your desk drawer.',
-    date: '2026-01-15',
-    category: 'Lesson Planning',
-    readTime: '6 min read',
-  },
-  {
     slug: 'classroom-management-strategies-elementary',
-    title: 'Classroom Management Strategies That Work for Elementary',
+    title: 'Classroom Management Strategies That Actually Work for Elementary',
     description: 'Proven classroom management techniques from veteran elementary teachers. Includes scripts for common situations.',
-    date: '2026-01-10',
+    date: 'January 23, 2026',
     category: 'Classroom Management',
     readTime: '10 min read',
   },
   {
-    slug: 'parent-teacher-conference-questions',
-    title: 'Parent Teacher Conference Questions and Answers [Free Script]',
-    description: 'Never feel unprepared for conferences again. Get our complete script with questions to ask parents and answers to their common questions.',
-    date: '2026-01-05',
-    category: 'Parent Communication',
-    readTime: '8 min read',
+    slug: 'free-weekly-lesson-plan-template-elementary',
+    title: 'Free Weekly Lesson Plan Template for Elementary Teachers [Printable]',
+    description: 'Download our free weekly lesson plan template designed specifically for K-5 teachers. Includes editable sections for standards, objectives, materials, and more.',
+    date: 'January 20, 2026',
+    category: 'Lesson Planning',
+    readTime: '5 min read',
   },
 ]
 
@@ -92,7 +83,7 @@ export default function BlogPage() {
               <span>·</span>
               <span>{post.readTime}</span>
             </div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-orange-600">
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">
               {post.title}
             </h2>
             <p className="text-gray-600">
