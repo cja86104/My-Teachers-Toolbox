@@ -49,6 +49,12 @@ export async function updateSession(request: NextRequest) {
     '/portal',
     '/api/portal',
     '/api/auth',  // Auth API routes (callback, signout, etc.)
+    '/blog',      // Public blog for SEO
+    '/privacy',
+    '/terms',
+    '/faq',
+    '/contact',
+    '/refund',
   ]
   
   const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))
