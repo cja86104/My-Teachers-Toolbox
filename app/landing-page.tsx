@@ -73,100 +73,59 @@ export default function LandingPage() {
         })
       }
 
-      // Preloader Animation
-      const preloader = document.querySelector('.preloader')
-      const preloaderText = document.querySelectorAll('.preloader-text span')
-      const preloaderCounter = document.querySelector('.preloader-counter')
-      const preloaderIcon = document.querySelector('.preloader-icon')
+      // Hero entrance animations (run immediately on page load)
+      const heroTl = gsap.timeline({ delay: 0.2 })
 
-      if (preloader && preloaderText && preloaderCounter && preloaderIcon) {
-        const preloaderTl = gsap.timeline()
+      heroTl.from('.hero-badge', {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        clearProps: 'all'
+      })
 
-        // Animate icon
-        preloaderTl.from(preloaderIcon, {
-          scale: 0,
-          rotation: -180,
-          duration: 0.8,
-          ease: 'back.out(1.7)'
-        }, 0)
+      heroTl.from('.hero h1 .line-inner', {
+        y: 120,
+        opacity: 0,
+        rotateX: -40,
+        stagger: 0.12,
+        duration: 1,
+        ease: 'power3.out',
+        clearProps: 'all'
+      }, '-=0.5')
 
-        // Animate counter
-        let counter = { value: 0 }
-        preloaderTl.to(counter, {
-          value: 100,
-          duration: 2,
-          ease: 'power2.inOut',
-          onUpdate: () => {
-            if (preloaderCounter) {
-              preloaderCounter.textContent = Math.round(counter.value) + '%'
-            }
-          }
-        }, 0)
+      heroTl.from('.hero-description', {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        clearProps: 'all'
+      }, '-=0.4')
 
-        // Animate letters
-        preloaderTl.from(preloaderText, {
-          y: 100,
-          opacity: 0,
-          rotateX: -90,
-          stagger: 0.03,
-          duration: 0.6,
-          ease: 'power3.out'
-        }, 0.3)
+      heroTl.from('.hero-cta', {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        clearProps: 'all'
+      }, '-=0.4')
 
-        // Hide preloader
-        preloaderTl.to(preloader, {
-          yPercent: -100,
-          duration: 1,
-          ease: 'power4.inOut',
-          delay: 0.3
-        })
+      heroTl.from('.hero-stat', {
+        y: 30,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 0.6,
+        ease: 'power3.out',
+        clearProps: 'all'
+      }, '-=0.3')
 
-        // Hero animations after preloader
-        preloaderTl.from('.hero-badge', {
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out'
-        }, '-=0.3')
-
-        preloaderTl.from('.hero h1 .line-inner', {
-          y: 120,
-          opacity: 0,
-          rotateX: -40,
-          stagger: 0.12,
-          duration: 1,
-          ease: 'power3.out'
-        }, '-=0.6')
-
-        preloaderTl.from('.hero-description', {
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out'
-        }, '-=0.4')
-
-        preloaderTl.from('.hero-cta', {
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out'
-        }, '-=0.4')
-
-        preloaderTl.from('.hero-stat', {
-          y: 30,
-          opacity: 0,
-          stagger: 0.1,
-          duration: 0.6,
-          ease: 'power3.out'
-        }, '-=0.3')
-
-        preloaderTl.from('.hero-scroll', {
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out'
-        }, '-=0.2')
-      }
+      heroTl.from('.hero-scroll', {
+        y: 30,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        clearProps: 'all'
+      }, '-=0.2')
 
       // Header scroll effect
       ScrollTrigger.create({
@@ -533,49 +492,6 @@ export default function LandingPage() {
             opacity: 0.3;
         }
 
-        /* Preloader */
-        .preloader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--gradient-hero);
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-        }
-
-        .preloader-icon {
-            font-size: 5rem;
-            margin-bottom: 1rem;
-        }
-
-        .preloader-text {
-            font-family: 'Outfit', sans-serif;
-            font-size: clamp(1.5rem, 5vw, 3rem);
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            overflow: hidden;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .preloader-text span {
-            display: inline-block;
-        }
-
-        .preloader-counter {
-            font-family: 'Space Grotesk', monospace;
-            font-size: 1.25rem;
-            color: var(--primary);
-            margin-top: 1.5rem;
-        }
-
         /* Floating Elements */
         .floating-elements {
             position: fixed;
@@ -699,6 +615,26 @@ export default function LandingPage() {
         .nav-cta:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.5);
+        }
+
+        .nav-signin {
+            background: transparent;
+            color: var(--text-primary) !important;
+            padding: 0.75rem 1.5rem;
+            border-radius: 100px;
+            font-weight: 600;
+            border: 2px solid var(--border-hover);
+            transition: all 0.3s ease;
+        }
+
+        .nav-signin::after {
+            display: none !important;
+        }
+
+        .nav-signin:hover {
+            border-color: var(--primary);
+            color: var(--primary) !important;
+            transform: translateY(-2px);
         }
 
         /* Hero */
@@ -1712,15 +1648,6 @@ export default function LandingPage() {
       `}</style>
 
       <div className="landing-page">
-        {/* Preloader */}
-        <div className="preloader">
-          <div className="preloader-icon">📚</div>
-          <div className="preloader-text">
-            <span>M</span><span>y</span><span> </span><span>T</span><span>e</span><span>a</span><span>c</span><span>h</span><span>e</span><span>r</span><span>s</span><span> </span><span>T</span><span>o</span><span>o</span><span>l</span><span>b</span><span>o</span><span>x</span>
-          </div>
-          <div className="preloader-counter">0%</div>
-        </div>
-
         {/* Custom Cursor */}
         <div className="cursor"></div>
         <div className="cursor-dot"></div>
@@ -1747,6 +1674,7 @@ export default function LandingPage() {
               <a href="#emergency">Emergency Tools</a>
               <a href="#pricing">Pricing</a>
               <a href="#testimonials">Reviews</a>
+              <Link href="/login" className="nav-signin">Sign In</Link>
               <Link href="/signup" className="nav-cta">Start Free Trial</Link>
             </nav>
           </div>
