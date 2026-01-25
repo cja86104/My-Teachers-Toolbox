@@ -66,7 +66,7 @@ export default function LandingPage() {
         })
 
         // Cursor hover effects
-        const hoverElements = document.querySelectorAll('a, button, .feature-card, .pain-point, .emergency-category, .pricing-card, .testimonial-card')
+        const hoverElements = document.querySelectorAll('a, button, .feature-card, .pain-point, .emergency-category, .pricing-card')
         hoverElements.forEach(el => {
           el.addEventListener('mouseenter', () => cursor.classList.add('hover'))
           el.addEventListener('mouseleave', () => cursor.classList.remove('hover'))
@@ -259,21 +259,6 @@ export default function LandingPage() {
           opacity: 0,
           duration: 0.8,
           delay: i * 0.15,
-          ease: 'power3.out'
-        })
-      })
-
-      // Testimonials animation
-      gsap.utils.toArray('.testimonial-card').forEach((card: any, i: number) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%',
-          },
-          y: 60,
-          opacity: 0,
-          duration: 0.8,
-          delay: i * 0.1,
           ease: 'power3.out'
         })
       })
@@ -1380,72 +1365,6 @@ export default function LandingPage() {
             color: var(--text-primary);
         }
 
-        /* Testimonials */
-        .testimonials {
-            background: white;
-        }
-
-        .testimonials-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 2rem;
-        }
-
-        .testimonial-card {
-            background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%);
-            border-radius: 24px;
-            padding: 2.5rem;
-            transition: all 0.4s ease;
-        }
-
-        .testimonial-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(249, 115, 22, 0.1);
-        }
-
-        .testimonial-stars {
-            color: #fbbf24;
-            font-size: 1.25rem;
-            margin-bottom: 1rem;
-        }
-
-        .testimonial-text {
-            color: var(--text-secondary);
-            font-size: 1.05rem;
-            line-height: 1.7;
-            margin-bottom: 1.5rem;
-            font-style: italic;
-        }
-
-        .testimonial-author {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .testimonial-avatar {
-            width: 48px;
-            height: 48px;
-            background: var(--gradient-1);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-        }
-
-        .testimonial-info h4 {
-            font-family: 'Outfit', sans-serif;
-            font-weight: 600;
-            font-size: 1rem;
-        }
-
-        .testimonial-info p {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin: 0;
-        }
-
         /* CTA Section */
         .cta-section {
             position: relative;
@@ -1577,10 +1496,6 @@ export default function LandingPage() {
                 gap: 3rem;
             }
             
-            .testimonials-grid {
-                grid-template-columns: 1fr;
-            }
-            
             .footer-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
@@ -1673,7 +1588,6 @@ export default function LandingPage() {
               <a href="#features">Features</a>
               <a href="#emergency">Emergency Tools</a>
               <a href="#pricing">Pricing</a>
-              <a href="#testimonials">Reviews</a>
               <Link href="/login" className="nav-signin">Sign In</Link>
               <Link href="/signup" className="nav-cta">Start Free Trial</Link>
             </nav>
@@ -1760,7 +1674,7 @@ export default function LandingPage() {
                   <em>today</em>. The IEP meeting you forgot about. The endless documentation.
                 </p>
                 <div className="problem-highlight">
-                  <p>&quot;I was spending 15+ hours every weekend planning. Now I have my Sundays back.&quot;</p>
+                  <p>Teachers report spending 15+ hours every weekend planning. We built this to give you your Sundays back.</p>
                 </div>
                 <p>
                   We&apos;ve been there. We&apos;ve cried in the supply closet. We&apos;ve eaten lunch standing up 
@@ -2006,62 +1920,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Testimonials */}
-        <section id="testimonials" className="landing-section testimonials">
-          <div className="section-inner">
-            <div className="section-header" style={{ textAlign: 'center' }}>
-              <span className="section-label">Teacher Love</span>
-              <h2 className="section-title">Teachers Are Thriving.</h2>
-            </div>
-            <div className="testimonials-grid">
-              <div className="testimonial-card">
-                <div className="testimonial-stars">★★★★★</div>
-                <p className="testimonial-text">
-                  &quot;I got my Sundays back. The AI lesson planner saved me from my usual 
-                  Sunday night panic session. Game changer.&quot;
-                </p>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar">👩‍🏫</div>
-                  <div className="testimonial-info">
-                    <h4>Sarah M.</h4>
-                    <p>3rd Grade Teacher, Texas</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="testimonial-card">
-                <div className="testimonial-stars">★★★★★</div>
-                <p className="testimonial-text">
-                  &quot;Woke up sick at 5am. Had complete sub plans sent by 5:15. 
-                  This tool literally saved my job that day.&quot;
-                </p>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar">👨‍🏫</div>
-                  <div className="testimonial-info">
-                    <h4>Michael R.</h4>
-                    <p>5th Grade Teacher, California</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="testimonial-card">
-                <div className="testimonial-stars">★★★★★</div>
-                <p className="testimonial-text">
-                  &quot;The team collaboration feature means I finally know what&apos;s happening 
-                  with my students across all their specialists.&quot;
-                </p>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar">👩‍🏫</div>
-                  <div className="testimonial-info">
-                    <h4>Jennifer L.</h4>
-                    <p>K-2 Specialist, Ohio</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* CTA Section */}
         <section id="cta" className="landing-section cta-section">
           <div className="section-inner">
@@ -2069,7 +1927,7 @@ export default function LandingPage() {
               <div className="cta-content">
                 <h2>Get Your Sundays Back.</h2>
                 <p>
-                  Join thousands of teachers who stopped drowning and started thriving. 
+                  Join teachers who stopped drowning and started thriving. 
                   14 days free. Cancel anytime. No credit card required.
                 </p>
                 <Link href="/signup" className="btn">
@@ -2103,7 +1961,6 @@ export default function LandingPage() {
                   <li><a href="#features">Features</a></li>
                   <li><a href="#pricing">Pricing</a></li>
                   <li><a href="#emergency">Emergency Tools</a></li>
-                  <li><a href="#testimonials">Reviews</a></li>
                 </ul>
               </div>
 
