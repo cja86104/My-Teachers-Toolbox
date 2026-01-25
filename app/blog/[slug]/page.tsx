@@ -1,0 +1,142 @@
+import Link from 'next/link'
+import { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Free Weekly Lesson Plan Template for Elementary Teachers | My Teachers Toolbox',
+  description: 'Download our free weekly lesson plan template designed specifically for K-5 teachers. Includes editable sections for standards, objectives, materials, and more.',
+  openGraph: {
+    title: 'Free Weekly Lesson Plan Template for Elementary Teachers',
+    description: 'Download our free weekly lesson plan template designed specifically for K-5 teachers.',
+    type: 'article',
+  },
+}
+
+export default function BlogPost() {
+  return (
+    <article className="prose prose-lg max-w-none">
+      {/* Breadcrumb */}
+      <nav className="text-sm text-gray-500 mb-8 not-prose">
+        <Link href="/blog" className="hover:text-orange-600">Blog</Link>
+        <span className="mx-2">›</span>
+        <span>Lesson Planning</span>
+      </nav>
+
+      {/* Header */}
+      <header className="mb-8 not-prose">
+        <div className="flex items-center gap-3 text-sm text-gray-500 mb-4">
+          <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded">
+            Lesson Planning
+          </span>
+          <span>January 25, 2026</span>
+          <span>·</span>
+          <span>5 min read</span>
+        </div>
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          Free Weekly Lesson Plan Template for Elementary Teachers [Printable]
+        </h1>
+        <p className="text-xl text-gray-600">
+          Download our free weekly lesson plan template designed specifically for K-5 teachers. 
+          Includes editable sections for standards, objectives, materials, and more.
+        </p>
+      </header>
+
+      {/* Content */}
+      <p>
+        If you're spending your Sunday nights hunched over lesson plans, you're not alone. 
+        A recent survey found that elementary teachers spend an average of <strong>7-12 hours 
+        per week</strong> on lesson planning alone.
+      </p>
+
+      <p>
+        That's why we created this free weekly lesson plan template — to help you plan 
+        smarter, not harder.
+      </p>
+
+      <h2>What's Included in This Template</h2>
+
+      <p>Our free weekly lesson plan template includes:</p>
+
+      <ul>
+        <li><strong>Monday-Friday grid layout</strong> — See your whole week at a glance</li>
+        <li><strong>Subject blocks</strong> — Pre-divided sections for Math, ELA, Science, Social Studies, and Specials</li>
+        <li><strong>Standards alignment</strong> — Space to note which standards you're hitting</li>
+        <li><strong>Materials checklist</strong> — Never forget to prep copies again</li>
+        <li><strong>Differentiation notes</strong> — Quick reminders for your various learners</li>
+      </ul>
+
+      <h2>How to Use This Template</h2>
+
+      <p>
+        Here's how veteran teachers get the most out of weekly planning templates:
+      </p>
+
+      <h3>1. Start with your non-negotiables</h3>
+      <p>
+        Fill in specials, lunch, and recess first. These anchor your day and don't change.
+      </p>
+
+      <h3>2. Block your core subjects</h3>
+      <p>
+        Decide which time blocks work best for Math and ELA based on your students' 
+        energy levels. Most teachers find morning is best for heavy cognitive work.
+      </p>
+
+      <h3>3. Add standards last</h3>
+      <p>
+        Once you know what you're teaching, link it to your standards. Don't let 
+        standards drive your planning — let good teaching drive it.
+      </p>
+
+      {/* CTA Box */}
+      <div className="not-prose my-12 bg-gradient-to-r from-orange-50 to-rose-50 rounded-xl p-8 border border-orange-200">
+        <h3 className="text-xl font-bold text-gray-900 mb-2">
+          Want AI to Write Your Lesson Plans?
+        </h3>
+        <p className="text-gray-600 mb-4">
+          My Teachers Toolbox generates complete, standards-aligned weekly lesson plans 
+          in under 5 minutes. Just enter your grade level, subjects, and any focus areas.
+        </p>
+        <Link
+          href="/signup"
+          className="inline-block bg-orange-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-orange-600"
+        >
+          Try Free for 14 Days →
+        </Link>
+      </div>
+
+      <h2>Download the Free Template</h2>
+
+      <p>
+        Click the button below to download your free weekly lesson plan template. 
+        Available in both PDF and editable Google Docs format.
+      </p>
+
+      {/* Download buttons would go here */}
+      <div className="not-prose flex gap-4 my-6">
+        <button className="bg-white border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50">
+          📄 Download PDF
+        </button>
+        <button className="bg-white border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-50">
+          📝 Google Docs Version
+        </button>
+      </div>
+
+      <h2>More Lesson Planning Resources</h2>
+
+      <p>If you found this template helpful, check out these other resources:</p>
+
+      <ul>
+        <li><Link href="/blog/how-to-write-sub-plans-fast">How to Write Sub Plans in 15 Minutes</Link></li>
+        <li><Link href="/blog/emergency-sub-plans-template">Emergency Sub Plans That Actually Work</Link></li>
+        <li><Link href="/blog/daily-lesson-plan-template-k5">Daily Lesson Plan Template for K-5</Link></li>
+      </ul>
+
+      {/* Author */}
+      <div className="not-prose mt-12 pt-8 border-t">
+        <p className="text-sm text-gray-500">
+          Written by the team at My Teachers Toolbox — built by teachers, for teachers.
+        </p>
+      </div>
+    </article>
+  )
+}
