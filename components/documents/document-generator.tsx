@@ -9,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/components/ui/use-toast'
-import { DesktopNameLabelGenerator } from './desktop-name-label-generator'
 import { 
   FileText, 
   Sparkles, 
@@ -24,8 +23,7 @@ import {
   Gift,
   BarChart3,
   FileCheck,
-  Folder,
-  Tag
+  Folder
 } from 'lucide-react'
 
 interface DocumentCategory {
@@ -84,7 +82,6 @@ export function DocumentGenerator() {
   const [loading, setLoading] = useState(false)
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [generatedDoc, setGeneratedDoc] = useState<GeneratedDocument | null>(null)
-  const [showNameLabelGenerator, setShowNameLabelGenerator] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
   const { toast } = useToast()
 
@@ -344,15 +341,6 @@ export function DocumentGenerator() {
           <div className="space-y-2">
             <Label className="text-slate-700">Quick Examples (click to use)</Label>
             <div className="flex flex-wrap gap-2">
-              {/* Special Desktop Name Label option */}
-              <Badge
-                variant="outline"
-                className="cursor-pointer bg-gradient-to-r from-orange-50 to-rose-50 border-orange-300 hover:from-orange-100 hover:to-rose-100 transition-colors flex items-center gap-1"
-                onClick={() => setShowNameLabelGenerator(true)}
-              >
-                <Tag className="h-3 w-3" />
-                Desktop name label
-              </Badge>
               {filteredExamples.map((example, i) => (
                 <Badge
                   key={i}
@@ -543,11 +531,6 @@ export function DocumentGenerator() {
             </p>
           </CardContent>
         </Card>
-      )}
-
-      {/* Desktop Name Label Generator Modal */}
-      {showNameLabelGenerator && (
-        <DesktopNameLabelGenerator onClose={() => setShowNameLabelGenerator(false)} />
       )}
     </div>
   )

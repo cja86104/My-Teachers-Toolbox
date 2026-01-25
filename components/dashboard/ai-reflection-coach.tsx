@@ -50,12 +50,21 @@ interface ProcessedReflection {
   follow_up_questions: string[];
 }
 
-// Helper to safely convert string or array to array (handles both old and new data formats)
+// Helper to safely convert string or array to array (handles JSON, bullet points, and arrays)
 function toArray(input: string | string[] | undefined | null): string[] {
   if (!input) return [];
   if (Array.isArray(input)) return input;
   if (typeof input !== 'string') return [];
-  // Split by bullet points (•), dashes, or newlines
+  
+  // Try to parse as JSON first (new format)
+  try {
+    const parsed = JSON.parse(input);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Not JSON, continue with bullet point parsing
+  }
+  
+  // Split by bullet points (•), dashes, or newlines (legacy format)
   return input
     .split(/[•\-\n]/)
     .map(s => s.trim())

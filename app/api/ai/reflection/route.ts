@@ -200,8 +200,8 @@ export async function POST(request: NextRequest) {
         subject: reflection.subject,
         class_name: reflection.class_name,
         mood: reflection.mood,
+        follow_up_questions: processed.follow_up_questions,
       },
-      followUpQuestions: processed.follow_up_questions,
     })
   } catch (error) {
     console.error('Reflection API error:', error)
