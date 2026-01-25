@@ -1,19 +1,58 @@
 import Link from 'next/link'
 import { Metadata } from 'next'
 
-export const metadata: Metadata = {
-  title: 'Free Weekly Lesson Plan Template for Elementary Teachers | My Teachers Toolbox',
+const post = {
+  title: 'Free Weekly Lesson Plan Template for Elementary Teachers [Printable]',
   description: 'Download our free weekly lesson plan template designed specifically for K-5 teachers. Includes editable sections for standards, objectives, materials, and more.',
+  slug: 'free-weekly-lesson-plan-template-elementary',
+  date: '2026-01-25',
+  modified: '2026-01-25',
+  category: 'Lesson Planning',
+  readTime: '5 min read',
+}
+
+export const metadata: Metadata = {
+  title: `${post.title} | My Teachers Toolbox`,
+  description: post.description,
   openGraph: {
-    title: 'Free Weekly Lesson Plan Template for Elementary Teachers',
-    description: 'Download our free weekly lesson plan template designed specifically for K-5 teachers.',
+    title: post.title,
+    description: post.description,
     type: 'article',
+    publishedTime: post.date,
+    modifiedTime: post.modified,
   },
 }
 
 export default function BlogPost() {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.modified,
+    author: {
+      '@type': 'Organization',
+      name: 'My Teachers Toolbox',
+      url: 'https://myteacherstoolbox.com',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'My Teachers Toolbox',
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://myteacherstoolbox.com/blog/${post.slug}`,
+    },
+  }
+
   return (
-    <article className="prose prose-lg max-w-none">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <article className="prose prose-lg max-w-none">
       {/* Breadcrumb */}
       <nav className="text-sm text-gray-500 mb-8 not-prose">
         <Link href="/blog" className="hover:text-orange-600">Blog</Link>
@@ -138,5 +177,6 @@ export default function BlogPost() {
         </p>
       </div>
     </article>
+    </>
   )
 }
