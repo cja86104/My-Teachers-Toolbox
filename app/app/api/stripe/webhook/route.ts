@@ -1,0 +1,196 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { stripe, getPlanByPriceId } from '@/lib/stripe/config'
+import { createAdminClient } from '@/lib/supabase/admin'
+import Stripe from 'stripe'
+import type { Json } from '@/lib/types/database'
+
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
+
+export async function POST(request: NextRequest) {
+  const body = await request.text()
+  const signature = request.headers.get('stripe-signature')
+
+  if (!signature) {
+    return NextResponse.json({ error: 'Missing signature' }, { status: 400 })
+  }
+
+  let event: Stripe.Event
+
+  try {
+    event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
+  } catch (err) {
+    console.error('Webhook signature verification failed:', err)
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+  }
+
+  const adminClient = createAdminClient()
+
+  // Log the webhook event
+  await adminClient.from('stripe_webhook_events').insert({
+    stripe_event_id: event.id,
+    event_type: event.type,
+    payload: event.data.object as unknown as Json,
+  })
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const session = event.data.object as Stripe.Checkout.Session
+        const userId = session.metadata?.supabase_user_id
+        const tier = session.metadata?.tier
+
+        if (userId && tier) {
+          await adminClient
+            .from('profiles')
+            .update({
+              subscription_status: 'active',
+              subscription_tier: tier,
+              subscription_id: session.subscription as string,
+            })
+            .eq('id', userId)
+
+          await adminClient.from('notifications').insert({
+            user_id: userId,
+            type: 'system',
+            title: 'Welcome to ' + tier.charAt(0).toUpperCase() + tier.slice(1) + '!',
+            message: 'Your subscription is now active. Enjoy all the features!',
+            link: '/settings/subscription',
+          })
+        }
+        break
+      }
+
+      case 'customer.subscription.updated': {
+        const subscription = event.data.object as Stripe.Subscription
+        const customerId = subscription.customer as string
+
+        const { data: profile } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (profile) {
+          const priceId = subscription.items.data[0]?.price.id
+          const tier = priceId ? getPlanByPriceId(priceId) : null
+
+          await adminClient
+            .from('profiles')
+            .update({
+              subscription_status: subscription.status === 'active' ? 'active' : subscription.status,
+              subscription_tier: tier || 'free',
+              subscription_id: subscription.id,
+              subscription_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+            })
+            .eq('id', profile.id)
+        }
+        break
+      }
+
+      case 'customer.subscription.deleted': {
+        const subscription = event.data.object as Stripe.Subscription
+        const customerId = subscription.customer as string
+
+        const { data: profile } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (profile) {
+          await adminClient
+            .from('profiles')
+            .update({
+              subscription_status: 'canceled',
+              subscription_tier: 'free',
+              subscription_id: null,
+            })
+            .eq('id', profile.id)
+
+          await adminClient.from('notifications').insert({
+            user_id: profile.id,
+            type: 'system',
+            title: 'Subscription Canceled',
+            message: 'Your subscription has been canceled. You can resubscribe anytime.',
+            link: '/settings/subscription',
+          })
+        }
+        break
+      }
+
+      case 'invoice.paid': {
+        const invoice = event.data.object as Stripe.Invoice
+        const customerId = invoice.customer as string
+        const subscriptionId = invoice.subscription as string
+
+        const { data: profile } = await adminClient
+          .from('profiles')
+          .select('id, subscription_tier')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (profile) {
+          await adminClient.from('subscription_history').insert({
+            user_id: profile.id,
+            stripe_subscription_id: subscriptionId,
+            stripe_invoice_id: invoice.id,
+            amount_cents: invoice.amount_paid,
+            currency: invoice.currency,
+            status: 'paid',
+            tier: profile.subscription_tier || 'essential',
+            period_start: invoice.period_start ? new Date(invoice.period_start * 1000).toISOString() : null,
+            period_end: invoice.period_end ? new Date(invoice.period_end * 1000).toISOString() : null,
+          })
+        }
+        break
+      }
+
+      case 'invoice.payment_failed': {
+        const invoice = event.data.object as Stripe.Invoice
+        const customerId = invoice.customer as string
+
+        const { data: profile } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (profile) {
+          await adminClient
+            .from('profiles')
+            .update({ subscription_status: 'past_due' })
+            .eq('id', profile.id)
+
+          await adminClient.from('notifications').insert({
+            user_id: profile.id,
+            type: 'system',
+            title: 'Payment Failed',
+            message: 'Your payment could not be processed. Please update your payment method.',
+            link: '/settings/subscription',
+          })
+        }
+        break
+      }
+    }
+
+    // Mark event as processed
+    await adminClient
+      .from('stripe_webhook_events')
+      .update({ processed: true })
+      .eq('stripe_event_id', event.id)
+
+    return NextResponse.json({ received: true })
+  } catch (error) {
+    console.error('Webhook handler error:', error)
+    
+    await adminClient
+      .from('stripe_webhook_events')
+      .update({ 
+        processed: true, 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      })
+      .eq('stripe_event_id', event.id)
+
+    return NextResponse.json({ error: 'Webhook handler failed' }, { status: 500 })
+  }
+}

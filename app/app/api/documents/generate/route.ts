@@ -1,0 +1,180 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import OpenAI from 'openai'
+import { parseAIResponse } from '@/lib/api-utils'
+
+const openrouter = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY!,
+  baseURL: 'https://openrouter.ai/api/v1',
+})
+
+// Document categories that DON'T overlap with other app features
+const DOCUMENT_CATEGORIES = {
+  administrative: {
+    name: 'Administrative & Tracking',
+    examples: ['Attendance sheet', 'Sign-in/out log', 'Lunch count form', 'Grade book template', 'Missing work tracker', 'Dismissal list', 'Bus roster', 'Carpool list']
+  },
+  printables: {
+    name: 'Classroom Printables',
+    examples: ['Seating chart', 'Schedule poster', 'Hall pass', 'Name tags', 'Labels', 'Classroom job chart', 'Birthday chart', 'Calendar template']
+  },
+  student_forms: {
+    name: 'Student Forms',
+    examples: ['Behavior contract', 'Reflection sheet', 'Goal setting sheet', 'Self-assessment', 'Reading log', 'Book report template', 'Homework tracker', 'Assignment planner']
+  },
+  organizers: {
+    name: 'Graphic Organizers',
+    examples: ['Story map', 'Venn diagram', 'KWL chart', 'Cause and effect', 'Main idea web', 'Sequence chart', 'Character traits map', 'Compare/contrast']
+  },
+  permissions: {
+    name: 'Permission & Paperwork',
+    examples: ['Field trip permission slip', 'Photo release form', 'Volunteer sign-up', 'Supply list', 'Donation request', 'Technology agreement', 'Library card form']
+  },
+  checklists: {
+    name: 'Checklists & Routines',
+    examples: ['Morning routine checklist', 'End of day checklist', 'Packing up checklist', 'Center rotation chart', 'Clean up checklist', 'Writing process checklist', 'Math problem checklist']
+  },
+  rewards: {
+    name: 'Rewards & Incentives',
+    examples: ['Punch card', 'Reward chart', 'Prize menu', 'Positive note home', 'Achievement certificate', 'Star chart', 'Brag tag template', 'Class reward tracker']
+  },
+  data_tracking: {
+    name: 'Data & Progress Tracking',
+    examples: ['Sight word tracker', 'Math fact tracker', 'Fluency tracker', 'Skill mastery checklist', 'IEP goal tracker', 'Intervention log', 'Anecdotal notes template', 'Conference notes']
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const startTime = Date.now()
+  
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { 
+      document_type, 
+      grade_level, 
+      subject,
+      school_name,
+      teacher_name,
+      specific_details,
+      include_fields
+    } = body
+
+    if (!document_type) {
+      return NextResponse.json({ error: 'Document type is required' }, { status: 400 })
+    }
+
+    const systemPrompt = `You are an expert educational document designer creating professional, ready-to-use classroom documents for teachers.
+
+CRITICAL REQUIREMENTS:
+1. Create COMPLETE, PROFESSIONAL documents ready for immediate use
+2. Include appropriate fields, headers, and formatting
+3. Use clear, teacher-friendly language
+4. Make it PRINTABLE - consider layout and spacing
+5. Include all necessary sections for the document type
+
+DOCUMENT CONTEXT:
+- Grade Level: ${grade_level || 'Not specified'}
+- Subject: ${subject || 'General'}
+- School Name: ${school_name || '[School Name]'}
+- Teacher Name: ${teacher_name || '[Teacher Name]'}
+- Specific Details: ${specific_details || 'None provided'}
+- Requested Fields: ${include_fields || 'Standard fields'}
+
+RESPONSE FORMAT:
+Return a JSON object with this structure:
+{
+  "title": "Document title",
+  "description": "Brief description of what this document is for",
+  "content": {
+    "header": "Header text with school/teacher info",
+    "sections": [
+      {
+        "section_title": "Section name or empty string",
+        "content": "The actual content - can be text, table data, form fields, etc.",
+        "type": "text|table|form_fields|checklist|grid"
+      }
+    ],
+    "footer": "Footer text if applicable"
+  },
+  "print_instructions": "Any special printing instructions (landscape, card stock, etc.)",
+  "usage_tips": ["Tip 1 for using this document", "Tip 2"]
+}
+
+For tables, format content as:
+{
+  "headers": ["Column1", "Column2"],
+  "rows": [["data", "data"], ["data", "data"]]
+}
+
+For form_fields, format content as:
+[
+  {"label": "Field Label", "type": "text|date|checkbox|signature", "width": "full|half|third"}
+]
+
+For checklists, format content as:
+[
+  {"item": "Checklist item", "checked": false}
+]
+
+Make documents that teachers will LOVE to use - professional, practical, and beautiful.`
+
+    const userMessage = `Create a professional ${document_type} document for a ${grade_level || 'K-6'} classroom.
+
+${specific_details ? `Specific requirements: ${specific_details}` : ''}
+
+Make it complete and ready to print.`
+
+    const response = await openrouter.chat.completions.create({
+      model: 'qwen/qwen3-coder-30b-a3b-instruct',
+      max_tokens: 4096,
+      messages: [
+        {
+          role: 'system',
+          content: systemPrompt,
+        },
+        {
+          role: 'user',
+          content: userMessage
+        }
+      ],
+    })
+
+    const content = response.choices[0]?.message?.content || ''
+    if (!content) {
+      throw new Error('Unexpected response type')
+    }
+
+    const data = parseAIResponse<Record<string, unknown>>(content)
+    const processingTime = Date.now() - startTime
+
+    return NextResponse.json({
+      ...data,
+      usage: {
+        input_tokens: response.usage?.prompt_tokens || 0,
+        output_tokens: response.usage?.completion_tokens || 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+        processing_time_ms: processingTime,
+      }
+    })
+
+  } catch (error) {
+    console.error('Document generation error:', error)
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to generate document' },
+      { status: 500 }
+    )
+  }
+}
+
+// GET endpoint returns available categories
+export async function GET() {
+  return NextResponse.json({ categories: DOCUMENT_CATEGORIES })
+}

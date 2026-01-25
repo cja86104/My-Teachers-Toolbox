@@ -1,0 +1,103 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { generateWithClaude } from "@/lib/ai/deepseek";
+import {
+  RUNSHEET_SYSTEM_PROMPT,
+  buildRunsheetPrompt,
+} from "@/lib/ai/prompts/runsheet-generation";
+import { calculateCost } from "@/lib/utils/cost-calculator";
+import { logApiUsage } from "@/lib/database/mutations";
+
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = await createClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { daily_lesson_id } = body;
+
+    if (!daily_lesson_id) {
+      return NextResponse.json(
+        { error: "Missing daily_lesson_id" },
+        { status: 400 },
+      );
+    }
+
+    const { data: dailyLesson } = await supabase
+      .from("daily_lessons")
+      .select(
+        `
+        *,
+        bell_ringers (*),
+        morning_circle_activities (*),
+        closing_circle_activities (*),
+        subject_lessons (*),
+        brain_breaks (*),
+        transition_activities (*),
+        lesson_plans (school_schedule)
+      `,
+      )
+      .eq("id", daily_lesson_id)
+      .single();
+
+    if (!dailyLesson) {
+      return NextResponse.json(
+        { error: "Daily lesson not found" },
+        { status: 404 },
+      );
+    }
+
+    const schoolSchedule = (dailyLesson as any).lesson_plans
+      ?.school_schedule || {
+      start_time: "08:00",
+      end_time: "15:00",
+      lunch_start: "11:30",
+      lunch_end: "12:00",
+      recess_start: "10:30",
+      recess_end: "10:45",
+    };
+
+    const userPrompt = buildRunsheetPrompt(dailyLesson, schoolSchedule);
+
+    const response = await generateWithClaude(
+      RUNSHEET_SYSTEM_PROMPT,
+      userPrompt,
+      4000,
+    );
+
+    const costBreakdown = calculateCost({
+      input_tokens: response.usage.input_tokens,
+      output_tokens: response.usage.output_tokens,
+      cache_creation_tokens: response.usage.cache_creation_input_tokens,
+      cache_read_tokens: response.usage.cache_read_input_tokens,
+    });
+
+    await logApiUsage(
+      user.id,
+      "runsheet_generation",
+      response.usage.input_tokens,
+      response.usage.output_tokens,
+      response.usage.cache_read_input_tokens || 0,
+      response.usage.cache_creation_input_tokens || 0,
+      costBreakdown.total_cost,
+    );
+
+    return NextResponse.json({
+      success: true,
+      runsheet: response.content,
+    });
+  } catch (error) {
+    console.error("Error generating runsheet:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}

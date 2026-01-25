@@ -1,0 +1,158 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { getLessonLimit } from '@/lib/stripe/config'
+import type { Json } from '@/lib/types/database'
+
+type ActionType = 'lesson_plan' | 'newsletter' | 'activity' | 'ai_refinement' | 'document_generation'
+
+export async function GET(request: NextRequest) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const adminClient = createAdminClient()
+
+    const { data: profile } = await adminClient
+      .from('profiles')
+      .select('subscription_tier, subscription_status, subscription_period_end, trial_ends_at')
+      .eq('id', user.id)
+      .single()
+
+    const tier = profile?.subscription_tier || 'free'
+    const limit = getLessonLimit(tier)
+
+    const periodStart = profile?.subscription_period_end
+      ? new Date(new Date(profile.subscription_period_end).getTime() - 30 * 24 * 60 * 60 * 1000)
+      : new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+
+    const { data: usageData } = await adminClient
+      .from('usage_tracking')
+      .select('action_type')
+      .eq('user_id', user.id)
+      .gte('created_at', periodStart.toISOString())
+
+    const usage: Record<ActionType, number> = {
+      lesson_plan: 0,
+      newsletter: 0,
+      activity: 0,
+      ai_refinement: 0,
+      document_generation: 0,
+    }
+
+    for (const item of usageData || []) {
+      if (item.action_type in usage) {
+        usage[item.action_type as ActionType]++
+      }
+    }
+
+    const isTrialing = tier === 'free' && profile?.trial_ends_at
+    const trialEndsAt = profile?.trial_ends_at
+    const trialDaysLeft = trialEndsAt
+      ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+      : 0
+
+    return NextResponse.json({
+      tier,
+      status: profile?.subscription_status || 'trialing',
+      usage,
+      limits: {
+        lesson_plan: limit,
+        newsletter: -1,
+        activity: -1,
+        ai_refinement: -1,
+        document_generation: -1,
+      },
+      periodStart: periodStart.toISOString(),
+      periodEnd: profile?.subscription_period_end || null,
+      isTrialing,
+      trialEndsAt,
+      trialDaysLeft,
+      canCreateLessonPlan: limit === -1 || usage.lesson_plan < limit,
+      lessonPlansRemaining: limit === -1 ? -1 : Math.max(0, limit - usage.lesson_plan),
+    })
+  } catch (error) {
+    console.error('Usage GET error:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const body = await request.json()
+    const { actionType, metadata } = body as { actionType: ActionType; metadata?: Record<string, unknown> }
+
+    const validTypes: ActionType[] = ['lesson_plan', 'newsletter', 'activity', 'ai_refinement', 'document_generation']
+    if (!validTypes.includes(actionType)) {
+      return NextResponse.json({ error: 'Invalid action type' }, { status: 400 })
+    }
+
+    const adminClient = createAdminClient()
+
+    if (actionType === 'lesson_plan') {
+      const { data: profile } = await adminClient
+        .from('profiles')
+        .select('subscription_tier, subscription_period_end')
+        .eq('id', user.id)
+        .single()
+
+      const tier = profile?.subscription_tier || 'free'
+      const limit = getLessonLimit(tier)
+
+      if (limit !== -1) {
+        const periodStart = profile?.subscription_period_end
+          ? new Date(new Date(profile.subscription_period_end).getTime() - 30 * 24 * 60 * 60 * 1000)
+          : new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+
+        const { count } = await adminClient
+          .from('usage_tracking')
+          .select('*', { count: 'exact', head: true })
+          .eq('user_id', user.id)
+          .eq('action_type', 'lesson_plan')
+          .gte('created_at', periodStart.toISOString())
+
+        if ((count || 0) >= limit) {
+          return NextResponse.json(
+            { 
+              error: 'Lesson plan limit reached',
+              message: `You've used all ${limit} lesson plans for this period. Upgrade to Professional for unlimited.`,
+              limitReached: true,
+            },
+            { status: 403 }
+          )
+        }
+      }
+    }
+
+    const { data: usage, error } = await adminClient
+      .from('usage_tracking')
+      .insert({
+        user_id: user.id,
+        action_type: actionType,
+        metadata: (metadata || {}) as Json,
+      })
+      .select()
+      .single()
+
+    if (error) {
+      console.error('Error tracking usage:', error)
+      return NextResponse.json({ error: 'Failed to track usage' }, { status: 500 })
+    }
+
+    return NextResponse.json({ success: true, usage })
+  } catch (error) {
+    console.error('Usage POST error:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}

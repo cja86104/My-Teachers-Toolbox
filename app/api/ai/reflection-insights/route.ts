@@ -251,7 +251,7 @@ export async function POST(request: NextRequest) {
       answer: response.content,
       matches: matches.map((m: any) => ({
         id: m.id,
-        created_at: m.created_at,
+        date: m.created_at,
         summary: m.summary,
         subject: m.subject,
         mood: m.mood,
