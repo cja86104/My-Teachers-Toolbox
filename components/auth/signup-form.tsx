@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
+import { AnalyticsEvents } from "@/components/analytics/GoogleAnalytics";
 
 export function SignupForm() {
   const [email, setEmail] = useState("");
@@ -22,6 +23,9 @@ export function SignupForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Track signup attempt
+    AnalyticsEvents.signupStarted();
     
     if (!agreedToTerms) {
       toast({
@@ -58,6 +62,9 @@ export function SignupForm() {
       }
 
       if (data.user) {
+        // Track successful signup
+        AnalyticsEvents.signupCompleted();
+        
         // Use upsert to handle cases where profile might already exist (e.g., from a database trigger)
         const { error: profileError } = await supabase.from("profiles").upsert(
           {
@@ -95,7 +102,7 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="fullName">
+        <Label className="text-slate-900 dark:text-slate-100" htmlFor="fullName">
           Full Name
         </Label>
         <Input
@@ -109,7 +116,7 @@ export function SignupForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="email">
+        <Label className="text-slate-900 dark:text-slate-100" htmlFor="email">
           Email
         </Label>
         <Input
@@ -123,7 +130,7 @@ export function SignupForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="password">
+        <Label className="text-slate-900 dark:text-slate-100" htmlFor="password">
           Password
         </Label>
         <Input
@@ -152,7 +159,7 @@ export function SignupForm() {
         />
         <label
           htmlFor="terms"
-          className="text-sm text-slate-600 leading-relaxed cursor-pointer"
+          className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed cursor-pointer"
         >
           I agree to the{" "}
           <Link
@@ -181,7 +188,7 @@ export function SignupForm() {
         {loading ? "Creating account..." : "Create Account"}
       </Button>
       
-      <p className="text-xs text-center text-slate-500">
+      <p className="text-xs text-center text-slate-500 dark:text-slate-400">
         By creating an account, you agree to receive product updates and marketing emails. 
         You can unsubscribe at any time.
       </p>
