@@ -15,7 +15,6 @@ import {
   Settings,
   FileText,
   MessageSquare,
-  ClipboardList,
   BookMarked,
   BarChart,
   Video,
@@ -29,7 +28,6 @@ const navigation = [
   { name: 'Curriculum Map', href: '/curriculum', icon: Map },
   { name: 'Activity Library', href: '/activities', icon: Library },
   { name: 'Emergency Tools', href: '/emergency', icon: AlertCircle },
-  { name: 'Management', href: '/management', icon: ClipboardList },
   { name: 'Communication', href: '/communication', icon: MessageSquare },
   { name: 'Standards', href: '/standards', icon: BookMarked },
   { name: 'Documents', href: '/documents', icon: FileText },
@@ -47,15 +45,20 @@ export function MobileNav() {
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" className="lg:hidden">
           <Menu className="h-6 w-6" />
+          <span className="sr-only">Open navigation menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-64 p-0">
+      <SheetContent side="left" className="w-64 p-0 bg-gradient-to-b from-orange-100 to-rose-100 border-r border-orange-300/50">
         <div className="flex flex-col h-full">
-          <div className="flex items-center gap-2 p-6 border-b">
-            <BookOpen className="h-6 w-6 text-primary" />
-            <span className="font-bold text-lg">My Teachers Toolbox</span>
+          <div className="flex items-center gap-2 p-6 border-b border-orange-300/50">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-purple-600">
+              <BookOpen className="h-6 w-6 text-slate-900" />
+            </div>
+            <span className="font-bold text-lg bg-gradient-to-r from-orange-600 to-purple-600 bg-clip-text text-transparent">
+              My Teachers Toolbox
+            </span>
           </div>
-          <nav className="flex-1 overflow-y-auto p-4">
+          <nav className="flex-1 overflow-y-auto px-4 py-4">
             <ul className="space-y-1">
               {navigation.map((item) => {
                 const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
@@ -67,14 +70,14 @@ export function MobileNav() {
                       className={cn(
                         'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition-colors',
                         isActive
-                          ? 'bg-primary text-primary-foreground'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                          ? 'bg-gradient-to-r from-orange-300 to-rose-300 text-slate-900 shadow-sm'
+                          : 'text-slate-900 hover:text-slate-900 hover:bg-orange-200/50'
                       )}
                     >
                       <item.icon
                         className={cn(
                           'h-6 w-6 shrink-0',
-                          isActive ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-foreground'
+                          isActive ? 'text-slate-900' : 'text-slate-900 group-hover:text-slate-900'
                         )}
                       />
                       {item.name}

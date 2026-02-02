@@ -15,6 +15,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { LogOut, Settings, User as UserIcon } from 'lucide-react'
 import { NotificationBell } from '@/components/notifications/notification-bell'
+import { MobileNav } from '@/components/dashboard/mobile-nav'
 
 interface UserProfile {
   id: string
@@ -49,6 +50,7 @@ export function Header({ user, profile }: HeaderProps) {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-4">
+          <MobileNav />
           <h2 className="text-lg font-semibold">
             {profile?.grade_level ? `Grade ${profile.grade_level}` : 'My Classroom'}
           </h2>
