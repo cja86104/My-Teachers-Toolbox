@@ -65,8 +65,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate unique file path
-    const fileExt = file.name.split('.').pop()
+    const fileExt = file.name.split('.').pop()?.toLowerCase() || 'pdf'
     const fileName = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+
+    // Map MIME type to simple file type for database constraint
+    const fileTypeMap: Record<string, string> = {
+      'application/pdf': 'pdf',
+      'application/msword': 'doc',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+      'text/plain': 'txt'
+    }
+    const simpleFileType = fileTypeMap[file.type] || fileExt
 
     // Upload to Supabase Storage
     const { data: uploadData, error: uploadError } = await supabase.storage
@@ -94,7 +103,7 @@ export async function POST(request: NextRequest) {
         file_name: file.name,
         file_path: fileName,
         file_url: publicUrl,
-        file_type: file.type,
+        file_type: simpleFileType,
         file_size: file.size,
         grade_level: grade_level || null,
         subject: subject || null,
