@@ -89,11 +89,12 @@ export async function POST(request: NextRequest) {
     const systemPrompt = `You are an expert educational standards specialist with comprehensive knowledge of K-12 academic standards across all 50 US states. Your role is to provide ACCURATE, CURRENT educational standards.
 
 CRITICAL REQUIREMENTS:
-1. You must provide REAL, ACCURATE standards for the specified state
-2. Standards must match the state's official framework - DO NOT use Common Core for states that don't use it
-3. Include the EXACT standard codes used by that state
-4. If you're uncertain about a specific standard code, clearly indicate this
-5. Always prioritize accuracy over completeness
+1. NEVER reference any standards, curriculum, or content from before 2018. All content must be current (2018 or later).
+2. You must provide REAL, ACCURATE standards for the specified state
+3. Standards must match the state's official framework - DO NOT use Common Core for states that don't use it
+4. Include the EXACT standard codes used by that state
+5. If you're uncertain about a specific standard code, clearly indicate this
+6. Always prioritize accuracy over completeness
 
 STATE INFORMATION:
 - State: ${stateInfo.name}
