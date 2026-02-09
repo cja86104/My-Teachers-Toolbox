@@ -1,9 +1,17 @@
 'use client'
 
+import Link from 'next/link'
 import { QuickActions } from '@/components/dashboard/quick-actions'
 import { RecentPlans } from '@/components/dashboard/recent-plans'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import { AIReflectionCoach } from '@/components/dashboard/ai-reflection-coach'
+import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 interface DashboardClientProps {
   totalPlans: number
@@ -214,6 +222,40 @@ export function DashboardClient({
           </h1>
           <p>Overview of your teaching toolkit</p>
         </header>
+
+        {/* District Alignment Hero Banner */}
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 md:p-8 rounded-xl mb-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-2xl md:text-3xl font-bold mb-3">
+              Works With YOUR District Standards
+            </h2>
+            <p className="text-lg mb-5 opacity-90">
+              Upload standards → AI creates compliant lesson plans, sub plans, IEPs automatically
+            </p>
+            <div className="flex justify-center">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link href="/documents?tab=curriculum">
+                      <Button 
+                        size="lg" 
+                        className="bg-white text-blue-600 hover:bg-gray-100 text-base md:text-lg px-6 md:px-8 py-3 font-semibold shadow-lg hover:shadow-xl transition-all"
+                      >
+                        📤 Align With My District
+                      </Button>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent 
+                    side="bottom" 
+                    className="max-w-xs text-center bg-slate-900 text-white p-3"
+                  >
+                    <p>Upload your district standards, IEPs, pacing guides → auto-aligns ALL lesson plans, subs, IEPs perfectly</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+          </div>
+        </div>
 
         {/* Stats Row - REAL DATA ONLY */}
         <div className="stats-row">

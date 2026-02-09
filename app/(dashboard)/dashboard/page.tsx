@@ -22,6 +22,23 @@ export default async function DashboardPage() {
 
   const isPro = profile?.subscription_tier === 'professional' && profile?.subscription_status === 'active'
 
+  // Get total count of all lesson plans
+  const { count: totalPlans } = await supabase
+    .from('lesson_plans')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+
+  // Get count of lesson plans created this month
+  const now = new Date()
+  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+  
+  const { count: plansThisMonth } = await supabase
+    .from('lesson_plans')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .gte('created_at', firstOfMonth)
+
+  // Get 5 most recent for display
   const { data: lessonPlans } = await supabase
     .from('lesson_plans')
     .select('*')
@@ -29,12 +46,10 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
     .limit(5)
 
-  const totalPlans = lessonPlans?.length || 0
-
   return (
     <DashboardClient 
-      totalPlans={totalPlans}
-      plansThisMonth={totalPlans}
+      totalPlans={totalPlans || 0}
+      plansThisMonth={plansThisMonth || 0}
       lessonPlans={lessonPlans || []}
       isPro={isPro}
       userId={user.id}

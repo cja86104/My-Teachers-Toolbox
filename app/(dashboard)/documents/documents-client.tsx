@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { PageHeader } from '@/components/shared/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DocumentGenerator } from '@/components/documents/document-generator'
@@ -12,7 +13,16 @@ interface DocumentsClientProps {
 }
 
 export function DocumentsClient({ profile }: DocumentsClientProps) {
-  const [activeTab, setActiveTab] = useState('generator')
+  const searchParams = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const [activeTab, setActiveTab] = useState(tabParam === 'curriculum' ? 'curriculum' : 'generator')
+
+  // Update tab if URL param changes
+  useEffect(() => {
+    if (tabParam === 'curriculum') {
+      setActiveTab('curriculum')
+    }
+  }, [tabParam])
 
   return (
     <div className="space-y-6">
