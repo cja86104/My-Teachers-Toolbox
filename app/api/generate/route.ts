@@ -186,7 +186,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const dailyLessonsPromises = lessonPlanData.days.map((day: { day_of_week: string; date: string; morning_routine?: string; closing_routine?: string }) =>
+    const dailyLessonsPromises = lessonPlanData.days.map((day: any) =>
       supabase
         .from("daily_lessons")
         .insert({
@@ -214,10 +214,10 @@ export async function POST(request: NextRequest) {
 
     const dailyLessons = dailyLessonsResults.map((r) => r.data!);
 
-    const subjectLessonsPromises: Promise<unknown>[] = [];
+    const subjectLessonsPromises: Promise<any>[] = [];
 
     console.log("Days in response:", lessonPlanData.days.length);
-    lessonPlanData.days.forEach((day: { day_of_week: string; subjects?: Array<{ subject: string; duration_minutes: number; standards?: string[]; objectives?: string[]; materials?: string[]; lesson_flow?: unknown[]; differentiation?: unknown; assessment?: string; homework?: string; notes?: string }> }, dayIndex: number) => {
+    lessonPlanData.days.forEach((day: any, dayIndex: number) => {
       console.log(
         `Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`,
       );
@@ -229,11 +229,11 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    lessonPlanData.days.forEach((day: { subjects?: Array<{ subject: string; duration_minutes: number; standards?: string[]; objectives?: string[]; materials?: string[]; lesson_flow?: unknown[]; differentiation?: unknown; assessment?: string; homework?: string; notes?: string }> }, dayIndex: number) => {
+    lessonPlanData.days.forEach((day: any, dayIndex: number) => {
       if (day.subjects && Array.isArray(day.subjects)) {
-        day.subjects.forEach((subject) => {
+        day.subjects.forEach((subject: any) => {
           subjectLessonsPromises.push(
-            Promise.resolve(supabase.from("subject_lessons").insert({
+            supabase.from("subject_lessons").insert({
               daily_lesson_id: dailyLessons[dayIndex].id,
               subject: subject.subject,
               duration_minutes: subject.duration_minutes,
@@ -245,7 +245,7 @@ export async function POST(request: NextRequest) {
               assessment: subject.assessment || null,
               homework: subject.homework || null,
               notes: subject.notes || null,
-            })),
+            }),
           );
         });
       }
@@ -258,9 +258,9 @@ export async function POST(request: NextRequest) {
 
     if (subjectLessonsPromises.length > 0) {
       const subjectResults = await Promise.all(subjectLessonsPromises);
-      const subjectError = subjectResults.find((r: unknown) => (r as { error?: unknown }).error);
+      const subjectError = subjectResults.find((r) => r.error);
       if (subjectError) {
-        console.error("Error saving subject lessons:", (subjectError as { error: unknown }).error);
+        console.error("Error saving subject lessons:", subjectError.error);
       }
     } else {
       console.warn(
