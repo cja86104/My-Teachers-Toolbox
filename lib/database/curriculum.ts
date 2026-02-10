@@ -10,9 +10,9 @@ export interface CurriculumUnit {
   description: string | null
   start_week: number
   end_week: number
-  standards: string[]
-  essential_questions: string[]
-  resources: string[]
+  standards: string[] | null
+  essential_questions: string[] | null
+  resources: string[] | null
 }
 
 /**
@@ -147,7 +147,7 @@ export async function getCurriculumContext(
   // Fetch curriculum documents
   let docsQuery = adminClient
     .from('curriculum_documents')
-    .select('id, file_name, document_type, grade_level, subject, description, extracted_text')
+    .select('id, file_name, document_type, grade_level, subject, extracted_text')
     .eq('user_id', userId)
     .order('uploaded_at', { ascending: false })
 
@@ -171,7 +171,7 @@ export async function getCurriculumContext(
     document_type: doc.document_type,
     grade_level: doc.grade_level,
     subject: doc.subject,
-    description: doc.description,
+    description: null,
     extracted_text: includeDocumentText ? doc.extracted_text : null,
   }))
 
@@ -179,7 +179,7 @@ export async function getCurriculumContext(
   const totalUnits = maps.reduce((sum, map) => sum + map.curriculum_units.length, 0)
   const totalStandards = maps.reduce(
     (sum, map) =>
-      sum + map.curriculum_units.reduce((uSum, unit) => uSum + unit.standards.length, 0),
+      sum + map.curriculum_units.reduce((uSum, unit) => uSum + (unit.standards?.length || 0), 0),
     0
   )
 
@@ -233,11 +233,11 @@ function buildCurriculumPromptText(
             mapsSection.push(`Description: ${unit.description}`)
           }
           
-          if (unit.standards.length > 0) {
+          if (unit.standards && unit.standards.length > 0) {
             mapsSection.push(`Standards: ${unit.standards.join(', ')}`)
           }
           
-          if (unit.essential_questions.length > 0) {
+          if (unit.essential_questions && unit.essential_questions.length > 0) {
             mapsSection.push(`Essential Questions:`)
             unit.essential_questions.forEach((q) => mapsSection.push(`  - ${q}`))
           }
@@ -379,8 +379,10 @@ export async function getCurriculumStandards(
   
   for (const map of context.maps) {
     for (const unit of map.curriculum_units) {
-      for (const standard of unit.standards) {
-        standards.add(standard)
+      if (unit.standards) {
+        for (const standard of unit.standards) {
+          standards.add(standard)
+        }
       }
     }
   }

@@ -57,7 +57,9 @@ export async function POST(request: NextRequest) {
         // Extract standards from curriculum maps
         for (const map of curriculumContext.maps) {
           for (const unit of map.curriculum_units) {
-            curriculumStandards.push(...unit.standards);
+            if (unit.standards) {
+              curriculumStandards.push(...unit.standards);
+            }
           }
         }
         

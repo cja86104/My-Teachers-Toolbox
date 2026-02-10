@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
 
     const dailyLessons = dailyLessonsResults.map((r) => r.data!);
 
-    const subjectLessonsPromises: Promise<any>[] = [];
+    const subjectLessonsPromises: PromiseLike<any>[] = [];
 
     console.log("Days in response:", lessonPlanData.days.length);
     lessonPlanData.days.forEach((day: any, dayIndex: number) => {
@@ -245,7 +245,7 @@ export async function POST(request: NextRequest) {
               assessment: subject.assessment || null,
               homework: subject.homework || null,
               notes: subject.notes || null,
-            }),
+            }).select(),
           );
         });
       }
