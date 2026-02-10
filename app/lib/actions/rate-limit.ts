@@ -9,40 +9,38 @@ export async function checkGenerationLimit(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("subscription_status")
+    .select("subscription_status, trial_ends_at")
     .eq("id", userId)
     .single();
 
+  // Active subscription - always allowed
   if (
     profile?.subscription_status === "teacher" ||
-    profile?.subscription_status === "premium"
+    profile?.subscription_status === "premium" ||
+    profile?.subscription_status === "active"
   ) {
     return { allowed: true };
   }
 
-  const startOfMonth = new Date();
-  startOfMonth.setDate(1);
-  startOfMonth.setHours(0, 0, 0, 0);
-
-  const { count } = await supabase
-    .from("lesson_plans")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .gte("created_at", startOfMonth.toISOString());
-
-  const FREE_TIER_LIMIT = 5;
-  const plansThisMonth = count || 0;
-
-  if (plansThisMonth >= FREE_TIER_LIMIT) {
-    return {
-      allowed: false,
-      message: `Free tier limit reached (${plansThisMonth}/${FREE_TIER_LIMIT} this month). Upgrade for unlimited lesson plans.`,
-    };
+  // Check if still in trial period
+  if (profile?.trial_ends_at) {
+    const trialEndsAt = new Date(profile.trial_ends_at);
+    const now = new Date();
+    
+    if (trialEndsAt > now) {
+      // Still in trial - full access
+      const daysLeft = Math.ceil((trialEndsAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      return { 
+        allowed: true,
+        message: `${daysLeft} days left in your free trial`
+      };
+    }
   }
 
+  // Trial expired and no subscription
   return {
-    allowed: true,
-    message: `${FREE_TIER_LIMIT - plansThisMonth} free plans remaining this month`,
+    allowed: false,
+    message: "Your free trial has ended. Subscribe to continue using My Teachers Toolbox.",
   };
 }
 

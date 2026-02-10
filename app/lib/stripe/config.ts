@@ -57,5 +57,5 @@ export function getPlanByPriceId(priceId: string): PlanTier | null {
 export function getLessonLimit(tier: string): number {
   if (tier === 'professional') return -1
   if (tier === 'essential') return PLANS.essential.lessonLimit
-  return 5 // Free trial limit
+  return -1 // Trial users get unlimited during trial period
 }
