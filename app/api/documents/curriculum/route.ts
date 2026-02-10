@@ -1,5 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import pdf from 'pdf-parse'
+import mammoth from 'mammoth'
+
+/**
+ * Extract text content from uploaded files
+ * Supports: PDF, DOCX, DOC, TXT
+ */
+async function extractTextFromFile(file: File): Promise<string | null> {
+  try {
+    const buffer = Buffer.from(await file.arrayBuffer())
+    
+    if (file.type === 'application/pdf') {
+      // Extract text from PDF
+      const pdfData = await pdf(buffer)
+      return pdfData.text?.trim() || null
+    }
+    
+    if (
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+      file.type === 'application/msword'
+    ) {
+      // Extract text from DOCX/DOC using mammoth
+      const result = await mammoth.extractRawText({ buffer })
+      return result.value?.trim() || null
+    }
+    
+    if (file.type === 'text/plain') {
+      // Plain text - just decode
+      return buffer.toString('utf-8').trim()
+    }
+    
+    return null
+  } catch (error) {
+    console.error('Text extraction error:', error)
+    return null
+  }
+}
+
+/**
+ * Clean and truncate extracted text for storage
+ * Removes excessive whitespace and limits to reasonable size
+ */
+function cleanExtractedText(text: string | null, maxLength: number = 500000): string | null {
+  if (!text) return null
+  
+  // Normalize whitespace - replace multiple spaces/newlines with single space
+  let cleaned = text
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  
+  // Truncate if too long (500KB text limit)
+  if (cleaned.length > maxLength) {
+    cleaned = cleaned.substring(0, maxLength) + '\n\n[Document truncated due to length...]'
+  }
+  
+  return cleaned || null
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -53,15 +113,34 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate file type
-    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain'
+    ]
     if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json({ error: 'Invalid file type. Please upload PDF, DOC, DOCX, or TXT files.' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Invalid file type. Please upload PDF, DOC, DOCX, or TXT files.' },
+        { status: 400 }
+      )
     }
 
     // Validate file size (10MB max)
     const maxSize = 10 * 1024 * 1024
     if (file.size > maxSize) {
       return NextResponse.json({ error: 'File too large. Maximum size is 10MB.' }, { status: 400 })
+    }
+
+    // Extract text content from the file BEFORE uploading
+    console.log(`Extracting text from ${file.name} (${file.type})...`)
+    const rawText = await extractTextFromFile(file)
+    const extractedText = cleanExtractedText(rawText)
+    
+    if (extractedText) {
+      console.log(`Extracted ${extractedText.length} characters from ${file.name}`)
+    } else {
+      console.warn(`No text extracted from ${file.name}`)
     }
 
     // Generate unique file path
@@ -95,7 +174,7 @@ export async function POST(request: NextRequest) {
       .from('curriculum-documents')
       .getPublicUrl(fileName)
 
-    // Save document record to database
+    // Save document record to database WITH extracted text
     const { data: document, error: dbError } = await supabase
       .from('curriculum_documents')
       .insert({
@@ -109,6 +188,7 @@ export async function POST(request: NextRequest) {
         subject: subject || null,
         document_type: document_type || 'other',
         description: description || null,
+        extracted_text: extractedText,
         uploaded_at: new Date().toISOString(),
       })
       .select()
@@ -124,7 +204,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ 
       success: true, 
       document,
-      message: 'Document uploaded successfully'
+      text_extracted: !!extractedText,
+      text_length: extractedText?.length || 0,
+      message: extractedText 
+        ? `Document uploaded and ${extractedText.length.toLocaleString()} characters extracted`
+        : 'Document uploaded (no text extracted)'
     })
 
   } catch (error) {

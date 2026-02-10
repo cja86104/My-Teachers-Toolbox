@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
+import { getCurriculumContext } from "@/lib/database/curriculum";
 
 const REGENERATE_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer. Your task is to regenerate lesson content while maintaining quality and standards alignment.
 
-CRITICAL: You must respond with ONLY valid JSON. No markdown, no code blocks, no explanations before or after. Just the raw JSON object.`;
+CRITICAL: You must respond with ONLY valid JSON. No markdown, no code blocks, no explanations before or after. Just the raw JSON object.
+
+IMPORTANT: If the teacher has provided curriculum documents, pacing guides, or curriculum maps, you MUST use those as your PRIMARY source for standards, objectives, and content. The teacher's district curriculum takes priority over generic standards.`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,12 +29,37 @@ export async function POST(request: NextRequest) {
       grade_level,
     } = body;
 
+    // Fetch curriculum context for this user, grade, and subject
+    let curriculumSection = "";
+    try {
+      const curriculumContext = await getCurriculumContext({
+        userId: user.id,
+        gradeLevel: grade_level,
+        subject: subject_name,
+        maxDocumentTextLength: 25000,
+      });
+
+      if (curriculumContext.stats.hasContent) {
+        curriculumSection = `
+${curriculumContext.promptText}
+
+**USE THE CURRICULUM CONTEXT ABOVE** when generating this lesson. Prioritize standards and content from the teacher's uploaded documents.
+
+`;
+        console.log(
+          `Curriculum context loaded for ${subject_name}: ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
+        );
+      }
+    } catch (curriculumError) {
+      console.error("Error fetching curriculum context:", curriculumError);
+    }
+
     const prompt = `Generate a detailed lesson plan for ${subject_name} on ${day_of_week} for Grade ${grade_level}.
 
 **Duration:** ${duration_minutes} minutes
-
+${curriculumSection}
 Create a complete, classroom-ready lesson with:
-- Standards alignment
+- Standards alignment ${curriculumSection ? "(USE STANDARDS FROM CURRICULUM CONTEXT ABOVE)" : ""}
 - Clear learning objectives
 - Materials list
 - Detailed lesson flow (opening, mini-lesson, guided practice, independent practice, closing) with specific timing
@@ -70,6 +98,7 @@ Return ONLY valid JSON (no markdown):
 }`;
 
     console.log("Regenerating subject:", subject_name, "on", day_of_week);
+    console.log("Curriculum context included:", curriculumSection.length > 0);
 
     const response = await generateWithClaude(REGENERATE_SYSTEM_PROMPT, prompt, 4000);
 
@@ -112,7 +141,10 @@ Return ONLY valid JSON (no markdown):
       return NextResponse.json({ error: "Failed to update" }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ 
+      success: true,
+      curriculum_used: curriculumSection.length > 0,
+    });
   } catch (error) {
     console.error("Regenerate subject error:", error);
     return NextResponse.json(

@@ -17,10 +17,11 @@ interface WeekPlannerInput {
   week_start_date: string;
   days?: DayInput[];
   subjects?: SubjectInput[]; // Alternative: pass subjects directly without day structure
+  curriculumContext?: string; // Injected curriculum from teacher's uploads
 }
 
 export function buildWeekPlannerPrompt(input: WeekPlannerInput): string {
-  const { grade_level, week_start_date, days, subjects } = input;
+  const { grade_level, week_start_date, days, subjects, curriculumContext } = input;
 
   // Build detailed day-by-day context
   let daysContext: string;
@@ -62,10 +63,26 @@ export function buildWeekPlannerPrompt(input: WeekPlannerInput): string {
     daysContext = "  No subjects planned";
   }
 
+  // Build curriculum context section if available
+  let curriculumSection = "";
+  if (curriculumContext && curriculumContext.trim().length > 0) {
+    curriculumSection = `
+${curriculumContext}
+
+**CRITICAL INSTRUCTION:** The curriculum context above contains the teacher's actual district curriculum, pacing guides, and uploaded documents. You MUST:
+1. Use standards, objectives, and pacing from the teacher's curriculum documents FIRST
+2. Follow the teacher's district pacing guide if one is provided
+3. Align lessons to the specific standards listed in their curriculum maps
+4. Reference specific unit names, essential questions, and resources from their curriculum
+5. Only use generic standards if the teacher has not uploaded relevant curriculum
+
+`;
+  }
+
   return `Generate a complete weekly lesson plan for Grade ${grade_level}.
 
 **Week Starting:** ${week_start_date}
-
+${curriculumSection}
 **Daily Schedule:**
 ${daysContext}
 
@@ -78,6 +95,7 @@ ${daysContext}
    - Use the provided standards, objectives, and focus areas for that specific day
    - Make each day's lesson DISTINCT and focused on that day's specific goals
    - Do NOT repeat the same content across multiple days
+   ${curriculumContext ? "- PRIORITIZE standards and content from the teacher's curriculum documents above" : ""}
 
 3. **Response Format:** Return ONLY valid JSON with this exact structure (no markdown, no code blocks):
 

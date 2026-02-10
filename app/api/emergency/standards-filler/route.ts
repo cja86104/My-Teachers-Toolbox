@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+import { getCurriculumContext } from "@/lib/database/curriculum";
 
 interface ActivityPlan {
   suggestions: Array<{
@@ -26,6 +27,8 @@ Your activities should be:
 3. Complete with full procedures and timing
 4. Include differentiation built in
 5. Require minimal preparation
+
+IMPORTANT: If the teacher has provided curriculum documents or curriculum maps, you MUST use the standards from those documents. The teacher's district curriculum takes priority over generic standards.
 
 Output format: Return ONLY valid JSON with this structure:
 {
@@ -99,6 +102,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Fetch curriculum context for this user, grade, and subject
+    let curriculumSection = "";
+    try {
+      const curriculumContext = await getCurriculumContext({
+        userId: user.id,
+        gradeLevel: grade_level,
+        subject: subject,
+        maxDocumentTextLength: 25000,
+      });
+
+      if (curriculumContext.stats.hasContent) {
+        curriculumSection = `
+${curriculumContext.promptText}
+
+**USE THE CURRICULUM CONTEXT ABOVE!**
+- Use standards from the teacher's curriculum maps
+- Align activities to their specific curriculum
+- Reference their unit content when relevant
+
+`;
+        console.log(
+          `Standards filler: Curriculum context loaded - ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
+        );
+      }
+    } catch (curriculumError) {
+      console.error("Error fetching curriculum context:", curriculumError);
+    }
+
     const userMessage = `Generate activities for:
 
 Grade Level: ${grade_level}
@@ -108,8 +139,11 @@ ${standard_description ? `Standard Description: ${standard_description}` : ""}
 Time Available: ${time_available} minutes
 ${constraints ? `Constraints: ${constraints}` : ""}
 ${materials_available ? `Materials Available: ${materials_available}` : ""}
+${curriculumSection}
+Create 4 different, ready-to-use activities.${curriculumSection ? " Use standards from the teacher's curriculum context above." : ""}`;
 
-Create 4 different, ready-to-use activities.`;
+    console.log("Generating standards filler activities...");
+    console.log("Curriculum context included:", curriculumSection.length > 0);
 
     const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
     const activityPlan = parseAIResponse<ActivityPlan>(response.content);
@@ -122,6 +156,7 @@ Create 4 different, ready-to-use activities.`;
         extra_time: activityPlan.if_extra_time,
         short_on_time: activityPlan.if_short_on_time,
       },
+      curriculum_used: curriculumSection.length > 0,
       usage: response.usage,
     });
   } catch (error) {

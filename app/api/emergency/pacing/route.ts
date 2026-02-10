@@ -1,145 +1,107 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { parseAIResponse } from '@/lib/api-utils'
-
 import { createClient } from '@/lib/supabase/server'
+import { generateWithClaude } from '@/lib/ai/deepseek'
+import { getCurriculumContext } from '@/lib/database/curriculum'
 
-import OpenAI from 'openai'
+const PACING_SYSTEM_PROMPT = `You are an expert curriculum pacing specialist. Your job is to create realistic, classroom-ready pacing guides.
 
+CRITICAL: You must respond with ONLY valid JSON. No markdown, no code blocks, no explanations.
 
-
-const openrouter = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY!,
-  baseURL: 'https://openrouter.ai/api/v1',
-  defaultHeaders: {
-    'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://myteacherstoolbox.com',
-    'X-Title': 'My Teachers Toolbox',
-  },
-})
-
-
+IMPORTANT: If the teacher has provided curriculum documents, pacing guides, or curriculum maps, you MUST use those as your PRIMARY source. The teacher's district curriculum and uploaded pacing guides take ABSOLUTE priority over generic suggestions.`
 
 export async function POST(request: NextRequest) {
-
   try {
-
     const supabase = await createClient()
-
     const { data: { user } } = await supabase.auth.getUser()
 
-
-
     if (!user) {
-
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
     }
 
-
-
     const body = await request.json()
-
     const { grade_level, subject, time_period, current_unit } = body
 
+    // Fetch curriculum context for this user, grade, and subject
+    let curriculumSection = ""
+    try {
+      const curriculumContext = await getCurriculumContext({
+        userId: user.id,
+        gradeLevel: grade_level,
+        subject: subject,
+        maxDocumentTextLength: 35000,
+      })
 
+      if (curriculumContext.stats.hasContent) {
+        curriculumSection = `
+${curriculumContext.promptText}
+
+**CRITICAL: USE THE TEACHER'S CURRICULUM ABOVE!**
+- If there is a pacing guide in the documents, follow it exactly
+- Use the standards from their curriculum maps
+- Follow the unit sequence from their curriculum
+- Reference their specific unit names and content
+
+`
+        console.log(
+          `Pacing guide: Curriculum context loaded - ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
+        )
+      }
+    } catch (curriculumError) {
+      console.error("Error fetching curriculum context:", curriculumError)
+    }
 
     const prompt = `Create a realistic pacing guide for a ${grade_level} ${subject} class.
 
-
-
 Time Period: ${time_period}
-
 Current Unit/Topic: ${current_unit}
-
-
-
+${curriculumSection}
 Create a detailed pacing guide that includes:
 
-
-
 1. Weekly Breakdown (what to cover each week)
-
 2. For each week:
-
    - Main topics/skills
-
    - Estimated time allocation
-
-   - Key standards addressed
-
+   - Key standards addressed ${curriculumSection ? "(USE STANDARDS FROM CURRICULUM CONTEXT ABOVE)" : ""}
    - Assessment checkpoints
-
 3. Catch-up time built in
-
 4. Adjustment suggestions for if you fall behind
-
-
 
 Make it realistic for actual classroom pacing, accounting for assemblies, testing, and real-world interruptions.
 
-
-
 Format as JSON:
-
 {
-
   "weeklyBreakdown": [
-
     {
-
       "week": "Week 1",
-
       "topics": ["topic 1", "topic 2"],
-
       "timeAllocation": "description",
-
       "standards": ["standard codes"],
-
       "assessments": ["assessment types"]
-
     }
-
   ],
-
   "catchUpTime": "when and how to build in catch-up time",
-
   "adjustmentTips": "what to do if behind schedule"
-
 }`
 
+    console.log("Generating pacing guide...")
+    console.log("Curriculum context included:", curriculumSection.length > 0)
 
+    const response = await generateWithClaude(PACING_SYSTEM_PROMPT, prompt, 3000)
 
-    const message = await openrouter.chat.completions.create({
-
-      model: 'qwen/qwen3-coder-30b-a3b-instruct',
-
-      max_tokens: 3000,
-
-      messages: [{ role: 'user', content: prompt }],
-
-    })
-
-
-
-    const content = message.choices[0]?.message?.content || ''
-
+    const content = response.content || ''
     if (!content) {
-
       throw new Error('Unexpected response type')
-
     }
-
-
 
     const guide = parseAIResponse(content)
 
-    return NextResponse.json({ guide })
-
+    return NextResponse.json({ 
+      guide,
+      curriculum_used: curriculumSection.length > 0,
+    })
   } catch (error) {
-
     console.error('Pacing guide error:', error)
-
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
-
   }
-
 }

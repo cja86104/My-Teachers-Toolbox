@@ -5,6 +5,7 @@ import { generateWithClaude } from '@/lib/ai/deepseek'
 import { LESSON_GENERATION_SYSTEM_PROMPT, buildLessonGenerationPrompt } from '@/lib/ai/prompts/lesson-generation'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage, createLessonPlan } from '@/lib/database/mutations'
+import { getCurriculumContext } from '@/lib/database/curriculum'
 
 export async function POST(request: NextRequest) {
   try {
@@ -37,14 +38,47 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Fetch curriculum context for this user and grade
+    console.log("Fetching curriculum context for lesson generation...");
+    let curriculumDocs: string[] = [];
+    let curriculumStandards: string[] = [];
+    
+    try {
+      const curriculumContext = await getCurriculumContext({
+        userId: user.id,
+        gradeLevel: grade_level,
+        maxDocumentTextLength: 35000,
+      });
+
+      if (curriculumContext.stats.hasContent) {
+        // Add curriculum context as a document
+        curriculumDocs = [curriculumContext.promptText];
+        
+        // Extract standards from curriculum maps
+        for (const map of curriculumContext.maps) {
+          for (const unit of map.curriculum_units) {
+            curriculumStandards.push(...unit.standards);
+          }
+        }
+        
+        console.log(
+          `Curriculum context loaded: ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents, ${curriculumStandards.length} standards`
+        );
+      } else {
+        console.log("No curriculum context found for user");
+      }
+    } catch (curriculumError) {
+      console.error("Error fetching curriculum context:", curriculumError);
+    }
+
     const userPrompt = buildLessonGenerationPrompt(
       grade_level,
       week_start_date,
       subjects,
-      [],
+      curriculumStandards,
       focus_areas,
       student_needs,
-      []
+      curriculumDocs
     )
 
     const response = await generateWithClaude(
@@ -94,6 +128,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       lesson_plan_id: lessonPlanId,
+      curriculum_used: curriculumDocs.length > 0,
       usage: {
         input_tokens: response.usage.input_tokens,
         output_tokens: response.usage.output_tokens,

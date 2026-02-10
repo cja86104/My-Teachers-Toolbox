@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { buildWeekPlannerPrompt } from "@/lib/ai/prompts/week-planner";
+import { getCurriculumContext } from "@/lib/database/curriculum";
 
 const WEEK_PLANNER_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer and lesson planner. Your task is to create detailed, standards-aligned, and engaging weekly lesson plans.
 
@@ -14,7 +15,9 @@ Your lesson plans should:
 - Include differentiation strategies for diverse learners
 - Suggest meaningful assessments
 - List all required materials
-- Be practical and immediately usable by teachers`;
+- Be practical and immediately usable by teachers
+
+IMPORTANT: If the teacher has provided curriculum documents, pacing guides, or curriculum maps, you MUST use those as your PRIMARY source for standards, objectives, and content sequencing. The teacher's district curriculum takes priority over generic standards.`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -98,17 +101,56 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Extract unique subjects from the days for filtering curriculum
+    const uniqueSubjects = new Set<string>();
+    days.forEach((day: { subjects?: Array<{ name: string }> }) => {
+      if (day.subjects) {
+        day.subjects.forEach((subject) => {
+          if (subject.name) {
+            uniqueSubjects.add(subject.name);
+          }
+        });
+      }
+    });
+
+    // Fetch curriculum context for this user, grade, and subjects
+    console.log("Fetching curriculum context for user...");
+    let curriculumPromptText = "";
+    
+    try {
+      // Fetch curriculum for the grade level (subjects will vary, so we get all for the grade)
+      const curriculumContext = await getCurriculumContext({
+        userId: user.id,
+        gradeLevel: grade_level,
+        maxDocumentTextLength: 40000, // Limit to avoid token overflow
+      });
+
+      if (curriculumContext.stats.hasContent) {
+        curriculumPromptText = curriculumContext.promptText;
+        console.log(
+          `Curriculum context loaded: ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents, ${curriculumContext.stats.totalStandards} standards`
+        );
+      } else {
+        console.log("No curriculum context found for user");
+      }
+    } catch (curriculumError) {
+      console.error("Error fetching curriculum context:", curriculumError);
+      // Continue without curriculum context - don't fail the whole request
+    }
+
     const prompt = buildWeekPlannerPrompt({
       grade_level,
       week_start_date,
       days,
+      curriculumContext: curriculumPromptText,
     });
 
     console.log("Generating lesson plan with Claude API...");
     console.log(
       "Days with subjects:",
-      days.filter((d) => d.subjects.length > 0).length,
+      days.filter((d: { subjects?: unknown[] }) => d.subjects && d.subjects.length > 0).length,
     );
+    console.log("Curriculum context included:", curriculumPromptText.length > 0);
 
     const response = await generateWithClaude(WEEK_PLANNER_SYSTEM_PROMPT, prompt, 25000);
 
@@ -168,7 +210,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const dailyLessonsPromises = lessonPlanData.days.map((day: any) =>
+    const dailyLessonsPromises = lessonPlanData.days.map((day: { day_of_week: string; date: string; morning_routine?: string; closing_routine?: string }) =>
       supabase
         .from("daily_lessons")
         .insert({
@@ -196,16 +238,16 @@ export async function POST(request: NextRequest) {
 
     const dailyLessons = dailyLessonsResults.map((r) => r.data!);
 
-    const subjectLessonsPromises: Promise<any>[] = [];
+    const subjectLessonsPromises: Promise<unknown>[] = [];
 
     console.log("Days in response:", lessonPlanData.days.length);
-    lessonPlanData.days.forEach((day: any, dayIndex: number) => {
+    lessonPlanData.days.forEach((day: { day_of_week: string; subjects?: Array<{ subject: string; duration_minutes: number; standards?: string[]; objectives?: string[]; materials?: string[]; lesson_flow?: unknown[]; differentiation?: unknown; assessment?: string; homework?: string; notes?: string }> }, dayIndex: number) => {
       console.log(
         `Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`,
       );
 
       if (day.subjects && Array.isArray(day.subjects)) {
-        day.subjects.forEach((subject: any) => {
+        day.subjects.forEach((subject) => {
           subjectLessonsPromises.push(
             Promise.resolve(supabase.from("subject_lessons").insert({
               daily_lesson_id: dailyLessons[dayIndex].id,
@@ -232,9 +274,9 @@ export async function POST(request: NextRequest) {
 
     if (subjectLessonsPromises.length > 0) {
       const subjectResults = await Promise.all(subjectLessonsPromises);
-      const subjectError = subjectResults.find((r) => r.error);
+      const subjectError = subjectResults.find((r: unknown) => (r as { error?: unknown }).error);
       if (subjectError) {
-        console.error("Error saving subject lessons:", subjectError.error);
+        console.error("Error saving subject lessons:", (subjectError as { error: unknown }).error);
       }
     } else {
       console.warn("WARNING: No subject lessons to save!");
@@ -245,6 +287,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       lesson_plan_id: lessonPlan.id,
+      curriculum_used: curriculumPromptText.length > 0,
       usage: response.usage,
     });
   } catch (error) {
