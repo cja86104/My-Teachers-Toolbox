@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import type { Activity, ActivityFilters } from '@/types/activity'
 
 interface UseActivitiesReturn {
@@ -15,37 +15,47 @@ export function useActivities(filters: ActivityFilters): UseActivitiesReturn {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
 
-  const fetchActivities = async () => {
+  // Extract array deps to stable primitive strings so they can be used
+  // safely as useCallback/useEffect dependencies without triggering on
+  // every render when the array reference changes but the values haven't.
+  const typeKey = filters.type?.join(',') ?? ''
+  const gradeLevelsKey = filters.grade_levels?.join(',') ?? ''
+  const energyLevelKey = filters.energy_level?.join(',') ?? ''
+  const durationMin = filters.duration_min
+  const durationMax = filters.duration_max
+  const search = filters.search
+
+  const fetchActivities = useCallback(async () => {
     try {
       setLoading(true)
       setError(null)
 
       const params = new URLSearchParams()
-      
-      if (filters.search) {
-        params.append('search', filters.search)
+
+      if (search) {
+        params.append('search', search)
       }
-      if (filters.type && filters.type.length > 0) {
-        params.append('type', filters.type.join(','))
+      if (typeKey) {
+        params.append('type', typeKey)
       }
-      if (filters.grade_levels && filters.grade_levels.length > 0) {
-        params.append('grade_levels', filters.grade_levels.join(','))
+      if (gradeLevelsKey) {
+        params.append('grade_levels', gradeLevelsKey)
       }
-      if (filters.energy_level && filters.energy_level.length > 0) {
-        params.append('energy_level', filters.energy_level.join(','))
+      if (energyLevelKey) {
+        params.append('energy_level', energyLevelKey)
       }
-      if (filters.duration_min) {
-        params.append('duration_min', filters.duration_min.toString())
+      if (durationMin) {
+        params.append('duration_min', durationMin.toString())
       }
-      if (filters.duration_max) {
-        params.append('duration_max', filters.duration_max.toString())
+      if (durationMax) {
+        params.append('duration_max', durationMax.toString())
       }
 
       const queryString = params.toString()
       const url = `/api/activities${queryString ? `?${queryString}` : ''}`
-      
+
       const response = await fetch(url)
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch activities')
       }
@@ -58,18 +68,11 @@ export function useActivities(filters: ActivityFilters): UseActivitiesReturn {
     } finally {
       setLoading(false)
     }
-  }
+  }, [search, typeKey, gradeLevelsKey, energyLevelKey, durationMin, durationMax])
 
   useEffect(() => {
     fetchActivities()
-  }, [
-    filters.search,
-    filters.type?.join(','),
-    filters.grade_levels?.join(','),
-    filters.energy_level?.join(','),
-    filters.duration_min,
-    filters.duration_max,
-  ])
+  }, [fetchActivities])
 
   return {
     activities,

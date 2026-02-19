@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bell, Check, CheckCheck, Trash2, Users, FileText, MessageSquare, AlertCircle, Target, Clock } from 'lucide-react'
+import { Bell, CheckCheck, Trash2, Users, FileText, MessageSquare, AlertCircle, Target, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -60,15 +60,18 @@ export function NotificationBell() {
   const router = useRouter()
   const { toast } = useToast()
 
-  const fetchNotifications = useCallback(async () => {
+  const fetchNotifications = useCallback(async (signal: AbortSignal) => {
     try {
-      const response = await fetch('/api/notifications?limit=20')
+      const response = await fetch('/api/notifications?limit=20', { signal })
       if (!response.ok) throw new Error('Failed to fetch notifications')
-      
+
       const data: NotificationsResponse = await response.json()
       setNotifications(data.notifications)
       setUnreadCount(data.unreadCount)
     } catch (error) {
+      // AbortError is expected when the component unmounts or the user
+      // navigates away mid-request. Do not log it — it is not a real error.
+      if (error instanceof DOMException && error.name === 'AbortError') return
       console.error('Error fetching notifications:', error)
     } finally {
       setIsLoading(false)
@@ -76,11 +79,20 @@ export function NotificationBell() {
   }, [])
 
   useEffect(() => {
-    fetchNotifications()
-    
-    // Poll for new notifications every 30 seconds
-    const interval = setInterval(fetchNotifications, 30000)
-    return () => clearInterval(interval)
+    const controller = new AbortController()
+
+    fetchNotifications(controller.signal)
+
+    // Poll for new notifications every 30 seconds, passing the same signal
+    // so the interval fetch is also cancelled cleanly on unmount
+    const interval = setInterval(() => {
+      fetchNotifications(controller.signal)
+    }, 30000)
+
+    return () => {
+      controller.abort()
+      clearInterval(interval)
+    }
   }, [fetchNotifications])
 
   const markAsRead = async (id: string) => {
@@ -180,7 +192,7 @@ export function NotificationBell() {
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        
+
         {isLoading ? (
           <div className="p-4 text-center text-sm text-muted-foreground">
             Loading...
@@ -233,7 +245,7 @@ export function NotificationBell() {
             ))}
           </ScrollArea>
         )}
-        
+
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="justify-center text-sm text-muted-foreground hover:text-foreground"

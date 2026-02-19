@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -45,14 +45,10 @@ export function PortalViewClient({ code }: { code: string }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    loadPortal()
-  }, [code])
-
-  const loadPortal = async () => {
+  const loadPortal = useCallback(async () => {
     try {
       const response = await fetch(`/api/portal/${code}`)
-      
+
       if (!response.ok) {
         if (response.status === 404) {
           setError('Portal not found. Please check the access code.')
@@ -70,7 +66,11 @@ export function PortalViewClient({ code }: { code: string }) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [code])
+
+  useEffect(() => {
+    loadPortal()
+  }, [loadPortal])
 
   const getPostIcon = (type: string) => {
     switch (type) {

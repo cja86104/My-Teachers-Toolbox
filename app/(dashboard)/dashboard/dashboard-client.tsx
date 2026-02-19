@@ -109,8 +109,8 @@ export function DashboardClient({
         }
 
         .stat-card .icon-btn:hover {
-          background: #fff7ed;
-          border-color: #f97316;
+          background: #e0f2fe;
+          border-color: #0ea5e9;
         }
 
         /* ============ SECTION WRAPPERS ============ */
@@ -182,8 +182,8 @@ export function DashboardClient({
         }
 
         .quick-actions-wrapper button:hover {
-          background: #fff7ed !important;
-          border-color: #f97316 !important;
+          background: #e0f2fe !important;
+          border-color: #0ea5e9 !important;
           transform: translateX(4px);
         }
 
@@ -196,8 +196,8 @@ export function DashboardClient({
         }
 
         .recent-plans-wrapper [class*="rounded-lg"][class*="border"]:hover {
-          background: #fff7ed !important;
-          border-color: #f97316 !important;
+          background: #e0f2fe !important;
+          border-color: #0ea5e9 !important;
         }
 
         /* ============ RESPONSIVE ============ */

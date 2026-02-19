@@ -395,31 +395,31 @@ export default function LandingPage() {
       />
 
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
         :root {
-            --bg-light: #fef7f0;
-            --bg-lighter: #fff9f5;
-            --bg-card: rgba(255, 255, 255, 0.7);
-            --bg-card-hover: rgba(255, 255, 255, 0.9);
-            
-            --primary: #f97316;
-            --primary-bright: #fb923c;
-            --secondary: #ec4899;
-            --tertiary: #a855f7;
-            --accent-glow: rgba(249, 115, 22, 0.2);
-            
-            --text-primary: #1e293b;
+            --bg-light: #f8fafd;
+            --bg-lighter: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-card-hover: rgba(255, 255, 255, 0.95);
+
+            --primary: #0ea5e9;
+            --primary-bright: #38bdf8;
+            --secondary: #f43f5e;
+            --tertiary: #10b981;
+            --accent-glow: rgba(14, 165, 233, 0.2);
+
+            --text-primary: #0f172a;
             --text-secondary: #475569;
             --text-muted: #94a3b8;
-            
-            --border: rgba(0, 0, 0, 0.08);
-            --border-hover: rgba(0, 0, 0, 0.15);
-            
-            --gradient-1: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
-            --gradient-2: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
-            --gradient-3: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #a855f7 100%);
-            --gradient-hero: linear-gradient(135deg, #fed7aa 0%, #fecdd3 50%, #e9d5ff 100%);
+
+            --border: rgba(0, 0, 0, 0.07);
+            --border-hover: rgba(14, 165, 233, 0.35);
+
+            --gradient-1: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            --gradient-2: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+            --gradient-3: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #10b981 100%);
+            --gradient-hero: linear-gradient(160deg, #f8fafd 0%, #e0f2fe 50%, #f0fdf4 100%);
         }
 
         html.lenis, html.lenis body {
@@ -439,7 +439,7 @@ export default function LandingPage() {
         }
 
         .landing-page {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg-light);
             color: var(--text-primary);
             overflow-x: hidden;
@@ -542,7 +542,7 @@ export default function LandingPage() {
         }
 
         .logo-text {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
             font-size: 1.25rem;
             background: var(--gradient-1);
@@ -599,7 +599,7 @@ export default function LandingPage() {
 
         .nav-cta:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.5);
         }
 
         .nav-signin {
@@ -647,7 +647,7 @@ export default function LandingPage() {
             right: -20%;
             width: 80%;
             height: 150%;
-            background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.2) 0%, transparent 60%);
+            background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.18) 0%, transparent 60%);
             opacity: 0.8;
         }
 
@@ -657,7 +657,7 @@ export default function LandingPage() {
             left: -20%;
             width: 80%;
             height: 150%;
-            background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.15) 0%, transparent 60%);
+            background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.12) 0%, transparent 60%);
             opacity: 0.8;
         }
 
@@ -702,7 +702,7 @@ export default function LandingPage() {
         }
 
         .hero h1 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(3rem, 9vw, 7rem);
             font-weight: 800;
             line-height: 1;
@@ -766,12 +766,12 @@ export default function LandingPage() {
         .btn-primary {
             background: var(--gradient-1);
             color: white;
-            box-shadow: 0 10px 40px -10px rgba(249, 115, 22, 0.5);
+            box-shadow: 0 10px 40px -10px rgba(14, 165, 233, 0.5);
         }
 
         .btn-primary:hover {
             transform: translateY(-3px);
-            box-shadow: 0 20px 50px -10px rgba(249, 115, 22, 0.6);
+            box-shadow: 0 20px 50px -10px rgba(14, 165, 233, 0.6);
         }
 
         .btn-secondary {
@@ -782,7 +782,7 @@ export default function LandingPage() {
 
         .btn-secondary:hover {
             border-color: var(--primary);
-            background: rgba(249, 115, 22, 0.05);
+            background: rgba(14, 165, 233, 0.05);
         }
 
         .btn-icon {
@@ -810,7 +810,7 @@ export default function LandingPage() {
         }
 
         .hero-stat-value {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 2.5rem;
             font-weight: 800;
             background: var(--gradient-1);
@@ -872,20 +872,17 @@ export default function LandingPage() {
 
         .section-label {
             display: inline-block;
-            font-family: 'Space Grotesk', monospace;
-            font-size: 0.85rem;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.8rem;
+            color: var(--primary);
             letter-spacing: 3px;
             text-transform: uppercase;
             margin-bottom: 1rem;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .section-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(2.5rem, 5vw, 4rem);
             font-weight: 700;
             line-height: 1.1;
@@ -914,7 +911,7 @@ export default function LandingPage() {
         }
 
         .problem-content h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(2.5rem, 5vw, 3.5rem);
             font-weight: 700;
             line-height: 1.15;
@@ -922,6 +919,7 @@ export default function LandingPage() {
         }
 
         .problem-content h2 span {
+            color: var(--primary);
             background: var(--gradient-1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -936,7 +934,7 @@ export default function LandingPage() {
         }
 
         .problem-highlight {
-            background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%);
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
             border-left: 4px solid var(--primary);
             padding: 1.5rem 2rem;
             margin: 2rem 0;
@@ -958,7 +956,7 @@ export default function LandingPage() {
         }
 
         .pain-point {
-            background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%);
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
             border-radius: 16px;
             padding: 1.5rem;
             transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -968,7 +966,7 @@ export default function LandingPage() {
         .pain-point:hover {
             transform: translateY(-4px);
             border-color: var(--primary);
-            box-shadow: 0 20px 40px rgba(249, 115, 22, 0.1);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.12);
         }
 
         .pain-point-icon {
@@ -977,7 +975,7 @@ export default function LandingPage() {
         }
 
         .pain-point h4 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.1rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
@@ -1026,7 +1024,7 @@ export default function LandingPage() {
 
         .feature-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 30px 60px rgba(249, 115, 22, 0.15);
+            box-shadow: 0 30px 60px rgba(14, 165, 233, 0.12);
         }
 
         .feature-card:hover::before {
@@ -1050,7 +1048,7 @@ export default function LandingPage() {
         }
 
         .feature-card h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 0.75rem;
@@ -1073,7 +1071,7 @@ export default function LandingPage() {
             font-size: 0.75rem;
             font-weight: 500;
             padding: 0.4rem 0.85rem;
-            background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%);
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
             border-radius: 100px;
             color: var(--primary);
         }
@@ -1093,7 +1091,7 @@ export default function LandingPage() {
             transform: translateY(-50%);
             width: 600px;
             height: 600px;
-            background: radial-gradient(ellipse at center, rgba(236, 72, 153, 0.1) 0%, transparent 60%);
+            background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.08) 0%, transparent 60%);
         }
 
         .emergency-grid {
@@ -1104,14 +1102,14 @@ export default function LandingPage() {
         }
 
         .emergency-content h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(2.5rem, 5vw, 3.5rem);
             font-weight: 700;
             margin-bottom: 1.5rem;
         }
 
         .emergency-content h2 span {
-            background: var(--gradient-2);
+            background: var(--gradient-1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -1131,7 +1129,7 @@ export default function LandingPage() {
         }
 
         .emergency-category {
-            background: linear-gradient(135deg, #fdf2f8 0%, #fae8ff 100%);
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
             border-radius: 12px;
             padding: 1rem 1.25rem;
             display: flex;
@@ -1142,7 +1140,7 @@ export default function LandingPage() {
         }
 
         .emergency-category:hover {
-            border-color: var(--secondary);
+            border-color: var(--primary);
             transform: translateX(8px);
         }
 
@@ -1165,7 +1163,7 @@ export default function LandingPage() {
             background: white;
             border-radius: 24px;
             padding: 2.5rem;
-            box-shadow: 0 30px 60px rgba(236, 72, 153, 0.1);
+            box-shadow: 0 30px 60px rgba(14, 165, 233, 0.1);
             position: relative;
             overflow: hidden;
         }
@@ -1199,7 +1197,7 @@ export default function LandingPage() {
         }
 
         .emergency-card-title h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.25rem;
             font-weight: 700;
         }
@@ -1217,12 +1215,12 @@ export default function LandingPage() {
         }
 
         .emergency-tool {
-            background: linear-gradient(135deg, #fdf2f8 0%, #fae8ff 100%);
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
             padding: 0.5rem 1rem;
             border-radius: 100px;
             font-size: 0.8rem;
             font-weight: 500;
-            color: var(--secondary);
+            color: var(--primary);
         }
 
         /* Marquee */
@@ -1239,7 +1237,7 @@ export default function LandingPage() {
         }
 
         .marquee-item {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             color: white;
@@ -1287,7 +1285,7 @@ export default function LandingPage() {
         }
 
         .pricing-card.featured {
-            background: linear-gradient(135deg, #fff7ed 0%, white 100%);
+            background: linear-gradient(135deg, #e0f2fe 0%, white 100%);
             border: 2px solid var(--primary);
         }
 
@@ -1307,7 +1305,7 @@ export default function LandingPage() {
         }
 
         .pricing-card h3 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 1.75rem;
             font-weight: 700;
             margin-bottom: 0.5rem;
@@ -1323,7 +1321,7 @@ export default function LandingPage() {
         }
 
         .pricing-price .amount {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 3.5rem;
             font-weight: 800;
             color: var(--text-primary);
@@ -1396,7 +1394,7 @@ export default function LandingPage() {
         }
 
         .cta-content h2 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: clamp(2.5rem, 6vw, 4rem);
             font-weight: 800;
             color: white;
@@ -1446,7 +1444,7 @@ export default function LandingPage() {
         }
 
         .footer-col h4 {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 0.9rem;
             font-weight: 600;
             text-transform: uppercase;
