@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkStudentAccess } from "@/lib/supabase/student-access";
 
+// GET /api/teams/students/[id]/notes
+// Returns notes for a student. The requesting user must be a confirmed team
+// member or creator. Notes marked "private" are only returned to their author —
+// all other team members see team-visible notes only.
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -14,6 +19,17 @@ export async function GET(
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const hasAccess = await checkStudentAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You don't have access to this student's notes. Contact your team lead if you believe this is a mistake.",
+        },
+        { status: 403 },
+      );
     }
 
     const { data: notes, error } = await supabase
@@ -42,7 +58,13 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(notes || []);
+    // Private notes are only visible to their author.
+    // All other visibility levels (e.g. "team") are returned to any team member.
+    const visibleNotes = (notes || []).filter(
+      (note) => note.visibility !== "private" || note.user_id === user.id,
+    );
+
+    return NextResponse.json(visibleNotes);
   } catch (error) {
     console.error("Notes GET error:", error);
     return NextResponse.json(
@@ -52,6 +74,8 @@ export async function GET(
   }
 }
 
+// POST /api/teams/students/[id]/notes
+// Any confirmed team member or creator may add a note for a student.
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -65,6 +89,17 @@ export async function POST(
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const hasAccess = await checkStudentAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You don't have access to add notes for this student. Contact your team lead if you believe this is a mistake.",
+        },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -97,16 +132,23 @@ export async function POST(
       );
     }
 
-    // Create activity log
-    await supabase.from("team_activity").insert({
-      student_id: id,
-      user_id: user.id,
-      activity_type: "added_note",
-      activity_data: {
-        note_id: note.id,
-        note_type,
-      },
-    });
+    // Activity log — non-critical, failure should not block the response
+    await supabase
+      .from("team_activity")
+      .insert({
+        student_id: id,
+        user_id: user.id,
+        activity_type: "added_note",
+        activity_data: {
+          note_id: note.id,
+          note_type,
+        },
+      })
+      .then(({ error: logError }) => {
+        if (logError) {
+          console.error("Failed to log note activity:", logError);
+        }
+      });
 
     return NextResponse.json(note);
   } catch (error) {

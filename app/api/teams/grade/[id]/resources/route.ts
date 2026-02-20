@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkGradeTeamAccess } from "@/lib/supabase/team-access";
 
+// GET /api/teams/grade/[id]/resources
+// Returns shared resources for this grade team.
+// The requesting user must be a confirmed team member.
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -14,6 +18,17 @@ export async function GET(
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const hasAccess = await checkGradeTeamAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You're not a member of this grade team. Ask your team owner to add you if you need access.",
+        },
+        { status: 403 },
+      );
     }
 
     const { data: resources, error } = await supabase
@@ -44,7 +59,7 @@ export async function GET(
       );
     }
 
-    // Get comment counts for each resource
+    // Fetch comment counts for each resource in parallel
     const resourcesWithCounts = await Promise.all(
       (resources || []).map(async (resource) => {
         const { count } = await supabase
@@ -69,6 +84,8 @@ export async function GET(
   }
 }
 
+// POST /api/teams/grade/[id]/resources
+// Any confirmed team member may share a resource with the team.
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -84,13 +101,24 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const hasAccess = await checkGradeTeamAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You're not a member of this grade team and cannot share resources here. Ask your team owner to add you if you need access.",
+        },
+        { status: 403 },
+      );
+    }
+
     const body = await request.json();
     const { resource_type, title, description, subject, standards, content } =
       body;
 
     if (!title || !content) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Title and content are required" },
         { status: 400 },
       );
     }
@@ -118,36 +146,48 @@ export async function POST(
       );
     }
 
-    // Create activity log entry
-    await supabase.from("team_activity").insert({
-      team_id: id,
-      user_id: user.id,
-      activity_type: "shared_resource",
-      activity_data: {
-        resource_id: resource.id,
-        resource_type,
-        title,
-      },
-    });
+    // Activity log — non-critical, failure should not block the response
+    await supabase
+      .from("team_activity")
+      .insert({
+        team_id: id,
+        user_id: user.id,
+        activity_type: "shared_resource",
+        activity_data: {
+          resource_id: resource.id,
+          resource_type,
+          title,
+        },
+      })
+      .then(({ error: logError }) => {
+        if (logError) console.error("Failed to log resource activity:", logError);
+      });
 
-    // Notify team members (except the creator)
-    const { data: members } = await supabase
+    // Notify other team members — non-critical, failure should not block the response
+    await supabase
       .from("grade_team_members")
       .select("user_id")
       .eq("team_id", id)
-      .neq("user_id", user.id);
+      .neq("user_id", user.id)
+      .then(async ({ data: members, error: membersError }) => {
+        if (membersError || !members || members.length === 0) return;
 
-    if (members && members.length > 0) {
-      const notifications = members.map((member) => ({
-        user_id: member.user_id,
-        notification_type: "new_resource",
-        title: "New Resource Shared",
-        content: `${title} was shared to the team`,
-        link: `/team/grade/${id}/resources/${resource.id}`,
-      }));
+        const notifications = members.map((member) => ({
+          user_id: member.user_id,
+          notification_type: "new_resource",
+          title: "New Resource Shared",
+          content: `${title} was shared to the team`,
+          link: `/team/grade/${id}/resources/${resource.id}`,
+        }));
 
-      await supabase.from("team_notifications").insert(notifications);
-    }
+        const { error: notifyError } = await supabase
+          .from("team_notifications")
+          .insert(notifications);
+
+        if (notifyError) {
+          console.error("Failed to send resource notifications:", notifyError);
+        }
+      });
 
     return NextResponse.json(resource);
   } catch (error) {

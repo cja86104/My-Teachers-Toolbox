@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkGradeTeamAccess, checkGradeTeamOwnerAccess } from "@/lib/supabase/team-access";
 
+// GET /api/teams/grade/[id]
+// Returns grade team details. The requesting user must be a confirmed member.
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -14,6 +17,17 @@ export async function GET(
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const hasAccess = await checkGradeTeamAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You're not a member of this grade team. Ask your team owner to add you if you need access.",
+        },
+        { status: 403 },
+      );
     }
 
     const { data: team, error } = await supabase
@@ -40,6 +54,9 @@ export async function GET(
   }
 }
 
+// DELETE /api/teams/grade/[id]
+// Only team owners can delete a team. Logic unchanged — error message updated
+// to plain language consistent with the rest of the application.
 export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -55,22 +72,17 @@ export async function DELETE(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Check if user is the owner of the team
-    const { data: membership } = await supabase
-      .from("grade_team_members")
-      .select("role")
-      .eq("team_id", id)
-      .eq("user_id", user.id)
-      .single();
-
-    if (!membership || membership.role !== "owner") {
+    const isOwner = await checkGradeTeamOwnerAccess(id, user.id);
+    if (!isOwner) {
       return NextResponse.json(
-        { error: "Only team owners can delete teams" },
+        {
+          error:
+            "Only the team owner can delete a grade team. Please contact your team owner if this needs to be done.",
+        },
         { status: 403 },
       );
     }
 
-    // Delete team (cascade will handle members, resources, etc.)
     const { error } = await supabase
       .from("grade_teams")
       .delete()

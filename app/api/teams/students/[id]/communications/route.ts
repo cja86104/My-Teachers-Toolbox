@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { checkStudentAccess } from "@/lib/supabase/student-access";
 
+// GET /api/teams/students/[id]/communications
+// Returns the full parent/guardian communication log for a student.
+// The requesting user must be a confirmed team member or creator.
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -16,11 +20,22 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const hasAccess = await checkStudentAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You don't have access to this student's communication log. Contact your team lead if you believe this is a mistake.",
+        },
+        { status: 403 },
+      );
+    }
+
     const { data: communications, error } = await supabase
       .from("student_communications")
       .select("*")
       .eq("student_id", id)
-      .order("date", { ascending: false });
+      .order("communication_date", { ascending: false }); // fixed: was "date", column is "communication_date"
 
     if (error) {
       console.error("Error fetching communications:", error);
@@ -40,6 +55,9 @@ export async function GET(
   }
 }
 
+// POST /api/teams/students/[id]/communications
+// Any confirmed team member or creator may log a communication entry
+// for a student.
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -53,6 +71,17 @@ export async function POST(
 
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const hasAccess = await checkStudentAccess(id, user.id);
+    if (!hasAccess) {
+      return NextResponse.json(
+        {
+          error:
+            "You don't have access to log communications for this student. Contact your team lead if you believe this is a mistake.",
+        },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -87,16 +116,23 @@ export async function POST(
       );
     }
 
-    // Create activity log
-    await supabase.from("team_activity").insert({
-      student_id: id,
-      user_id: user.id,
-      activity_type: "student_update",
-      activity_data: {
-        communication_id: communication.id,
-        type: communication_type,
-      },
-    });
+    // Activity log — non-critical, failure should not block the response
+    await supabase
+      .from("team_activity")
+      .insert({
+        student_id: id,
+        user_id: user.id,
+        activity_type: "student_update",
+        activity_data: {
+          communication_id: communication.id,
+          type: communication_type,
+        },
+      })
+      .then(({ error: logError }) => {
+        if (logError) {
+          console.error("Failed to log communication activity:", logError);
+        }
+      });
 
     return NextResponse.json(communication);
   } catch (error) {
