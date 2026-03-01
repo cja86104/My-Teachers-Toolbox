@@ -342,7 +342,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between print:hidden">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-blue-400 to-indigo-400 rounded-lg shadow-md">
             <Calendar className="h-6 w-6 text-white" />
           </div>
           <div>
@@ -414,7 +414,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           
           <Button
             onClick={() => router.push(`/planner/${lessonPlan.id}/edit`)}
-            className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+            className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
           >
             <Edit className="h-4 w-4 mr-2" />
             Edit
@@ -435,20 +435,20 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         {sortedDailyLessons.map((day) => (
           <Card 
             key={day.id}
-            className={`bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg overflow-hidden print:break-inside-avoid print:shadow-none print:border print:border-gray-300 ${
+            className={`bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg overflow-hidden print:break-inside-avoid print:shadow-none print:border print:border-gray-300 ${
               printSettings.blackAndWhite ? 'print-bw' : ''
             } ${
               printSettings.compactMode ? 'print-compact' : ''
             }`}
           >
             <CardHeader 
-              className="cursor-pointer hover:bg-orange-50/50 transition-colors print:cursor-default print:hover:bg-transparent"
+              className="cursor-pointer hover:bg-blue-50/50 transition-colors print:cursor-default print:hover:bg-transparent"
               onClick={() => toggleDay(day.day_of_week)}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="text-2xl font-bold text-slate-900">{day.day_of_week}</div>
-                  <Badge variant="outline" className="bg-orange-100 border-orange-300 text-orange-900 print:bg-transparent print:border-gray-400">
+                  <Badge variant="outline" className="bg-blue-100 border-blue-300 text-blue-900 print:bg-transparent print:border-gray-400">
                     {new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                   </Badge>
                 </div>
@@ -475,7 +475,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
             {(expandedDays.has(day.day_of_week) || true) && (
               <CardContent className="space-y-4 print:block">
                 {day.morning_routine && (
-                  <div className="bg-orange-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
+                  <div className="bg-blue-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
                     <h4 className="font-semibold text-slate-900 mb-2">☀️ Morning Routine</h4>
                     <p className="text-slate-700 whitespace-pre-line">{day.morning_routine}</p>
                   </div>
@@ -576,9 +576,9 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                             title="Generate & Download"
                                           >
                                             {isGenerating ? (
-                                              <Loader2 className="h-3 w-3 animate-spin text-orange-500" />
+                                              <Loader2 className="h-3 w-3 animate-spin text-blue-500" />
                                             ) : (
-                                              <FileDown className="h-3 w-3 text-orange-500" />
+                                              <FileDown className="h-3 w-3 text-blue-500" />
                                             )}
                                           </button>
                                         )}
@@ -588,7 +588,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                 })}
                               </div>
                               <p className="text-xs text-slate-500 mt-2 print:hidden">
-                                💡 Click <FileDown className="h-3 w-3 inline text-orange-500" /> to generate printable materials
+                                💡 Click <FileDown className="h-3 w-3 inline text-blue-500" /> to generate printable materials
                               </p>
                             </div>
                           )}
@@ -681,8 +681,8 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                   </div>
                                 )}
                                 {asDifferentiation(subject.differentiation)?.special_needs && (
-                                  <div className="bg-orange-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
-                                    <p className="text-sm font-semibold text-orange-900 mb-1 print:text-black">Special Needs:</p>
+                                  <div className="bg-blue-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                                    <p className="text-sm font-semibold text-blue-900 mb-1 print:text-black">Special Needs:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.special_needs}</p>
                                   </div>
                                 )}

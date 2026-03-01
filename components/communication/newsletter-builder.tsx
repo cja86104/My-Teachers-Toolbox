@@ -109,7 +109,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
   return (
     <div className="grid md:grid-cols-2 gap-6">
       <div className="space-y-6">
-        <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
           <CardHeader>
             <CardTitle className="text-slate-900">Newsletter Details</CardTitle>
             <CardDescription className="text-slate-600">
@@ -125,7 +125,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
                 value={weekStartDate}
                 onChange={(e) => setWeekStartDate(e.target.value)}
                 disabled={loading}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -138,7 +138,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
                 placeholder="Main idea and supporting details&#10;Addition with regrouping&#10;Weather patterns"
                 rows={4}
                 disabled={loading}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -151,7 +151,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
                 placeholder="Field trip to science museum - Friday&#10;Book fair next week&#10;Parent conferences - Nov 15-17"
                 rows={4}
                 disabled={loading}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -164,7 +164,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
                 placeholder="Book orders due Friday&#10;Warm coat needed for recess&#10;Library books every Monday"
                 rows={4}
                 disabled={loading}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -186,7 +186,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
       </div>
 
       <div className="space-y-6">
-        <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
           <CardHeader>
             <CardTitle className="text-slate-900">Preview</CardTitle>
             <CardDescription className="text-slate-600">

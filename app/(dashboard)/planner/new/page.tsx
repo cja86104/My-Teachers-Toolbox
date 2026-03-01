@@ -27,7 +27,7 @@ export default async function NewPlannerPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div className="flex items-center gap-3">
-        <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg shadow-md">
+        <div className="p-2 bg-gradient-to-br from-blue-400 to-indigo-400 rounded-lg shadow-md">
           <Calendar className="h-6 w-6 text-slate-900" />
         </div>
         <div>

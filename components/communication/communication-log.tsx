@@ -228,7 +228,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
         </div>
         <Button
           onClick={() => handleOpenDialog()}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+          className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Log Entry
@@ -470,7 +470,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
               <Button
                 onClick={handleSave}
                 disabled={loading}
-                className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
               >
                 {loading ? 'Saving...' : editingLog ? 'Update' : 'Add Entry'}
               </Button>

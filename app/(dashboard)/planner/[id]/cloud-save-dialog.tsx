@@ -130,7 +130,7 @@ export function CloudSaveDialog({
                   <Button
                     size="sm"
                     onClick={() => handleOpenInNewTab(format.ext)}
-                    className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                    className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
                   >
                     Download
                   </Button>

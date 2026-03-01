@@ -347,12 +347,12 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // If not pro, show upgrade prompt
   if (!isPro) {
     return (
-      <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200">
+      <Card className="bg-white border-slate-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
-            <Sparkles className="h-5 w-5 text-orange-500" />
+            <Sparkles className="h-5 w-5 text-blue-500" />
             AI Reflection Coach
-            <Badge variant="secondary" className="ml-2 bg-orange-100 text-orange-700">
+            <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700">
               <Lock className="h-3 w-3 mr-1" />
               Pro
             </Badge>
@@ -368,24 +368,24 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             </p>
             <ul className="text-sm text-slate-600 space-y-2">
               <li className="flex items-center gap-2">
-                <Mic className="h-4 w-4 text-orange-500" />
+                <Mic className="h-4 w-4 text-blue-500" />
                 Voice recording & transcription
               </li>
               <li className="flex items-center gap-2">
-                <Target className="h-4 w-4 text-orange-500" />
+                <Target className="h-4 w-4 text-blue-500" />
                 AI-extracted wins, challenges, and next steps
               </li>
               <li className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-orange-500" />
+                <TrendingUp className="h-4 w-4 text-blue-500" />
                 Pattern analysis across your teaching journey
               </li>
               <li className="flex items-center gap-2">
-                <Search className="h-4 w-4 text-orange-500" />
+                <Search className="h-4 w-4 text-blue-500" />
                 Search your reflection history
               </li>
             </ul>
             <Link href="/settings/subscription" className="block">
-              <Button className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600">
+              <Button className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600">
                 Upgrade to Pro
               </Button>
             </Link>
@@ -403,10 +403,10 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   return (
     <div className="space-y-6">
       {/* Main Recording Card */}
-      <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200">
+      <Card className="bg-white border-slate-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
-            <Sparkles className="h-5 w-5 text-orange-500" />
+            <Sparkles className="h-5 w-5 text-blue-500" />
             AI Reflection Coach
           </CardTitle>
           <CardDescription className="text-slate-700">
@@ -419,7 +419,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             <Button
               variant={inputMode === 'voice' ? 'default' : 'outline'}
               onClick={() => setInputMode('voice')}
-              className={inputMode === 'voice' ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white border-orange-300 text-slate-700 hover:bg-orange-50'}
+              className={inputMode === 'voice' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-white border-blue-300 text-slate-700 hover:bg-blue-50'}
             >
               <Volume2 className="h-4 w-4 mr-2" />
               Voice
@@ -427,7 +427,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             <Button
               variant={inputMode === 'text' ? 'default' : 'outline'}
               onClick={() => setInputMode('text')}
-              className={inputMode === 'text' ? 'bg-orange-500 hover:bg-orange-600 text-white' : 'bg-white border-orange-300 text-slate-700 hover:bg-orange-50'}
+              className={inputMode === 'text' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-white border-blue-300 text-slate-700 hover:bg-blue-50'}
             >
               <Keyboard className="h-4 w-4 mr-2" />
               Type
@@ -440,7 +440,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
               {!audioBlob && !isRecording && (
                 <Button
                   onClick={startRecording}
-                  className="w-full h-24 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600"
+                  className="w-full h-24 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600"
                 >
                   <Mic className="h-8 w-8 mr-3" />
                   <span className="text-lg">Start Recording</span>
@@ -478,7 +478,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                     <Button
                       onClick={transcribeAudio}
                       disabled={isTranscribing}
-                      className="flex-1 bg-orange-500 hover:bg-orange-600"
+                      className="flex-1 bg-blue-500 hover:bg-blue-600"
                     >
                       {isTranscribing ? (
                         <>
@@ -498,7 +498,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                         setAudioBlob(null);
                         setRecordingTime(0);
                       }}
-                      className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+                      className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
                     >
                       Re-record
                     </Button>
@@ -515,12 +515,12 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 placeholder="How did your teaching day go? What worked well? What challenges did you face?"
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
-                className="min-h-[150px] bg-white border-orange-200 text-slate-900 placeholder:text-slate-400"
+                className="min-h-[150px] bg-white border-blue-200 text-slate-900 placeholder:text-slate-400"
               />
               <Button
                 onClick={handleTextSubmit}
                 disabled={isProcessing || !textInput.trim()}
-                className="w-full bg-orange-500 hover:bg-orange-600"
+                className="w-full bg-blue-500 hover:bg-blue-600"
               >
                 {isProcessing ? (
                   <>
@@ -544,7 +544,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowMetadata(!showMetadata)}
-                className="text-slate-600 hover:text-slate-900 hover:bg-orange-100"
+                className="text-slate-600 hover:text-slate-900 hover:bg-blue-100"
               >
                 {showMetadata ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
                 Add context (optional)
@@ -558,7 +558,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                       placeholder="e.g., Math"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="bg-white border-orange-200 text-slate-900"
+                      className="bg-white border-blue-200 text-slate-900"
                     />
                   </div>
                   <div>
@@ -567,13 +567,13 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                       placeholder="e.g., 3rd Grade"
                       value={className}
                       onChange={(e) => setClassName(e.target.value)}
-                      className="bg-white border-orange-200 text-slate-900"
+                      className="bg-white border-blue-200 text-slate-900"
                     />
                   </div>
                   <div>
                     <label className="text-sm text-slate-600">Mood</label>
                     <Select value={mood} onValueChange={setMood}>
-                      <SelectTrigger aria-label="Selection" className="bg-white border-orange-200 text-slate-900">
+                      <SelectTrigger aria-label="Selection" className="bg-white border-blue-200 text-slate-900">
                         <SelectValue placeholder="How do you feel?" />
                       </SelectTrigger>
                       <SelectContent>
@@ -589,7 +589,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                     <div>
                       <label className="text-sm text-slate-600">Related Goal</label>
                       <Select value={selectedGoal} onValueChange={setSelectedGoal}>
-                        <SelectTrigger aria-label="Selection" className="bg-white border-orange-200 text-slate-900">
+                        <SelectTrigger aria-label="Selection" className="bg-white border-blue-200 text-slate-900">
                           <SelectValue placeholder="Link to goal" />
                         </SelectTrigger>
                         <SelectContent>
@@ -611,12 +611,12 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       {/* Processing Indicator */}
       {isProcessing && (
-        <Card className="bg-orange-50 border-orange-200">
+        <Card className="bg-blue-50 border-blue-200">
           <CardContent className="py-8">
             <div className="flex flex-col items-center gap-4">
-              <Loader2 className="h-8 w-8 text-orange-500 animate-spin" />
-              <p className="text-orange-700 font-medium">Analyzing your reflection...</p>
-              <p className="text-sm text-orange-600">Finding wins, challenges, and next steps</p>
+              <Loader2 className="h-8 w-8 text-blue-500 animate-spin" />
+              <p className="text-blue-700 font-medium">Analyzing your reflection...</p>
+              <p className="text-sm text-blue-600">Finding wins, challenges, and next steps</p>
             </div>
           </CardContent>
         </Card>
@@ -624,10 +624,10 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       {/* Processed Reflection Results */}
       {reflection && (
-        <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+        <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
-              <MessageSquare className="h-5 w-5 text-orange-500" />
+              <MessageSquare className="h-5 w-5 text-blue-500" />
               Today's Reflection
             </CardTitle>
           </CardHeader>
@@ -696,7 +696,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             {reflection.tags && reflection.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {reflection.tags.map((tag, i) => (
-                  <Badge key={i} variant="secondary" className="bg-orange-100 text-orange-700">
+                  <Badge key={i} variant="secondary" className="bg-blue-100 text-blue-700">
                     {tag}
                   </Badge>
                 ))}
@@ -725,7 +725,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                 setAudioBlob(null);
                 setRecordingTime(0);
               }}
-              className="w-full bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+              className="w-full bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
             >
               <Mic className="h-4 w-4 mr-2" />
               Record Another Reflection
@@ -735,10 +735,10 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       )}
 
       {/* Insights Card */}
-      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
-            <TrendingUp className="h-5 w-5 text-orange-500" />
+            <TrendingUp className="h-5 w-5 text-blue-500" />
             Your Teaching Journey
           </CardTitle>
           <CardDescription className="text-slate-600">Patterns and insights from your reflections</CardDescription>
@@ -746,23 +746,23 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         <CardContent>
           {isLoadingInsights ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+              <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
             </div>
           ) : stats ? (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{totalReflections}</div>
+                  <div className="text-2xl font-bold text-blue-600">{totalReflections}</div>
                   <div className="text-xs text-gray-500">Total Reflections</div>
                 </div>
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">
+                  <div className="text-2xl font-bold text-blue-600">
                     {typeof avgPerWeek === 'number' ? avgPerWeek.toFixed(1) : '0.0'}
                   </div>
                   <div className="text-xs text-gray-500">Per Week (avg)</div>
                 </div>
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-orange-600">{commonTags.length}</div>
+                  <div className="text-2xl font-bold text-blue-600">{commonTags.length}</div>
                   <div className="text-xs text-gray-500">Topics Tracked</div>
                 </div>
               </div>
@@ -772,15 +772,15 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
                   <p className="text-sm text-gray-500 mb-2">Common themes:</p>
                   <div className="flex flex-wrap gap-2">
                     {commonTags.slice(0, 8).map((tag: string, i: number) => (
-                      <Badge key={i} variant="outline" className="border-orange-300 text-slate-700">{tag}</Badge>
+                      <Badge key={i} variant="outline" className="border-blue-300 text-slate-700">{tag}</Badge>
                     ))}
                   </div>
                 </div>
               )}
 
               {insights && (
-                <div className="p-4 bg-orange-50 rounded-lg">
-                  <p className="text-sm text-orange-800">{insights}</p>
+                <div className="p-4 bg-blue-50 rounded-lg">
+                  <p className="text-sm text-blue-800">{insights}</p>
                 </div>
               )}
             </div>
@@ -793,10 +793,10 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       </Card>
 
       {/* Search Card */}
-      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
-            <Search className="h-5 w-5 text-orange-500" />
+            <Search className="h-5 w-5 text-blue-500" />
             Search Your Journey
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -810,12 +810,12 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              className="bg-white border-orange-200 text-slate-900 placeholder:text-slate-400"
+              className="bg-white border-blue-200 text-slate-900 placeholder:text-slate-400"
             />
             <Button 
               onClick={handleSearch} 
               disabled={isSearching}
-              className="bg-orange-500 hover:bg-orange-600"
+              className="bg-blue-500 hover:bg-blue-600"
             >
               {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
             </Button>

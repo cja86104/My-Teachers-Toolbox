@@ -230,10 +230,10 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
   return (
     <div className="space-y-6">
       {/* AI Email Generator */}
-      <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200">
+      <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-orange-500" />
+            <Sparkles className="h-5 w-5 text-blue-500" />
             AI Email Generator
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -280,7 +280,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
           <Button
             onClick={handleGenerateCustom}
             disabled={generating || !customSituation.trim()}
-            className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
           >
             {generating ? (
               <>
@@ -349,7 +349,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
                           </p>
                         )}
                       </div>
-                      <Button variant="ghost" size="sm" className="text-orange-600 hover:text-orange-700 hover:bg-orange-50">
+                      <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700 hover:bg-blue-50">
                         <Mail className="h-4 w-4 mr-1" />
                         Use
                       </Button>
@@ -406,7 +406,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
               </Button>
               <Button
                 onClick={handleCopyToClipboard}
-                className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
               >
                 <Copy className="h-4 w-4 mr-2" />
                 Copy to Clipboard

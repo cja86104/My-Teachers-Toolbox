@@ -293,7 +293,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
                 <Button
                   onClick={handleGenerate}
                   disabled={loading || (!studentName && !selectedStudent)}
-                  className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                  className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
                 >
                   {loading ? (
                     <>

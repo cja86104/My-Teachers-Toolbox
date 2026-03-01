@@ -47,8 +47,8 @@ export default async function CommunicationPage() {
       title: 'Communication Log',
       description: 'Track and organize all parent communications',
       href: '/communication/log',
-      color: 'text-orange-500',
-      bgColor: 'bg-orange-500/10',
+      color: 'text-blue-500',
+      bgColor: 'bg-blue-500/10',
     },
   ]
 
@@ -71,7 +71,7 @@ export default async function CommunicationPage() {
               <CardDescription className="text-slate-600">{section.description}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white">
+              <Button asChild className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white">
                 <Link href={section.href}>Open</Link>
               </Button>
             </CardContent>
@@ -103,9 +103,9 @@ export default async function CommunicationPage() {
                 Always include next steps or ways parents can help
               </p>
             </div>
-            <div className="p-4 rounded-lg bg-orange-50 border border-orange-100">
-              <h4 className="font-medium text-orange-900">Document Everything</h4>
-              <p className="text-sm text-orange-700 mt-1">
+            <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
+              <h4 className="font-medium text-blue-900">Document Everything</h4>
+              <p className="text-sm text-blue-700 mt-1">
                 Keep a log of all communications for your records
               </p>
             </div>
