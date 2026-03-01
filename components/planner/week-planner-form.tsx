@@ -228,7 +228,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6 pb-24">
       {/* Basic Info */}
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg">
         <CardHeader>
           <CardTitle className="text-slate-900">Basic Information</CardTitle>
           <CardDescription className="text-slate-600">
@@ -247,7 +247,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 value={weekStartDate}
                 onChange={(e) => handleWeekStartChange(e.target.value)}
                 disabled={loading}
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
@@ -259,7 +259,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 type="text"
                 value={`Grade ${profile.grade_level}`}
                 disabled
-                className="bg-white/40 border-orange-300/50 text-slate-900"
+                className="bg-white/40 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -271,10 +271,10 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         {dayPlans.map((dayPlan, dayIndex) => (
           <Card 
             key={dayPlan.day}
-            className="bg-white/60 backdrop-blur-sm border-rose-300/50 shadow-lg"
+            className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg"
           >
             <CardHeader 
-              className="cursor-pointer hover:bg-rose-50/30 transition-colors"
+              className="cursor-pointer hover:bg-blue-50/30 transition-colors"
               onClick={() => toggleDay(dayIndex)}
             >
               <div className="flex items-center justify-between">
@@ -302,7 +302,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                         }
                       }}
                       disabled={loading}
-                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white"
+                      className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
                     >
                       <Plus className="h-4 w-4 mr-1" />
                       Add Subject
@@ -326,7 +326,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                       type="button"
                       onClick={() => addSubject(dayIndex)}
                       disabled={loading}
-                      className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white"
+                      className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Add Subject to {dayPlan.day}
@@ -335,7 +335,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 )}
 
                 {dayPlan.subjects.map((subject, subjectIndex) => (
-                  <Card key={subject.id} className="bg-white border-pink-300/50">
+                  <Card key={subject.id} className="bg-white border-blue-300/50">
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg text-slate-900">
@@ -362,7 +362,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                             onChange={(e) => updateSubject(dayIndex, subject.id, 'name', e.target.value)}
                             placeholder="e.g., Math, Reading, Science"
                             disabled={loading}
-                            className="bg-white/60 border-pink-300/50 text-slate-900"
+                            className="bg-white/60 border-blue-300/50 text-slate-900"
                           />
                         </div>
                         <div className="space-y-2">
@@ -378,7 +378,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                               updateSubject(dayIndex, subject.id, 'duration', val === '' ? 0 : parseInt(val))
                             }}
                             disabled={loading}
-                            className="bg-white/60 border-pink-300/50 text-slate-900"
+                            className="bg-white/60 border-blue-300/50 text-slate-900"
                           />
                         </div>
                       </div>
@@ -390,7 +390,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                           onChange={(e) => updateSubject(dayIndex, subject.id, 'standards', e.target.value)}
                           placeholder="e.g., CCSS.MATH.3.NBT.A.2"
                           disabled={loading}
-                          className="bg-white/60 border-pink-300/50 text-slate-900"
+                          className="bg-white/60 border-blue-300/50 text-slate-900"
                         />
                       </div>
 
@@ -402,7 +402,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                           placeholder="What specific skills or concepts should students learn on this day?"
                           rows={3}
                           disabled={loading}
-                          className="bg-white/60 border-pink-300/50 text-slate-900 resize-none"
+                          className="bg-white/60 border-blue-300/50 text-slate-900 resize-none"
                         />
                       </div>
 
@@ -414,7 +414,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                           placeholder="Any special considerations, accommodations, or areas to emphasize?"
                           rows={2}
                           disabled={loading}
-                          className="bg-white/60 border-pink-300/50 text-slate-900 resize-none"
+                          className="bg-white/60 border-blue-300/50 text-slate-900 resize-none"
                         />
                       </div>
                     </CardContent>
@@ -426,7 +426,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                     type="button"
                     onClick={() => addSubject(dayIndex)}
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white shadow-md"
+                    className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-md"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Another Subject to {dayPlan.day}
@@ -452,7 +452,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         <Button
           type="submit"
           disabled={loading}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white px-8 shadow-md"
+          className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white px-8 shadow-md"
         >
           {loading ? (
             <>Generating with AI...</>

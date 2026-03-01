@@ -92,7 +92,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
                     variant="outline"
                     className={
                       plan.status === "draft"
-                        ? "bg-yellow-100 border-yellow-300 text-yellow-900"
+                        ? "bg-blue-100 border-blue-300 text-blue-900"
                         : "bg-green-100 border-green-300 text-green-900"
                     }
                   >
