@@ -124,7 +124,6 @@ export async function POST(request: NextRequest) {
     });
 
     // Fetch curriculum context for this user, grade, and subjects
-    console.log("Fetching curriculum context for user...");
     let curriculumPromptText = "";
     
     try {
@@ -137,11 +136,7 @@ export async function POST(request: NextRequest) {
 
       if (curriculumContext.stats.hasContent) {
         curriculumPromptText = curriculumContext.promptText;
-        console.log(
-          `Curriculum context loaded: ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents, ${curriculumContext.stats.totalStandards} standards`
-        );
       } else {
-        console.log("No curriculum context found for user");
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError);
@@ -155,29 +150,14 @@ export async function POST(request: NextRequest) {
       curriculumContext: curriculumPromptText,
     });
 
-    console.log("Generating lesson plan with Claude API...");
-    console.log(
-      "Days with subjects:",
-      days.filter((d: any) => d.subjects && d.subjects.length > 0).length,
-    );
-    console.log("Curriculum context included:", curriculumPromptText.length > 0);
 
     const response = await generateWithClaude(WEEK_PLANNER_SYSTEM_PROMPT, prompt, 25000);
 
-    console.log("Claude API response received:", {
-      inputTokens: response.usage.input_tokens,
-      outputTokens: response.usage.output_tokens,
-      cacheTokens: response.usage.cache_read_input_tokens,
-    });
 
     let lessonPlanData;
     try {
       const textContent = response.content || "";
 
-      console.log(
-        "Raw Claude response (first 1000 chars):",
-        textContent.substring(0, 1000),
-      );
 
       let jsonText = textContent.trim();
       if (jsonText.startsWith("```json")) {
@@ -187,10 +167,6 @@ export async function POST(request: NextRequest) {
       }
 
       lessonPlanData = JSON.parse(jsonText);
-      console.log(
-        "Successfully parsed JSON. Days count:",
-        lessonPlanData.days?.length,
-      );
     } catch (parseError) {
       console.error("Failed to parse Claude response:", parseError);
       return NextResponse.json(
@@ -199,7 +175,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log("Parsed lesson plan data, saving to database...");
 
     const { data: lessonPlan, error: lessonPlanError } = await supabase
       .from("lesson_plans")
@@ -250,11 +225,7 @@ export async function POST(request: NextRequest) {
 
     const subjectLessonsPromises: PromiseLike<any>[] = [];
 
-    console.log("Days in response:", lessonPlanData.days.length);
     lessonPlanData.days.forEach((day: any, dayIndex: number) => {
-      console.log(
-        `Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`,
-      );
 
       if (day.subjects && Array.isArray(day.subjects)) {
         day.subjects.forEach((subject: any) => {
@@ -277,10 +248,6 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    console.log(
-      "Total subject lessons to save:",
-      subjectLessonsPromises.length,
-    );
 
     if (subjectLessonsPromises.length > 0) {
       const subjectResults = await Promise.all(subjectLessonsPromises);
@@ -292,7 +259,6 @@ export async function POST(request: NextRequest) {
       console.warn("WARNING: No subject lessons to save!");
     }
 
-    console.log("Lesson plan saved successfully:", lessonPlan.id);
 
     return NextResponse.json({
       success: true,

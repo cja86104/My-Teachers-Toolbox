@@ -1,10 +1,13 @@
-import { supabaseServer } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentTeacher } from "@/lib/teachers";
 
 export async function POST(req: Request) {
-  const supabase = await supabaseServer();
+  const supabase = await createClient();
   const teacher = await getCurrentTeacher();
-  if (!teacher) return Response.json({ error: "no-user" });
+
+  if (!teacher) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const body = await req.json();
 
@@ -23,5 +26,13 @@ export async function POST(req: Request) {
     .select("*")
     .single();
 
-  return Response.json(data);
+  if (error) {
+    console.error("Failed to create shared item:", error);
+    return Response.json(
+      { error: "Failed to create shared item" },
+      { status: 500 },
+    );
+  }
+
+  return Response.json(data, { status: 201 });
 }

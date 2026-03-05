@@ -43,9 +43,6 @@ ${curriculumContext.promptText}
 - Reference their specific unit names and content
 
 `
-        console.log(
-          `Pacing guide: Curriculum context loaded - ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
-        )
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError)
@@ -84,8 +81,6 @@ Format as JSON:
   "adjustmentTips": "what to do if behind schedule"
 }`
 
-    console.log("Generating pacing guide...")
-    console.log("Curriculum context included:", curriculumSection.length > 0)
 
     const response = await generateWithClaude(PACING_SYSTEM_PROMPT, prompt, 3000)
 

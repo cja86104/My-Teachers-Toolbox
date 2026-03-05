@@ -45,9 +45,6 @@ ${curriculumContext.promptText}
 - Ensure rubric language matches their curriculum framework
 
 `
-        console.log(
-          `Rubric: Curriculum context loaded - ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
-        )
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError)
@@ -82,8 +79,6 @@ Format as JSON:
   ]
 }`
 
-    console.log("Generating rubric...")
-    console.log("Curriculum context included:", curriculumSection.length > 0)
 
     const response = await generateWithClaude(RUBRIC_SYSTEM_PROMPT, prompt, 3000)
 

@@ -125,9 +125,6 @@ ${curriculumContext.promptText}
 - Reference their unit content when relevant
 
 `;
-        console.log(
-          `Standards filler: Curriculum context loaded - ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
-        );
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError);
@@ -145,8 +142,6 @@ ${materials_available ? `Materials Available: ${materials_available}` : ""}
 ${curriculumSection}
 Create 4 different, ready-to-use activities.${curriculumSection ? " Use standards from the teacher's curriculum context above." : ""}`;
 
-    console.log("Generating standards filler activities...");
-    console.log("Curriculum context included:", curriculumSection.length > 0);
 
     const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
     const activityPlan = parseAIResponse<ActivityPlan>(response.content);

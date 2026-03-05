@@ -42,7 +42,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Fetch curriculum context for this user and grade
-    console.log("Fetching curriculum context for lesson generation...");
     let curriculumDocs: string[] = [];
     let curriculumStandards: string[] = [];
     
@@ -66,11 +65,7 @@ export async function POST(request: NextRequest) {
           }
         }
         
-        console.log(
-          `Curriculum context loaded: ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents, ${curriculumStandards.length} standards`
-        );
       } else {
-        console.log("No curriculum context found for user");
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError);

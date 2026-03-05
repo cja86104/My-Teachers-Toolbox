@@ -133,12 +133,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Extract text content from the file BEFORE uploading
-    console.log(`Extracting text from ${file.name} (${file.type})...`)
     const rawText = await extractTextFromFile(file)
     const extractedText = cleanExtractedText(rawText)
     
     if (extractedText) {
-      console.log(`Extracted ${extractedText.length} characters from ${file.name}`)
     } else {
       console.warn(`No text extracted from ${file.name}`)
     }

@@ -1,7 +1,15 @@
 import Stripe from 'stripe'
 
 if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing STRIPE_SECRET_KEY environment variable')
+  throw new Error('Missing required environment variable: STRIPE_SECRET_KEY')
+}
+
+if (!process.env.STRIPE_ESSENTIAL_PRICE_ID) {
+  throw new Error('Missing required environment variable: STRIPE_ESSENTIAL_PRICE_ID')
+}
+
+if (!process.env.STRIPE_PROFESSIONAL_PRICE_ID) {
+  throw new Error('Missing required environment variable: STRIPE_PROFESSIONAL_PRICE_ID')
 }
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -9,11 +17,10 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   typescript: true,
 })
 
-// Pricing configuration - UPDATE THESE WITH YOUR ACTUAL STRIPE PRICE IDs
 export const PLANS = {
   essential: {
     name: 'Essential',
-    priceId: process.env.STRIPE_ESSENTIAL_PRICE_ID || 'price_essential',
+    priceId: process.env.STRIPE_ESSENTIAL_PRICE_ID,
     price: 1999, // $19.99 in cents
     lessonLimit: 20,
     features: [
@@ -27,7 +34,7 @@ export const PLANS = {
   },
   professional: {
     name: 'Professional',
-    priceId: process.env.STRIPE_PROFESSIONAL_PRICE_ID || 'price_professional',
+    priceId: process.env.STRIPE_PROFESSIONAL_PRICE_ID,
     price: 2999, // $29.99 in cents
     lessonLimit: -1, // Unlimited
     features: [

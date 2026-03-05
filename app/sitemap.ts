@@ -1,23 +1,16 @@
 import { MetadataRoute } from 'next'
 
-// Add your blog posts here as you create them
+// Keep this list in sync with actual blog page files under app/blog/
 const blogPosts = [
   'free-weekly-lesson-plan-template-elementary',
   'how-to-write-sub-plans-fast',
-  'emergency-sub-plans-template',
   'classroom-management-strategies-elementary',
-  'parent-teacher-conference-questions',
-  'parent-email-templates-teachers',
-  'morning-routine-checklist-elementary',
   'indoor-recess-ideas-no-prep',
-  'teacher-time-saving-hacks',
-  'first-year-teacher-survival-guide',
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://myteacherstoolbox.com'
 
-  // Static pages
   const staticPages = [
     {
       url: baseUrl,
@@ -69,7 +62,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ]
 
-  // Blog posts
   const blogPages = blogPosts.map((slug) => ({
     url: `${baseUrl}/blog/${slug}`,
     lastModified: new Date(),

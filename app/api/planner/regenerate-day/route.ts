@@ -49,9 +49,6 @@ ${curriculumContext.promptText}
 **USE THE CURRICULUM CONTEXT ABOVE** when regenerating this lesson. Prioritize standards and content from the teacher's uploaded documents.
 
 `;
-        console.log(
-          `Curriculum context loaded for regenerate: ${curriculumContext.stats.totalMaps} maps, ${curriculumContext.stats.totalDocuments} documents`
-        );
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError);
@@ -91,8 +88,6 @@ Return ONLY valid JSON (no markdown):
   "closing_routine": "..."
 }`;
 
-    console.log("Regenerating day:", day_of_week);
-    console.log("Curriculum context included:", curriculumSection.length > 0);
 
     const response = await generateWithClaude(REGENERATE_SYSTEM_PROMPT, prompt, 8000);
 
