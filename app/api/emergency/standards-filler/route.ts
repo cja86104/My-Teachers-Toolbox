@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { getCurriculumContext } from "@/lib/database/curriculum";
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 interface ActivityPlan {
   suggestions: Array<{
@@ -80,6 +81,8 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json();
     const {

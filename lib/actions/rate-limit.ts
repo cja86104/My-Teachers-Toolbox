@@ -9,14 +9,19 @@ export async function checkGenerationLimit(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("subscription_status")
+    .select("subscription_status, trial_ends_at")
     .eq("id", userId)
     .single();
 
-  if (
-    profile?.subscription_status === "teacher" ||
-    profile?.subscription_status === "premium"
-  ) {
+  const status = profile?.subscription_status
+
+  // Active paid subscription or valid trial — no rate limit
+  const isActiveTrial =
+    status === 'trialing' &&
+    profile?.trial_ends_at != null &&
+    new Date(profile.trial_ends_at) > new Date()
+
+  if (status === 'active' || isActiveTrial) {
     return { allowed: true };
   }
 

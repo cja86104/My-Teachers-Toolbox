@@ -4,6 +4,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 
 import OpenAI from 'openai'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 
 
@@ -33,38 +34,50 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
 
 
     const body = await request.json()
 
-    const { grade_level, situation, time_available } = body
+    const { grade_level, student_name, behavior, context } = body
 
 
 
-    const prompt = `Provide calming strategies for a ${grade_level} student experiencing ${situation}.
+    const prompt = `Create a behavior intervention plan for a ${grade_level} student.
 
 
 
-Time Available: ${time_available} minutes
+Student: ${student_name}
+
+Behavior Concern: ${behavior}
+
+Context: ${context}
 
 
 
-Generate 3 different calming strategies that:
-
-- Are age-appropriate for ${grade_level}
-
-- Can be completed in ${time_available} minutes or less
-
-- Are specific to helping with ${situation}
-
-- Include step-by-step instructions
-
-- Are practical for a classroom setting
+Create a comprehensive behavior plan with:
 
 
 
-Each strategy should be distinct and use different approaches (breathing, movement, sensory, cognitive, etc).
+1. Target Behavior (specific, observable description)
+
+2. Replacement Behavior (what we want them to do instead)
+
+3. Triggers & Antecedents (what sets off this behavior based on context provided)
+
+4. Teaching Strategies (5-7 specific strategies to teach the replacement behavior)
+
+5. Reinforcement (specific rewards/incentives appropriate for this age)
+
+6. Consequences (logical consequences for continued behavior)
+
+7. Data Tracking (simple method to track progress)
+
+
+
+Be SPECIFIC to the context provided. Reference the actual situation. Make it implementable tomorrow.
 
 
 
@@ -72,25 +85,21 @@ Format as JSON:
 
 {
 
-  "strategies": [
+  "targetBehavior": "specific description",
 
-    {
+  "replacement": "what to do instead",
 
-      "title": "strategy name",
+  "triggers": "analysis of what causes this",
 
-      "duration": "X minutes",
+  "strategies": ["strategy 1", "strategy 2", ...],
 
-      "description": "Step-by-step instructions:\n1. ...\n2. ...\n3. ..."
+  "rewards": "reinforcement plan",
 
-    }
+  "consequences": "consequence plan",
 
-  ]
+  "dataTracking": "how to measure progress"
 
-}
-
-
-
-Provide exactly 3 strategies.`
+}`
 
 
 
@@ -98,7 +107,7 @@ Provide exactly 3 strategies.`
 
       model: 'qwen/qwen3-coder-30b-a3b-instruct',
 
-      max_tokens: 2000,
+      max_tokens: 3000,
 
       messages: [{ role: 'user', content: prompt }],
 
@@ -116,13 +125,13 @@ Provide exactly 3 strategies.`
 
 
 
-    const result = parseAIResponse<{ strategies: string[] }>(content)
+    const plan = parseAIResponse(content)
 
-    return NextResponse.json({ strategies: result.strategies })
+    return NextResponse.json({ plan })
 
   } catch (error) {
 
-    console.error('Calming strategies error:', error)
+    console.error('Behavior plan error:', error)
 
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
 

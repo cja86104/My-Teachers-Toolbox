@@ -4,6 +4,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 
 import OpenAI from 'openai'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 
 
@@ -33,6 +34,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
 
 

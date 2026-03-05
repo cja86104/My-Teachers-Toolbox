@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import {
-  NEWSLETTER_SYSTEM_PROMPT,
-  buildNewsletterPrompt,
-} from "@/lib/ai/prompts/newsletter-generation";
+  RUNSHEET_SYSTEM_PROMPT,
+  buildRunsheetPrompt,
+} from "@/lib/ai/prompts/runsheet-generation";
 import { calculateCost } from "@/lib/utils/cost-calculator";
 import { logApiUsage } from "@/lib/database/mutations";
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,35 +20,59 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json();
-    const {
-      week_start_date,
-      grade_level,
-      what_we_learned = [],
-      upcoming_events = [],
-      reminders = [],
-    } = body;
+    const { daily_lesson_id } = body;
 
-    if (!week_start_date || !grade_level) {
+    if (!daily_lesson_id) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Missing daily_lesson_id" },
         { status: 400 },
       );
     }
 
-    const userPrompt = buildNewsletterPrompt(
-      week_start_date,
-      grade_level,
-      what_we_learned,
-      upcoming_events,
-      reminders,
-    );
+    const { data: dailyLesson } = await supabase
+      .from("daily_lessons")
+      .select(
+        `
+        *,
+        bell_ringers (*),
+        morning_circle_activities (*),
+        closing_circle_activities (*),
+        subject_lessons (*),
+        brain_breaks (*),
+        transition_activities (*),
+        lesson_plans (school_schedule)
+      `,
+      )
+      .eq("id", daily_lesson_id)
+      .single();
+
+    if (!dailyLesson) {
+      return NextResponse.json(
+        { error: "Daily lesson not found" },
+        { status: 404 },
+      );
+    }
+
+    const schoolSchedule = (dailyLesson as any).lesson_plans
+      ?.school_schedule || {
+      start_time: "08:00",
+      end_time: "15:00",
+      lunch_start: "11:30",
+      lunch_end: "12:00",
+      recess_start: "10:30",
+      recess_end: "10:45",
+    };
+
+    const userPrompt = buildRunsheetPrompt(dailyLesson, schoolSchedule);
 
     const response = await generateWithClaude(
-      NEWSLETTER_SYSTEM_PROMPT,
+      RUNSHEET_SYSTEM_PROMPT,
       userPrompt,
-      2000,
+      4000,
     );
 
     const costBreakdown = calculateCost({
@@ -59,7 +84,7 @@ export async function POST(request: NextRequest) {
 
     await logApiUsage(
       user.id,
-      "newsletter_generation",
+      "runsheet_generation",
       response.usage.input_tokens,
       response.usage.output_tokens,
       response.usage.cache_read_input_tokens || 0,
@@ -69,10 +94,10 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      newsletter: response.content,
+      runsheet: response.content,
     });
   } catch (error) {
-    console.error("Error generating newsletter:", error);
+    console.error("Error generating runsheet:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

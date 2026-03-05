@@ -32,16 +32,22 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { week_start_date, grade_level, subjects } = body;
+    const { week_start_date, grade_level, days } = body;
 
-    if (
-      !week_start_date ||
-      !grade_level ||
-      !subjects ||
-      subjects.length === 0
-    ) {
+    if (!week_start_date || !grade_level || !days || !Array.isArray(days)) {
       return NextResponse.json(
         { error: "Missing required fields" },
+        { status: 400 },
+      );
+    }
+
+    // Validate that at least one day has subjects
+    const hasSubjects = days.some(
+      (day) => day.subjects && day.subjects.length > 0,
+    );
+    if (!hasSubjects) {
+      return NextResponse.json(
+        { error: "At least one day must have subjects" },
         { status: 400 },
       );
     }
@@ -49,61 +55,84 @@ export async function POST(request: NextRequest) {
     // Get user profile
     const { data: profile } = await supabase
       .from("profiles")
-      .select("subscription_status")
+      .select("subscription_status, subscription_tier, trial_ends_at")
       .eq("id", user.id)
       .single();
 
-    const subscriptionStatus = profile?.subscription_status || "free";
-    const isAdmin = subscriptionStatus === "admin";
-    const isPaid =
-      subscriptionStatus === "paid" || subscriptionStatus === "premium";
-    const isFree = subscriptionStatus === "free";
+    const status = profile?.subscription_status
+    const tier = profile?.subscription_tier
 
-    // Check rate limits (skip for admin)
-    if (!isAdmin) {
+    const isActive = status === 'active'
+    const isValidTrial =
+      status === 'trialing' &&
+      profile?.trial_ends_at != null &&
+      new Date(profile.trial_ends_at) > new Date()
+
+    const periodStart = new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      1,
+    ).toISOString()
+
+    if (!isActive && !isValidTrial) {
+      // Free / expired trial: 2 plans per month
       const { count } = await supabase
         .from("lesson_plans")
         .select("*", { count: "exact", head: true })
         .eq("user_id", user.id)
-        .gte(
-          "created_at",
-          new Date(
-            new Date().getFullYear(),
-            new Date().getMonth(),
-            1,
-          ).toISOString(),
-        );
+        .gte("created_at", periodStart)
 
-      if (isFree && (count || 0) >= 2) {
+      if ((count || 0) >= 2) {
         return NextResponse.json(
           {
             error:
-              "Free tier limit reached (2 plans per month). Upgrade to create unlimited plans!",
+              "Free tier limit reached (2 plans per month). Start your free trial to unlock more!",
           },
           { status: 403 },
-        );
+        )
       }
+    } else if (isActive && tier === 'essential') {
+      // Essential plan: 20 plans per month
+      const { count } = await supabase
+        .from("lesson_plans")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .gte("created_at", periodStart)
 
-      if (isPaid && (count || 0) >= 50) {
+      if ((count || 0) >= 20) {
         return NextResponse.json(
           {
             error:
-              "Monthly plan limit reached (50 plans). Contact support for enterprise pricing.",
+              "Essential plan limit reached (20 plans per month). Upgrade to Professional for unlimited plans!",
           },
           { status: 403 },
-        );
+        )
       }
     }
+    // Professional tier and valid trials: no limit
 
-    // Fetch curriculum context for this user and grade
+    // Extract unique subjects from the days for filtering curriculum
+    const uniqueSubjects = new Set<string>();
+    days.forEach((day: { subjects?: Array<{ name: string }> }) => {
+      if (day.subjects) {
+        day.subjects.forEach((subject) => {
+          if (subject.name) {
+            uniqueSubjects.add(subject.name);
+          }
+        });
+      }
+    });
+
+    // Fetch curriculum context for this user, grade, and subjects
     console.log("Fetching curriculum context for user...");
     let curriculumPromptText = "";
     
     try {
+      // Fetch curriculum for the grade level (subjects will vary, so we get all for the grade)
       const curriculumContext = await getCurriculumContext({
         userId: user.id,
         gradeLevel: grade_level,
-        maxDocumentTextLength: 40000,
+        maxDocumentTextLength: 40000, // Limit to avoid token overflow
       });
 
       if (curriculumContext.stats.hasContent) {
@@ -116,16 +145,21 @@ export async function POST(request: NextRequest) {
       }
     } catch (curriculumError) {
       console.error("Error fetching curriculum context:", curriculumError);
+      // Continue without curriculum context - don't fail the whole request
     }
 
     const prompt = buildWeekPlannerPrompt({
       grade_level,
       week_start_date,
-      subjects,
+      days,
       curriculumContext: curriculumPromptText,
     });
 
     console.log("Generating lesson plan with Claude API...");
+    console.log(
+      "Days with subjects:",
+      days.filter((d: any) => d.subjects && d.subjects.length > 0).length,
+    );
     console.log("Curriculum context included:", curriculumPromptText.length > 0);
 
     const response = await generateWithClaude(WEEK_PLANNER_SYSTEM_PROMPT, prompt, 25000);
@@ -221,15 +255,7 @@ export async function POST(request: NextRequest) {
       console.log(
         `Day ${dayIndex} (${day.day_of_week}): ${day.subjects?.length || 0} subjects`,
       );
-      if (day.subjects && day.subjects.length > 0) {
-        console.log(
-          "First subject sample:",
-          JSON.stringify(day.subjects[0], null, 2),
-        );
-      }
-    });
 
-    lessonPlanData.days.forEach((day: any, dayIndex: number) => {
       if (day.subjects && Array.isArray(day.subjects)) {
         day.subjects.forEach((subject: any) => {
           subjectLessonsPromises.push(
@@ -263,9 +289,7 @@ export async function POST(request: NextRequest) {
         console.error("Error saving subject lessons:", subjectError.error);
       }
     } else {
-      console.warn(
-        "WARNING: No subject lessons to save! Claude may not have generated subjects.",
-      );
+      console.warn("WARNING: No subject lessons to save!");
     }
 
     console.log("Lesson plan saved successfully:", lessonPlan.id);

@@ -3,6 +3,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { getCurriculumContext } from '@/lib/database/curriculum'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 const RUBRIC_SYSTEM_PROMPT = `You are an expert assessment specialist. Your job is to create clear, grade-appropriate rubrics that are aligned to standards.
 
@@ -18,6 +19,8 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json()
     const { grade_level, subject, assignment_type, assignment_title, focus_areas } = body

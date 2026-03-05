@@ -4,6 +4,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 
 import OpenAI from 'openai'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 
 
@@ -33,68 +34,40 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
 
 
     const body = await request.json()
 
-    const { incident_type, student_names, description, severity } = body
+    const { grade_level, situation, time_available } = body
 
 
 
-    const { data: profile } = await supabase
-
-      .from('profiles')
-
-      .select('full_name')
-
-      .eq('id', user.id)
-
-      .single()
+    const prompt = `Provide calming strategies for a ${grade_level} student experiencing ${situation}.
 
 
 
-    const teacherName = profile?.full_name || 'Teacher'
+Time Available: ${time_available} minutes
 
 
 
-    const prompt = `You are writing a professional incident report for school records.
+Generate 3 different calming strategies that:
+
+- Are age-appropriate for ${grade_level}
+
+- Can be completed in ${time_available} minutes or less
+
+- Are specific to helping with ${situation}
+
+- Include step-by-step instructions
+
+- Are practical for a classroom setting
 
 
 
-Incident Type: ${incident_type}
-
-Students Involved: ${student_names}
-
-Description: ${description}
-
-Severity Level: ${severity}
-
-Date/Time: ${new Date().toLocaleString()}
-
-Reporting Teacher: ${teacherName}
-
-
-
-Write a complete, professional incident report that includes:
-
-
-
-1. Incident Summary (2-3 sentences of what happened)
-
-2. Detailed Description (comprehensive account with timeline if applicable)
-
-3. Students Involved (names and their roles in the incident)
-
-4. Immediate Actions Taken (what the teacher did right away)
-
-5. Follow-Up Required (what needs to happen next)
-
-6. Parent Notification Status (whether parents need to be contacted and why)
-
-
-
-Use professional, objective language. Be specific and factual. Include relevant details from the description provided.
+Each strategy should be distinct and use different approaches (breathing, movement, sensory, cognitive, etc).
 
 
 
@@ -102,19 +75,25 @@ Format as JSON:
 
 {
 
-  "summary": "brief summary",
+  "strategies": [
 
-  "detailedDescription": "comprehensive description",
+    {
 
-  "studentsInvolved": "details about each student",
+      "title": "strategy name",
 
-  "immediateActions": "what was done immediately",
+      "duration": "X minutes",
 
-  "followUpRequired": "next steps needed",
+      "description": "Step-by-step instructions:\n1. ...\n2. ...\n3. ..."
 
-  "parentNotification": "parent contact plan"
+    }
 
-}`
+  ]
+
+}
+
+
+
+Provide exactly 3 strategies.`
 
 
 
@@ -122,7 +101,7 @@ Format as JSON:
 
       model: 'qwen/qwen3-coder-30b-a3b-instruct',
 
-      max_tokens: 3000,
+      max_tokens: 2000,
 
       messages: [{ role: 'user', content: prompt }],
 
@@ -140,13 +119,13 @@ Format as JSON:
 
 
 
-    const report = parseAIResponse(content)
+    const result = parseAIResponse<{ strategies: string[] }>(content)
 
-    return NextResponse.json({ report })
+    return NextResponse.json({ strategies: result.strategies })
 
   } catch (error) {
 
-    console.error('Incident report error:', error)
+    console.error('Calming strategies error:', error)
 
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
 
