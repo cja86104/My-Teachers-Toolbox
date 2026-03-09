@@ -7,8 +7,14 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
-import { Sparkles, Save, Star, Copy, Trash2, Undo2 } from 'lucide-react'
+import { Sparkles, Save, Star, Copy, Trash2, Undo2, Eye, X } from 'lucide-react'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import {
   Select,
   SelectContent,
@@ -41,6 +47,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [savedActivities, setSavedActivities] = useState<Activity[]>([])
+  const [viewingActivity, setViewingActivity] = useState<Activity | null>(null)
   
   const [subject, setSubject] = useState('math')
   const [duration, setDuration] = useState('30')
@@ -189,6 +196,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
     JSON.stringify(generatedActivity) !== JSON.stringify(originalActivity)
 
   return (
+    <>
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
         <h1 className="text-4xl font-bold text-slate-900">Activity Generator</h1>
@@ -439,14 +447,24 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                             </span>
                           </div>
                         </div>
-                        <Button
-                          onClick={() => activity.id && handleDelete(activity.id)}
-                          size="sm"
-                          variant="ghost"
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <div className="flex gap-1">
+                          <Button
+                            onClick={() => setViewingActivity(activity)}
+                            size="sm"
+                            variant="ghost"
+                            className="text-purple-600 hover:text-purple-700 hover:bg-purple-50"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            onClick={() => activity.id && handleDelete(activity.id)}
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     </CardHeader>
                     <CardContent>
@@ -460,5 +478,52 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
         </div>
       </div>
     </div>
+
+    {/* View Saved Activity Modal */}
+    <Dialog open={!!viewingActivity} onOpenChange={(open) => !open && setViewingActivity(null)}>
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-white text-slate-900">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-bold text-slate-900">{viewingActivity?.title}</DialogTitle>
+          <div className="flex gap-2 pt-1">
+            <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded">
+              {viewingActivity?.subject}
+            </span>
+            <span className="px-2 py-1 bg-pink-100 text-pink-800 text-xs font-semibold rounded">
+              {viewingActivity?.duration}
+            </span>
+            <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
+              {viewingActivity?.activity_type}
+            </span>
+          </div>
+        </DialogHeader>
+        <div className="space-y-4 pt-2">
+          {viewingActivity?.instructions && (
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-1">📋 Instructions</h4>
+              <p className="text-sm text-slate-700 whitespace-pre-line">{viewingActivity.instructions}</p>
+            </div>
+          )}
+          {viewingActivity?.materials && (
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-1">🧰 Materials</h4>
+              <p className="text-sm text-slate-700 whitespace-pre-line">{viewingActivity.materials}</p>
+            </div>
+          )}
+          {viewingActivity?.assessment && (
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-1">✅ Assessment</h4>
+              <p className="text-sm text-slate-700 whitespace-pre-line">{viewingActivity.assessment}</p>
+            </div>
+          )}
+          {viewingActivity?.differentiation && (
+            <div>
+              <h4 className="font-semibold text-slate-900 mb-1">🌟 Differentiation</h4>
+              <p className="text-sm text-slate-700 whitespace-pre-line">{viewingActivity.differentiation}</p>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   )
 }
