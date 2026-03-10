@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +33,7 @@ interface UsageData {
   periodEnd: string | null
   isTrialing: boolean
   trialDaysLeft: number
+  alreadyTrialed: boolean
   canCreateLessonPlan: boolean
   lessonPlansRemaining: number
 }
@@ -86,9 +88,29 @@ export function SubscriptionClient() {
   const [usageData, setUsageData] = useState<UsageData | null>(null)
   const [billingHistory, setBillingHistory] = useState<BillingHistory[]>([])
 
+  const searchParams = useSearchParams()
+
   useEffect(() => {
     loadUsageData()
   }, [])
+
+  // Bug #3: Handle Stripe return URLs (?success=true / ?canceled=true)
+  useEffect(() => {
+    const success = searchParams.get('success')
+    const canceled = searchParams.get('canceled')
+    if (success === 'true') {
+      toast({
+        title: 'Subscription activated!',
+        description: 'Your plan is now active. Welcome aboard!',
+      })
+    } else if (canceled === 'true') {
+      toast({
+        title: 'Checkout canceled',
+        description: 'No changes were made to your subscription.',
+        variant: 'destructive',
+      })
+    }
+  }, [searchParams, toast])
 
   const loadUsageData = async () => {
     try {
@@ -331,9 +353,11 @@ export function SubscriptionClient() {
                 {checkoutLoading === plan.tier ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                 ) : null}
-                {currentTier === plan.tier && isActive 
-                  ? 'Current Plan' 
-                  : 'Start 14-Day Free Trial'}
+                {currentTier === plan.tier && isActive
+                  ? 'Current Plan'
+                  : usageData?.alreadyTrialed
+                    ? 'Subscribe'
+                    : 'Start 14-Day Free Trial'}
               </Button>
               <p className="text-xs text-center text-slate-500">
                 No charge until trial ends

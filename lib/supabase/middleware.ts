@@ -48,8 +48,9 @@ export async function updateSession(request: NextRequest) {
     '/reset-password',
     '/portal',
     '/api/portal',
-    '/api/auth',  // Auth API routes (callback, signout, etc.)
-    '/blog',      // Public blog for SEO
+    '/api/auth',          // Auth API routes (callback, signout, etc.)
+    '/api/stripe/webhook', // Stripe webhook — called by Stripe's servers, no user session
+    '/blog',              // Public blog for SEO
     '/privacy',
     '/terms',
     '/faq',

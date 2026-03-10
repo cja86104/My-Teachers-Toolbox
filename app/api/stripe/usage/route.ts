@@ -56,6 +56,9 @@ export async function GET(request: NextRequest) {
       ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
       : 0
 
+    // A user has already trialed if trial_ends_at was ever set (even if now expired/cancelled)
+    const alreadyTrialed = !!profile?.trial_ends_at
+
     return NextResponse.json({
       tier,
       status: profile?.subscription_status || 'trialing',
@@ -72,6 +75,7 @@ export async function GET(request: NextRequest) {
       isTrialing,
       trialEndsAt,
       trialDaysLeft,
+      alreadyTrialed,
       canCreateLessonPlan: limit === -1 || usage.lesson_plan < limit,
       lessonPlansRemaining: limit === -1 ? -1 : Math.max(0, limit - usage.lesson_plan),
     })
