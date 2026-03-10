@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -80,21 +80,11 @@ const plans = [
   },
 ]
 
-export function SubscriptionClient() {
-  const { toast } = useToast()
-  const [loading, setLoading] = useState(true)
-  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null)
-  const [portalLoading, setPortalLoading] = useState(false)
-  const [usageData, setUsageData] = useState<UsageData | null>(null)
-  const [billingHistory, setBillingHistory] = useState<BillingHistory[]>([])
-
+// Separate component for Stripe return URL params — requires Suspense boundary
+function StripeReturnHandler() {
   const searchParams = useSearchParams()
+  const { toast } = useToast()
 
-  useEffect(() => {
-    loadUsageData()
-  }, [])
-
-  // Bug #3: Handle Stripe return URLs (?success=true / ?canceled=true)
   useEffect(() => {
     const success = searchParams.get('success')
     const canceled = searchParams.get('canceled')
@@ -111,6 +101,21 @@ export function SubscriptionClient() {
       })
     }
   }, [searchParams, toast])
+
+  return null
+}
+
+function SubscriptionClientInner() {
+  const { toast } = useToast()
+  const [loading, setLoading] = useState(true)
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null)
+  const [portalLoading, setPortalLoading] = useState(false)
+  const [usageData, setUsageData] = useState<UsageData | null>(null)
+  const [billingHistory, setBillingHistory] = useState<BillingHistory[]>([])
+
+  useEffect(() => {
+    loadUsageData()
+  }, [])
 
   const loadUsageData = async () => {
     try {
@@ -225,7 +230,7 @@ export function SubscriptionClient() {
             </Badge>
           </div>
 
-          {isActive && (
+          {(isActive || isTrialing) && (
             <Button
               variant="outline"
               onClick={handleManageBilling}
@@ -359,9 +364,11 @@ export function SubscriptionClient() {
                     ? 'Subscribe'
                     : 'Start 14-Day Free Trial'}
               </Button>
-              <p className="text-xs text-center text-slate-500">
-                No charge until trial ends
-              </p>
+              {!usageData?.alreadyTrialed && (
+                <p className="text-xs text-center text-slate-500">
+                  No charge until trial ends
+                </p>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -411,5 +418,16 @@ export function SubscriptionClient() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export function SubscriptionClient() {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <StripeReturnHandler />
+      </Suspense>
+      <SubscriptionClientInner />
+    </>
   )
 }
