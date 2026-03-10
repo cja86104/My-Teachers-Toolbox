@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import OpenAI from 'openai'
 
 const openrouter = new OpenAI({
@@ -45,6 +46,9 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json()
     const { material, subject, gradeLevel, lessonContext, objectives } = body

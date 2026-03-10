@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const isTrialing = tier === 'free' && profile?.trial_ends_at
+    const isTrialing = profile?.subscription_status === 'trialing'
     const trialEndsAt = profile?.trial_ends_at
     const trialDaysLeft = trialEndsAt
       ? Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))

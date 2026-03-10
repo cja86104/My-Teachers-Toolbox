@@ -40,20 +40,35 @@ export async function POST(request: NextRequest) {
         const tier = session.metadata?.tier
 
         if (userId && tier) {
+          // Retrieve the subscription to get the real status (may be 'trialing', not 'active')
+          const subscriptionId = session.subscription as string
+          const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+          const isTrialing = subscription.status === 'trialing'
+
           await adminClient
             .from('profiles')
             .update({
-              subscription_status: 'active',
+              // FIX #6: use actual Stripe status rather than hardcoding 'active'
+              subscription_status: subscription.status,
               subscription_tier: tier,
-              subscription_id: session.subscription as string,
+              subscription_id: subscriptionId,
+              subscription_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+              // FIX #1: persist trial_ends_at so requireActiveSubscription can gate correctly
+              trial_ends_at: isTrialing && subscription.trial_end
+                ? new Date(subscription.trial_end * 1000).toISOString()
+                : null,
             })
             .eq('id', userId)
 
           await adminClient.from('notifications').insert({
             user_id: userId,
             type: 'system',
-            title: 'Welcome to ' + tier.charAt(0).toUpperCase() + tier.slice(1) + '!',
-            message: 'Your subscription is now active. Enjoy all the features!',
+            title: isTrialing
+              ? `Your 14-day trial has started!`
+              : `Welcome to ${tier.charAt(0).toUpperCase() + tier.slice(1)}!`,
+            message: isTrialing
+              ? 'Your free trial is active. Enjoy full access for 14 days!'
+              : 'Your subscription is now active. Enjoy all the features!',
             link: '/settings/subscription',
           })
         }
@@ -73,14 +88,19 @@ export async function POST(request: NextRequest) {
         if (profile) {
           const priceId = subscription.items.data[0]?.price.id
           const tier = priceId ? getPlanByPriceId(priceId) : null
+          const isTrialing = subscription.status === 'trialing'
 
           await adminClient
             .from('profiles')
             .update({
-              subscription_status: subscription.status === 'active' ? 'active' : subscription.status,
+              subscription_status: subscription.status,
               subscription_tier: tier || 'free',
               subscription_id: subscription.id,
               subscription_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+              // FIX #1: write trial_ends_at so trialing users pass the subscription gate
+              trial_ends_at: isTrialing && subscription.trial_end
+                ? new Date(subscription.trial_end * 1000).toISOString()
+                : null,
             })
             .eq('id', profile.id)
         }
@@ -182,12 +202,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: true })
   } catch (error) {
     console.error('Webhook handler error:', error)
-    
+
     await adminClient
       .from('stripe_webhook_events')
-      .update({ 
-        processed: true, 
-        error: error instanceof Error ? error.message : 'Unknown error' 
+      .update({
+        processed: true,
+        error: error instanceof Error ? error.message : 'Unknown error',
       })
       .eq('stripe_event_id', event.id)
 

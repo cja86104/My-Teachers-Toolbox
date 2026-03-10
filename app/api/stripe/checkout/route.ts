@@ -23,9 +23,10 @@ export async function POST(request: NextRequest) {
     const adminClient = createAdminClient()
 
     // Get or create Stripe customer
+    // FIX #2: also fetch trial_ends_at to determine if user has already used a trial
     const { data: profile } = await adminClient
       .from('profiles')
-      .select('stripe_customer_id, email, full_name')
+      .select('stripe_customer_id, email, full_name, trial_ends_at')
       .eq('id', user.id)
       .single()
 
@@ -50,6 +51,9 @@ export async function POST(request: NextRequest) {
         .eq('id', user.id)
     }
 
+    // FIX #2: only grant a trial if this user has never had one before
+    const alreadyTrialed = !!profile?.trial_ends_at
+
     // Create checkout session
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest) {
         },
       ],
       subscription_data: {
-        trial_period_days: 14,
+        ...(!alreadyTrialed ? { trial_period_days: 14 } : {}),
         metadata: {
           supabase_user_id: user.id,
           tier: tier,
