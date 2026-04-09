@@ -2120,80 +2120,303 @@ export default function LandingPage() {
             font-size: 0.85rem;
         }
 
-        /* Responsive */
+        /* Mobile header CTA — hidden on desktop */
+        .mobile-header-actions {
+            display: none;
+        }
+
+        /* ── RESPONSIVE ── */
+
+        /* Tablet: 1024px */
         @media (max-width: 1024px) {
             .features-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
-            
+
             .problem-grid,
             .emergency-grid {
                 grid-template-columns: 1fr;
                 gap: 3rem;
             }
-            
+
             .footer-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
+            /* Bento hero: 2-column layout */
+            .hero-bento {
+                padding: 8rem 1.5rem 2.5rem;
+            }
+
+            .bento {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto auto;
+            }
+
+            .cell-a {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .cell-b {
+                grid-column: 2;
+                grid-row: 1;
+                grid-template-columns: 1fr;
+            }
+
+            .cell-b-left {
+                border-right: none;
+                border-bottom: 1px solid rgba(14, 165, 233, 0.12);
+            }
+
+            .cell-c {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .cell-d {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .cell-e {
+                grid-column: 1 / -1;
+                grid-row: 3;
+            }
+
+            /* Emergency categories: 3 columns at tablet */
+            .emergency-categories-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            /* Scenario grid: 2 columns at tablet */
+            .scenario-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            /* Proof top: single column */
+            .proof-top {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                margin-bottom: 2.5rem;
+            }
+
+            /* Proof stats: 2×2 at tablet */
+            .proof-stats-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .proof-stat-item {
+                border-right: none;
+            }
+
+            .proof-stat-item:nth-child(1),
+            .proof-stat-item:nth-child(2) {
+                border-bottom: 1px solid rgba(14, 165, 233, 0.1);
+            }
         }
 
+        /* Mobile: 768px and below */
         @media (max-width: 768px) {
+
+            /* Cursor */
             .cursor, .cursor-dot {
                 display: none;
             }
-            
+
             .landing-page {
                 cursor: auto;
             }
-            
-            .header-inner {
-                padding: 0 1.5rem;
+
+            /* Floating elements — reduce on mobile */
+            .floating-elements {
+                display: none;
             }
-            
+
+            /* Header */
+            .header-inner {
+                padding: 0 1.25rem;
+            }
+
             .landing-nav {
                 display: none;
             }
-            
+
+            .mobile-header-actions {
+                display: flex;
+                align-items: center;
+            }
+
+            .mobile-nav-cta {
+                background: var(--gradient-1);
+                color: white !important;
+                padding: 0.6rem 1.1rem;
+                border-radius: 100px;
+                font-size: 0.82rem;
+                font-weight: 700;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .logo-text {
+                font-size: 1rem;
+            }
+
+            /* Hero bento: single column stack */
+            .hero-bento {
+                padding: 5.5rem 1.25rem 2rem;
+            }
+
+            .bento {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                gap: 12px;
+            }
+
+            .cell-a,
+            .cell-b,
+            .cell-c,
+            .cell-d,
+            .cell-e {
+                grid-column: 1 !important;
+                grid-row: auto !important;
+            }
+
+            .cell-a {
+                padding: 2rem;
+                min-height: auto;
+            }
+
+            .cell-b {
+                grid-template-columns: 1fr;
+            }
+
+            .cell-b-left {
+                border-right: none;
+                border-bottom: 1px solid rgba(14, 165, 233, 0.12);
+                padding: 2rem 1.5rem;
+            }
+
+            .cell-b-right {
+                padding: 1.75rem 1.5rem;
+            }
+
+            /* Sections */
             .section-inner {
-                padding: 0 1.5rem;
+                padding: 0 1.25rem;
             }
-            
-            .hero-content {
-                padding: 0 1.5rem;
+
+            .landing-section {
+                padding: 4.5rem 0;
             }
-            
-            .hero-stats {
-                flex-direction: column;
-                gap: 1.5rem;
-                align-items: flex-start;
+
+            .section-header {
+                margin-bottom: 2.5rem;
             }
-            
+
+            /* Features */
             .features-grid {
                 grid-template-columns: 1fr;
             }
-            
+
+            /* Problem section */
             .pain-points,
             .emergency-categories {
                 grid-template-columns: 1fr;
             }
-            
+
+            /* Emergency categories grid (new layout) */
+            .emergency-categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            /* Emergency CTA strip */
+            .emergency-cta-strip {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.5rem;
+                gap: 1.25rem;
+            }
+
+            .emergency-cta-stats {
+                display: flex;
+                gap: 1.5rem;
+                width: 100%;
+            }
+
+            .btn-emergency {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* Proof section */
+            .proof-top {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .scenario-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .proof-stats-strip {
+                grid-template-columns: repeat(2, 1fr);
+                border-radius: 16px;
+            }
+
+            .proof-stat-item {
+                padding: 1.5rem 1rem;
+                border-right: none;
+            }
+
+            .proof-stat-item:nth-child(1),
+            .proof-stat-item:nth-child(2) {
+                border-bottom: 1px solid rgba(14, 165, 233, 0.1);
+            }
+
+            .proof-stat-item:nth-child(3),
+            .proof-stat-item:nth-child(4) {
+                border-bottom: none;
+            }
+
+            .proof-stat-num {
+                font-size: 2.25rem;
+            }
+
+            /* Pricing */
             .pricing-grid {
                 grid-template-columns: 1fr;
             }
-            
+
+            /* CTA section */
+            .cta-card {
+                padding: 3rem 1.5rem;
+                border-radius: 20px;
+            }
+
+            .cta-content p {
+                font-size: 1rem;
+            }
+
+            /* Footer */
             .footer-grid {
                 grid-template-columns: 1fr;
                 gap: 2rem;
             }
-            
+
             .footer-bottom {
                 flex-direction: column;
                 gap: 1rem;
                 text-align: center;
             }
-            
-            .cta-card {
-                padding: 3rem 2rem;
+
+            /* More tools strip */
+            .more-tools-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
             }
         }
       `}</style>
@@ -2227,6 +2450,9 @@ export default function LandingPage() {
               <Link href="/login" className="nav-signin">Sign In</Link>
               <Link href="/signup" className="nav-cta">Start Free Trial</Link>
             </nav>
+            <div className="mobile-header-actions">
+              <Link href="/signup" className="mobile-nav-cta">Start Free Trial</Link>
+            </div>
           </div>
         </header>
 
