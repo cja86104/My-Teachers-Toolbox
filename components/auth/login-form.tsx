@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,9 +99,17 @@ function LoginFormInner() {
         />
       </div>
       <div className="space-y-2">
-        <Label className="text-slate-900" htmlFor="password">
-          Password
-        </Label>
+        <div className="flex items-center justify-between">
+          <Label className="text-slate-900" htmlFor="password">
+            Password
+          </Label>
+          <Link
+            href="/forgot-password"
+            className="text-xs text-orange-600 hover:text-orange-700 underline underline-offset-2"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <Input
           id="password"
           type="password"

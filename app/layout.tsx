@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -10,6 +10,11 @@ export const metadata: Metadata = {
   title: "My Teachers Toolbox - Complete New Teacher Survival System",
   description:
     "AI-powered platform that guides new elementary teachers through every aspect of their overwhelming day",
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import OpenAI from 'openai'
 import { parseAIResponse } from '@/lib/api-utils'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 // OpenRouter client for Perplexity Sonar Pro (web search enabled)
 const openrouter = new OpenAI({
@@ -78,6 +79,9 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json()
     const { state, grade_level, subject, topic, specific_request } = body

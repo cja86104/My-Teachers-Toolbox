@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { buildWeekPlannerPrompt } from "@/lib/ai/prompts/week-planner";
 import { getCurriculumContext } from "@/lib/database/curriculum";
+import { requireActiveSubscription } from "@/lib/supabase/subscription";
 
 const WEEK_PLANNER_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer and lesson planner. Your task is to create detailed, standards-aligned, and engaging weekly lesson plans.
 
@@ -30,6 +31,9 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id);
+    if (subscriptionBlock) return subscriptionBlock;
 
     const body = await request.json();
     const { week_start_date, grade_level, days } = body;

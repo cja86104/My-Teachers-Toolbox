@@ -81,13 +81,21 @@ export function SignupForm() {
         }
       }
 
-      toast({
-        title: "Success",
-        description:
-          "Account created! Please check your email to verify your account.",
-      });
-
-      router.push("/login");
+      // If session exists, email verify is off — go straight to onboarding/dashboard
+      if (data.session) {
+        toast({
+          title: "Welcome!",
+          description: "Account created successfully.",
+        });
+        router.push("/onboarding");
+        router.refresh();
+      } else {
+        // Email verify is on — stay on page, show check email message
+        toast({
+          title: "Almost there!",
+          description: "Account created! Please check your email to verify your account.",
+        });
+      }
     } catch (error) {
       toast({
         title: "Error",
