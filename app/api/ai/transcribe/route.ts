@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
+import { requireActiveSubscription } from '@/lib/supabase/subscription';
 
 // Using Groq's Whisper - Production-ready, 10x cheaper than OpenAI
 // OpenAI Whisper: $0.006/minute
@@ -20,22 +21,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Check for Professional subscription
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier, subscription_status')
-      .eq('id', user.id)
-      .single();
-
-    const isPro = profile?.subscription_tier === 'professional' && 
-                  profile?.subscription_status === 'active';
-
-    if (!isPro) {
-      return NextResponse.json(
-        { error: 'Voice transcription requires a Professional subscription' },
-        { status: 403 }
-      );
-    }
+    // Check subscription — active paid or valid trial required
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id);
+    if (subscriptionBlock) return subscriptionBlock;
 
     // Get the audio file from the request
     const formData = await request.formData();

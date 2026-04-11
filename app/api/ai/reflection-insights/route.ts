@@ -5,6 +5,7 @@ import { generateWithClaude } from '@/lib/ai/deepseek'
 import { generateEmbedding } from '@/lib/ai/embeddings'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import {
   REFLECTION_INSIGHTS_SYSTEM_PROMPT,
   SEMANTIC_SEARCH_SYSTEM_PROMPT,
@@ -22,19 +23,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Check subscription
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier, subscription_status')
-      .eq('id', user.id)
-      .single()
-
-    if (profile?.subscription_tier !== 'professional' || profile?.subscription_status !== 'active') {
-      return NextResponse.json(
-        { error: 'AI Reflection Coach requires a Professional subscription' },
-        { status: 403 }
-      )
-    }
+    // Check subscription — active paid or valid trial required
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     // Parse query params
     const { searchParams } = new URL(request.url)
@@ -147,19 +138,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Check subscription
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier, subscription_status')
-      .eq('id', user.id)
-      .single()
-
-    if (profile?.subscription_tier !== 'professional' || profile?.subscription_status !== 'active') {
-      return NextResponse.json(
-        { error: 'AI Reflection Coach requires a Professional subscription' },
-        { status: 403 }
-      )
-    }
+    // Check subscription — active paid or valid trial required
+    const subscriptionBlock2 = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock2) return subscriptionBlock2
 
     const body = await request.json()
     const { query } = body

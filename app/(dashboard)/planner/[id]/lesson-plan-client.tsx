@@ -472,7 +472,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
               </div>
             </CardHeader>
 
-            {(expandedDays.has(day.day_of_week) || true) && (
+            {expandedDays.has(day.day_of_week) && (
               <CardContent className="space-y-4 print:block">
                 {day.morning_routine && (
                   <div className="bg-blue-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
@@ -508,7 +508,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                         </div>
                       </CardHeader>
 
-                      {(expandedSubjects.has(subject.id) || true) && (
+                      {expandedSubjects.has(subject.id) && (
                         <CardContent className="space-y-4 print:block">
                           {subject.standards && subject.standards.length > 0 && (
                             <div>

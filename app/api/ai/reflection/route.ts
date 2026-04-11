@@ -5,6 +5,7 @@ import { generateWithClaude } from '@/lib/ai/deepseek'
 import { generateEmbedding } from '@/lib/ai/embeddings'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import {
   REFLECTION_PROCESSING_SYSTEM_PROMPT,
   buildReflectionProcessingPrompt,
@@ -49,19 +50,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Check subscription tier (Professional plan required)
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier, subscription_status')
-      .eq('id', user.id)
-      .single()
-
-    if (profile?.subscription_tier !== 'professional' || profile?.subscription_status !== 'active') {
-      return NextResponse.json(
-        { error: 'AI Reflection Coach requires a Professional subscription' },
-        { status: 403 }
-      )
-    }
+    // Check subscription — active paid or valid trial required
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     // Parse request body
     const body: ReflectionRequest = await request.json()
