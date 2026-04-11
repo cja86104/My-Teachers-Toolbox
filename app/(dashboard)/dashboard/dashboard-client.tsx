@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { RecentPlans } from '@/components/dashboard/recent-plans'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
@@ -22,12 +24,19 @@ import {
   Upload
 } from 'lucide-react'
 
+interface ReflectionStats {
+  totalReflections: number
+  avgPerWeek: number
+  topicsCount: number
+}
+
 interface DashboardClientProps {
   totalPlans: number
   plansThisMonth: number
   lessonPlans: any[]
   isPro: boolean
   userId: string
+  reflectionStats: ReflectionStats
 }
 
 export function DashboardClient({
@@ -35,8 +44,19 @@ export function DashboardClient({
   plansThisMonth,
   lessonPlans,
   isPro,
-  userId
+  userId,
+  reflectionStats,
 }: DashboardClientProps) {
+  const router = useRouter()
+  const [journeySearch, setJourneySearch] = useState('')
+
+  const handleJourneySearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const q = journeySearch.trim()
+    if (q) {
+      router.push(`/dashboard?search=${encodeURIComponent(q)}`)
+    }
+  }
 
   return (
     <>
@@ -626,24 +646,29 @@ export function DashboardClient({
               </div>
               <div className="journey-compact-stats">
                 <div className="journey-compact-stat">
-                  <div className="value">1</div>
+                  <div className="value">{reflectionStats.totalReflections}</div>
                   <div className="label">Reflections</div>
                 </div>
                 <div className="journey-compact-stat">
-                  <div className="value">0.0</div>
+                  <div className="value">{reflectionStats.avgPerWeek.toFixed(1)}</div>
                   <div className="label">Per Week</div>
                 </div>
                 <div className="journey-compact-stat">
-                  <div className="value">0</div>
+                  <div className="value">{reflectionStats.topicsCount}</div>
                   <div className="label">Topics</div>
                 </div>
               </div>
-              <div className="journey-compact-search">
-                <input type="text" placeholder="Search reflections..." />
-                <button>
+              <form className="journey-compact-search" onSubmit={handleJourneySearch}>
+                <input
+                  type="text"
+                  placeholder="Search reflections..."
+                  value={journeySearch}
+                  onChange={(e) => setJourneySearch(e.target.value)}
+                />
+                <button type="submit">
                   <Search size={14} />
                 </button>
-              </div>
+              </form>
             </div>
 
             {/* Quick Actions - Big Cards Grid */}

@@ -53,9 +53,9 @@ export function CoverageClient({ profile }: { profile: Profile }) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   
-  // Editable state
-  const [schedule, setSchedule] = useState<ScheduleItem[]>(DEFAULT_SCHEDULE)
-  const [duties, setDuties] = useState<DutyItem[]>(DEFAULT_DUTIES)
+  // Start empty — load from DB on mount; user can apply the template if starting fresh
+  const [schedule, setSchedule] = useState<ScheduleItem[]>([])
+  const [duties, setDuties] = useState<DutyItem[]>([])
   
   // Edit mode tracking for schedule
   const [editingSchedule, setEditingSchedule] = useState<{index: number, field: 'time' | 'subject'} | null>(null)
@@ -226,6 +226,20 @@ export function CoverageClient({ profile }: { profile: Profile }) {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
+                  {schedule.length === 0 && (
+                    <div className="text-center py-8 text-slate-500">
+                      <Calendar className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                      <p className="font-medium text-slate-700 mb-1">No schedule saved yet</p>
+                      <p className="text-sm mb-4">Add periods manually or start with a sample template</p>
+                      <Button
+                        variant="outline"
+                        onClick={() => setSchedule(DEFAULT_SCHEDULE)}
+                        className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+                      >
+                        Load Sample Template
+                      </Button>
+                    </div>
+                  )}
                   {schedule.map((item, index) => (
                     <div key={index} className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-200 group">
                       {/* Time Field */}
@@ -334,6 +348,20 @@ export function CoverageClient({ profile }: { profile: Profile }) {
               </CardHeader>
               <CardContent>
                 <div className="overflow-x-auto">
+                  {duties.length === 0 && (
+                    <div className="text-center py-8 text-slate-500">
+                      <ClipboardList className="h-10 w-10 mx-auto mb-3 opacity-40" />
+                      <p className="font-medium text-slate-700 mb-1">No duties saved yet</p>
+                      <p className="text-sm mb-4">Add duties manually or start with a sample template</p>
+                      <Button
+                        variant="outline"
+                        onClick={() => setDuties(DEFAULT_DUTIES)}
+                        className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+                      >
+                        Load Sample Template
+                      </Button>
+                    </div>
+                  )}
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-slate-200">

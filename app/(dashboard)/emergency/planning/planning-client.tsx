@@ -8,11 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 
 import { Button } from '@/components/ui/button'
 
-import { Calendar, Target, Clock, Copy, Loader2 } from 'lucide-react'
+import { Calendar, Target, Clock, Copy, Loader2, Zap, BookOpen, Package } from 'lucide-react'
 
 import { PacingGuide } from './pacing-guide'
 
 import { PriorityPlanner } from './priority-planner'
+
+import { PacingTriage } from './pacing-triage'
+
+import { StandardsFiller } from './standards-filler'
+
+import { SubBundleGenerator } from './sub-bundle-generator'
 
 import { useState } from 'react'
 
@@ -297,6 +303,30 @@ export function PlanningClient({ profile }: { profile: Profile }) {
             <Clock className="h-4 w-4 mr-2" />
 
             Quick Plans
+
+          </TabsTrigger>
+
+          <TabsTrigger value="pacing-triage" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
+
+            <Zap className="h-4 w-4 mr-2" />
+
+            Pacing Triage
+
+          </TabsTrigger>
+
+          <TabsTrigger value="standards-filler" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
+
+            <BookOpen className="h-4 w-4 mr-2" />
+
+            Standards Filler
+
+          </TabsTrigger>
+
+          <TabsTrigger value="sub-bundle" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
+
+            <Package className="h-4 w-4 mr-2" />
+
+            Sub Bundle
 
           </TabsTrigger>
 
@@ -600,6 +630,24 @@ export function PlanningClient({ profile }: { profile: Profile }) {
             </Card>
 
           </div>
+
+        </TabsContent>
+
+        <TabsContent value="pacing-triage">
+
+          <PacingTriage profile={profile} />
+
+        </TabsContent>
+
+        <TabsContent value="standards-filler">
+
+          <StandardsFiller profile={profile} />
+
+        </TabsContent>
+
+        <TabsContent value="sub-bundle">
+
+          <SubBundleGenerator profile={profile} />
 
         </TabsContent>
 

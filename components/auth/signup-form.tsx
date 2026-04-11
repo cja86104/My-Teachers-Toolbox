@@ -61,11 +61,12 @@ export function SignupForm() {
         return;
       }
 
-      if (data.user) {
+      // If session exists, email verification is disabled — user is authenticated immediately
+      if (data.session && data.user) {
         // Track successful signup
         AnalyticsEvents.signupCompleted();
-        
-        // Use upsert to handle cases where profile might already exist (e.g., from a database trigger)
+
+        // Upsert the profile now that we have a valid session (RLS requires auth.uid())
         const { error: profileError } = await supabase.from("profiles").upsert(
           {
             id: data.user.id,
@@ -78,19 +79,24 @@ export function SignupForm() {
 
         if (profileError) {
           console.error("Profile creation error:", profileError.message, profileError.code, profileError.details);
+          toast({
+            title: "Setup incomplete",
+            description: "Your account was created but we couldn't save your profile. Please try signing in — if the problem persists, contact support.",
+            variant: "destructive",
+          });
+          return;
         }
-      }
 
-      // If session exists, email verify is off — go straight to onboarding/dashboard
-      if (data.session) {
         toast({
           title: "Welcome!",
           description: "Account created successfully.",
         });
         router.push("/onboarding");
         router.refresh();
-      } else {
-        // Email verify is on — stay on page, show check email message
+      } else if (data.user) {
+        // Email verification is ON — profile will be created after the user confirms their email
+        // Do not attempt the upsert here: no session means RLS will reject it
+        AnalyticsEvents.signupCompleted();
         toast({
           title: "Almost there!",
           description: "Account created! Please check your email to verify your account.",

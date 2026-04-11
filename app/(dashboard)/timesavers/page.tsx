@@ -1,27 +1,7 @@
-import { createClient } from "@/lib/supabase/server";
-import { redirect } from "next/navigation";
-import { TimesaversClient } from "./timesavers-client";
+import { redirect } from 'next/navigation'
 
-export default async function TimesaversPage() {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
-
-  if (!profile) {
-    redirect("/onboarding");
-  }
-
-  return <TimesaversClient profile={profile} />;
+// This route is superseded by /emergency/timesavers which is the canonical location.
+// Redirect here so any bookmarks or stale links still work.
+export default function TimesaversPage() {
+  redirect('/emergency/timesavers')
 }

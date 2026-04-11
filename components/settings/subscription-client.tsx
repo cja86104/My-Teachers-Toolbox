@@ -96,6 +96,7 @@ export function SubscriptionClient() {
       if (response.ok) {
         const data = await response.json()
         setUsageData(data)
+        setBillingHistory(data.billingHistory || [])
       }
     } catch (error) {
       console.error('Failed to load usage data:', error)
@@ -182,7 +183,7 @@ export function SubscriptionClient() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-lg font-semibold text-slate-900 capitalize">
-                {currentTier === 'free' ? 'Free Trial' : currentTier}
+                {isTrialing ? (currentTier.charAt(0).toUpperCase() + currentTier.slice(1) + ' Trial') : currentTier === 'free' ? 'No Subscription' : (currentTier.charAt(0).toUpperCase() + currentTier.slice(1))}
               </p>
               <p className="text-sm text-slate-600">
                 {isActive 
@@ -325,15 +326,19 @@ export function SubscriptionClient() {
                     : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-100'
                 }`}
                 variant={plan.popular ? 'default' : 'outline'}
-                disabled={currentTier === plan.tier && isActive || checkoutLoading !== null}
+                disabled={(currentTier === plan.tier && (isActive || isTrialing)) || checkoutLoading !== null}
                 onClick={() => handleCheckout(plan.tier)}
               >
                 {checkoutLoading === plan.tier ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                 ) : null}
-                {currentTier === plan.tier && isActive 
-                  ? 'Current Plan' 
-                  : 'Start 14-Day Free Trial'}
+                {currentTier === plan.tier && isActive
+                  ? 'Current Plan'
+                  : currentTier === plan.tier && isTrialing
+                    ? 'Currently Trialing'
+                    : usageData?.alreadyTrialed
+                      ? 'Subscribe'
+                      : 'Start 14-Day Free Trial'}
               </Button>
               <p className="text-xs text-center text-slate-500">
                 No charge until trial ends

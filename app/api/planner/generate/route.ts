@@ -8,10 +8,24 @@ import { logApiUsage, createLessonPlan } from '@/lib/database/mutations'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
+interface DaySubject {
+  name: string
+  duration: number
+  standards?: string
+  objectives?: string
+  notes?: string
+}
+
+interface DayPlan {
+  day_of_week: string
+  date: string
+  subjects: DaySubject[]
+}
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
-    
+
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -22,6 +36,7 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       )
     }
+
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
@@ -29,12 +44,57 @@ export async function POST(request: NextRequest) {
     const {
       grade_level,
       week_start_date,
-      subjects,
+      subjects: subjectsFlat,   // legacy flat string[] format
+      days,                      // new per-day format from WeekPlannerForm
       focus_areas = [],
       student_needs = '',
     } = body
 
-    if (!grade_level || !week_start_date || !subjects || subjects.length === 0) {
+    // Support both the new per-day format from WeekPlannerForm (days[])
+    // and the legacy flat subjects[] format, for backward compatibility.
+    let subjects: string[] = []
+    let derivedStandards: string[] = []
+    let derivedFocusAreas: string[] = [...focus_areas]
+
+    if (days && Array.isArray(days) && days.length > 0) {
+      // Extract unique subject names across all days
+      const allNames: string[] = (days as DayPlan[]).flatMap(day =>
+        (day.subjects || []).map(s => s.name).filter(Boolean)
+      )
+      subjects = [...new Set(allNames)]
+
+      // Collect any standards entered per subject
+      derivedStandards = (days as DayPlan[]).flatMap(day =>
+        (day.subjects || [])
+          .map(s => s.standards ?? '')
+          .filter(std => std.trim() !== '')
+      )
+
+      // Build focus areas from per-subject objectives and notes
+      const extraContext: string[] = []
+      for (const day of days as DayPlan[]) {
+        for (const subject of day.subjects || []) {
+          if (subject.objectives?.trim()) {
+            extraContext.push(
+              `${subject.name} (${day.day_of_week}): ${subject.objectives.trim()}`
+            )
+          }
+          if (subject.notes?.trim()) {
+            extraContext.push(
+              `${subject.name} notes (${day.day_of_week}): ${subject.notes.trim()}`
+            )
+          }
+        }
+      }
+      if (extraContext.length > 0) {
+        derivedFocusAreas = [...derivedFocusAreas, ...extraContext]
+      }
+    } else if (subjectsFlat && Array.isArray(subjectsFlat)) {
+      // Legacy format
+      subjects = subjectsFlat as string[]
+    }
+
+    if (!grade_level || !week_start_date || subjects.length === 0) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -42,33 +102,29 @@ export async function POST(request: NextRequest) {
     }
 
     // Fetch curriculum context for this user and grade
-    let curriculumDocs: string[] = [];
-    let curriculumStandards: string[] = [];
-    
+    let curriculumDocs: string[] = []
+    let curriculumStandards: string[] = [...derivedStandards]
+
     try {
       const curriculumContext = await getCurriculumContext({
         userId: user.id,
         gradeLevel: grade_level,
         maxDocumentTextLength: 35000,
-      });
+      })
 
       if (curriculumContext.stats.hasContent) {
-        // Add curriculum context as a document
-        curriculumDocs = [curriculumContext.promptText];
-        
-        // Extract standards from curriculum maps
+        curriculumDocs = [curriculumContext.promptText]
+
         for (const map of curriculumContext.maps) {
           for (const unit of map.curriculum_units) {
             if (unit.standards) {
-              curriculumStandards.push(...unit.standards);
+              curriculumStandards.push(...unit.standards)
             }
           }
         }
-        
-      } else {
       }
     } catch (curriculumError) {
-      console.error("Error fetching curriculum context:", curriculumError);
+      console.error('Error fetching curriculum context:', curriculumError)
     }
 
     const userPrompt = buildLessonGenerationPrompt(
@@ -76,7 +132,7 @@ export async function POST(request: NextRequest) {
       week_start_date,
       subjects,
       curriculumStandards,
-      focus_areas,
+      derivedFocusAreas,
       student_needs,
       curriculumDocs
     )

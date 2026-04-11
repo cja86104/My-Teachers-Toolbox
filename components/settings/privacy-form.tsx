@@ -38,6 +38,15 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    if (!currentPassword) {
+      toast({
+        title: 'Error',
+        description: 'Please enter your current password.',
+        variant: 'destructive',
+      })
+      return
+    }
+
     if (newPassword !== confirmPassword) {
       toast({
         title: 'Error',
@@ -56,8 +65,44 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
       return
     }
 
+    if (currentPassword === newPassword) {
+      toast({
+        title: 'Error',
+        description: 'New password must be different from your current password.',
+        variant: 'destructive',
+      })
+      return
+    }
+
     setChangingPassword(true)
     try {
+      // Get the current user's email so we can verify their password
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user?.email) {
+        toast({
+          title: 'Error',
+          description: 'Unable to verify your identity. Please sign in again.',
+          variant: 'destructive',
+        })
+        return
+      }
+
+      // Verify the current password is correct before allowing the change
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      })
+
+      if (verifyError) {
+        toast({
+          title: 'Incorrect Password',
+          description: 'Your current password is incorrect.',
+          variant: 'destructive',
+        })
+        return
+      }
+
+      // Current password verified — update to the new password
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       })
@@ -87,10 +132,16 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
   const handleDeleteAccount = async () => {
     setDeletingAccount(true)
     try {
-      // Delete user data from profiles
-      await supabase.from('profiles').delete().eq('id', userId)
+      // Call the server-side route which uses the admin client to delete
+      // both the profile row and the auth.users record properly
+      const response = await fetch('/api/account/delete', { method: 'DELETE' })
 
-      // Sign out
+      if (!response.ok) {
+        const data = await response.json()
+        throw new Error(data.error || 'Failed to delete account')
+      }
+
+      // Sign out client-side after the server has removed the account
       await supabase.auth.signOut()
 
       toast({
@@ -212,7 +263,7 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
               />
             </div>
 
-            <Button type="submit" disabled={changingPassword || !newPassword || !confirmPassword}>
+            <Button type="submit" disabled={changingPassword || !currentPassword || !newPassword || !confirmPassword}>
               {changingPassword ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />

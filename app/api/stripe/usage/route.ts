@@ -59,6 +59,14 @@ export async function GET(request: NextRequest) {
     // A user has already trialed if trial_ends_at was ever set (even if now expired/cancelled)
     const alreadyTrialed = !!profile?.trial_ends_at
 
+    // Fetch the 10 most recent billing records for the history section
+    const { data: billingData } = await adminClient
+      .from('subscription_history')
+      .select('id, amount_cents, status, tier, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(10)
+
     return NextResponse.json({
       tier,
       status: profile?.subscription_status || 'trialing',
@@ -78,6 +86,7 @@ export async function GET(request: NextRequest) {
       alreadyTrialed,
       canCreateLessonPlan: limit === -1 || usage.lesson_plan < limit,
       lessonPlansRemaining: limit === -1 ? -1 : Math.max(0, limit - usage.lesson_plan),
+      billingHistory: billingData || [],
     })
   } catch (error) {
     console.error('Usage GET error:', error)

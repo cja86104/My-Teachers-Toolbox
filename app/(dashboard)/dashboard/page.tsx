@@ -20,7 +20,10 @@ export default async function DashboardPage() {
     .eq('id', user.id)
     .single()
 
-  const isPro = profile?.subscription_tier === 'professional' && profile?.subscription_status === 'active'
+  // Trialing Professional users get full Pro access during their trial
+  const isPro =
+    profile?.subscription_tier === 'professional' &&
+    (profile?.subscription_status === 'active' || profile?.subscription_status === 'trialing')
 
   // Get total count of all lesson plans
   const { count: totalPlans } = await supabase
@@ -46,13 +49,25 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
     .limit(5)
 
+  // Fetch real reflection stats for the Teaching Journey bar
+  const { data: reflectionStatsRaw } = await supabase.rpc('get_reflection_stats', {
+    p_user_id: user.id,
+  })
+  const rawStats = reflectionStatsRaw?.[0]
+  const reflectionStats = {
+    totalReflections: rawStats?.total_reflections ?? 0,
+    avgPerWeek: rawStats?.avg_reflections_per_week ?? 0,
+    topicsCount: rawStats?.most_common_tags?.length ?? 0,
+  }
+
   return (
-    <DashboardClient 
+    <DashboardClient
       totalPlans={totalPlans || 0}
       plansThisMonth={plansThisMonth || 0}
       lessonPlans={lessonPlans || []}
       isPro={isPro}
       userId={user.id}
+      reflectionStats={reflectionStats}
     />
   )
 }

@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation'
 
 interface Profile {
   id: string
-  first_name?: string | null
-  last_name?: string | null
+  full_name?: string | null
   grade_level: string | null
 }
 
@@ -116,7 +115,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
     return 'Good evening'
   }
 
-  const firstName = profile?.first_name || 'Teacher'
+  const firstName = profile?.full_name?.split(' ')[0] || 'Teacher'
 
   return (
     <>

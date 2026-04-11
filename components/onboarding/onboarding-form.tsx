@@ -23,6 +23,7 @@ interface OnboardingFormProps {
     school_name: string | null;
     district_name: string | null;
     state: string | null;
+    subscription_status?: string | null;
   } | null;
 }
 
@@ -71,6 +72,24 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
     setLoading(true);
 
     try {
+      // Only provision a trial if the user doesn't already have an active or
+      // trialing subscription — prevents overwriting a paid plan on re-runs.
+      const existingStatus = profile.subscription_status;
+      const needsTrial =
+        !existingStatus ||
+        existingStatus === 'free' ||
+        existingStatus === null;
+
+      const trialFields = needsTrial
+        ? {
+            subscription_status: 'trialing',
+            subscription_tier: 'professional',
+            trial_ends_at: new Date(
+              Date.now() + 14 * 24 * 60 * 60 * 1000
+            ).toISOString(),
+          }
+        : {};
+
       const { data, error } = await supabase
         .from("profiles")
         .update({
@@ -81,6 +100,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           state: state.trim(),
           onboarding_completed: true,
           updated_at: new Date().toISOString(),
+          ...trialFields,
         })
         .eq("id", profile.id)
         .select();
@@ -193,15 +213,68 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
         <Label htmlFor="state" className="text-slate-700 font-medium">
           State *
         </Label>
-        <Input
-          id="state"
-          type="text"
-          placeholder="Virginia"
+        <Select
           value={state}
-          onChange={(e) => setState(e.target.value)}
+          onValueChange={setState}
           disabled={loading}
-          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
-        />
+        >
+          <SelectTrigger aria-label="State" className="bg-white border-orange-300/50 text-slate-900 focus:border-orange-500 focus:ring-orange-500">
+            <SelectValue placeholder="Select your state" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="Alabama">Alabama</SelectItem>
+            <SelectItem value="Alaska">Alaska</SelectItem>
+            <SelectItem value="Arizona">Arizona</SelectItem>
+            <SelectItem value="Arkansas">Arkansas</SelectItem>
+            <SelectItem value="California">California</SelectItem>
+            <SelectItem value="Colorado">Colorado</SelectItem>
+            <SelectItem value="Connecticut">Connecticut</SelectItem>
+            <SelectItem value="Delaware">Delaware</SelectItem>
+            <SelectItem value="Florida">Florida</SelectItem>
+            <SelectItem value="Georgia">Georgia</SelectItem>
+            <SelectItem value="Hawaii">Hawaii</SelectItem>
+            <SelectItem value="Idaho">Idaho</SelectItem>
+            <SelectItem value="Illinois">Illinois</SelectItem>
+            <SelectItem value="Indiana">Indiana</SelectItem>
+            <SelectItem value="Iowa">Iowa</SelectItem>
+            <SelectItem value="Kansas">Kansas</SelectItem>
+            <SelectItem value="Kentucky">Kentucky</SelectItem>
+            <SelectItem value="Louisiana">Louisiana</SelectItem>
+            <SelectItem value="Maine">Maine</SelectItem>
+            <SelectItem value="Maryland">Maryland</SelectItem>
+            <SelectItem value="Massachusetts">Massachusetts</SelectItem>
+            <SelectItem value="Michigan">Michigan</SelectItem>
+            <SelectItem value="Minnesota">Minnesota</SelectItem>
+            <SelectItem value="Mississippi">Mississippi</SelectItem>
+            <SelectItem value="Missouri">Missouri</SelectItem>
+            <SelectItem value="Montana">Montana</SelectItem>
+            <SelectItem value="Nebraska">Nebraska</SelectItem>
+            <SelectItem value="Nevada">Nevada</SelectItem>
+            <SelectItem value="New Hampshire">New Hampshire</SelectItem>
+            <SelectItem value="New Jersey">New Jersey</SelectItem>
+            <SelectItem value="New Mexico">New Mexico</SelectItem>
+            <SelectItem value="New York">New York</SelectItem>
+            <SelectItem value="North Carolina">North Carolina</SelectItem>
+            <SelectItem value="North Dakota">North Dakota</SelectItem>
+            <SelectItem value="Ohio">Ohio</SelectItem>
+            <SelectItem value="Oklahoma">Oklahoma</SelectItem>
+            <SelectItem value="Oregon">Oregon</SelectItem>
+            <SelectItem value="Pennsylvania">Pennsylvania</SelectItem>
+            <SelectItem value="Rhode Island">Rhode Island</SelectItem>
+            <SelectItem value="South Carolina">South Carolina</SelectItem>
+            <SelectItem value="South Dakota">South Dakota</SelectItem>
+            <SelectItem value="Tennessee">Tennessee</SelectItem>
+            <SelectItem value="Texas">Texas</SelectItem>
+            <SelectItem value="Utah">Utah</SelectItem>
+            <SelectItem value="Vermont">Vermont</SelectItem>
+            <SelectItem value="Virginia">Virginia</SelectItem>
+            <SelectItem value="Washington">Washington</SelectItem>
+            <SelectItem value="West Virginia">West Virginia</SelectItem>
+            <SelectItem value="Wisconsin">Wisconsin</SelectItem>
+            <SelectItem value="Wyoming">Wyoming</SelectItem>
+            <SelectItem value="District of Columbia">District of Columbia</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <Button

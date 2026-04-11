@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { Archive, Plus, Minus, Trash2 } from "lucide-react";
+import { Archive, Plus, Minus, Trash2, Loader2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -25,13 +25,15 @@ interface Profile {
   grade_level: string | null;
 }
 
-interface InventoryItem {
+// Shape returned by the API (matches classroom_inventory table)
+interface InventoryRow {
   id: string;
-  name: string;
+  item_name: string;
   category: string;
   quantity: number;
-  minQuantity: number;
-  location: string;
+  low_stock_threshold: number;
+  location: string | null;
+  notes: string | null;
 }
 
 const CATEGORIES = [
@@ -47,7 +49,10 @@ const CATEGORIES = [
 ];
 
 export function InventoryTracker({ profile }: { profile: Profile }) {
-  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [inventory, setInventory] = useState<InventoryRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
   const [newItem, setNewItem] = useState({
     name: "",
     category: "",
@@ -55,10 +60,32 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
     minQuantity: 5,
     location: "",
   });
-  const [isAdding, setIsAdding] = useState(false);
   const { toast } = useToast();
 
-  const addItem = () => {
+  // Load inventory from the API on mount
+  const loadInventory = useCallback(async () => {
+    try {
+      const response = await fetch("/api/emergency/inventory");
+      if (!response.ok) throw new Error("Failed to fetch");
+      const data = await response.json();
+      setInventory(data);
+    } catch (error) {
+      console.error("Failed to load inventory:", error);
+      toast({
+        title: "Error",
+        description: "Could not load inventory. Please refresh.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    loadInventory();
+  }, [loadInventory]);
+
+  const addItem = async () => {
     if (!newItem.name || !newItem.category) {
       toast({
         title: "Missing Information",
@@ -68,48 +95,118 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
       return;
     }
 
-    const item: InventoryItem = {
-      id: Date.now().toString(),
-      ...newItem,
-    };
+    setSaving(true);
+    try {
+      const response = await fetch("/api/emergency/inventory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_name: newItem.name,
+          category: newItem.category,
+          quantity: newItem.quantity,
+          low_stock_threshold: newItem.minQuantity,
+          location: newItem.location || null,
+        }),
+      });
 
-    setInventory([...inventory, item]);
-    setNewItem({
-      name: "",
-      category: "",
-      quantity: 1,
-      minQuantity: 5,
-      location: "",
-    });
-    setIsAdding(false);
+      if (!response.ok) throw new Error("Failed to add item");
 
-    toast({
-      title: "Item Added",
-      description: `${item.name} has been added to your inventory`,
-    });
+      const saved = await response.json();
+      setInventory((prev) => [...prev, saved]);
+      setNewItem({ name: "", category: "", quantity: 1, minQuantity: 5, location: "" });
+      setIsAdding(false);
+
+      toast({
+        title: "Item Added",
+        description: `${saved.item_name} has been added to your inventory`,
+      });
+    } catch (error) {
+      console.error("Failed to add item:", error);
+      toast({
+        title: "Error",
+        description: "Could not add item. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const updateQuantity = (id: string, change: number) => {
-    setInventory(
-      inventory.map((item) =>
-        item.id === id
-          ? { ...item, quantity: Math.max(0, item.quantity + change) }
-          : item
-      )
+  const updateQuantity = async (id: string, change: number) => {
+    const item = inventory.find((i) => i.id === id);
+    if (!item) return;
+
+    const newQuantity = Math.max(0, item.quantity + change);
+
+    // Optimistic update
+    setInventory((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, quantity: newQuantity } : i))
     );
+
+    try {
+      const response = await fetch(`/api/emergency/inventory/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: newQuantity }),
+      });
+
+      if (!response.ok) {
+        // Roll back on failure
+        setInventory((prev) =>
+          prev.map((i) => (i.id === id ? { ...i, quantity: item.quantity } : i))
+        );
+        throw new Error("Failed to update quantity");
+      }
+    } catch (error) {
+      console.error("Failed to update quantity:", error);
+      toast({
+        title: "Error",
+        description: "Could not save quantity change.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const deleteItem = (id: string) => {
-    setInventory(inventory.filter((item) => item.id !== id));
-    toast({
-      title: "Item Removed",
-      description: "Item has been removed from inventory",
-    });
+  const deleteItem = async (id: string, name: string) => {
+    // Optimistic update
+    setInventory((prev) => prev.filter((i) => i.id !== id));
+
+    try {
+      const response = await fetch(`/api/emergency/inventory/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        // Roll back on failure
+        await loadInventory();
+        throw new Error("Failed to delete item");
+      }
+
+      toast({
+        title: "Item Removed",
+        description: `${name} has been removed from inventory`,
+      });
+    } catch (error) {
+      console.error("Failed to delete item:", error);
+      toast({
+        title: "Error",
+        description: "Could not remove item. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const lowStockItems = inventory.filter(
-    (item) => item.quantity <= item.minQuantity
+    (item) => item.quantity <= item.low_stock_threshold
   );
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -219,14 +316,22 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
                   </div>
                 </div>
                 <div className="flex gap-2 justify-end">
-                  <Button variant="outline" onClick={() => setIsAdding(false)}>
+                  <Button variant="outline" onClick={() => setIsAdding(false)} disabled={saving}>
                     Cancel
                   </Button>
                   <Button
                     onClick={addItem}
+                    disabled={saving}
                     className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
                   >
-                    Add to Inventory
+                    {saving ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      "Add to Inventory"
+                    )}
                   </Button>
                 </div>
               </CardContent>
@@ -244,7 +349,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
                     key={item.id}
                     className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-sm"
                   >
-                    {item.name} ({item.quantity} left)
+                    {item.item_name} ({item.quantity} left)
                   </span>
                 ))}
               </div>
@@ -275,14 +380,14 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
                         <div
                           key={item.id}
                           className={`flex items-center justify-between p-3 rounded-lg border ${
-                            item.quantity <= item.minQuantity
+                            item.quantity <= item.low_stock_threshold
                               ? "bg-amber-50 border-amber-200"
                               : "bg-white border-slate-200"
                           }`}
                         >
                           <div>
                             <p className="font-medium text-slate-900">
-                              {item.name}
+                              {item.item_name}
                             </p>
                             {item.location && (
                               <p className="text-sm text-slate-500">
@@ -315,7 +420,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => deleteItem(item.id)}
+                              onClick={() => deleteItem(item.id, item.item_name)}
                               className="h-8 w-8 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
                             >
                               <Trash2 className="h-4 w-4" />

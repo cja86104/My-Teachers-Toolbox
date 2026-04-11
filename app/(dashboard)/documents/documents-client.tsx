@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { PageHeader } from '@/components/shared/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -12,20 +12,30 @@ interface DocumentsClientProps {
   profile: any
 }
 
-export function DocumentsClient({ profile }: DocumentsClientProps) {
+// Isolated component so useSearchParams is wrapped in a Suspense boundary,
+// which is required by Next.js App Router for static rendering compatibility.
+function TabParamHandler({ setActiveTab }: { setActiveTab: (tab: string) => void }) {
   const searchParams = useSearchParams()
-  const tabParam = searchParams.get('tab')
-  const [activeTab, setActiveTab] = useState(tabParam === 'curriculum' ? 'curriculum' : 'generator')
 
-  // Update tab if URL param changes
   useEffect(() => {
-    if (tabParam === 'curriculum') {
+    if (searchParams.get('tab') === 'curriculum') {
       setActiveTab('curriculum')
     }
-  }, [tabParam])
+  }, [searchParams, setActiveTab])
+
+  return null
+}
+
+export function DocumentsClient({ profile }: DocumentsClientProps) {
+  const [activeTab, setActiveTab] = useState('generator')
 
   return (
     <div className="space-y-6">
+      {/* TabParamHandler reads useSearchParams — must live inside Suspense */}
+      <Suspense fallback={null}>
+        <TabParamHandler setActiveTab={setActiveTab} />
+      </Suspense>
+
       <PageHeader
         icon={FileText}
         title="Documents"
@@ -34,15 +44,15 @@ export function DocumentsClient({ profile }: DocumentsClientProps) {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100">
-          <TabsTrigger 
-            value="generator" 
+          <TabsTrigger
+            value="generator"
             className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-orange-600"
           >
             <Sparkles className="h-4 w-4" />
             Document Generator
           </TabsTrigger>
-          <TabsTrigger 
-            value="curriculum" 
+          <TabsTrigger
+            value="curriculum"
             className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-orange-600"
           >
             <Upload className="h-4 w-4" />

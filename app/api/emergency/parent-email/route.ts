@@ -66,9 +66,12 @@ export async function POST(request: NextRequest) {
       specific_details,
     } = body;
 
-    if (!email_type || !situation) {
+    // Accept either 'situation' or 'specific_details' — the component sends specific_details
+    const resolvedSituation = (situation || specific_details || '').trim();
+
+    if (!email_type || !resolvedSituation) {
       return NextResponse.json(
-        { error: "Email type and situation are required" },
+        { error: "Email type and situation details are required" },
         { status: 400 },
       );
     }
@@ -78,17 +81,40 @@ export async function POST(request: NextRequest) {
 Grade Level: ${grade_level}
 Email Type: ${email_type}
 ${student_name ? `Student: ${student_name}` : ""}
-Situation: ${situation}
+Situation: ${resolvedSituation}
 ${tone ? `Desired Tone: ${tone}` : ""}
-${specific_details ? `Specific Details to Include: ${specific_details}` : ""}
 
 Create a professional, ready-to-send email.`;
 
     const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 2500);
-    const email = parseAIResponse(response.content);
+
+    type EmailObj = {
+      email?: {
+        subject?: string;
+        greeting?: string;
+        body?: string;
+        closing?: string;
+        signature?: string;
+      };
+    };
+
+    const emailObj = parseAIResponse<EmailObj>(response.content);
+
+    // Build a formatted plain-text email string for direct display in the component
+    const e = emailObj?.email ?? {};
+    const emailText = [
+      e.subject ? `Subject: ${e.subject}` : '',
+      '',
+      e.greeting ?? '',
+      '',
+      e.body ?? '',
+      '',
+      e.closing ?? '',
+      e.signature ?? '[Teacher Name]',
+    ].join('\n').trim();
 
     return NextResponse.json({
-      email,
+      email: emailText,
       usage: response.usage,
     });
   } catch (error) {
