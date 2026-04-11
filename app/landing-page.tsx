@@ -888,7 +888,7 @@ export default function LandingPage() {
           <p className="section-body">No tutorials, no onboarding calls, no setup wizards. Three steps and you&apos;re in.</p>
           <div className="steps-grid">
             {[
-              { n: '01', title: 'Sign up', body: 'Create your free account in under a minute. Tell us your grade level and school — that&apos;s it. Everything configures itself around you.' },
+              { n: '01', title: 'Sign up', body: "Create your free account in under a minute. Tell us your grade level and school — that's it. Everything configures itself around you." },
               { n: '02', title: 'Walk in', body: 'Your dashboard is ready. Lesson planner, emergency toolkit, parent communication tools — everything is organized and waiting for you.' },
               { n: '03', title: 'Get your time back', body: 'Generate a week of lesson plans. Draft a parent email. Build your sub packet. Hours of work done in minutes. Every single week.' },
             ].map((s, i) => (
