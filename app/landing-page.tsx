@@ -1,3128 +1,990 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Script from 'next/script'
 
 export default function LandingPage() {
-  const initialized = useRef(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    if (initialized.current) return
-    initialized.current = true
-
-    // Wait for scripts to load
-    const initAnimations = () => {
-      if (typeof window === 'undefined') return
-      if (!(window as any).gsap || !(window as any).Lenis) {
-        setTimeout(initAnimations, 100)
-        return
-      }
-
-      const gsap = (window as any).gsap
-      const ScrollTrigger = (window as any).ScrollTrigger
-      const Lenis = (window as any).Lenis
-
-      // Register GSAP plugins
-      gsap.registerPlugin(ScrollTrigger)
-
-      // Initialize Lenis smooth scroll
-      const lenis = new Lenis({
-        duration: 1.2,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        direction: 'vertical',
-        gestureDirection: 'vertical',
-        smooth: true,
-        smoothTouch: false,
-        touchMultiplier: 2,
-      })
-
-      // Connect Lenis to GSAP ScrollTrigger
-      lenis.on('scroll', ScrollTrigger.update)
-
-      gsap.ticker.add((time: number) => {
-        lenis.raf(time * 1000)
-      })
-
-      gsap.ticker.lagSmoothing(0)
-
-      // Custom Cursor
-      const cursor = document.querySelector('.cursor')
-      const cursorDot = document.querySelector('.cursor-dot')
-
-      if (cursor && cursorDot) {
-        document.addEventListener('mousemove', (e) => {
-          gsap.to(cursor, {
-            x: e.clientX,
-            y: e.clientY,
-            duration: 0.5,
-            ease: 'power2.out'
-          })
-          gsap.to(cursorDot, {
-            x: e.clientX,
-            y: e.clientY,
-            duration: 0.1
-          })
-        })
-
-        // Cursor hover effects
-        const hoverElements = document.querySelectorAll('a, button, .feature-card, .pain-point, .emergency-category, .pricing-card')
-        hoverElements.forEach(el => {
-          el.addEventListener('mouseenter', () => cursor.classList.add('hover'))
-          el.addEventListener('mouseleave', () => cursor.classList.remove('hover'))
-        })
-      }
-
-      // Header scroll effect
-      ScrollTrigger.create({
-        start: 'top -100',
-        end: 99999,
-        toggleClass: { className: 'scrolled', targets: 'header' }
-      })
-
-      // Section animations
-      gsap.utils.toArray('.section-label').forEach((label: any) => {
-        gsap.from(label, {
-          scrollTrigger: {
-            trigger: label,
-            start: 'top 85%',
-          },
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out'
-        })
-      })
-
-      gsap.utils.toArray('.section-title').forEach((title: any) => {
-        gsap.from(title, {
-          scrollTrigger: {
-            trigger: title,
-            start: 'top 85%',
-          },
-          y: 60,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out'
-        })
-      })
-
-      // Problem section animation
-      const problemContent = document.querySelector('.problem-content')
-      if (problemContent) {
-        gsap.from('.problem-content', {
-          scrollTrigger: {
-            trigger: '.problem-content',
-            start: 'top 80%',
-          },
-          x: -60,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out'
-        })
-      }
-
-      gsap.utils.toArray('.pain-point').forEach((item: any, i: number) => {
-        gsap.from(item, {
-          scrollTrigger: {
-            trigger: item,
-            start: 'top 85%',
-          },
-          y: 50,
-          opacity: 0,
-          duration: 0.6,
-          delay: i * 0.1,
-          ease: 'power3.out'
-        })
-      })
-
-      // Feature cards animation
-      gsap.utils.toArray('.feature-card').forEach((card: any, i: number) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%',
-          },
-          y: 80,
-          opacity: 0,
-          duration: 0.8,
-          delay: i * 0.1,
-          ease: 'power3.out'
-        })
-      })
-
-      // Emergency section animation
-      const emergencyContent = document.querySelector('.emergency-content')
-      if (emergencyContent) {
-        gsap.from('.emergency-content', {
-          scrollTrigger: {
-            trigger: '.emergency-content',
-            start: 'top 80%',
-          },
-          x: -60,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out'
-        })
-      }
-
-      const emergencyVisual = document.querySelector('.emergency-visual')
-      if (emergencyVisual) {
-        gsap.from('.emergency-visual', {
-          scrollTrigger: {
-            trigger: '.emergency-visual',
-            start: 'top 80%',
-          },
-          x: 60,
-          opacity: 0,
-          duration: 1,
-          ease: 'power3.out'
-        })
-      }
-
-      gsap.utils.toArray('.emergency-category').forEach((item: any, i: number) => {
-        gsap.from(item, {
-          scrollTrigger: {
-            trigger: '.emergency-categories',
-            start: 'top 85%',
-          },
-          x: -30,
-          opacity: 0,
-          duration: 0.5,
-          delay: i * 0.05,
-          ease: 'power3.out'
-        })
-      })
-
-      // Pricing cards animation
-      gsap.utils.toArray('.pricing-card').forEach((card: any, i: number) => {
-        gsap.from(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 85%',
-          },
-          y: 80,
-          opacity: 0,
-          duration: 0.8,
-          delay: i * 0.15,
-          ease: 'power3.out'
-        })
-      })
-
-      // CTA animation
-      const ctaCard = document.querySelector('.cta-card')
-      if (ctaCard) {
-        gsap.from('.cta-card', {
-          scrollTrigger: {
-            trigger: '.cta-card',
-            start: 'top 80%',
-          },
-          y: 60,
-          opacity: 0,
-          scale: 0.95,
-          duration: 1,
-          ease: 'power3.out'
-        })
-      }
-
-      // Parallax effects
-      gsap.to('.hero-bg-gradient', {
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1
-        },
-        y: 200,
-        opacity: 0.3
-      })
-
-      gsap.to('.hero-bg-gradient-2', {
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1
-        },
-        y: 150,
-        opacity: 0.2
-      })
-
-      gsap.to('.hero-bg-grid', {
-        scrollTrigger: {
-          trigger: '.hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1
-        },
-        y: 100,
-        opacity: 0
-      })
-
-      // Floating elements parallax
-      gsap.utils.toArray('.floating-element').forEach((el: any, i: number) => {
-        gsap.to(el, {
-          scrollTrigger: {
-            trigger: 'body',
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 1
-          },
-          y: (i % 2 === 0 ? 1 : -1) * 200,
-          rotation: (i % 2 === 0 ? 1 : -1) * 20,
-        })
-      })
-
-      // Smooth scroll to anchors
-      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-          e.preventDefault()
-          const href = (e.currentTarget as HTMLAnchorElement).getAttribute('href')
-          if (href) {
-            const target = document.querySelector(href)
-            if (target) {
-              lenis.scrollTo(target, {
-                offset: -100,
-                duration: 1.5
-              })
-            }
-          }
-        })
-      })
-
-      // Magnetic button effect
-      document.querySelectorAll('.btn').forEach(btn => {
-        btn.addEventListener('mousemove', (e: any) => {
-          const rect = (btn as HTMLElement).getBoundingClientRect()
-          const x = e.clientX - rect.left - rect.width / 2
-          const y = e.clientY - rect.top - rect.height / 2
-          
-          gsap.to(btn, {
-            x: x * 0.2,
-            y: y * 0.2,
-            duration: 0.3,
-            ease: 'power2.out'
-          })
-        })
-        
-        btn.addEventListener('mouseleave', () => {
-          gsap.to(btn, {
-            x: 0,
-            y: 0,
-            duration: 0.3,
-            ease: 'power2.out'
-          })
-        })
-      })
-    }
-
-    // Start initialization after a small delay to ensure DOM is ready
-    setTimeout(initAnimations, 100)
+    const onScroll = () => setScrolled(window.scrollY > 60)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
     <>
-      {/* Load external scripts */}
-      <Script 
-        src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" 
-        strategy="beforeInteractive"
-      />
-      <Script 
-        src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" 
-        strategy="beforeInteractive"
-      />
-      <Script 
-        src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js" 
-        strategy="beforeInteractive"
-      />
-      <Script 
-        src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" 
-        strategy="beforeInteractive"
-      />
-
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --bg-light: #f8fafd;
-            --bg-lighter: #ffffff;
-            --bg-card: rgba(255, 255, 255, 0.8);
-            --bg-card-hover: rgba(255, 255, 255, 0.95);
-
-            --primary: #0ea5e9;
-            --primary-bright: #38bdf8;
-            --secondary: #f43f5e;
-            --tertiary: #10b981;
-            --accent-glow: rgba(14, 165, 233, 0.2);
-
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --text-muted: #94a3b8;
-
-            --border: rgba(0, 0, 0, 0.07);
-            --border-hover: rgba(14, 165, 233, 0.35);
-
-            --gradient-1: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-            --gradient-2: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
-            --gradient-3: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 50%, #10b981 100%);
-            --gradient-hero: linear-gradient(160deg, #f8fafd 0%, #e0f2fe 50%, #f0fdf4 100%);
+          --bg:        #1A0E05;
+          --bg-deep:   #120A03;
+          --bg-card:   rgba(255,255,255,0.04);
+          --bg-card-h: rgba(249,115,22,0.09);
+          --border:    rgba(245,236,215,0.07);
+          --border-h:  rgba(249,115,22,0.35);
+          --text:      #F5ECD7;
+          --text-dim:  rgba(245,236,215,0.55);
+          --text-faint:rgba(245,236,215,0.32);
+          --orange:    #F97316;
+          --orange-d:  #EA6C10;
+          --orange-glow: rgba(249,115,22,0.35);
+          --serif:     'Fraunces', Georgia, serif;
+          --sans:      'Plus Jakarta Sans', system-ui, sans-serif;
         }
 
-        html.lenis, html.lenis body {
-            height: auto;
+        html { scroll-behavior: smooth; }
+
+        body {
+          background: var(--bg);
+          color: var(--text);
+          font-family: var(--sans);
+          line-height: 1.6;
+          overflow-x: hidden;
         }
 
-        .lenis.lenis-smooth {
-            scroll-behavior: auto !important;
+        /* ── AMBIENT GLOW ── */
+        .ambient {
+          pointer-events: none;
+          position: fixed;
+          inset: 0;
+          z-index: 0;
+          background:
+            radial-gradient(ellipse 80vw 60vh at 20% 0%,   rgba(249,115,22,0.07) 0%, transparent 70%),
+            radial-gradient(ellipse 60vw 50vh at 85% 80%,  rgba(234,88,12,0.05)  0%, transparent 60%),
+            radial-gradient(ellipse 100vw 40vh at 50% 50%, rgba(180,83,9,0.03)   0%, transparent 80%);
         }
 
-        .lenis.lenis-smooth [data-lenis-prevent] {
-            overscroll-behavior: contain;
+        /* ── HEADER ── */
+        .site-header {
+          position: fixed;
+          top: 0; left: 0; right: 0;
+          z-index: 100;
+          padding: 20px 48px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          transition: background 0.3s, border-color 0.3s, padding 0.3s;
         }
-
-        .lenis.lenis-stopped {
-            overflow: hidden;
-        }
-
-        .landing-page {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-light);
-            color: var(--text-primary);
-            overflow-x: hidden;
-            cursor: none;
-        }
-
-        /* Custom Cursor */
-        .cursor {
-            position: fixed;
-            width: 24px;
-            height: 24px;
-            border: 2px solid var(--primary);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9999;
-            transition: transform 0.1s ease, background 0.2s ease;
-            transform: translate(-50%, -50%);
-        }
-
-        .cursor-dot {
-            position: fixed;
-            width: 8px;
-            height: 8px;
-            background: var(--gradient-1);
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9999;
-            transform: translate(-50%, -50%);
-        }
-
-        .cursor.hover {
-            transform: translate(-50%, -50%) scale(1.8);
-            background: var(--primary);
-            border-color: var(--primary);
-            opacity: 0.3;
-        }
-
-        /* Floating Elements */
-        .floating-elements {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .floating-element {
-            position: absolute;
-            font-size: 2rem;
-            opacity: 0.15;
-            animation: float 20s infinite ease-in-out;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            25% { transform: translateY(-20px) rotate(5deg); }
-            50% { transform: translateY(0) rotate(0deg); }
-            75% { transform: translateY(20px) rotate(-5deg); }
-        }
-
-        /* Header */
-        .landing-header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 100;
-            padding: 1rem 0;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .landing-header.scrolled {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
-        }
-
-        .header-inner {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 3rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .site-header.scrolled {
+          background: rgba(26,14,5,0.92);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border-bottom: 1px solid var(--border);
+          padding: 14px 48px;
         }
 
         .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          text-decoration: none;
+          font-family: var(--serif);
+          font-size: 19px;
+          color: var(--text);
+          letter-spacing: -0.2px;
+        }
+        .logo-mark {
+          width: 38px; height: 38px;
+          background: linear-gradient(145deg, var(--orange), #B45309);
+          border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 18px;
+          box-shadow: 0 0 20px var(--orange-glow), 0 0 40px rgba(249,115,22,0.15);
+          flex-shrink: 0;
         }
 
-        .logo-icon {
-            font-size: 2rem;
+        .header-nav {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .header-nav a {
+          color: var(--text-dim);
+          text-decoration: none;
+          font-size: 15px;
+          font-weight: 500;
+          padding: 8px 14px;
+          border-radius: 8px;
+          transition: color 0.2s;
+        }
+        .header-nav a:hover { color: var(--text); }
+
+        .btn-nav {
+          background: var(--orange) !important;
+          color: white !important;
+          padding: 10px 24px !important;
+          border-radius: 100px !important;
+          font-weight: 600 !important;
+          box-shadow: 0 0 20px var(--orange-glow);
+          transition: box-shadow 0.2s, transform 0.15s !important;
+          margin-left: 8px;
+        }
+        .btn-nav:hover {
+          box-shadow: 0 0 32px rgba(249,115,22,0.5) !important;
+          transform: translateY(-1px);
         }
 
-        .logo-text {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 800;
-            font-size: 1.25rem;
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        /* Mobile menu */
+        .hamburger {
+          display: none;
+          flex-direction: column;
+          gap: 5px;
+          background: none;
+          border: none;
+          cursor: pointer;
+          padding: 4px;
+        }
+        .hamburger span {
+          display: block;
+          width: 22px; height: 2px;
+          background: var(--text);
+          border-radius: 2px;
+          transition: all 0.2s;
+        }
+        .mobile-menu {
+          display: none;
+          position: fixed;
+          top: 65px; left: 0; right: 0;
+          background: rgba(26,14,5,0.97);
+          backdrop-filter: blur(16px);
+          border-bottom: 1px solid var(--border);
+          padding: 20px 48px 28px;
+          flex-direction: column;
+          gap: 4px;
+          z-index: 99;
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a {
+          color: var(--text-dim);
+          text-decoration: none;
+          font-size: 17px;
+          font-weight: 500;
+          padding: 12px 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .mobile-menu .btn-mobile-cta {
+          background: var(--orange);
+          color: white;
+          text-align: center;
+          padding: 14px;
+          border-radius: 12px;
+          margin-top: 8px;
+          font-weight: 600;
+          border: none;
         }
 
-        .landing-nav {
-            display: flex;
-            align-items: center;
-            gap: 2.5rem;
+        /* ── SECTIONS WRAPPER ── */
+        .page { position: relative; z-index: 1; }
+
+        /* ── HERO ── */
+        .hero {
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 140px 48px 80px;
+          position: relative;
         }
 
-        .landing-nav a {
-            text-decoration: none;
-            color: var(--text-secondary);
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: color 0.3s ease;
-            position: relative;
+        .hero-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(249,115,22,0.1);
+          border: 1px solid rgba(249,115,22,0.28);
+          color: #FB923C;
+          border-radius: 100px;
+          padding: 8px 22px;
+          font-size: 14px;
+          font-weight: 600;
+          margin-bottom: 40px;
+          letter-spacing: 0.3px;
+          animation: fadeUp 0.7s ease both;
         }
 
-        .landing-nav a::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--gradient-1);
-            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        .hero h1 {
+          font-family: var(--serif);
+          font-size: clamp(48px, 6vw, 80px);
+          font-weight: 600;
+          line-height: 1.08;
+          letter-spacing: -1.5px;
+          color: var(--text);
+          max-width: 820px;
+          margin-bottom: 28px;
+          animation: fadeUp 0.7s 0.1s ease both;
+        }
+        .hero h1 em {
+          font-style: italic;
+          color: var(--orange);
         }
 
-        .landing-nav a:hover {
-            color: var(--text-primary);
+        .hero-sub {
+          font-size: clamp(17px, 2vw, 20px);
+          color: var(--text-dim);
+          max-width: 560px;
+          line-height: 1.7;
+          margin-bottom: 48px;
+          font-weight: 400;
+          animation: fadeUp 0.7s 0.2s ease both;
         }
 
-        .landing-nav a:hover::after {
-            width: 100%;
-        }
-
-        .nav-cta {
-            background: var(--gradient-1);
-            color: white !important;
-            padding: 0.75rem 1.5rem;
-            border-radius: 100px;
-            font-weight: 600;
-        }
-
-        .nav-cta::after {
-            display: none !important;
-        }
-
-        .nav-cta:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.5);
-        }
-
-        .nav-signin {
-            background: transparent;
-            color: var(--text-primary) !important;
-            padding: 0.75rem 1.5rem;
-            border-radius: 100px;
-            font-weight: 600;
-            border: 2px solid var(--border-hover);
-            transition: all 0.3s ease;
-        }
-
-        .nav-signin::after {
-            display: none !important;
-        }
-
-        .nav-signin:hover {
-            border-color: var(--primary);
-            color: var(--primary) !important;
-            transform: translateY(-2px);
-        }
-
-        /* ── BENTO HERO ── */
-        .hero-bento {
-            padding: 9.5rem 3rem 3rem;
-            background: var(--gradient-hero);
-        }
-
-        .bento {
-            display: grid;
-            grid-template-columns: 1.1fr 1fr 0.9fr;
-            grid-template-rows: auto auto;
-            gap: 14px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .bento-cell {
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(14,165,233,0.12);
-        }
-
-        /* Cell A: Headline */
-        .cell-a {
-            grid-column: 1;
-            grid-row: 1;
-            background: white;
-            padding: 3rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 300px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cell-a::after {
-            content: '';
-            position: absolute;
-            bottom: -60px; right: -60px;
-            width: 220px; height: 220px;
-            background: radial-gradient(ellipse, rgba(14,165,233,0.08) 0%, transparent 65%);
-            pointer-events: none;
-        }
-
-        .bento-eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: rgba(14,165,233,0.07);
-            border: 1px solid rgba(14,165,233,0.18);
-            border-radius: 100px;
-            padding: 5px 14px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 1.75rem;
-            width: fit-content;
-        }
-
-        .bento-eyebrow-dot {
-            width: 7px; height: 7px;
-            border-radius: 50%;
-            background: var(--tertiary);
-            flex-shrink: 0;
-        }
-
-        .cell-a h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(2.4rem, 3.5vw, 3.75rem);
-            font-weight: 800;
-            line-height: 1.05;
-            letter-spacing: -0.03em;
-            color: var(--text-primary);
-            position: relative;
-            z-index: 1;
-        }
-
-        .cell-a h1 .highlight {
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* Cell B: Description + CTA */
-        .cell-b {
-            grid-column: 2 / 4;
-            grid-row: 1;
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            border: 1px solid rgba(14,165,233,0.15);
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .cell-b-left {
-            padding: 2.75rem 2.5rem;
-            border-right: 1px solid rgba(14,165,233,0.12);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .cell-b-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2.5px;
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .cell-b-desc {
-            font-size: 1.05rem;
-            color: var(--text-secondary);
-            line-height: 1.75;
-        }
-
-        .cell-b-desc strong { color: var(--text-primary); font-weight: 700; }
-
-        .cell-b-right {
-            padding: 2.75rem 2.5rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 1rem;
-        }
-
-        .bento-cta-primary {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 15px 24px;
-            background: var(--gradient-1);
-            color: white;
-            font-size: 1rem;
-            font-weight: 700;
-            border-radius: 12px;
-            text-decoration: none;
-            box-shadow: 0 8px 24px rgba(14,165,233,0.35);
-            transition: all 0.25s ease;
-        }
-
-        .bento-cta-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 32px rgba(14,165,233,0.45);
-        }
-
-        .bento-cta-secondary {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 13px 24px;
-            background: white;
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            font-weight: 600;
-            border-radius: 12px;
-            text-decoration: none;
-            border: 1px solid rgba(14,165,233,0.2);
-            transition: all 0.2s;
-        }
-
-        .bento-cta-secondary:hover { border-color: var(--primary); color: var(--primary); }
-
-        .bento-cta-note {
-            font-size: 0.74rem;
-            color: var(--text-muted);
-            text-align: center;
-        }
-
-        /* Cell C: Lesson planner */
-        .cell-c {
-            grid-column: 1;
-            grid-row: 2;
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(14,165,233,0.12);
-        }
-
-        .bento-cell-header {
-            padding: 13px 18px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #f8fafc;
-        }
-
-        .bento-cell-title {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .bento-badge {
-            font-size: 0.64rem;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 6px;
-        }
-
-        .bento-badge-green { background: rgba(16,185,129,0.1); color: #059669; }
-        .bento-badge-red { background: rgba(244,63,94,0.1); color: #e11d48; }
-
-        .bento-lesson-list { padding: 13px; }
-
-        .bento-lesson-item {
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: #f8fafc;
-            margin-bottom: 7px;
-            border-left: 3px solid var(--primary);
-        }
-
-        .bento-lesson-item:last-child { margin-bottom: 0; }
-        .bento-lesson-item.r { border-left-color: var(--secondary); }
-        .bento-lesson-item.g { border-left-color: var(--tertiary); }
-
-        .bento-lesson-time {
-            font-size: 0.64rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            white-space: nowrap;
-            min-width: 52px;
-            padding-top: 1px;
-        }
-
-        .bento-lesson-subject {
-            font-size: 0.6rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--primary);
-            margin-bottom: 2px;
-        }
-
-        .bento-lesson-subject.r { color: var(--secondary); }
-        .bento-lesson-subject.g { color: var(--tertiary); }
-
-        .bento-lesson-name {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .bento-lesson-tags { display: flex; gap: 4px; flex-wrap: wrap; }
-
-        .bento-ltag {
-            font-size: 0.59rem;
-            color: var(--text-muted);
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 2px 5px;
-        }
-
-        .bento-cell-footer {
-            border-top: 1px solid var(--border);
-            padding: 10px 14px;
-            background: linear-gradient(135deg, rgba(14,165,233,0.04), rgba(16,185,129,0.04));
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .bento-footer-text {
-            font-size: 0.7rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-        }
-
-        .bento-footer-text strong { color: var(--primary); }
-
-        .bento-footer-btn {
-            font-size: 0.65rem;
-            font-weight: 700;
-            background: var(--gradient-1);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 5px 10px;
-            cursor: pointer;
-        }
-
-        /* Cell D: Emergency — light */
-        .cell-d {
-            grid-column: 2;
-            grid-row: 2;
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(14,165,233,0.12);
-        }
-
-        .bento-em-list { padding: 12px; }
-
-        .bento-em-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            margin-bottom: 7px;
-            transition: all 0.2s;
-        }
-
-        .bento-em-item:last-child { margin-bottom: 0; }
-        .bento-em-item:hover { border-color: rgba(14,165,233,0.25); }
-
-        .bento-em-icon {
-            width: 32px; height: 32px;
-            border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-
-        .bento-em-icon.r { background: rgba(244,63,94,0.1); }
-        .bento-em-icon.b { background: rgba(14,165,233,0.1); }
-        .bento-em-icon.g { background: rgba(16,185,129,0.1); }
-        .bento-em-icon.p { background: rgba(139,92,246,0.1); }
-
-        .bento-em-name {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            flex: 1;
-        }
-
-        .bento-em-count {
-            font-size: 0.64rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .bento-em-footer {
-            margin: 0 12px 12px;
-            padding: 10px 14px;
-            background: rgba(244,63,94,0.05);
-            border: 1px solid rgba(244,63,94,0.15);
-            border-radius: 10px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: #e11d48;
-        }
-
-        /* Cell E: Also included */
-        .cell-e {
-            grid-column: 3;
-            grid-row: 2;
-            background: linear-gradient(160deg, #f0f9ff 0%, #f0fdf4 100%);
-            padding: 2rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border-radius: 20px;
-            border: 1px solid rgba(14,165,233,0.12);
-        }
-
-        .cell-e-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--primary);
-            margin-bottom: 0.75rem;
-        }
-
-        .cell-e-text {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            line-height: 1.7;
-            margin-bottom: 1.25rem;
-        }
-
-        .cell-e-text strong { color: var(--text-primary); font-weight: 700; }
-
-        .bento-tool-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
-
-        .bento-tool-pill {
-            font-size: 0.72rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 100px;
-            padding: 4px 10px;
-            transition: all 0.2s;
-        }
-
-        .bento-tool-pill:hover { border-color: var(--primary); color: var(--primary); }
-
-        .cell-e-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 11px 20px;
-            background: white;
-            border: 1px solid rgba(14,165,233,0.25);
-            border-radius: 10px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--primary);
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-
-        .cell-e-btn:hover { background: rgba(14,165,233,0.05); }
-
-        /* btn kept for pricing/cta sections */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 1.1rem 2rem;
-            font-size: 1rem;
-            font-weight: 600;
-            text-decoration: none;
-            border-radius: 100px;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
-            border: none;
-            cursor: pointer;
+        .hero-ctas {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+          margin-bottom: 72px;
+          animation: fadeUp 0.7s 0.3s ease both;
+          flex-wrap: wrap;
+          justify-content: center;
         }
 
         .btn-primary {
-            background: var(--gradient-1);
-            color: white;
-            box-shadow: 0 10px 40px -10px rgba(14, 165, 233, 0.5);
+          background: var(--orange);
+          color: white;
+          border: none;
+          padding: 17px 44px;
+          border-radius: 100px;
+          font-size: 17px;
+          font-weight: 700;
+          font-family: var(--sans);
+          cursor: pointer;
+          text-decoration: none;
+          display: inline-block;
+          box-shadow: 0 0 40px var(--orange-glow), 0 4px 16px rgba(0,0,0,0.3);
+          transition: box-shadow 0.2s, transform 0.15s;
+          letter-spacing: -0.2px;
         }
-
         .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 20px 50px -10px rgba(14, 165, 233, 0.6);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--text-primary);
-            border: 2px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--primary);
-            background: rgba(14, 165, 233, 0.05);
-        }
-
-        .btn-icon { font-size: 1.25rem; }
-        .btn-arrow { transition: transform 0.3s ease; }
-        .btn:hover .btn-arrow { transform: translateX(4px); }
-
-        /* ── PROOF SECTION (between Emergency & Pricing) ── */
-        .proof-section {
-            background: white;
-        }
-
-        .proof-top {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 5rem;
-            align-items: end;
-            margin-bottom: 4rem;
-        }
-
-        .proof-callout {
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            border-left: 4px solid var(--primary);
-            padding: 1.5rem 2rem;
-            border-radius: 0 16px 16px 0;
-            margin-top: 1.5rem;
-        }
-
-        .proof-callout p {
-            font-size: 1.1rem;
-            font-weight: 600;
-            font-style: italic;
-            color: var(--text-primary);
-            line-height: 1.65;
-            margin: 0;
-        }
-
-        .proof-right-text {
-            font-size: 1rem;
-            color: var(--text-secondary);
-            line-height: 1.8;
-        }
-
-        .proof-right-text strong { color: var(--text-primary); }
-
-        .scenario-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 4rem;
-        }
-
-        .scenario-card {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
-        }
-
-        .scenario-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(14,165,233,0.1);
-            border-color: rgba(14,165,233,0.2);
-        }
-
-        .scenario-card-top {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--border);
-            background: white;
-        }
-
-        .scenario-time {
-            font-size: 0.64rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--text-muted);
-            margin-bottom: 0.6rem;
-        }
-
-        .scenario-emoji { font-size: 1.75rem; display: block; margin-bottom: 0.6rem; }
-
-        .scenario-situation {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            line-height: 1.35;
-        }
-
-        .scenario-card-bottom { padding: 1.25rem 1.5rem; }
-
-        .scenario-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            line-height: 1.45;
-            margin-bottom: 6px;
-        }
-
-        .scenario-row:last-child { margin-bottom: 0; }
-        .scenario-row.bad { background: rgba(244,63,94,0.06); color: #be123c; }
-        .scenario-row.good { background: rgba(16,185,129,0.07); color: #065f46; }
-        .scenario-row-icon { flex-shrink: 0; }
-
-        .proof-stats-strip {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            background: var(--gradient-hero);
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(14,165,233,0.15);
-        }
-
-        .proof-stat-item {
-            padding: 2.5rem 2rem;
-            text-align: center;
-            border-right: 1px solid rgba(14,165,233,0.1);
-            position: relative;
-        }
-
-        .proof-stat-item:last-child { border-right: none; }
-
-        .proof-stat-item::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-        }
-
-        .proof-stat-item.ps1::before { background: var(--gradient-1); }
-        .proof-stat-item.ps2::before { background: var(--gradient-3); }
-        .proof-stat-item.ps3::before { background: var(--gradient-2); }
-        .proof-stat-item.ps4::before { background: var(--gradient-1); }
-
-        .proof-stat-num {
-            font-size: 3.25rem;
-            font-weight: 800;
-            line-height: 1;
-            margin-bottom: 0.5rem;
-        }
-
-        .proof-stat-num.blue { background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .proof-stat-num.green { background: var(--gradient-3); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        .proof-stat-num.red { background: var(--gradient-2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-
-        .proof-stat-title { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem; }
-        .proof-stat-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; }
-
-        /* Section Styles */
-        .landing-section {
-            padding: 8rem 0;
-            position: relative;
-        }
-
-        .section-inner {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 3rem;
-        }
-
-        .section-header {
-            margin-bottom: 4rem;
-        }
-
-        .section-label {
-            display: inline-block;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.8rem;
-            color: var(--primary);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin-bottom: 1rem;
-            font-weight: 700;
-        }
-
-        .section-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(2.5rem, 5vw, 4rem);
-            font-weight: 700;
-            line-height: 1.1;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-        }
-
-        .section-subtitle {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin-top: 1rem;
-            line-height: 1.7;
-        }
-
-        /* Problem Section */
-        .problem {
-            background: white;
-        }
-
-        .problem-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .problem-content h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(2.5rem, 5vw, 3.5rem);
-            font-weight: 700;
-            line-height: 1.15;
-            margin-bottom: 1.5rem;
-        }
-
-        .problem-content h2 span {
-            color: var(--primary);
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .problem-content p {
-            color: var(--text-secondary);
-            font-size: 1.15rem;
-            line-height: 1.8;
-            margin-bottom: 1.5rem;
-        }
-
-        .problem-highlight {
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            border-left: 4px solid var(--primary);
-            padding: 1.5rem 2rem;
-            margin: 2rem 0;
-            border-radius: 0 16px 16px 0;
-        }
-
-        .problem-highlight p {
-            font-size: 1.2rem;
-            font-weight: 500;
-            color: var(--text-primary);
-            margin: 0;
-            font-style: italic;
-        }
-
-        .pain-points {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.25rem;
-        }
-
-        .pain-point {
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            border-radius: 16px;
-            padding: 1.5rem;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            border: 1px solid transparent;
-        }
-
-        .pain-point:hover {
-            transform: translateY(-4px);
-            border-color: var(--primary);
-            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.12);
-        }
-
-        .pain-point-icon {
-            font-size: 2rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .pain-point h4 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-primary);
-        }
-
-        .pain-point p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
-
-        /* Features Section */
-        .features {
-            background: var(--gradient-hero);
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 2rem;
-        }
-
-        .feature-card {
-            background: white;
-            border-radius: 24px;
-            padding: 2.5rem;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-        }
-
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: var(--gradient-1);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.5s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 30px 60px rgba(14, 165, 233, 0.12);
-        }
-
-        .feature-card:hover::before {
-            transform: scaleX(1);
-        }
-
-        .feature-icon {
-            width: 64px;
-            height: 64px;
-            background: var(--gradient-1);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.75rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .feature-card.purple .feature-icon {
-            background: var(--gradient-2);
-        }
-
-        .feature-card h3 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 0.75rem;
-            color: var(--text-primary);
-        }
-
-        .feature-card p {
-            color: var(--text-secondary);
-            line-height: 1.7;
-            margin-bottom: 1.5rem;
-        }
-
-        .feature-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .feature-tag {
-            font-size: 0.75rem;
-            font-weight: 500;
-            padding: 0.4rem 0.85rem;
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            border-radius: 100px;
-            color: var(--primary);
-        }
-
-        /* Emergency Section */
-        .emergency {
-            background: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .emergency::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            right: 0;
-            transform: translateY(-50%);
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(ellipse at center, rgba(14, 165, 233, 0.08) 0%, transparent 60%);
-        }
-
-        .emergency-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        .emergency-content h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(2.5rem, 5vw, 3.5rem);
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-        }
-
-        .emergency-content h2 span {
-            background: var(--gradient-1);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .emergency-content > p {
-            color: var(--text-secondary);
-            font-size: 1.15rem;
-            line-height: 1.8;
-            margin-bottom: 2rem;
-        }
-
-        .emergency-categories {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-        }
-
-        .emergency-category {
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            transition: all 0.3s ease;
-            border: 1px solid transparent;
-        }
-
-        .emergency-category:hover {
-            border-color: var(--primary);
-            transform: translateX(8px);
-        }
-
-        .emergency-category-icon {
-            font-size: 1.5rem;
-        }
-
-        .emergency-category span {
-            font-weight: 500;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-        }
-
-        .emergency-visual {
-            position: relative;
-            z-index: 1;
-        }
-
-        .emergency-card {
-            background: white;
-            border-radius: 24px;
-            padding: 2.5rem;
-            box-shadow: 0 30px 60px rgba(14, 165, 233, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .emergency-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: var(--gradient-2);
-        }
-
-        .emergency-card-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .emergency-card-icon {
-            width: 56px;
-            height: 56px;
-            background: var(--gradient-2);
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
-        .emergency-card-title h3 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.25rem;
-            font-weight: 700;
-        }
-
-        .emergency-card-title p {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin: 0;
-        }
-
-        .emergency-tools {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .emergency-tool {
-            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
-            padding: 0.5rem 1rem;
-            border-radius: 100px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--primary);
-        }
-
-        /* Tool Count Badge */
-        .tool-count-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            background: white;
-            border: 1px solid rgba(14,165,233,0.2);
-            border-radius: 100px;
-            padding: 0.5rem 1.25rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 16px rgba(14,165,233,0.1);
-        }
-
-        .tool-count-badge span {
-            font-size: 1.1rem;
-            font-weight: 800;
-        }
-
-        /* Feature card tool list */
-        .feature-tools {
-            display: flex;
-            flex-direction: column;
-            gap: 0.4rem;
-            margin-bottom: 1.25rem;
-            border-top: 1px solid var(--border);
-            padding-top: 1rem;
-        }
-
-        .feature-tool-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.83rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .feature-tool-item::before {
-            content: '';
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            flex-shrink: 0;
-            opacity: 0.7;
-            background: var(--primary);
-        }
-
-        .feature-card.purple .feature-tool-item::before {
-            background: var(--secondary);
-        }
-
-        .feature-card.green .feature-tool-item::before {
-            background: var(--tertiary);
-        }
-
-        .feature-card.violet .feature-tool-item::before {
-            background: #8b5cf6;
-        }
-
-        .feature-tool-more {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            margin-top: 0.2rem;
-            padding-top: 0.5rem;
-            border-top: 1px dashed rgba(0,0,0,0.07);
-        }
-
-        .feature-card.violet .feature-icon {
-            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
-        }
-
-        .feature-card.green .feature-icon {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        }
-
-        .feature-card.violet .feature-tag {
-            background: #ede9fe;
-            color: #6d28d9;
-        }
-
-        .feature-card.green .feature-tag {
-            background: #d1fae5;
-            color: #059669;
-        }
-
-        /* More tools strip */
-        .more-tools-strip {
-            background: white;
-            border-radius: 20px;
-            padding: 2rem 2.5rem;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-            margin-top: 1.5rem;
-        }
-
-        .more-tools-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1.5rem;
-        }
-
-        .more-tools-header h4 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--text-muted);
-        }
-
-        .more-tools-count {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--primary);
-            background: rgba(14,165,233,0.08);
-            padding: 0.25rem 0.75rem;
-            border-radius: 100px;
-        }
-
-        .more-tools-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-        }
-
-        .more-tool-pill {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            font-size: 0.82rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            background: var(--bg-light);
-            border: 1px solid var(--border);
-            border-radius: 100px;
-            padding: 0.4rem 0.9rem;
-            transition: all 0.2s ease;
-        }
-
-        .more-tool-pill:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: rgba(14,165,233,0.04);
-        }
-
-        .pill-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--primary);
-            opacity: 0.5;
-            flex-shrink: 0;
-        }
-
-        /* Emergency redesign */
-        .emergency-top {
-            text-align: center;
-            margin-bottom: 3.5rem;
-        }
-
-        .emergency-top h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(2.5rem, 5vw, 3.5rem);
-            font-weight: 700;
-            margin-bottom: 1rem;
-            line-height: 1.15;
-        }
-
-        .emergency-top h2 span {
-            background: var(--gradient-2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .emergency-top > p {
-            color: var(--text-secondary);
-            font-size: 1.15rem;
-            line-height: 1.8;
-            max-width: 640px;
-            margin: 0 auto;
-        }
-
-        .emergency-categories-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 1rem;
-            margin-bottom: 3rem;
-        }
-
-        .emergency-cat-card {
-            background: linear-gradient(135deg, #f8fafd 0%, #e0f2fe 100%);
-            border-radius: 18px;
-            padding: 1.5rem 1.25rem;
-            border: 1px solid rgba(14,165,233,0.1);
-            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
-        }
-
-        .emergency-cat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 16px 40px rgba(14,165,233,0.12);
-            border-color: rgba(14,165,233,0.3);
-        }
-
-        .emergency-cat-card.danger {
-            background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
-            border-color: rgba(244,63,94,0.1);
-        }
-
-        .emergency-cat-card.danger:hover {
-            box-shadow: 0 16px 40px rgba(244,63,94,0.12);
-            border-color: rgba(244,63,94,0.3);
-        }
-
-        .emergency-cat-card.ec-green {
-            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-            border-color: rgba(16,185,129,0.1);
-        }
-
-        .emergency-cat-card.ec-green:hover {
-            box-shadow: 0 16px 40px rgba(16,185,129,0.12);
-            border-color: rgba(16,185,129,0.3);
-        }
-
-        .emergency-cat-card.ec-purple {
-            background: linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%);
-            border-color: rgba(139,92,246,0.1);
-        }
-
-        .emergency-cat-card.ec-purple:hover {
-            box-shadow: 0 16px 40px rgba(139,92,246,0.12);
-            border-color: rgba(139,92,246,0.3);
-        }
-
-        .cat-icon {
-            font-size: 2rem;
-            margin-bottom: 0.75rem;
-            display: block;
-        }
-
-        .cat-name {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-            line-height: 1.3;
-        }
-
-        .cat-tools {
-            display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
-        }
-
-        .cat-tool {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .cat-tool::before {
-            content: '›';
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .emergency-cat-card.danger .cat-tool::before { color: var(--secondary); }
-        .emergency-cat-card.ec-green .cat-tool::before { color: var(--tertiary); }
-        .emergency-cat-card.ec-purple .cat-tool::before { color: #8b5cf6; }
-
-        .emergency-cta-strip {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: linear-gradient(135deg, var(--text-primary) 0%, #1e293b 100%);
-            border-radius: 20px;
-            padding: 2rem 2.5rem;
-            gap: 2rem;
-            flex-wrap: wrap;
-        }
-
-        .emergency-cta-left h3 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: white;
-            margin-bottom: 0.4rem;
-        }
-
-        .emergency-cta-left p {
-            color: rgba(255,255,255,0.6);
-            font-size: 0.9rem;
-            margin: 0;
-        }
-
-        .emergency-cta-stats {
-            display: flex;
-            gap: 2.5rem;
-            flex-shrink: 0;
-        }
-
-        .emergency-stat { text-align: center; }
-
-        .emergency-stat-value {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 2rem;
-            font-weight: 800;
-            color: white;
-            line-height: 1;
-            margin-bottom: 0.25rem;
-        }
-
-        .emergency-stat-label {
-            font-size: 0.75rem;
-            color: rgba(255,255,255,0.5);
-            font-weight: 500;
-        }
-
-        .btn-emergency {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: var(--gradient-2);
-            color: white;
-            padding: 0.9rem 1.75rem;
-            border-radius: 100px;
-            font-weight: 700;
-            font-size: 0.95rem;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: all 0.3s ease;
-            box-shadow: 0 8px 24px rgba(244,63,94,0.3);
-            flex-shrink: 0;
-        }
-
-        .btn-emergency:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 32px rgba(244,63,94,0.4);
-        }
-
-        /* Pricing Section */
-        .pricing {
-            background: var(--gradient-hero);
-        }
-
+          box-shadow: 0 0 60px rgba(249,115,22,0.55), 0 4px 20px rgba(0,0,0,0.3);
+          transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+          color: var(--text-dim);
+          text-decoration: none;
+          font-size: 16px;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 17px 0;
+          transition: color 0.2s;
+        }
+        .btn-ghost:hover { color: var(--text); }
+
+        .hero-note {
+          font-size: 13px;
+          color: var(--text-faint);
+          animation: fadeUp 0.7s 0.4s ease both;
+        }
+
+        /* ── TOOL SCROLLER ── */
+        .tools-scroll-wrap {
+          overflow: hidden;
+          margin-bottom: 100px;
+          position: relative;
+          animation: fadeUp 0.7s 0.45s ease both;
+        }
+        .tools-scroll-wrap::before,
+        .tools-scroll-wrap::after {
+          content: '';
+          position: absolute;
+          top: 0; bottom: 0;
+          width: 120px;
+          z-index: 2;
+          pointer-events: none;
+        }
+        .tools-scroll-wrap::before {
+          left: 0;
+          background: linear-gradient(to right, var(--bg), transparent);
+        }
+        .tools-scroll-wrap::after {
+          right: 0;
+          background: linear-gradient(to left, var(--bg), transparent);
+        }
+        .tools-track {
+          display: flex;
+          gap: 12px;
+          width: max-content;
+          animation: scroll 28s linear infinite;
+          padding: 0 12px;
+        }
+        .tools-track:hover { animation-play-state: paused; }
+        .tool-chip {
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: 100px;
+          padding: 10px 22px;
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--text-dim);
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          white-space: nowrap;
+          transition: all 0.2s;
+          cursor: default;
+        }
+        .tool-chip:hover {
+          border-color: var(--border-h);
+          color: var(--text);
+          background: var(--bg-card-h);
+          box-shadow: 0 0 16px rgba(249,115,22,0.1);
+        }
+        .tool-chip .chip-icon { font-size: 16px; }
+
+        @keyframes scroll {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-50%); }
+        }
+
+        /* ── FEATURE SECTION ── */
+        .section {
+          max-width: 1080px;
+          margin: 0 auto;
+          padding: 0 48px 120px;
+        }
+
+        .section-eyebrow {
+          font-family: var(--serif);
+          font-style: italic;
+          font-size: 16px;
+          color: var(--orange);
+          text-align: center;
+          margin-bottom: 14px;
+          letter-spacing: 0.3px;
+        }
+        .section-heading {
+          font-family: var(--serif);
+          font-size: clamp(34px, 4vw, 52px);
+          font-weight: 600;
+          line-height: 1.12;
+          letter-spacing: -1px;
+          color: var(--text);
+          text-align: center;
+          margin-bottom: 16px;
+        }
+        .section-heading em {
+          font-style: italic;
+          color: var(--orange);
+        }
+        .section-body {
+          font-size: 17px;
+          color: var(--text-dim);
+          text-align: center;
+          max-width: 520px;
+          margin: 0 auto 56px;
+          line-height: 1.7;
+        }
+
+        /* ── LANTERN GRID ── */
+        .lantern-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 14px;
+        }
+        .lantern {
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: 22px;
+          padding: 28px 22px;
+          text-align: center;
+          transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+          cursor: default;
+        }
+        .lantern:hover {
+          background: var(--bg-card-h);
+          border-color: var(--border-h);
+          transform: translateY(-8px) scale(1.02);
+          box-shadow: 0 20px 48px rgba(249,115,22,0.12), 0 0 0 1px rgba(249,115,22,0.15);
+        }
+        .lantern-icon { font-size: 36px; margin-bottom: 14px; }
+        .lantern h3 {
+          font-family: var(--serif);
+          font-size: 17px;
+          font-weight: 600;
+          color: var(--text);
+          margin-bottom: 8px;
+        }
+        .lantern p {
+          font-size: 13px;
+          color: var(--text-faint);
+          line-height: 1.55;
+        }
+
+        /* ── PROMISE STRIP ── */
+        .promise-strip {
+          background: rgba(255,255,255,0.025);
+          border-top: 1px solid var(--border);
+          border-bottom: 1px solid var(--border);
+          padding: 80px 48px;
+          margin-bottom: 120px;
+          text-align: center;
+          position: relative;
+        }
+        .promise-strip::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(249,115,22,0.05), transparent 70%);
+          pointer-events: none;
+        }
+        .promise-strip .section-heading { margin-bottom: 20px; }
+        .promise-strip .section-body { margin-bottom: 40px; }
+        .promise-points {
+          display: flex;
+          justify-content: center;
+          gap: 36px;
+          flex-wrap: wrap;
+        }
+        .promise-point {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          color: rgba(245,236,215,0.65);
+          font-size: 15px;
+          font-weight: 500;
+        }
+        .promise-dot {
+          width: 8px; height: 8px;
+          background: var(--orange);
+          border-radius: 50%;
+          box-shadow: 0 0 10px var(--orange-glow);
+          flex-shrink: 0;
+        }
+
+        /* ── HOW IT WORKS ── */
+        .steps-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 32px;
+        }
+        .step {
+          position: relative;
+          padding: 36px 28px;
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: 24px;
+          transition: border-color 0.2s;
+        }
+        .step:hover { border-color: var(--border-h); }
+        .step-number {
+          font-family: var(--serif);
+          font-style: italic;
+          font-size: 52px;
+          font-weight: 600;
+          color: rgba(249,115,22,0.18);
+          line-height: 1;
+          margin-bottom: 20px;
+          transition: color 0.2s;
+        }
+        .step:hover .step-number { color: rgba(249,115,22,0.35); }
+        .step h3 {
+          font-family: var(--serif);
+          font-size: 22px;
+          font-weight: 600;
+          color: var(--text);
+          margin-bottom: 12px;
+        }
+        .step p {
+          font-size: 15px;
+          color: var(--text-dim);
+          line-height: 1.65;
+        }
+
+        /* ── PRICING ── */
         .pricing-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 2rem;
-            max-width: 900px;
-            margin: 0 auto;
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 20px;
+          max-width: 740px;
+          margin: 0 auto;
         }
-
         .pricing-card {
-            background: white;
-            border-radius: 24px;
-            padding: 3rem;
-            position: relative;
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: 24px;
+          padding: 36px 32px;
+          transition: border-color 0.2s;
         }
-
-        .pricing-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.1);
-        }
-
         .pricing-card.featured {
-            background: linear-gradient(135deg, #e0f2fe 0%, white 100%);
-            border: 2px solid var(--primary);
+          background: rgba(249,115,22,0.07);
+          border-color: rgba(249,115,22,0.35);
+          box-shadow: 0 0 48px rgba(249,115,22,0.08);
         }
-
         .pricing-badge {
-            position: absolute;
-            top: -12px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--gradient-1);
-            color: white;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 0.5rem 1.25rem;
-            border-radius: 100px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+          display: inline-block;
+          background: var(--orange);
+          color: white;
+          font-size: 12px;
+          font-weight: 700;
+          padding: 4px 14px;
+          border-radius: 100px;
+          margin-bottom: 20px;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
         }
-
         .pricing-card h3 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
+          font-family: var(--serif);
+          font-size: 24px;
+          font-weight: 600;
+          color: var(--text);
+          margin-bottom: 8px;
         }
-
-        .pricing-card .tagline {
-            color: var(--text-muted);
-            margin-bottom: 1.5rem;
-        }
-
         .pricing-price {
-            margin-bottom: 1.5rem;
+          display: flex;
+          align-items: baseline;
+          gap: 4px;
+          margin-bottom: 6px;
         }
-
-        .pricing-price .amount {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: var(--text-primary);
+        .price-amount {
+          font-size: 44px;
+          font-weight: 700;
+          color: var(--text);
+          letter-spacing: -1px;
         }
-
-        .pricing-price .period {
-            color: var(--text-muted);
+        .price-period {
+          font-size: 15px;
+          color: var(--text-faint);
         }
-
         .pricing-trial {
-            color: #22c55e;
-            font-weight: 600;
-            font-size: 0.9rem;
-            margin-bottom: 2rem;
+          font-size: 13px;
+          color: var(--orange);
+          font-weight: 600;
+          margin-bottom: 28px;
         }
-
         .pricing-features {
-            list-style: none;
-            margin-bottom: 2rem;
-            padding: 0;
+          list-style: none;
+          margin-bottom: 32px;
         }
-
         .pricing-features li {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            padding: 0.6rem 0;
-            color: var(--text-secondary);
+          font-size: 14px;
+          color: var(--text-dim);
+          padding: 8px 0;
+          border-bottom: 1px solid var(--border);
+          display: flex;
+          align-items: center;
+          gap: 10px;
         }
-
         .pricing-features li::before {
-            content: '✓';
-            color: #22c55e;
-            font-weight: 700;
-            flex-shrink: 0;
+          content: '✓';
+          color: var(--orange);
+          font-weight: 700;
+          flex-shrink: 0;
+        }
+        .btn-pricing {
+          display: block;
+          text-align: center;
+          padding: 14px;
+          border-radius: 12px;
+          font-size: 15px;
+          font-weight: 700;
+          text-decoration: none;
+          font-family: var(--sans);
+          transition: all 0.2s;
+        }
+        .btn-pricing.primary {
+          background: var(--orange);
+          color: white;
+          box-shadow: 0 0 24px var(--orange-glow);
+        }
+        .btn-pricing.primary:hover { box-shadow: 0 0 36px rgba(249,115,22,0.5); transform: translateY(-1px); }
+        .btn-pricing.secondary {
+          background: transparent;
+          border: 1px solid var(--border);
+          color: var(--text-dim);
+        }
+        .btn-pricing.secondary:hover { border-color: var(--border-h); color: var(--text); }
+
+        /* ── TESTIMONIALS ── */
+        .quotes-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+        }
+        .quote-card {
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: 20px;
+          padding: 28px;
+          transition: border-color 0.2s;
+        }
+        .quote-card:hover { border-color: var(--border-h); }
+        .quote-stars { color: var(--orange); font-size: 15px; margin-bottom: 14px; }
+        .quote-text {
+          font-size: 15px;
+          color: var(--text-dim);
+          line-height: 1.65;
+          margin-bottom: 18px;
+          font-style: italic;
+        }
+        .quote-teacher { font-size: 13px; font-weight: 600; color: var(--text-faint); }
+
+        /* ── FINAL CTA ── */
+        .final-cta {
+          text-align: center;
+          padding: 0 48px 120px;
+          position: relative;
+        }
+        .final-cta::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(ellipse 60% 80% at 50% 40%, rgba(249,115,22,0.06), transparent 70%);
+          pointer-events: none;
+        }
+        .final-cta h2 {
+          font-family: var(--serif);
+          font-style: italic;
+          font-size: clamp(40px, 5vw, 64px);
+          font-weight: 600;
+          letter-spacing: -1px;
+          color: var(--text);
+          margin-bottom: 20px;
+          line-height: 1.1;
+        }
+        .final-cta h2 span { color: var(--orange); }
+        .final-cta p {
+          font-size: 18px;
+          color: var(--text-dim);
+          margin-bottom: 44px;
+        }
+        .final-note {
+          font-size: 13px;
+          color: var(--text-faint);
+          margin-top: 18px;
         }
 
-        .pricing-features li strong {
-            color: var(--text-primary);
+        /* ── FOOTER ── */
+        footer {
+          border-top: 1px solid var(--border);
+          padding: 40px 48px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 16px;
+        }
+        .footer-logo {
+          font-family: var(--serif);
+          font-size: 16px;
+          color: var(--text-faint);
+          text-decoration: none;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
+        footer nav a {
+          color: var(--text-faint);
+          text-decoration: none;
+          font-size: 14px;
+          transition: color 0.2s;
+        }
+        footer nav a:hover { color: var(--text-dim); }
+        .footer-copy {
+          font-size: 13px;
+          color: var(--text-faint);
         }
 
-        /* CTA Section */
-        .cta-section {
-            position: relative;
-            overflow: hidden;
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(24px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
 
-        .cta-card {
-            background: var(--gradient-1);
-            border-radius: 32px;
-            padding: 5rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
+        .reveal {
+          opacity: 0;
+          transform: translateY(28px);
+          transition: opacity 0.6s ease, transform 0.6s ease;
         }
-
-        .cta-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 100%;
-            height: 200%;
-            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
-        }
-
-        .cta-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .cta-content h2 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: clamp(2.5rem, 6vw, 4rem);
-            font-weight: 800;
-            color: white;
-            margin-bottom: 1rem;
-        }
-
-        .cta-content p {
-            font-size: 1.25rem;
-            color: rgba(255, 255, 255, 0.9);
-            max-width: 600px;
-            margin: 0 auto 2.5rem;
-        }
-
-        .cta-content .btn {
-            background: white;
-            color: var(--primary);
-        }
-
-        .cta-content .btn:hover {
-            background: rgba(255, 255, 255, 0.95);
-            transform: translateY(-3px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-        }
-
-        /* Footer */
-        .landing-footer {
-            padding: 5rem 0 2rem;
-            background: var(--bg-light);
-            border-top: 1px solid var(--border);
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 4rem;
-            margin-bottom: 4rem;
-        }
-
-        .footer-brand .logo {
-            margin-bottom: 1rem;
-        }
-
-        .footer-brand p {
-            color: var(--text-muted);
-            max-width: 280px;
-            line-height: 1.7;
-        }
-
-        .footer-col h4 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 1.5rem;
-            color: var(--text-primary);
-        }
-
-        .footer-links {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .footer-links li {
-            margin-bottom: 0.75rem;
-        }
-
-        .footer-links a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .footer-links a:hover {
-            color: var(--primary);
-        }
-
-        .footer-bottom {
-            display: flex;
-            justify-content: space-between;
-            padding-top: 2rem;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        /* Mobile header CTA — hidden on desktop */
-        .mobile-header-actions {
-            display: none;
+        .reveal.visible {
+          opacity: 1;
+          transform: translateY(0);
         }
 
         /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+          .site-header { padding: 18px 24px; }
+          .site-header.scrolled { padding: 14px 24px; }
+          .header-nav { display: none; }
+          .hamburger { display: flex; }
+          .mobile-menu { padding: 20px 24px 28px; }
 
-        /* Tablet: 1024px */
-        @media (max-width: 1024px) {
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+          .hero { padding: 120px 24px 60px; }
+          .section { padding: 0 24px 80px; }
+          .promise-strip { padding: 60px 24px; }
 
-            .problem-grid,
-            .emergency-grid {
-                grid-template-columns: 1fr;
-                gap: 3rem;
-            }
+          .lantern-grid { grid-template-columns: repeat(2, 1fr); }
+          .steps-grid { grid-template-columns: 1fr; gap: 16px; }
+          .pricing-grid { grid-template-columns: 1fr; max-width: 420px; }
+          .quotes-grid { grid-template-columns: 1fr; }
+          .promise-points { gap: 20px; }
 
-            .footer-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            /* Bento hero: 2-column layout */
-            .hero-bento {
-                padding: 8rem 1.5rem 2.5rem;
-            }
-
-            .bento {
-                grid-template-columns: 1fr 1fr;
-                grid-template-rows: auto auto auto;
-            }
-
-            .cell-a {
-                grid-column: 1;
-                grid-row: 1;
-            }
-
-            .cell-b {
-                grid-column: 2;
-                grid-row: 1;
-                grid-template-columns: 1fr;
-            }
-
-            .cell-b-left {
-                border-right: none;
-                border-bottom: 1px solid rgba(14, 165, 233, 0.12);
-            }
-
-            .cell-c {
-                grid-column: 1;
-                grid-row: 2;
-            }
-
-            .cell-d {
-                grid-column: 2;
-                grid-row: 2;
-            }
-
-            .cell-e {
-                grid-column: 1 / -1;
-                grid-row: 3;
-            }
-
-            /* Emergency categories: 3 columns at tablet */
-            .emergency-categories-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-
-            /* Scenario grid: 2 columns at tablet */
-            .scenario-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            /* Proof top: single column */
-            .proof-top {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-                margin-bottom: 2.5rem;
-            }
-
-            /* Proof stats: 2×2 at tablet */
-            .proof-stats-strip {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .proof-stat-item {
-                border-right: none;
-            }
-
-            .proof-stat-item:nth-child(1),
-            .proof-stat-item:nth-child(2) {
-                border-bottom: 1px solid rgba(14, 165, 233, 0.1);
-            }
+          footer { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+          .final-cta { padding: 0 24px 80px; }
         }
 
-        /* Mobile: 768px and below */
-        @media (max-width: 768px) {
-
-            /* Cursor */
-            .cursor, .cursor-dot {
-                display: none;
-            }
-
-            .landing-page {
-                cursor: auto;
-            }
-
-            /* Floating elements — reduce on mobile */
-            .floating-elements {
-                display: none;
-            }
-
-            /* Header */
-            .header-inner {
-                padding: 0 1.25rem;
-            }
-
-            .landing-nav {
-                display: none;
-            }
-
-            .mobile-header-actions {
-                display: flex;
-                align-items: center;
-            }
-
-            .mobile-nav-cta {
-                background: var(--gradient-1);
-                color: white !important;
-                padding: 0.6rem 1.1rem;
-                border-radius: 100px;
-                font-size: 0.82rem;
-                font-weight: 700;
-                text-decoration: none;
-                white-space: nowrap;
-            }
-
-            .logo-text {
-                font-size: 1rem;
-            }
-
-            /* Hero bento: single column stack */
-            .hero-bento {
-                padding: 5.5rem 1.25rem 2rem;
-            }
-
-            .bento {
-                grid-template-columns: 1fr;
-                grid-template-rows: auto;
-                gap: 12px;
-            }
-
-            .cell-a,
-            .cell-b,
-            .cell-c,
-            .cell-d,
-            .cell-e {
-                grid-column: 1 !important;
-                grid-row: auto !important;
-            }
-
-            .cell-a {
-                padding: 2rem;
-                min-height: auto;
-            }
-
-            .cell-b {
-                grid-template-columns: 1fr;
-            }
-
-            .cell-b-left {
-                border-right: none;
-                border-bottom: 1px solid rgba(14, 165, 233, 0.12);
-                padding: 2rem 1.5rem;
-            }
-
-            .cell-b-right {
-                padding: 1.75rem 1.5rem;
-            }
-
-            /* Sections */
-            .section-inner {
-                padding: 0 1.25rem;
-            }
-
-            .landing-section {
-                padding: 4.5rem 0;
-            }
-
-            .section-header {
-                margin-bottom: 2.5rem;
-            }
-
-            /* Features */
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-
-            /* Problem section */
-            .pain-points,
-            .emergency-categories {
-                grid-template-columns: 1fr;
-            }
-
-            /* Emergency categories grid (new layout) */
-            .emergency-categories-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            /* Emergency CTA strip */
-            .emergency-cta-strip {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 1.5rem;
-                gap: 1.25rem;
-            }
-
-            .emergency-cta-stats {
-                display: flex;
-                gap: 1.5rem;
-                width: 100%;
-            }
-
-            .btn-emergency {
-                width: 100%;
-                justify-content: center;
-            }
-
-            /* Proof section */
-            .proof-top {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-                margin-bottom: 2rem;
-            }
-
-            .scenario-grid {
-                grid-template-columns: 1fr;
-                gap: 12px;
-            }
-
-            .proof-stats-strip {
-                grid-template-columns: repeat(2, 1fr);
-                border-radius: 16px;
-            }
-
-            .proof-stat-item {
-                padding: 1.5rem 1rem;
-                border-right: none;
-            }
-
-            .proof-stat-item:nth-child(1),
-            .proof-stat-item:nth-child(2) {
-                border-bottom: 1px solid rgba(14, 165, 233, 0.1);
-            }
-
-            .proof-stat-item:nth-child(3),
-            .proof-stat-item:nth-child(4) {
-                border-bottom: none;
-            }
-
-            .proof-stat-num {
-                font-size: 2.25rem;
-            }
-
-            /* Pricing */
-            .pricing-grid {
-                grid-template-columns: 1fr;
-            }
-
-            /* CTA section */
-            .cta-card {
-                padding: 3rem 1.5rem;
-                border-radius: 20px;
-            }
-
-            .cta-content p {
-                font-size: 1rem;
-            }
-
-            /* Footer */
-            .footer-grid {
-                grid-template-columns: 1fr;
-                gap: 2rem;
-            }
-
-            .footer-bottom {
-                flex-direction: column;
-                gap: 1rem;
-                text-align: center;
-            }
-
-            /* More tools strip */
-            .more-tools-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.75rem;
-            }
+        @media (max-width: 480px) {
+          .lantern-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+          .lantern { padding: 20px 14px; }
+          .lantern-icon { font-size: 28px; }
         }
       `}</style>
 
-      <div className="landing-page">
-        {/* Custom Cursor */}
-        <div className="cursor"></div>
-        <div className="cursor-dot"></div>
+      {/* Ambient background glow */}
+      <div className="ambient" />
 
-        {/* Floating Elements */}
-        <div className="floating-elements">
-          <div className="floating-element" style={{ top: '10%', left: '5%', animationDelay: '0s' }}>📚</div>
-          <div className="floating-element" style={{ top: '20%', right: '10%', animationDelay: '2s' }}>✏️</div>
-          <div className="floating-element" style={{ top: '40%', left: '8%', animationDelay: '4s' }}>🎓</div>
-          <div className="floating-element" style={{ top: '60%', right: '5%', animationDelay: '6s' }}>📝</div>
-          <div className="floating-element" style={{ top: '80%', left: '12%', animationDelay: '8s' }}>🍎</div>
-          <div className="floating-element" style={{ top: '70%', right: '15%', animationDelay: '10s' }}>⭐</div>
-        </div>
+      {/* Header */}
+      <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
+        <Link href="/" className="logo">
+          <div className="logo-mark">📚</div>
+          My Teachers Toolbox
+        </Link>
 
-        {/* Header */}
-        <header className="landing-header">
-          <div className="header-inner">
-            <Link href="/" className="logo">
-              <span className="logo-icon">📚</span>
-              <span className="logo-text">My Teachers Toolbox</span>
-            </Link>
-            <nav className="landing-nav">
-              <a href="#features">Features</a>
-              <a href="#emergency">Emergency Tools</a>
-              <a href="#pricing">Pricing</a>
-              <Link href="/login" className="nav-signin">Sign In</Link>
-              <Link href="/signup" className="nav-cta">Start Free Trial</Link>
-            </nav>
-            <div className="mobile-header-actions">
-              <Link href="/signup" className="mobile-nav-cta">Start Free Trial</Link>
-            </div>
-          </div>
-        </header>
+        <nav className="header-nav">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#pricing">Pricing</a>
+          <Link href="/login" className="header-nav" style={{ color: 'var(--text-dim)', textDecoration: 'none', fontSize: '15px', fontWeight: '500', padding: '8px 14px' }}>Sign In</Link>
+          <Link href="/signup" className="btn-nav">Start Free Trial</Link>
+        </nav>
 
-        {/* Hero — Bento Grid */}
-        <div className="hero-bento">
-          <div className="bento">
+        <button
+          className="hamburger"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Menu"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </header>
 
-            {/* A: Headline only */}
-            <div className="bento-cell cell-a">
-              <div className="bento-eyebrow">
-                <span className="bento-eyebrow-dot"></span>
-                The all-in-one platform teachers actually need
-              </div>
-              <h1>
-                Stop Drowning<br />
-                In Teacher<br />
-                Tasks.<br />
-                <span className="highlight">Start Thriving.</span>
-              </h1>
-            </div>
-
-            {/* B: Description + CTA */}
-            <div className="cell-b">
-              <div className="cell-b-left">
-                <div className="cell-b-label">What you get</div>
-                <p className="cell-b-desc">
-                  AI-powered lesson plans in <strong>90 seconds</strong>. Emergency sub plans at 5am.
-                  Behavior plans, parent emails, IEP tracking, team collaboration —
-                  and <strong>50+ tools</strong> built for real classrooms.
-                </p>
-              </div>
-              <div className="cell-b-right">
-                <Link href="/signup" className="bento-cta-primary">✨ Start Free 14-Day Trial →</Link>
-                <a href="#features" className="bento-cta-secondary">See All Features</a>
-                <p className="bento-cta-note">No credit card required · Cancel anytime</p>
-              </div>
-            </div>
-
-            {/* C: Lesson planner preview */}
-            <div className="bento-cell cell-c">
-              <div className="bento-cell-header">
-                <span className="bento-cell-title">🧠 AI Week Planner</span>
-                <span className="bento-badge bento-badge-green">✓ Week generated</span>
-              </div>
-              <div className="bento-lesson-list">
-                <div className="bento-lesson-item">
-                  <div className="bento-lesson-time">9:00am</div>
-                  <div>
-                    <div className="bento-lesson-subject">ELA</div>
-                    <div className="bento-lesson-name">Narrative Writing: Hook Techniques</div>
-                    <div className="bento-lesson-tags">
-                      <span className="bento-ltag">CCSS.W.3.3</span>
-                      <span className="bento-ltag">Differentiated</span>
-                      <span className="bento-ltag">45 min</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="bento-lesson-item r">
-                  <div className="bento-lesson-time">10:30am</div>
-                  <div>
-                    <div className="bento-lesson-subject r">Math</div>
-                    <div className="bento-lesson-name">Multiplication: Array Models</div>
-                    <div className="bento-lesson-tags">
-                      <span className="bento-ltag">CCSS.3.OA.A.1</span>
-                      <span className="bento-ltag">Manipulatives</span>
-                      <span className="bento-ltag">60 min</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="bento-lesson-item g">
-                  <div className="bento-lesson-time">1:00pm</div>
-                  <div>
-                    <div className="bento-lesson-subject g">Science</div>
-                    <div className="bento-lesson-name">Life Cycles: Butterfly Stages</div>
-                    <div className="bento-lesson-tags">
-                      <span className="bento-ltag">NGSS.3-LS1-1</span>
-                      <span className="bento-ltag">Lab Activity</span>
-                      <span className="bento-ltag">50 min</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="bento-cell-footer">
-                <div className="bento-footer-text">✨ <strong>Full week ready</strong> · PDF export available</div>
-                <button className="bento-footer-btn">Export PDF →</button>
-              </div>
-            </div>
-
-            {/* D: Emergency toolkit — light */}
-            <div className="bento-cell cell-d">
-              <div className="bento-cell-header">
-                <span className="bento-cell-title">🚨 Emergency Toolkit</span>
-                <span className="bento-badge bento-badge-red">10 categories</span>
-              </div>
-              <div className="bento-em-list">
-                <div className="bento-em-item">
-                  <div className="bento-em-icon r">📋</div>
-                  <div className="bento-em-name">Sub Plans Generator</div>
-                  <div className="bento-em-count">60s</div>
-                </div>
-                <div className="bento-em-item">
-                  <div className="bento-em-icon r">🛡️</div>
-                  <div className="bento-em-name">Safety &amp; Medical Logs</div>
-                  <div className="bento-em-count">4 tools</div>
-                </div>
-                <div className="bento-em-item">
-                  <div className="bento-em-icon b">💬</div>
-                  <div className="bento-em-name">Crisis Communication</div>
-                  <div className="bento-em-count">5 tools</div>
-                </div>
-                <div className="bento-em-item">
-                  <div className="bento-em-icon g">🧘</div>
-                  <div className="bento-em-name">SEL &amp; Calming Scripts</div>
-                  <div className="bento-em-count">4 tools</div>
-                </div>
-                <div className="bento-em-item">
-                  <div className="bento-em-icon p">🎯</div>
-                  <div className="bento-em-name">Behavior Interventions</div>
-                  <div className="bento-em-count">4 tools</div>
-                </div>
-              </div>
-              <div className="bento-em-footer">⚡ Everything ready before you need it</div>
-            </div>
-
-            {/* E: Also included */}
-            <div className="cell-e">
-              <div>
-                <div className="cell-e-label">Also included</div>
-                <p className="cell-e-text">
-                  <strong>50+ tools</strong> covering every situation — from Sunday night planning to Friday afternoon IEPs.
-                </p>
-                <div className="bento-tool-pills">
-                  <span className="bento-tool-pill">👥 Student Teams</span>
-                  <span className="bento-tool-pill">📧 Parent Emails</span>
-                  <span className="bento-tool-pill">📊 Standards Search</span>
-                  <span className="bento-tool-pill">🎯 Daily Runsheet</span>
-                  <span className="bento-tool-pill">📝 Report Cards</span>
-                  <span className="bento-tool-pill">📅 IEP Tracker</span>
-                  <span className="bento-tool-pill">🏫 Seating Charts</span>
-                  <span className="bento-tool-pill">+ 43 more</span>
-                </div>
-              </div>
-              <a href="#features" className="cell-e-btn">See All 50+ Tools →</a>
-            </div>
-
-          </div>
-        </div>
-
-        {/* Features Section */}
-        <section id="features" className="landing-section features">
-          <div className="section-inner">
-            <div className="section-header" style={{ textAlign: 'center' }}>
-              <div className="tool-count-badge">🧰 <span>50+</span> tools built for teachers</div>
-              <span className="section-label">Everything You Need</span>
-              <h2 className="section-title">One Toolbox. Every Situation.</h2>
-              <p className="section-subtitle" style={{ margin: '1rem auto 0' }}>
-                From your Sunday night planning session to your 5am emergency — every tool a teacher needs, all in one place.
-              </p>
-            </div>
-            <div className="features-grid">
-              <div className="feature-card">
-                <div className="feature-icon">🧠</div>
-                <h3>AI Lesson Planner</h3>
-                <p>Complete standards-aligned week plans in 90 seconds. Full differentiation, materials lists, and classroom management tips built in.</p>
-                <div className="feature-tools">
-                  <div className="feature-tool-item">AI Week Planner</div>
-                  <div className="feature-tool-item">Single Lesson Generator</div>
-                  <div className="feature-tool-item">Differentiation Builder</div>
-                  <div className="feature-tool-item">Materials List Generator</div>
-                  <div className="feature-tool-item">Unit Planner</div>
-                  <div className="feature-tool-more">+ PDF Export, Standards Alignment</div>
-                </div>
-                <div className="feature-tags">
-                  <span className="feature-tag">All Grade Levels</span>
-                  <span className="feature-tag">All Subjects</span>
-                </div>
-              </div>
-
-              <div className="feature-card purple">
-                <div className="feature-icon">🚨</div>
-                <h3>Emergency Toolkit</h3>
-                <p>10 full categories of crisis solutions. Whatever goes wrong at 5am — sub plans, behavior incidents, safety logs — covered instantly.</p>
-                <div className="feature-tools">
-                  <div className="feature-tool-item">Sub Plan Generator</div>
-                  <div className="feature-tool-item">Behavior Intervention Plans</div>
-                  <div className="feature-tool-item">Incident Report Builder</div>
-                  <div className="feature-tool-item">Medical Alert Log</div>
-                  <div className="feature-tool-item">SEL Crisis Scripts</div>
-                  <div className="feature-tool-more">+ 5 more emergency categories</div>
-                </div>
-                <div className="feature-tags">
-                  <span className="feature-tag">Ready in 60 Seconds</span>
-                  <span className="feature-tag">10 Categories</span>
-                </div>
-              </div>
-
-              <div className="feature-card green">
-                <div className="feature-icon">👥</div>
-                <h3>Student Support Teams</h3>
-                <p>Coordinate across specialists, counselors, and grade teams. Every student&apos;s plan, progress, and notes in one shared space.</p>
-                <div className="feature-tools">
-                  <div className="feature-tool-item">IEP Goal Tracker</div>
-                  <div className="feature-tool-item">Student Profile Builder</div>
-                  <div className="feature-tool-item">Specialist Collaboration</div>
-                  <div className="feature-tool-item">Progress Monitoring</div>
-                  <div className="feature-tool-item">Accommodation Manager</div>
-                  <div className="feature-tool-more">+ Conference Prep, Notes Log</div>
-                </div>
-                <div className="feature-tags">
-                  <span className="feature-tag">Grade Team Sharing</span>
-                  <span className="feature-tag">IEP Aligned</span>
-                </div>
-              </div>
-
-              <div className="feature-card violet">
-                <div className="feature-icon">📧</div>
-                <h3>Communication Hub</h3>
-                <p>Professional parent-facing communication in seconds. Newsletters, conference emails, behavior updates, and translation built in.</p>
-                <div className="feature-tools">
-                  <div className="feature-tool-item">Parent Email Templates</div>
-                  <div className="feature-tool-item">Newsletter Builder</div>
-                  <div className="feature-tool-item">Conference Prep Tool</div>
-                  <div className="feature-tool-item">Behavior Update Letters</div>
-                  <div className="feature-tool-item">Multi-Language Translation</div>
-                  <div className="feature-tool-more">+ Mass Messaging, Archive</div>
-                </div>
-                <div className="feature-tags">
-                  <span className="feature-tag">20+ Languages</span>
-                  <span className="feature-tag">PDF Ready</span>
-                </div>
-              </div>
-
-              <div className="feature-card">
-                <div className="feature-icon">📊</div>
-                <h3>Standards &amp; Assessment</h3>
-                <p>Search every state standard instantly and track curriculum coverage all year. Know exactly what you&apos;ve taught and what&apos;s still ahead.</p>
-                <div className="feature-tools">
-                  <div className="feature-tool-item">Standards Search Engine</div>
-                  <div className="feature-tool-item">Curriculum Coverage Tracker</div>
-                  <div className="feature-tool-item">Assessment Builder</div>
-                  <div className="feature-tool-item">Rubric Generator</div>
-                  <div className="feature-tool-item">Data Snapshot Reports</div>
-                  <div className="feature-tool-more">+ CCSS, NGSS, All 50 States</div>
-                </div>
-                <div className="feature-tags">
-                  <span className="feature-tag">All 50 States</span>
-                  <span className="feature-tag">CCSS + NGSS</span>
-                </div>
-              </div>
-
-              <div className="feature-card green">
-                <div className="feature-icon">🎯</div>
-                <h3>Classroom Management</h3>
-                <p>Run your day with precision. Automated daily schedules, period timers, task management, and behavior tracking all in one view.</p>
-                <div className="feature-tools">
-                  <div className="feature-tool-item">Daily Runsheet</div>
-                  <div className="feature-tool-item">Period &amp; Activity Timers</div>
-                  <div className="feature-tool-item">Behavior Tracker</div>
-                  <div className="feature-tool-item">Seating Chart Builder</div>
-                  <div className="feature-tool-item">Substitute Instructions</div>
-                  <div className="feature-tool-more">+ Reward System, Task Manager</div>
-                </div>
-                <div className="feature-tags">
-                  <span className="feature-tag">Daily View</span>
-                  <span className="feature-tag">Auto-Schedules</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="more-tools-strip">
-              <div className="more-tools-header">
-                <h4>Also included in your toolbox</h4>
-                <span className="more-tools-count">30+ additional tools</span>
-              </div>
-              <div className="more-tools-grid">
-                <span className="more-tool-pill"><span className="pill-dot"></span>Tech Tutorials Library</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>AI Activity Generator</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Downloadable Worksheets</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Reading Level Analyzer</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Report Card Comments</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Indoor Recess Activities</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Field Trip Planner</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Supply List Generator</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Classroom Setup Guide</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Brain Break Library</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Parent Volunteer Manager</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Grade Level Benchmark Tracker</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Student Interest Surveys</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Back to School Planner</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>End of Year Checklist</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Professional Development Log</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Homework Policy Builder</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>Classroom Rules Generator</span>
-                <span className="more-tool-pill"><span className="pill-dot"></span>And many more →</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Emergency Section */}
-        <section id="emergency" className="landing-section emergency">
-          <div className="section-inner">
-            <div className="emergency-top">
-              <span className="section-label">When Things Go Wrong</span>
-              <h2>10 Emergency Categories.<br /><span>Every Crisis Covered.</span></h2>
-              <p>
-                Not just sub plans. A complete crisis management system for every teacher emergency —
-                from the 5am sick call to the parent confrontation to the student in distress.
-              </p>
-            </div>
-
-            <div className="emergency-categories-grid">
-              <div className="emergency-cat-card danger">
-                <span className="cat-icon">📋</span>
-                <div className="cat-name">Sub Readiness</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Full Sub Plan Generator</span>
-                  <span className="cat-tool">Class Snapshot</span>
-                  <span className="cat-tool">Day at a Glance</span>
-                  <span className="cat-tool">Emergency Lessons</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card danger">
-                <span className="cat-icon">🛡️</span>
-                <div className="cat-name">Safety &amp; Medical</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Medical Alert Log</span>
-                  <span className="cat-tool">Allergy Reference Sheet</span>
-                  <span className="cat-tool">Incident Report Builder</span>
-                  <span className="cat-tool">Emergency Contacts</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card">
-                <span className="cat-icon">💬</span>
-                <div className="cat-name">Communication</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Urgent Parent Emails</span>
-                  <span className="cat-tool">Admin Escalation Scripts</span>
-                  <span className="cat-tool">Behavior Update Letters</span>
-                  <span className="cat-tool">Crisis Communication</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card">
-                <span className="cat-icon">📊</span>
-                <div className="cat-name">Assessment</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Emergency Assessment</span>
-                  <span className="cat-tool">Make-Up Work Tracker</span>
-                  <span className="cat-tool">Quick Rubrics</span>
-                  <span className="cat-tool">Progress Check-ins</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card ec-green">
-                <span className="cat-icon">🧘</span>
-                <div className="cat-name">SEL &amp; Calming</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">De-escalation Scripts</span>
-                  <span className="cat-tool">Breathing Activities</span>
-                  <span className="cat-tool">Calm Corner Plans</span>
-                  <span className="cat-tool">Crisis Intervention</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card danger">
-                <span className="cat-icon">🎯</span>
-                <div className="cat-name">Behavior Management</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Behavior Intervention Plans</span>
-                  <span className="cat-tool">Incident Documentation</span>
-                  <span className="cat-tool">Parent Conference Prep</span>
-                  <span className="cat-tool">Consequence Tracker</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card">
-                <span className="cat-icon">📅</span>
-                <div className="cat-name">Planning &amp; Pacing</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Last Minute Lesson Plans</span>
-                  <span className="cat-tool">Coverage Day Plans</span>
-                  <span className="cat-tool">Pacing Adjustment Tool</span>
-                  <span className="cat-tool">Assembly Day Backup</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card ec-green">
-                <span className="cat-icon">🏠</span>
-                <div className="cat-name">Classroom Logistics</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Seating Chart Backup</span>
-                  <span className="cat-tool">Routine Reference Card</span>
-                  <span className="cat-tool">Supply Request Form</span>
-                  <span className="cat-tool">Tech Failure Backup Plans</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card ec-purple">
-                <span className="cat-icon">📝</span>
-                <div className="cat-name">Documentation</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Meeting Notes Templates</span>
-                  <span className="cat-tool">Observation Log</span>
-                  <span className="cat-tool">Referral Forms</span>
-                  <span className="cat-tool">Compliance Checklists</span>
-                </div>
-              </div>
-
-              <div className="emergency-cat-card ec-purple">
-                <span className="cat-icon">🤝</span>
-                <div className="cat-name">Admin &amp; Legal</div>
-                <div className="cat-tools">
-                  <span className="cat-tool">Mandatory Report Guidance</span>
-                  <span className="cat-tool">IEP Emergency Notes</span>
-                  <span className="cat-tool">504 Quick Reference</span>
-                  <span className="cat-tool">Chain of Command Guide</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="emergency-cta-strip">
-              <div className="emergency-cta-left">
-                <h3>Everything ready before you need it.</h3>
-                <p>Set it up once. Use it when it matters most.</p>
-              </div>
-              <div className="emergency-cta-stats">
-                <div className="emergency-stat">
-                  <div className="emergency-stat-value">10</div>
-                  <div className="emergency-stat-label">Categories</div>
-                </div>
-                <div className="emergency-stat">
-                  <div className="emergency-stat-value">60s</div>
-                  <div className="emergency-stat-label">Avg. Response</div>
-                </div>
-                <div className="emergency-stat">
-                  <div className="emergency-stat-value">5am</div>
-                  <div className="emergency-stat-label">Ready When You Are</div>
-                </div>
-              </div>
-              <a href="/signup" className="btn-emergency">🚨 Set Up Emergency Toolkit →</a>
-            </div>
-          </div>
-        </section>
-
-        {/* Proof Section — Built By Teachers (moved here from top) */}
-        <section className="landing-section proof-section">
-          <div className="section-inner">
-            <div className="proof-top">
-              <div>
-                <span className="section-label">Real Teacher Situations</span>
-                <h2 className="section-title">Built By Teachers<br /><span style={{ background: 'var(--gradient-1)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>Who Get It.</span></h2>
-                <div className="proof-callout">
-                  <p>Teachers report spending 15+ hours every weekend planning. We built this to give you your Sundays back.</p>
-                </div>
-                <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', lineHeight: 1.8, marginTop: '1.25rem' }}>
-                  We&apos;ve been there. The Sunday panic. The 5am sick text. The surprise IEP. Every tool here was built because a real teacher needed it at the worst possible moment.
-                </p>
-              </div>
-              <div>
-                <p className="proof-right-text">
-                  You shouldn&apos;t have to eat lunch standing up making copies. You shouldn&apos;t spend every Sunday planning. You shouldn&apos;t panic at 5am. <strong>That&apos;s why we built this.</strong>
-                </p>
-              </div>
-            </div>
-
-            <div className="scenario-grid">
-              <div className="scenario-card">
-                <div className="scenario-card-top">
-                  <div className="scenario-time">Sunday · 10pm</div>
-                  <span className="scenario-emoji">🌙</span>
-                  <div className="scenario-situation">Week starts in 9 hours. Nothing is planned.</div>
-                </div>
-                <div className="scenario-card-bottom">
-                  <div className="scenario-row bad"><span className="scenario-row-icon">✗</span> 3 hours of stress-planning before bed</div>
-                  <div className="scenario-row good"><span className="scenario-row-icon">✓</span> Full week done in 90 seconds. Go to sleep.</div>
-                </div>
-              </div>
-              <div className="scenario-card">
-                <div className="scenario-card-top">
-                  <div className="scenario-time">Monday · 5am</div>
-                  <span className="scenario-emoji">😰</span>
-                  <div className="scenario-situation">You&apos;re sick. Sub needs everything. Right now.</div>
-                </div>
-                <div className="scenario-card-bottom">
-                  <div className="scenario-row bad"><span className="scenario-row-icon">✗</span> Scramble, call a friend, send incomplete notes</div>
-                  <div className="scenario-row good"><span className="scenario-row-icon">✓</span> Complete sub plans ready in 60 seconds</div>
-                </div>
-              </div>
-              <div className="scenario-card">
-                <div className="scenario-card-top">
-                  <div className="scenario-time">Wednesday · 3pm</div>
-                  <span className="scenario-emoji">📱</span>
-                  <div className="scenario-situation">Parent wants a conference about Tyler. Today.</div>
-                </div>
-                <div className="scenario-card-bottom">
-                  <div className="scenario-row bad"><span className="scenario-row-icon">✗</span> Dig through notes, wing it, hope for the best</div>
-                  <div className="scenario-row good"><span className="scenario-row-icon">✓</span> Conference prep generated instantly</div>
-                </div>
-              </div>
-              <div className="scenario-card">
-                <div className="scenario-card-top">
-                  <div className="scenario-time">Friday · 4pm</div>
-                  <span className="scenario-emoji">📋</span>
-                  <div className="scenario-situation">IEP meeting Monday. Docs scattered everywhere.</div>
-                </div>
-                <div className="scenario-card-bottom">
-                  <div className="scenario-row bad"><span className="scenario-row-icon">✗</span> Spend the entire weekend on paperwork</div>
-                  <div className="scenario-row good"><span className="scenario-row-icon">✓</span> All docs organized and ready to go</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="proof-stats-strip">
-              <div className="proof-stat-item ps1">
-                <div className="proof-stat-num blue">90s</div>
-                <div className="proof-stat-title">Lesson Plans</div>
-                <div className="proof-stat-sub">Full week · Standards aligned · Differentiated</div>
-              </div>
-              <div className="proof-stat-item ps2">
-                <div className="proof-stat-num green">5–10h</div>
-                <div className="proof-stat-title">Hours Saved Per Week</div>
-                <div className="proof-stat-sub">That&apos;s your Sunday back, every week</div>
-              </div>
-              <div className="proof-stat-item ps3">
-                <div className="proof-stat-num red">60s</div>
-                <div className="proof-stat-title">Emergency Sub Plans</div>
-                <div className="proof-stat-sub">Complete, classroom-ready, any time</div>
-              </div>
-              <div className="proof-stat-item ps4">
-                <div className="proof-stat-num blue">50+</div>
-                <div className="proof-stat-title">Tools Included</div>
-                <div className="proof-stat-sub">Everything you need, nothing you don&apos;t</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Pricing Section */}
-        <section id="pricing" className="landing-section pricing">
-          <div className="section-inner">
-            <div className="section-header" style={{ textAlign: 'center' }}>
-              <span className="section-label">Simple Pricing</span>
-              <h2 className="section-title">Invest in Your Sanity.</h2>
-              <p className="section-subtitle" style={{ margin: '1rem auto 0' }}>
-                Try everything free for 14 days. No credit card required. Then pick your plan.
-              </p>
-            </div>
-            <div className="pricing-grid">
-              <div className="pricing-card">
-                <h3>Essential</h3>
-                <p className="tagline">Everything to save hours every week</p>
-                <div className="pricing-price">
-                  <span className="amount">$19.99</span>
-                  <span className="period">/month</span>
-                </div>
-                <p className="pricing-trial">✓ 14-day free trial included</p>
-                <ul className="pricing-features">
-                  <li>Up to <strong>20 AI lesson plans</strong>/month</li>
-                  <li>Full Emergency Toolkit access</li>
-                  <li>Standards search & alignment</li>
-                  <li>Newsletter & email builder</li>
-                  <li>PDF exports</li>
-                  <li>Tech tutorials library</li>
-                </ul>
-                <Link href="/signup" className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
-                  Start Free Trial
-                </Link>
-              </div>
-
-              <div className="pricing-card featured">
-                <div className="pricing-badge">Best Value</div>
-                <h3>Professional</h3>
-                <p className="tagline">Unlimited power for serious teachers</p>
-                <div className="pricing-price">
-                  <span className="amount">$29.99</span>
-                  <span className="period">/month</span>
-                </div>
-                <p className="pricing-trial">✓ 14-day free trial included</p>
-                <ul className="pricing-features">
-                  <li><strong>Unlimited</strong> AI lesson plans</li>
-                  <li>Everything in Essential, plus:</li>
-                  <li>Student team collaboration</li>
-                  <li>Grade team resource sharing</li>
-                  <li>Downloadable materials generation</li>
-                  <li>AI activity library</li>
-                  <li>Conference prep tools</li>
-                  <li>Priority support</li>
-                </ul>
-                <Link href="/signup" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-                  Start Free Trial
-                  <span className="btn-arrow">→</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section id="cta" className="landing-section cta-section">
-          <div className="section-inner">
-            <div className="cta-card">
-              <div className="cta-content">
-                <h2>Get Your Sundays Back.</h2>
-                <p>
-                  Join teachers who stopped drowning and started thriving. 
-                  14 days free. Cancel anytime. No credit card required.
-                </p>
-                <Link href="/signup" className="btn">
-                  <span className="btn-icon">✨</span>
-                  Start Your Free Trial
-                  <span className="btn-arrow">→</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="landing-footer">
-          <div className="section-inner">
-            <div className="footer-grid">
-              <div className="footer-brand">
-                <Link href="/" className="logo">
-                  <span className="logo-icon">📚</span>
-                  <span className="logo-text">My Teachers Toolbox</span>
-                </Link>
-                <p>
-                  The all-in-one platform helping teachers save time, reduce stress, 
-                  and get their lives back.
-                </p>
-              </div>
-
-              <div className="footer-col">
-                <h4>Product</h4>
-                <ul className="footer-links">
-                  <li><a href="#features">Features</a></li>
-                  <li><a href="#pricing">Pricing</a></li>
-                  <li><a href="#emergency">Emergency Tools</a></li>
-                </ul>
-              </div>
-
-              <div className="footer-col">
-                <h4>Legal</h4>
-                <ul className="footer-links">
-                  <li><Link href="/terms">Terms of Service</Link></li>
-                  <li><Link href="/privacy">Privacy Policy</Link></li>
-                  <li><Link href="/refund">Refund Policy</Link></li>
-                </ul>
-              </div>
-
-              <div className="footer-col">
-                <h4>Support</h4>
-                <ul className="footer-links">
-                  <li><Link href="/faq">FAQ</Link></li>
-                  <li><Link href="/contact">Contact Us</Link></li>
-                  <li><a href="mailto:support@myteacherstoolbox.com">Email Support</a></li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="footer-bottom">
-              <p>© 2025 My Teachers Toolbox. All rights reserved.</p>
-              <p>Made with ❤️ for teachers everywhere</p>
-            </div>
-          </div>
-        </footer>
+      {/* Mobile menu */}
+      <div className={`mobile-menu${menuOpen ? ' open' : ''}`}>
+        <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
+        <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How It Works</a>
+        <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
+        <Link href="/login" style={{ color: 'var(--text-dim)', textDecoration: 'none', fontSize: '17px', fontWeight: '500', padding: '12px 0', borderBottom: '1px solid var(--border)' }}>Sign In</Link>
+        <Link href="/signup" className="btn-mobile-cta" style={{ background: 'var(--orange)', color: 'white', textAlign: 'center', padding: '14px', borderRadius: '12px', marginTop: '8px', fontWeight: '600', textDecoration: 'none', display: 'block' }}>
+          Start Free Trial
+        </Link>
       </div>
+
+      <div className="page">
+
+        {/* ── HERO ── */}
+        <section className="hero">
+          <div className="hero-badge">✦ Built for K–5 teachers</div>
+          <h1>
+            A toolbox that feels like<br />
+            a <em>breath of fresh air.</em>
+          </h1>
+          <p className="hero-sub">
+            Everything you need to plan, communicate, and teach — all in one place. Not overwhelming. Not complicated. Just ready when you are.
+          </p>
+          <div className="hero-ctas">
+            <Link href="/signup" className="btn-primary">Come on in — it&apos;s free →</Link>
+            <a href="#features" className="btn-ghost">See what&apos;s inside ›</a>
+          </div>
+          <p className="hero-note">14-day free trial &nbsp;·&nbsp; No credit card needed &nbsp;·&nbsp; Cancel any time</p>
+        </section>
+
+        {/* ── SCROLLING TOOL CHIPS ── */}
+        <div className="tools-scroll-wrap">
+          <div className="tools-track">
+            {[
+              ['📅','Week Planner'],['🚨','Emergency Toolkit'],['💌','Parent Emails'],
+              ['📋','Sub Plans'],['📊','Rubric Generator'],['🧘','SEL Support'],
+              ['👥','Grade Teams'],['🎯','Standards Search'],['📦','Inventory Tracker'],
+              ['⏰','Time Savers'],['📰','Newsletters'],['🗣️','Conference Kit'],
+              ['🏥','Medical Log'],['📈','Data Meeting Prep'],['🌐','Translation Helper'],
+              ['📅','Week Planner'],['🚨','Emergency Toolkit'],['💌','Parent Emails'],
+              ['📋','Sub Plans'],['📊','Rubric Generator'],['🧘','SEL Support'],
+              ['👥','Grade Teams'],['🎯','Standards Search'],['📦','Inventory Tracker'],
+              ['⏰','Time Savers'],['📰','Newsletters'],['🗣️','Conference Kit'],
+              ['🏥','Medical Log'],['📈','Data Meeting Prep'],['🌐','Translation Helper'],
+            ].map(([icon, label], i) => (
+              <div key={i} className="tool-chip">
+                <span className="chip-icon">{icon}</span>
+                {label}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── FEATURES ── */}
+        <section id="features" className="section reveal">
+          <div className="section-eyebrow">50+ tools, one login</div>
+          <h2 className="section-heading">Everything you need, <em>right here.</em></h2>
+          <p className="section-body">
+            They&apos;re all set up, ready to go, and built the way teachers actually work — not the way software people think teachers work.
+          </p>
+          <div className="lantern-grid">
+            {[
+              { icon: '📅', title: 'Week Planner', desc: 'AI-generated lesson plans in minutes. Standards-aligned, grade-perfect, and actually usable on Monday morning.' },
+              { icon: '🚨', title: 'Emergency Toolkit', desc: 'Sub plans, behavior support, safety logs, SEL tools — every "oh no" moment has a solution ready.' },
+              { icon: '💌', title: 'Parent Communication', desc: 'Email templates, newsletters, conference kits. Professional messages drafted in seconds.' },
+              { icon: '📊', title: 'Assessment Crunch', desc: 'Rubric generator, grade calculator, data meeting prep. Make assessment time manageable.' },
+              { icon: '🧘', title: 'SEL & Student Support', desc: 'Check-in tools, calming strategies, referral templates for when students need more.' },
+              { icon: '👥', title: 'Grade Teams', desc: 'Share lesson plans and resources with your team. No more emailing attachments back and forth.' },
+              { icon: '🎯', title: 'Standards Library', desc: 'Search any standard for your state and grade. Always accurate, always state-specific.' },
+              { icon: '⏰', title: 'Time Savers', desc: 'Automated reminders, batch tasks, and quick wins to claw back hours every week.' },
+            ].map((item, i) => (
+              <div key={i} className="lantern">
+                <div className="lantern-icon">{item.icon}</div>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── PROMISE STRIP ── */}
+        <div className="promise-strip reveal">
+          <h2 className="section-heading">Powerful tools. <em>Simple start.</em></h2>
+          <p className="section-body">
+            We know the last thing you need is another complicated platform to figure out. Everything is set up and ready to go the moment you sign in.
+          </p>
+          <div className="promise-points">
+            {['Ready to use in 5 minutes', 'No setup or training needed', '14-day free trial', 'No credit card required', 'Cancel any time'].map(p => (
+              <span key={p} className="promise-point"><span className="promise-dot" />{p}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* ── HOW IT WORKS ── */}
+        <section id="how-it-works" className="section reveal">
+          <div className="section-eyebrow">How it works</div>
+          <h2 className="section-heading">Up and running in <em>minutes.</em></h2>
+          <p className="section-body">No tutorials, no onboarding calls, no setup wizards. Three steps and you&apos;re in.</p>
+          <div className="steps-grid">
+            {[
+              { n: '01', title: 'Sign up', body: 'Create your free account in under a minute. Tell us your grade level and school — that&apos;s it. Everything configures itself around you.' },
+              { n: '02', title: 'Walk in', body: 'Your dashboard is ready. Lesson planner, emergency toolkit, parent communication tools — everything is organized and waiting for you.' },
+              { n: '03', title: 'Get your time back', body: 'Generate a week of lesson plans. Draft a parent email. Build your sub packet. Hours of work done in minutes. Every single week.' },
+            ].map((s, i) => (
+              <div key={i} className="step">
+                <div className="step-number">{s.n}</div>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── TESTIMONIALS ── */}
+        <section className="section reveal">
+          <div className="section-eyebrow">From teachers</div>
+          <h2 className="section-heading">They said it better <em>than we could.</em></h2>
+          <p className="section-body" style={{ marginBottom: '48px' }}>Real words from real classrooms.</p>
+          <div className="quotes-grid">
+            {[
+              { q: '"I set up my first week of plans in under 20 minutes. I\'ve never felt so prepared on a Sunday night."', who: '3rd Grade Teacher, Virginia' },
+              { q: '"The emergency sub plan tool alone is worth it. I had a sick day and everything was ready to go in minutes."', who: '1st Grade Teacher, Texas' },
+              { q: '"I finally stopped dreading parent emails. The templates actually sound like me — warm, specific, and professional."', who: '5th Grade Teacher, Ohio' },
+            ].map((t, i) => (
+              <div key={i} className="quote-card">
+                <div className="quote-stars">★★★★★</div>
+                <p className="quote-text">{t.q}</p>
+                <div className="quote-teacher">— {t.who}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── PRICING ── */}
+        <section id="pricing" className="section reveal">
+          <div className="section-eyebrow">Pricing</div>
+          <h2 className="section-heading">Simple, honest <em>pricing.</em></h2>
+          <p className="section-body">Try everything free for 14 days. No credit card needed.</p>
+          <div className="pricing-grid">
+            <div className="pricing-card">
+              <h3>Essential</h3>
+              <div className="pricing-price">
+                <span className="price-amount">$19.99</span>
+                <span className="price-period">/month</span>
+              </div>
+              <div className="pricing-trial">Start with a 14-day free trial</div>
+              <ul className="pricing-features">
+                <li>Up to 20 AI lesson plans/month</li>
+                <li>Full Emergency Toolkit</li>
+                <li>Standards search & alignment</li>
+                <li>Newsletter & email builder</li>
+                <li>PDF exports</li>
+                <li>Tech tutorials library</li>
+              </ul>
+              <Link href="/signup" className="btn-pricing secondary">Start Free Trial</Link>
+            </div>
+            <div className="pricing-card featured">
+              <div className="pricing-badge">Most Popular</div>
+              <h3>Professional</h3>
+              <div className="pricing-price">
+                <span className="price-amount">$29.99</span>
+                <span className="price-period">/month</span>
+              </div>
+              <div className="pricing-trial">Start with a 14-day free trial</div>
+              <ul className="pricing-features">
+                <li>Unlimited AI lesson plans</li>
+                <li>Everything in Essential, plus:</li>
+                <li>Student team collaboration</li>
+                <li>Grade team resource sharing</li>
+                <li>Downloadable materials generation</li>
+                <li>AI activity library</li>
+                <li>Conference prep tools</li>
+                <li>Priority support</li>
+              </ul>
+              <Link href="/signup" className="btn-pricing primary">Start Free Trial</Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ── FINAL CTA ── */}
+        <section className="final-cta reveal">
+          <h2>Your classroom is <span>ready.</span></h2>
+          <p>Come on in and see everything we&apos;ve set up for you.</p>
+          <Link href="/signup" className="btn-primary">Start Free — No Credit Card</Link>
+          <p className="final-note">14-day free trial &nbsp;·&nbsp; Cancel any time &nbsp;·&nbsp; No credit card required</p>
+        </section>
+
+        {/* ── FOOTER ── */}
+        <footer>
+          <Link href="/" className="footer-logo">
+            <span>📚</span> My Teachers Toolbox
+          </Link>
+          <nav>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/refund">Refund Policy</Link>
+            <Link href="/faq">FAQ</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/blog">Blog</Link>
+          </nav>
+          <span className="footer-copy">© {new Date().getFullYear()} Allen Code Co.</span>
+        </footer>
+
+      </div>
+
+      {/* Scroll reveal */}
+      <script dangerouslySetInnerHTML={{ __html: `
+        (function() {
+          var els = document.querySelectorAll('.reveal');
+          var io = new IntersectionObserver(function(entries) {
+            entries.forEach(function(e) {
+              if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+            });
+          }, { threshold: 0.1 });
+          els.forEach(function(el) { io.observe(el); });
+        })();
+      `}} />
     </>
   )
 }
