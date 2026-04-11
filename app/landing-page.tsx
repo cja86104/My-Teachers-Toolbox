@@ -647,6 +647,40 @@ export default function LandingPage() {
         }
         .quote-teacher { font-size: 13px; font-weight: 600; color: var(--text-faint); }
 
+        /* ── HONEST BLOCK ── */
+        .honest-block {
+          max-width: 780px;
+          margin: 0 auto;
+        }
+        .honest-inner {
+          background: rgba(249,115,22,0.06);
+          border: 1px solid rgba(249,115,22,0.22);
+          border-radius: 28px;
+          padding: 52px 60px;
+          text-align: center;
+          position: relative;
+        }
+        .honest-mark {
+          font-size: 36px;
+          margin-bottom: 24px;
+          filter: drop-shadow(0 0 12px rgba(249,115,22,0.4));
+        }
+        .honest-text {
+          font-size: 19px;
+          color: rgba(245,236,215,0.78);
+          line-height: 1.8;
+          margin-bottom: 28px;
+          font-style: italic;
+          font-family: var(--serif);
+          font-weight: 400;
+        }
+        .honest-sig {
+          font-size: 15px;
+          font-weight: 600;
+          color: var(--orange);
+          letter-spacing: 0.3px;
+        }
+
         /* ── FINAL CTA ── */
         .final-cta {
           text-align: center;
@@ -901,27 +935,25 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── TESTIMONIALS ── */}
+        {/* ── THE REAL STORY ── */}
         <section className="section reveal">
-          <div className="section-eyebrow">From teachers</div>
-          <h2 className="section-heading">They said it better <em>than we could.</em></h2>
-          <p className="section-body" style={{ marginBottom: '48px' }}>Real words from real classrooms.</p>
-          <div className="quotes-grid">
-            {[
-              { q: '"I set up my first week of plans in under 20 minutes. I\'ve never felt so prepared on a Sunday night."', who: '3rd Grade Teacher, Virginia' },
-              { q: '"The emergency sub plan tool alone is worth it. I had a sick day and everything was ready to go in minutes."', who: '1st Grade Teacher, Texas' },
-              { q: '"I finally stopped dreading parent emails. The templates actually sound like me — warm, specific, and professional."', who: '5th Grade Teacher, Ohio' },
-            ].map((t, i) => (
-              <div key={i} className="quote-card">
-                <div className="quote-stars">★★★★★</div>
-                <p className="quote-text">{t.q}</p>
-                <div className="quote-teacher">— {t.who}</div>
-              </div>
-            ))}
+          <div className="honest-block">
+            <div className="honest-inner">
+              <div className="honest-mark">❤️</div>
+              <p className="honest-text">
+                This toolbox was built with the help of my wife Criste, who has been teaching
+                elementary school for over 20 years. She uses it every single day. Every tool
+                in here came from a real problem she faced in a real classroom — the frantic
+                Sunday night lesson planning, the last-minute sub day, the parent email she
+                didn&apos;t know how to start. We built this because it matters to us that
+                it actually helps.
+              </p>
+              <div className="honest-sig">— Chris &amp; Criste Allen</div>
+            </div>
           </div>
         </section>
 
-        {/* ── PRICING ── */}
+                {/* ── PRICING ── */}
         <section id="pricing" className="section reveal">
           <div className="section-eyebrow">Pricing</div>
           <h2 className="section-heading">Simple, honest <em>pricing.</em></h2>
