@@ -32,6 +32,7 @@ interface UsageData {
   periodEnd: string | null
   isTrialing: boolean
   trialDaysLeft: number
+  alreadyTrialed: boolean
   canCreateLessonPlan: boolean
   lessonPlansRemaining: number
 }
