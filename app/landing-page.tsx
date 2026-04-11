@@ -8,9 +8,29 @@ export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
+    // Header scroll state
     const onScroll = () => setScrolled(window.scrollY > 60)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+
+    // Scroll reveal — runs in useEffect so it executes reliably in Next.js
+    const revealEls = document.querySelectorAll('.reveal')
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible')
+            io.unobserve(e.target)
+          }
+        })
+      },
+      { threshold: 0.08 }
+    )
+    revealEls.forEach((el) => io.observe(el))
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      io.disconnect()
+    }
   }, [])
 
   return (
@@ -973,18 +993,7 @@ export default function LandingPage() {
 
       </div>
 
-      {/* Scroll reveal */}
-      <script dangerouslySetInnerHTML={{ __html: `
-        (function() {
-          var els = document.querySelectorAll('.reveal');
-          var io = new IntersectionObserver(function(entries) {
-            entries.forEach(function(e) {
-              if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
-            });
-          }, { threshold: 0.1 });
-          els.forEach(function(el) { io.observe(el); });
-        })();
-      `}} />
+      {/* Scroll reveal handled in useEffect above */}
     </>
   )
 }
