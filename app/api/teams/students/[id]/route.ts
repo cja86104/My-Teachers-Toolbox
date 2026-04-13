@@ -4,6 +4,7 @@ import {
   checkStudentAccess,
   checkStudentLeadAccess,
 } from '@/lib/supabase/student-access'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 // GET /api/teams/students/[id]
 // Any confirmed team member or creator may read the student record.
@@ -21,6 +22,8 @@ export async function GET(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const hasAccess = await checkStudentAccess(id, user.id)
     if (!hasAccess) {
@@ -73,6 +76,8 @@ export async function PUT(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const hasLeadAccess = await checkStudentLeadAccess(id, user.id)
     if (!hasLeadAccess) {
@@ -138,6 +143,8 @@ export async function DELETE(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const hasLeadAccess = await checkStudentLeadAccess(id, user.id)
     if (!hasLeadAccess) {

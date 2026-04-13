@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 function generateAccessCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -19,6 +20,8 @@ export async function GET(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const adminClient = createAdminClient()
 
@@ -51,6 +54,8 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json()
     const { name, grade_level, welcome_message } = body
@@ -108,6 +113,8 @@ export async function PATCH(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json()
     const { portalId, ...updates } = body
@@ -117,6 +124,20 @@ export async function PATCH(request: NextRequest) {
     }
 
     const adminClient = createAdminClient()
+
+    // Verify the portal belongs to the authenticated user before any write.
+    // Without this check an authenticated user can add or delete posts on any
+    // portal by supplying an arbitrary portalId or postId (IDOR).
+    const { data: portalOwner, error: ownerError } = await adminClient
+      .from('class_portals')
+      .select('id')
+      .eq('id', portalId)
+      .eq('user_id', user.id)
+      .single()
+
+    if (ownerError || !portalOwner) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
 
     // Handle post operations
     if (updates.action === 'add_post') {
@@ -190,6 +211,8 @@ export async function DELETE(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
     const portalId = searchParams.get('id')

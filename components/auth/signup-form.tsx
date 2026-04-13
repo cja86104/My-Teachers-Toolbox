@@ -87,6 +87,12 @@ export function SignupForm() {
           return;
         }
 
+        // Activate 14-day free trial via server route (uses admin client).
+        // Fire-and-forget: don't block the signup UX on this.
+        fetch("/api/auth/activate-trial", { method: "POST" }).catch((err) =>
+          console.error("Trial activation request failed:", err)
+        );
+
         toast({
           title: "Welcome!",
           description: "Account created successfully.",

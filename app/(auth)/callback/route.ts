@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
+import { activateTrialForUser } from "@/lib/supabase/activate-trial";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -11,8 +12,14 @@ export async function GET(request: Request) {
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const type = requestUrl.searchParams.get("type");
 
-  // Optional redirect destination set by the caller (e.g. forgot-password sets next=/reset-password)
-  const next = requestUrl.searchParams.get("next") || "/dashboard";
+  // Sanitise the redirect destination to prevent open-redirect attacks.
+  // Must start with "/" and must not contain "@", "//", or "\" which could
+  // redirect off-origin (e.g. https://myteacherstoolbox.com@evil.com).
+  const rawNext = requestUrl.searchParams.get("next") || "/dashboard";
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") && !/[@\\]/.test(rawNext)
+      ? rawNext
+      : "/dashboard";
 
   const origin = requestUrl.origin;
 
@@ -70,6 +77,19 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}/reset-password`);
     }
 
+    // Signup verification — activate the 14-day free trial
+    if (type === "signup") {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        try {
+          await activateTrialForUser(user.id);
+        } catch (trialError) {
+          // Non-fatal: user is verified, just log and continue
+          console.error("[callback] Trial activation failed:", trialError);
+        }
+      }
+    }
+
     return NextResponse.redirect(`${origin}${next}`);
   }
 
@@ -97,6 +117,18 @@ export async function GET(request: Request) {
       return NextResponse.redirect(
         `${origin}/login?error=${encodeURIComponent(exchangeError.message)}`
       );
+    }
+
+    // Code exchange succeeded — activate trial for new signups.
+    // Idempotent: harmless for returning users who already have a subscription.
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      try {
+        await activateTrialForUser(user.id);
+      } catch (trialError) {
+        // Non-fatal: session is valid, just log and continue
+        console.error("[callback] Trial activation failed:", trialError);
+      }
     }
 
     return NextResponse.redirect(`${origin}${next}`);

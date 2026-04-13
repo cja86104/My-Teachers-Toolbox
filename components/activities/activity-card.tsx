@@ -20,15 +20,44 @@ interface ActivityCardProps {
 }
 
 export function ActivityCard({ activity, userId }: ActivityCardProps) {
-  const [isFavorited, setIsFavorited] = useState(false);
+  const [isFavorited, setIsFavorited] = useState(activity.is_favorite ?? false);
+  const [isToggling, setIsToggling] = useState(false);
   const { toast } = useToast();
 
   const handleFavorite = async () => {
-    // TODO: Implement favorite toggle
-    setIsFavorited(!isFavorited);
-    toast({
-      title: isFavorited ? "Removed from favorites" : "Added to favorites",
-    });
+    const newValue = !isFavorited;
+    setIsFavorited(newValue); // Optimistic update
+
+    setIsToggling(true);
+    try {
+      const response = await fetch(`/api/activities/${activity.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_favorite: newValue }),
+      });
+
+      if (!response.ok) {
+        // Revert optimistic update on failure
+        setIsFavorited(!newValue);
+        toast({
+          title: "Failed to update favorite",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      toast({
+        title: newValue ? "Added to favorites" : "Removed from favorites",
+      });
+    } catch {
+      setIsFavorited(!newValue);
+      toast({
+        title: "Failed to update favorite",
+        variant: "destructive",
+      });
+    } finally {
+      setIsToggling(false);
+    }
   };
 
   const getTypeLabel = (type: string) => {
@@ -70,6 +99,7 @@ export function ActivityCard({ activity, userId }: ActivityCardProps) {
             variant="ghost"
             size="icon"
             onClick={handleFavorite}
+            disabled={isToggling}
             className="shrink-0"
           >
             <Heart

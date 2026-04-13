@@ -207,12 +207,20 @@ Find and return the most current, accurate standards with their official codes. 
 
 // GET endpoint to return list of states
 export async function GET() {
-  const states = Object.entries(STATE_STANDARDS_INFO).map(([key, info]) => ({
-    value: key,
-    label: info.name,
-    framework: info.framework,
-    abbreviation: info.abbreviation,
-  }))
+  try {
+    const states = Object.entries(STATE_STANDARDS_INFO).map(([key, info]) => ({
+      value: key,
+      label: info.name,
+      framework: info.framework,
+      abbreviation: info.abbreviation,
+    }))
 
-  return NextResponse.json({ states })
+    return NextResponse.json({ states })
+  } catch (error) {
+    console.error('Standards GET error:', error)
+    return NextResponse.json(
+      { error: 'Failed to fetch states list' },
+      { status: 500 }
+    )
+  }
 }

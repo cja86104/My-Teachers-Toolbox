@@ -30,6 +30,7 @@ export interface Activity {
   created_at: string
   updated_at?: string
   created_by?: string
+  is_favorite?: boolean | null
 }
 
 export interface ActivityFilters {

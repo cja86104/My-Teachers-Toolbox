@@ -16,7 +16,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Star, Heart, Plus, Share2, Clock, Users, Zap } from "lucide-react";
+import { Heart, Plus, Share2, Clock, Users, Zap } from "lucide-react";
 import type { Activity } from "@/types/activity";
 
 interface ActivityDetailProps {
@@ -116,10 +116,6 @@ export function ActivityDetail({
 
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                <span>{activity.avg_rating?.toFixed(1) || "N/A"}</span>
-              </div>
               <div className="flex items-center gap-1">
                 <Users className="h-4 w-4 text-muted-foreground" />
                 <span>{activity.uses_count} uses</span>

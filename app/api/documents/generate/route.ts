@@ -180,5 +180,13 @@ Make it complete and ready to print.`
 
 // GET endpoint returns available categories
 export async function GET() {
-  return NextResponse.json({ categories: DOCUMENT_CATEGORIES })
+  try {
+    return NextResponse.json({ categories: DOCUMENT_CATEGORIES })
+  } catch (error) {
+    console.error('Document categories GET error:', error)
+    return NextResponse.json(
+      { error: 'Failed to fetch document categories' },
+      { status: 500 }
+    )
+  }
 }

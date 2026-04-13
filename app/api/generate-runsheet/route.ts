@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
         subject_lessons (*),
         brain_breaks (*),
         transition_activities (*),
-        lesson_plans (school_schedule)
+        lesson_plans!inner (user_id, school_schedule)
       `,
       )
       .eq("id", daily_lesson_id)
@@ -57,8 +57,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const schoolSchedule = (dailyLesson as any).lesson_plans
-      ?.school_schedule || {
+    // Verify ownership — the lesson plan this daily_lesson belongs to must
+    // belong to the authenticated user. Without this check any authenticated
+    // user can feed another teacher's lesson data into the AI (IDOR + credit abuse).
+    const lp = dailyLesson.lesson_plans as unknown as
+      | { user_id: string; school_schedule: unknown }
+      | { user_id: string; school_schedule: unknown }[];
+    const lessonPlan = Array.isArray(lp) ? lp[0] : lp;
+    if (lessonPlan?.user_id !== user.id) {
+      return NextResponse.json(
+        { error: "Not found" },
+        { status: 404 },
+      );
+    }
+
+    const schoolSchedule = (lessonPlan?.school_schedule as Record<string, string> | null) ?? {
       start_time: "08:00",
       end_time: "15:00",
       lunch_start: "11:30",

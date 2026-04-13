@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -79,7 +80,32 @@ const plans = [
   },
 ]
 
-export function SubscriptionClient() {
+// Separate component for Stripe return URL params — requires Suspense boundary
+function StripeReturnHandler() {
+  const searchParams = useSearchParams()
+  const { toast } = useToast()
+
+  useEffect(() => {
+    const success = searchParams.get('success')
+    const canceled = searchParams.get('canceled')
+    if (success === 'true') {
+      toast({
+        title: 'Subscription activated!',
+        description: 'Your plan is now active. Welcome aboard!',
+      })
+    } else if (canceled === 'true') {
+      toast({
+        title: 'Checkout canceled',
+        description: 'No changes were made to your subscription.',
+        variant: 'destructive',
+      })
+    }
+  }, [searchParams, toast])
+
+  return null
+}
+
+function SubscriptionClientInner() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(true)
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null)
@@ -97,7 +123,6 @@ export function SubscriptionClient() {
       if (response.ok) {
         const data = await response.json()
         setUsageData(data)
-        setBillingHistory(data.billingHistory || [])
       }
     } catch (error) {
       console.error('Failed to load usage data:', error)
@@ -184,7 +209,7 @@ export function SubscriptionClient() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-lg font-semibold text-slate-900 capitalize">
-                {isTrialing ? (currentTier.charAt(0).toUpperCase() + currentTier.slice(1) + ' Trial') : currentTier === 'free' ? 'No Subscription' : (currentTier.charAt(0).toUpperCase() + currentTier.slice(1))}
+                {currentTier === 'free' ? 'Free Trial' : currentTier}
               </p>
               <p className="text-sm text-slate-600">
                 {isActive 
@@ -205,7 +230,7 @@ export function SubscriptionClient() {
             </Badge>
           </div>
 
-          {isActive && (
+          {(isActive || isTrialing) && (
             <Button
               variant="outline"
               onClick={handleManageBilling}
@@ -327,7 +352,7 @@ export function SubscriptionClient() {
                     : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-100'
                 }`}
                 variant={plan.popular ? 'default' : 'outline'}
-                disabled={(currentTier === plan.tier && (isActive || isTrialing)) || checkoutLoading !== null}
+                disabled={currentTier === plan.tier && isActive || checkoutLoading !== null}
                 onClick={() => handleCheckout(plan.tier)}
               >
                 {checkoutLoading === plan.tier ? (
@@ -335,15 +360,15 @@ export function SubscriptionClient() {
                 ) : null}
                 {currentTier === plan.tier && isActive
                   ? 'Current Plan'
-                  : currentTier === plan.tier && isTrialing
-                    ? 'Currently Trialing'
-                    : usageData?.alreadyTrialed
-                      ? 'Subscribe'
-                      : 'Start 14-Day Free Trial'}
+                  : usageData?.alreadyTrialed
+                    ? 'Subscribe'
+                    : 'Start 14-Day Free Trial'}
               </Button>
-              <p className="text-xs text-center text-slate-500">
-                No charge until trial ends
-              </p>
+              {!usageData?.alreadyTrialed && (
+                <p className="text-xs text-center text-slate-500">
+                  No charge until trial ends
+                </p>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -393,5 +418,16 @@ export function SubscriptionClient() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export function SubscriptionClient() {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <StripeReturnHandler />
+      </Suspense>
+      <SubscriptionClientInner />
+    </>
   )
 }

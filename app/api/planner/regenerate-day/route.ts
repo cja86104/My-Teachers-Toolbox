@@ -27,6 +27,31 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { day_id, day_of_week, date, grade_level } = body;
 
+    if (!day_id) {
+      return NextResponse.json({ error: "Missing required field: day_id" }, { status: 400 });
+    }
+
+    // Verify ownership and fetch subjects in one query.
+    // daily_lessons → lesson_plans!inner(user_id) ensures the row belongs to
+    // the authenticated user before any read or write proceeds (IDOR guard).
+    const { data: dailyLessonOwner, error: ownerError } = await supabase
+      .from("daily_lessons")
+      .select("id, lesson_plans!inner(user_id)")
+      .eq("id", day_id)
+      .single();
+
+    if (ownerError || !dailyLessonOwner) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    const ownerLp = dailyLessonOwner.lesson_plans as unknown as
+      | { user_id: string }
+      | { user_id: string }[];
+    const ownerUserId = Array.isArray(ownerLp) ? ownerLp[0]?.user_id : ownerLp?.user_id;
+    if (ownerUserId !== user.id) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
     // Get existing subjects for this day
     const { data: existingSubjects } = await supabase
       .from("subject_lessons")

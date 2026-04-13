@@ -33,6 +33,32 @@ export async function POST(request: NextRequest) {
       grade_level,
     } = body;
 
+    if (!subject_id) {
+      return NextResponse.json({ error: "Missing required field: subject_id" }, { status: 400 });
+    }
+
+    // Verify ownership: subject_lessons → daily_lessons → lesson_plans.user_id
+    // Without this check any authenticated user can overwrite another teacher's
+    // subject lesson and burn AI credits against their account (IDOR).
+    const { data: ownerCheck, error: ownerError } = await supabase
+      .from("subject_lessons")
+      .select("daily_lessons!inner(lesson_plans!inner(user_id))")
+      .eq("id", subject_id)
+      .single();
+
+    if (ownerError || !ownerCheck) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    const dl = ownerCheck.daily_lessons as unknown as
+      | { lesson_plans: { user_id: string } | { user_id: string }[] }
+      | { lesson_plans: { user_id: string } | { user_id: string }[] }[];
+    const dlRow = Array.isArray(dl) ? dl[0] : dl;
+    const lp = Array.isArray(dlRow?.lesson_plans) ? dlRow.lesson_plans[0] : dlRow?.lesson_plans;
+    if ((lp as { user_id: string } | undefined)?.user_id !== user.id) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
     // Fetch curriculum context for this user, grade, and subject
     let curriculumSection = "";
     try {

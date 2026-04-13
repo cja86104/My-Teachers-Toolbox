@@ -32,106 +32,6 @@ export async function createLessonPlan(
   return data?.id || null;
 }
 
-export async function updateLessonPlan(
-  planId: string,
-  updates: Partial<LessonPlan>,
-): Promise<boolean> {
-  const supabase = await createClient();
-
-  // Extract only the fields that exist in the database schema
-  const dbUpdates: Record<string, unknown> = {
-    updated_at: new Date().toISOString(),
-  };
-  
-  if (updates.grade_level !== undefined) dbUpdates.grade_level = updates.grade_level;
-  if (updates.week_start_date !== undefined) dbUpdates.week_start_date = updates.week_start_date;
-  if (updates.status !== undefined) dbUpdates.status = updates.status;
-  if (updates.shared_with_team !== undefined) dbUpdates.shared_with_team = updates.shared_with_team;
-  if (updates.team_id !== undefined) dbUpdates.team_id = updates.team_id;
-
-  const { error } = await supabase
-    .from("lesson_plans")
-    .update(dbUpdates as any)
-    .eq("id", planId);
-
-  if (error) {
-    console.error("Error updating lesson plan:", error);
-    return false;
-  }
-
-  return true;
-}
-
-export async function deleteLessonPlan(planId: string): Promise<boolean> {
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("lesson_plans")
-    .delete()
-    .eq("id", planId);
-
-  if (error) {
-    console.error("Error deleting lesson plan:", error);
-    return false;
-  }
-
-  return true;
-}
-
-export async function toggleFavoriteActivity(
-  userId: string,
-  activityId: string,
-  isFavorite: boolean,
-): Promise<boolean> {
-  const supabase = await createClient();
-
-  if (isFavorite) {
-    const { error } = await supabase
-      .from("user_favorites")
-      .delete()
-      .match({ user_id: userId, activity_id: activityId });
-
-    if (error) {
-      console.error("Error removing favorite:", error);
-      return false;
-    }
-  } else {
-    const { error } = await supabase
-      .from("user_favorites")
-      .insert({ user_id: userId, activity_id: activityId });
-
-    if (error) {
-      console.error("Error adding favorite:", error);
-      return false;
-    }
-  }
-
-  return true;
-}
-
-export async function rateActivity(
-  userId: string,
-  activityId: string,
-  rating: number,
-  comment?: string,
-): Promise<boolean> {
-  const supabase = await createClient();
-
-  const { error } = await supabase.from("activity_ratings").upsert({
-    user_id: userId,
-    activity_id: activityId,
-    rating,
-    comment,
-  });
-
-  if (error) {
-    console.error("Error rating activity:", error);
-    return false;
-  }
-
-  return true;
-}
-
 export async function logApiUsage(
   userId: string,
   action: string,
@@ -155,32 +55,6 @@ export async function logApiUsage(
 
   if (error) {
     console.error("Error logging API usage:", error);
-    return false;
-  }
-
-  return true;
-}
-
-export async function updateUserProfile(
-  userId: string,
-  updates: {
-    full_name?: string;
-    grade_level?: string;
-    school_name?: string;
-    district_name?: string;
-    state?: string;
-    onboarding_completed?: boolean;
-  },
-): Promise<boolean> {
-  const supabase = await createClient();
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({ ...updates, updated_at: new Date().toISOString() })
-    .eq("id", userId);
-
-  if (error) {
-    console.error("Error updating profile:", error);
     return false;
   }
 

@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { useToast } from '@/components/ui/use-toast';
 import { 
   Mic, 
   MicOff, 
@@ -88,6 +88,8 @@ function getStatsValue(stats: ReflectionStats | null, snakeKey: keyof Reflection
 }
 
 export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
+  const { toast } = useToast();
+
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -197,10 +199,10 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         setRecordingTime(prev => prev + 1);
       }, 1000);
 
-      toast.success('Recording started - speak your reflection');
+      toast({ title: 'Recording started - speak your reflection' });
     } catch (error) {
       console.error('Failed to start recording:', error);
-      toast.error('Could not access microphone. Please check permissions.');
+      toast({ title: 'Could not access microphone. Please check permissions.', variant: 'destructive' });
     }
   };
 
@@ -214,7 +216,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         timerRef.current = null;
       }
 
-      toast.success('Recording stopped');
+      toast({ title: 'Recording stopped' });
     }
   };
 
@@ -227,7 +229,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // Transcribe audio
   const transcribeAudio = async () => {
     if (!audioBlob) {
-      toast.error('No recording to transcribe');
+      toast({ title: 'No recording to transcribe', variant: 'destructive' });
       return;
     }
 
@@ -248,12 +250,12 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       const data = await response.json();
       setTranscript(data.transcript);
-      toast.success('Transcription complete!');
+      toast({ title: 'Transcription complete!' });
       
       processReflection(data.transcript);
     } catch (error) {
       console.error('Transcription error:', error);
-      toast.error('Failed to transcribe audio. Please try again.');
+      toast({ title: 'Failed to transcribe audio. Please try again.', variant: 'destructive' });
     } finally {
       setIsTranscribing(false);
     }
@@ -262,7 +264,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // Process reflection with AI
   const processReflection = async (text: string) => {
     if (!text.trim()) {
-      toast.error('No text to process');
+      toast({ title: 'No text to process', variant: 'destructive' });
       return;
     }
 
@@ -289,13 +291,13 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       const data = await response.json();
       setReflection(data.reflection);
-      toast.success('Reflection processed!');
+      toast({ title: 'Reflection processed!' });
       
       // Refresh insights after new reflection
       fetchInsights();
     } catch (error) {
       console.error('Processing error:', error);
-      toast.error('Failed to process reflection. Please try again.');
+      toast({ title: 'Failed to process reflection. Please try again.', variant: 'destructive' });
     } finally {
       setIsProcessing(false);
     }
@@ -304,7 +306,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // Handle text submission
   const handleTextSubmit = () => {
     if (!textInput.trim()) {
-      toast.error('Please enter your reflection first');
+      toast({ title: 'Please enter your reflection first', variant: 'destructive' });
       return;
     }
     setTranscript(textInput);
@@ -314,7 +316,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // Search reflections
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
-      toast.error('Please enter a search query');
+      toast({ title: 'Please enter a search query', variant: 'destructive' });
       return;
     }
 
@@ -338,7 +340,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       setSearchAnswer(data.answer || '');
     } catch (error) {
       console.error('Search error:', error);
-      toast.error('Search failed. Please try again.');
+      toast({ title: 'Search failed. Please try again.', variant: 'destructive' });
     } finally {
       setIsSearching(false);
     }
