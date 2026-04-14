@@ -1,3 +1,5 @@
+export const maxDuration = 120
+
 import { NextRequest, NextResponse } from 'next/server'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
@@ -22,6 +24,43 @@ interface DayPlan {
   subjects: DaySubject[]
 }
 
+// Types matching the AI response structure
+interface AISubjectLesson {
+  subject: string
+  duration_minutes?: number
+  standards?: string[]
+  objectives?: string[]
+  learning_target?: string
+  mini_lesson?: string
+  guided_practice?: string
+  independent_work?: string
+  materials_needed?: string[]
+  differentiation_below?: string
+  differentiation_on_level?: string
+  differentiation_above?: string
+  fast_finisher_activity?: string
+  teaching_tips?: string[]
+  assessment?: string
+  homework?: string
+  notes?: string
+}
+
+interface AIDay {
+  day?: number
+  date?: string
+  day_of_week?: string
+  morning_routine?: string
+  closing_circle?: { description?: string; instructions?: string; title?: string }
+  bell_ringer?: { description?: string; instructions?: string; title?: string }
+  subject_lessons?: AISubjectLesson[]
+  subjects?: AISubjectLesson[]
+}
+
+interface AIWeekPlan {
+  week_plan?: { days?: AIDay[] }
+  days?: AIDay[]
+}
+
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createClient()
@@ -44,33 +83,28 @@ export async function POST(request: NextRequest) {
     const {
       grade_level,
       week_start_date,
-      subjects: subjectsFlat,   // legacy flat string[] format
-      days,                      // new per-day format from WeekPlannerForm
+      subjects: subjectsFlat,
+      days,
       focus_areas = [],
       student_needs = '',
     } = body
 
-    // Support both the new per-day format from WeekPlannerForm (days[])
-    // and the legacy flat subjects[] format, for backward compatibility.
     let subjects: string[] = []
     let derivedStandards: string[] = []
     let derivedFocusAreas: string[] = [...focus_areas]
 
     if (days && Array.isArray(days) && days.length > 0) {
-      // Extract unique subject names across all days
       const allNames: string[] = (days as DayPlan[]).flatMap(day =>
         (day.subjects || []).map(s => s.name).filter(Boolean)
       )
       subjects = [...new Set(allNames)]
 
-      // Collect any standards entered per subject
       derivedStandards = (days as DayPlan[]).flatMap(day =>
         (day.subjects || [])
           .map(s => s.standards ?? '')
           .filter(std => std.trim() !== '')
       )
 
-      // Build focus areas from per-subject objectives and notes
       const extraContext: string[] = []
       for (const day of days as DayPlan[]) {
         for (const subject of day.subjects || []) {
@@ -90,7 +124,6 @@ export async function POST(request: NextRequest) {
         derivedFocusAreas = [...derivedFocusAreas, ...extraContext]
       }
     } else if (subjectsFlat && Array.isArray(subjectsFlat)) {
-      // Legacy format
       subjects = subjectsFlat as string[]
     }
 
@@ -101,7 +134,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Fetch curriculum context for this user and grade
+    // Fetch curriculum context
     let curriculumDocs: string[] = []
     let curriculumStandards: string[] = [...derivedStandards]
 
@@ -137,23 +170,29 @@ export async function POST(request: NextRequest) {
       curriculumDocs
     )
 
+    // Scale tokens based on number of subjects: minimum 8000, add 1500 per subject
+    const estimatedSubjectCount = subjects.length
+    const maxTokens = Math.min(16000, Math.max(8000, estimatedSubjectCount * 1500 * 5))
+
     const response = await generateWithClaude(
       LESSON_GENERATION_SYSTEM_PROMPT,
       userPrompt,
-      4000
+      maxTokens
     )
 
-    let weekPlan
+    let weekPlan: AIWeekPlan
     try {
-      weekPlan = parseAIResponse(response.content)
+      weekPlan = parseAIResponse<AIWeekPlan>(response.content)
     } catch (parseError) {
       console.error('Failed to parse AI response:', parseError)
+      console.error('Raw content:', response.content.slice(0, 500))
       return NextResponse.json(
-        { error: 'Failed to parse lesson plan' },
+        { error: 'Failed to parse lesson plan. The AI response was malformed.' },
         { status: 500 }
       )
     }
 
+    // Create the lesson plan header record
     const lessonPlanId = await createLessonPlan(user.id, {
       week_start_date,
       grade_level,
@@ -162,6 +201,116 @@ export async function POST(request: NextRequest) {
 
     if (!lessonPlanId) {
       throw new Error('Failed to create lesson plan')
+    }
+
+    // ── Save the generated content to daily_lessons and subject_lessons ──────
+    // Normalise: the AI may return { week_plan: { days: [...] } } or { days: [...] }
+    const aiDays: AIDay[] = weekPlan?.week_plan?.days ?? weekPlan?.days ?? []
+
+    const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+
+    for (let i = 0; i < aiDays.length; i++) {
+      const aiDay = aiDays[i]
+
+      // Derive the date for this day from week_start_date
+      const dayDate = aiDay.date ?? (() => {
+        const d = new Date(week_start_date)
+        d.setDate(d.getDate() + i)
+        return d.toISOString().split('T')[0]
+      })()
+
+      const dayOfWeek = aiDay.day_of_week ?? DAY_NAMES[i] ?? `Day ${i + 1}`
+
+      // Build morning_routine from bell_ringer + morning_circle if present
+      const morningParts: string[] = []
+      if (aiDay.bell_ringer?.description) morningParts.push(`Bell Ringer: ${aiDay.bell_ringer.description}`)
+      else if (aiDay.bell_ringer?.instructions) morningParts.push(`Bell Ringer: ${aiDay.bell_ringer.instructions}`)
+      if (typeof aiDay.morning_routine === 'string') morningParts.push(aiDay.morning_routine)
+
+      // Build closing_routine
+      const closingRoutine = aiDay.closing_circle?.description
+        ?? aiDay.closing_circle?.instructions
+        ?? null
+
+      // Insert daily_lessons row
+      const { data: dailyLesson, error: dailyError } = await supabase
+        .from('daily_lessons')
+        .insert({
+          lesson_plan_id: lessonPlanId,
+          date: dayDate,
+          day_of_week: dayOfWeek,
+          morning_routine: morningParts.length > 0 ? morningParts.join('\n') : null,
+          closing_routine: closingRoutine,
+        })
+        .select('id')
+        .single()
+
+      if (dailyError || !dailyLesson) {
+        console.error(`Error saving daily lesson for ${dayOfWeek}:`, dailyError)
+        continue
+      }
+
+      // Save subject_lessons — handle both key names the AI might return
+      const aiSubjects: AISubjectLesson[] = aiDay.subject_lessons ?? aiDay.subjects ?? []
+
+      for (const s of aiSubjects) {
+        // Build lesson_flow from mini_lesson/guided_practice/independent_work
+        const lessonFlow: Array<{
+          section: string
+          duration_minutes: number
+          description: string
+          teacher_actions?: string
+        }> = []
+
+        if (s.mini_lesson) {
+          lessonFlow.push({ section: 'Mini Lesson', duration_minutes: Math.round((s.duration_minutes ?? 60) * 0.25), description: s.mini_lesson })
+        }
+        if (s.guided_practice) {
+          lessonFlow.push({ section: 'Guided Practice', duration_minutes: Math.round((s.duration_minutes ?? 60) * 0.35), description: s.guided_practice })
+        }
+        if (s.independent_work) {
+          lessonFlow.push({ section: 'Independent Work', duration_minutes: Math.round((s.duration_minutes ?? 60) * 0.3), description: s.independent_work })
+        }
+        if (s.fast_finisher_activity) {
+          lessonFlow.push({ section: 'Fast Finisher', duration_minutes: 5, description: s.fast_finisher_activity })
+        }
+
+        // Build differentiation object
+        const differentiation: Record<string, string> = {}
+        if (s.differentiation_below) differentiation.below_grade_level = s.differentiation_below
+        if (s.differentiation_on_level) differentiation.on_grade_level = s.differentiation_on_level
+        if (s.differentiation_above) differentiation.above_grade_level = s.differentiation_above
+
+        // Build objectives — learning_target becomes first objective if no objectives array
+        const objectivesArray: string[] = Array.isArray(s.objectives)
+          ? s.objectives.filter((o): o is string => typeof o === 'string')
+          : s.learning_target
+            ? [s.learning_target]
+            : []
+
+        const { error: subjectError } = await supabase
+          .from('subject_lessons')
+          .insert({
+            daily_lesson_id: dailyLesson.id,
+            subject: s.subject,
+            duration_minutes: s.duration_minutes ?? 30,
+            standards: Array.isArray(s.standards) ? s.standards : [],
+            objectives: objectivesArray.length > 0 ? objectivesArray : null,
+            materials: Array.isArray(s.materials_needed) ? s.materials_needed : null,
+            lesson_flow: lessonFlow.length > 0 ? lessonFlow : null,
+            differentiation: Object.keys(differentiation).length > 0 ? differentiation : null,
+            assessment: s.assessment ?? null,
+            homework: s.homework ?? null,
+            notes: [
+              ...(Array.isArray(s.teaching_tips) ? s.teaching_tips : []),
+              ...(s.notes ? [s.notes] : []),
+            ].join('\n') || null,
+          })
+
+        if (subjectError) {
+          console.error(`Error saving subject lesson ${s.subject}:`, subjectError)
+        }
+      }
     }
 
     const costBreakdown = calculateCost({
@@ -184,6 +333,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       lesson_plan_id: lessonPlanId,
+      days_saved: aiDays.length,
       curriculum_used: curriculumDocs.length > 0,
       usage: {
         input_tokens: response.usage.input_tokens,
@@ -195,9 +345,3 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error('Error generating lesson plan:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
-  }
-}
