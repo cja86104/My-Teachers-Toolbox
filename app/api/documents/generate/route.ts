@@ -136,7 +136,7 @@ ${specific_details ? `Specific requirements: ${specific_details}` : ''}
 Make it complete and ready to print.`
 
     const response = await openrouter.chat.completions.create({
-      model: 'qwen/qwen3-coder-30b-a3b-instruct',
+      model: 'deepseek/deepseek-chat',
       max_tokens: 4096,
       messages: [
         {

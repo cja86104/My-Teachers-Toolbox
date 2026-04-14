@@ -95,7 +95,7 @@ Provide 4-6 sections with 5-8 tasks each.`
 
     const message = await openrouter.chat.completions.create({
 
-      model: 'qwen/qwen3-coder-30b-a3b-instruct',
+      model: 'deepseek/deepseek-chat',
 
       max_tokens: 3000,
 

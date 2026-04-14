@@ -140,7 +140,7 @@ Objectives: ${objectives?.join(', ') || 'Practice and reinforcement'}
 Analyze what this material should be and generate the complete, ready-to-print version. Return ONLY valid JSON.`
 
     const response = await openrouter.chat.completions.create({
-      model: 'qwen/qwen3-coder-30b-a3b-instruct',
+      model: 'deepseek/deepseek-chat',
       max_tokens: 4000,
       temperature: 0.7,
       messages: [

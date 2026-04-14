@@ -54,7 +54,7 @@ Format as JSON:
 Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level}.`;
 
     const message = await openrouter.chat.completions.create({
-      model: 'qwen/qwen3-coder-30b-a3b-instruct',
+      model: 'deepseek/deepseek-chat',
       max_tokens: 1500,
       messages: [
         {
