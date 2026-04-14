@@ -11,8 +11,8 @@ const openrouter = new OpenAI({
   },
 });
 
-// Qwen3 Coder 30B A3B Instruct - MoE model optimized for structured output
-export const MODEL = "qwen/qwen3-coder-30b-a3b-instruct";
+// DeepSeek V3 via OpenRouter - cost optimized, reliable JSON output
+export const MODEL = "deepseek/deepseek-chat";
 
 export interface AIResponse {
   content: string;
