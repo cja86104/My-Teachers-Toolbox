@@ -69,26 +69,41 @@ export function handleAPIError(error: unknown): NextResponse {
 }
 
 export function parseAIResponse<T>(text: string): T {
-  // Try to extract JSON from the response
   let jsonText = text.trim();
 
-  // Remove markdown code blocks if present
-  if (jsonText.startsWith("```json")) {
-    jsonText = jsonText.slice(7);
-  } else if (jsonText.startsWith("```")) {
-    jsonText = jsonText.slice(3);
-  }
+  // 1. Strip markdown code fences (anywhere in the string, not just the start)
+  const fenceMatch = jsonText.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+  if (fenceMatch) {
+    jsonText = fenceMatch[1].trim();
+  } else {
+    // 2. No fences — find the outermost JSON object or array
+    const firstBrace = jsonText.indexOf('{');
+    const firstBracket = jsonText.indexOf('[');
+    let start = -1;
+    if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
+      start = firstBrace;
+    } else if (firstBracket !== -1) {
+      start = firstBracket;
+    }
 
-  if (jsonText.endsWith("```")) {
-    jsonText = jsonText.slice(0, -3);
-  }
+    if (start > 0) {
+      // There's preamble text before the JSON — strip it
+      jsonText = jsonText.slice(start);
+    }
 
-  jsonText = jsonText.trim();
+    // Trim any trailing text after the final closing brace/bracket
+    const lastBrace = jsonText.lastIndexOf('}');
+    const lastBracket = jsonText.lastIndexOf(']');
+    const end = Math.max(lastBrace, lastBracket);
+    if (end !== -1 && end < jsonText.length - 1) {
+      jsonText = jsonText.slice(0, end + 1);
+    }
+  }
 
   try {
     return JSON.parse(jsonText) as T;
   } catch (e) {
-    console.error("Failed to parse AI response:", text);
+    console.error("Failed to parse AI response:", text.slice(0, 500));
     throw new SyntaxError("Failed to parse AI response as JSON");
   }
 }
