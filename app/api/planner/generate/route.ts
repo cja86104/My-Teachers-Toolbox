@@ -92,12 +92,22 @@ export async function POST(request: NextRequest) {
     let subjects: string[] = []
     let derivedStandards: string[] = []
     let derivedFocusAreas: string[] = [...focus_areas]
+    const subjectDurations: Record<string, number> = {}
 
     if (days && Array.isArray(days) && days.length > 0) {
       const allNames: string[] = (days as DayPlan[]).flatMap(day =>
         (day.subjects || []).map(s => s.name).filter(Boolean)
       )
       subjects = [...new Set(allNames)]
+
+      // Capture duration per subject (use first encountered value per subject)
+      for (const day of days as DayPlan[]) {
+        for (const subject of day.subjects || []) {
+          if (subject.name && subject.duration > 0 && !subjectDurations[subject.name]) {
+            subjectDurations[subject.name] = subject.duration
+          }
+        }
+      }
 
       derivedStandards = (days as DayPlan[]).flatMap(day =>
         (day.subjects || [])
@@ -167,7 +177,8 @@ export async function POST(request: NextRequest) {
       curriculumStandards,
       derivedFocusAreas,
       student_needs,
-      curriculumDocs
+      curriculumDocs,
+      subjectDurations
     )
 
     // Scale tokens based on number of subjects: minimum 8000, add 1500 per subject

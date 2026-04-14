@@ -41,11 +41,21 @@ export function buildLessonGenerationPrompt(
   focusAreas: string[],
   studentNeeds: string,
   curriculumDocs: string[],
+  subjectDurations: Record<string, number> = {},
 ): string {
+  // Build subject list with durations so the AI respects them
+  const subjectLines = subjects.map(s => {
+    const mins = subjectDurations[s]
+    return mins ? `${s} (${mins} minutes)` : s
+  })
+
   let prompt = `Generate a complete 5-day lesson plan for a ${gradeLevel} classroom.
 
 WEEK: ${weekStartDate}
-SUBJECTS: ${subjects.join(", ")}
+SUBJECTS AND DURATIONS:
+${subjectLines.map(s => `- ${s}`).join('\n')}
+
+CRITICAL: You MUST respect the exact duration specified for each subject above. Do not change them. If a subject is listed as 15 minutes, the lesson must be 15 minutes.
 
 `;
 
