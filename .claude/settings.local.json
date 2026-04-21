@@ -4,7 +4,8 @@
       "Bash(npm run *)",
       "Bash(npx tsc *)",
       "Bash(grep -v \"^$\")",
-      "Bash(git *)"
+      "Bash(git *)",
+      "PowerShell($files = @\\('C:\\\\Users\\\\cja86\\\\Desktop\\\\My-Teachers-Toolbox\\\\supabase\\\\migrations\\\\002_webhook_idempotency.sql','C:\\\\Users\\\\cja86\\\\Desktop\\\\My-Teachers-Toolbox\\\\app\\\\api\\\\stripe\\\\webhook\\\\route.ts'\\); foreach \\($f in $files\\) { $text = [System.IO.File]::ReadAllText\\($f\\); $text = $text -replace \"`r`n\",\"`n\"; $text = $text -replace \"`n\",\"`r`n\"; [System.IO.File]::WriteAllText\\($f, $text, \\(New-Object System.Text.UTF8Encoding $false\\)\\) })"
     ]
   }
 }

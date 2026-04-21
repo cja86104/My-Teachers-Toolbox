@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { checkStudentAccess } from '@/lib/supabase/student-access'
 import { createNotification } from '@/lib/notifications'
-import type { Json } from '@/lib/types/database'
+import type { Json, TablesUpdate } from '@/lib/types/database'
 
 export async function GET(
   request: NextRequest,
@@ -188,7 +188,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Not authorized to update this action' }, { status: 403 })
     }
 
-    const updates: Record<string, unknown> = {}
+    const updates: TablesUpdate<'student_actions'> = {}
     if (status) {
       updates.status = status
       if (status === 'completed') {

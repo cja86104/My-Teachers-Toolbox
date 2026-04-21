@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import type { TablesUpdate } from '@/lib/types/database'
 
 export async function PATCH(request: NextRequest) {
   try {
@@ -73,13 +74,49 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
+    // Build a properly-typed update object. The `field` has already been
+    // validated against the allowedFields whitelist above, but TypeScript
+    // cannot narrow a computed-property key from a plain string. The switch
+    // makes each assignment individually type-checked against the actual
+    // column type on subject_lessons.
+    const updates: TablesUpdate<'subject_lessons'> = {
+      updated_at: new Date().toISOString(),
+    }
+    switch (field) {
+      case 'objectives':
+        updates.objectives = parsedValue
+        break
+      case 'materials':
+        updates.materials = parsedValue
+        break
+      case 'lesson_flow':
+        updates.lesson_flow = parsedValue
+        break
+      case 'differentiation':
+        updates.differentiation = parsedValue
+        break
+      case 'assessment':
+        updates.assessment = parsedValue
+        break
+      case 'homework':
+        updates.homework = parsedValue
+        break
+      case 'notes':
+        updates.notes = parsedValue
+        break
+      case 'standards':
+        updates.standards = parsedValue
+        break
+      default:
+        // Unreachable — field was whitelisted above. Guard here anyway so
+        // any future drift between the whitelist and this switch is loud.
+        return NextResponse.json({ error: 'Invalid field name' }, { status: 400 })
+    }
+
     // Update the subject lesson
     const { error } = await supabase
       .from('subject_lessons')
-      .update({
-        [field]: parsedValue,
-        updated_at: new Date().toISOString(),
-      })
+      .update(updates)
       .eq('id', subjectId)
 
     if (error) {

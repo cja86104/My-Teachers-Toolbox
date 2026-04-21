@@ -9,10 +9,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import type { Json } from '@/lib/types/database'
+
+// Shape of the user's saved preferences blob stored in profiles.preferences
+// (a jsonb column). All fields are optional because a brand-new account has
+// no saved preferences until the first save.
+interface UserPreferences {
+  email_notifications?: boolean
+  weekly_digest?: boolean
+  lesson_reminders?: boolean
+  default_lesson_length?: string
+  preferred_subjects?: string
+}
 
 interface PreferencesFormProps {
   userId: string
-  initialPreferences: any
+  initialPreferences: UserPreferences | null
 }
 
 export function PreferencesForm({ userId, initialPreferences }: PreferencesFormProps) {
@@ -20,17 +32,29 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
   const { toast } = useToast()
   const supabase = createClient()
 
-  // Preferences state
-  const [emailNotifications, setEmailNotifications] = useState(initialPreferences?.email_notifications ?? true)
-  const [weeklyDigest, setWeeklyDigest] = useState(initialPreferences?.weekly_digest ?? true)
-  const [lessonReminders, setLessonReminders] = useState(initialPreferences?.lesson_reminders ?? true)
-  const [defaultLessonLength, setDefaultLessonLength] = useState(initialPreferences?.default_lesson_length ?? '45')
-  const [preferredSubjects, setPreferredSubjects] = useState(initialPreferences?.preferred_subjects ?? 'all')
+  // Preferences state — explicit generic types so the state is not inferred
+  // as `any`, which would propagate into the update payload and break the
+  // TypeScript check against the profiles.preferences column (Json).
+  const [emailNotifications, setEmailNotifications] = useState<boolean>(
+    initialPreferences?.email_notifications ?? true,
+  )
+  const [weeklyDigest, setWeeklyDigest] = useState<boolean>(
+    initialPreferences?.weekly_digest ?? true,
+  )
+  const [lessonReminders, setLessonReminders] = useState<boolean>(
+    initialPreferences?.lesson_reminders ?? true,
+  )
+  const [defaultLessonLength, setDefaultLessonLength] = useState<string>(
+    initialPreferences?.default_lesson_length ?? '45',
+  )
+  const [preferredSubjects, setPreferredSubjects] = useState<string>(
+    initialPreferences?.preferred_subjects ?? 'all',
+  )
 
   const handleSave = async () => {
     setSaving(true)
     try {
-      const preferences = {
+      const preferences: Json = {
         email_notifications: emailNotifications,
         weekly_digest: weeklyDigest,
         lesson_reminders: lessonReminders,

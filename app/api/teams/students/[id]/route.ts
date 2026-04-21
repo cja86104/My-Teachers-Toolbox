@@ -5,6 +5,7 @@ import {
   checkStudentLeadAccess,
 } from '@/lib/supabase/student-access'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import type { TablesUpdate } from '@/lib/types/database'
 
 // GET /api/teams/students/[id]
 // Any confirmed team member or creator may read the student record.
@@ -87,7 +88,7 @@ export async function PUT(
     const body = await request.json()
     const { first_name, last_name, student_id, grade_level, photo_url } = body
 
-    const updates: Record<string, unknown> = {}
+    const updates: TablesUpdate<'students'> = {}
     if (first_name !== undefined) updates.first_name = first_name
     if (last_name !== undefined) updates.last_name = last_name
     if (student_id !== undefined) updates.student_id = student_id

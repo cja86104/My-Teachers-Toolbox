@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { checkStudentAccess, checkStudentLeadAccess } from '@/lib/supabase/student-access'
 import { createNotification, notifyTeamMembers } from '@/lib/notifications'
-import type { Json } from '@/lib/types/database'
+import type { Json, TablesUpdate } from '@/lib/types/database'
 
 export async function GET(
   request: NextRequest,
@@ -241,7 +241,7 @@ export async function PUT(
 
     const adminClient = createAdminClient()
 
-    const updates: Record<string, unknown> = {}
+    const updates: TablesUpdate<'student_team_members'> = {}
     if (role) updates.role = role
     if (specialty !== undefined) updates.specialty = specialty
 

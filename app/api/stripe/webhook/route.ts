@@ -25,12 +25,28 @@ export async function POST(request: NextRequest) {
 
   const adminClient = createAdminClient()
 
+  // Idempotency guard — Stripe retries on any perceived failure.
+  // If we've already successfully processed this event, short-circuit
+  // with 200 so Stripe stops retrying.
+  const { data: existing } = await adminClient
+    .from('stripe_webhook_events')
+    .select('processed')
+    .eq('stripe_event_id', event.id)
+    .maybeSingle()
+
+  if (existing?.processed) {
+    return NextResponse.json({ received: true, duplicate: true })
+  }
+
   // Log the webhook event
-  await adminClient.from('stripe_webhook_events').insert({
-    stripe_event_id: event.id,
-    event_type: event.type,
-    payload: event.data.object as unknown as Json,
-  })
+  await adminClient.from('stripe_webhook_events').upsert(
+    {
+      stripe_event_id: event.id,
+      event_type: event.type,
+      payload: event.data.object as unknown as Json,
+    },
+    { onConflict: 'stripe_event_id' }
+  )
 
   try {
     switch (event.type) {
@@ -172,17 +188,20 @@ export async function POST(request: NextRequest) {
           .single()
 
         if (profile) {
-          await adminClient.from('subscription_history').insert({
-            user_id: profile.id,
-            stripe_subscription_id: subscriptionId,
-            stripe_invoice_id: invoice.id,
-            amount_cents: invoice.amount_paid,
-            currency: invoice.currency,
-            status: 'paid',
-            tier: profile.subscription_tier || 'essential',
-            period_start: invoice.period_start ? new Date(invoice.period_start * 1000).toISOString() : null,
-            period_end: invoice.period_end ? new Date(invoice.period_end * 1000).toISOString() : null,
-          })
+          await adminClient.from('subscription_history').upsert(
+            {
+              user_id: profile.id,
+              stripe_subscription_id: subscriptionId,
+              stripe_invoice_id: invoice.id,
+              amount_cents: invoice.amount_paid,
+              currency: invoice.currency,
+              status: 'paid',
+              tier: profile.subscription_tier || 'essential',
+              period_start: invoice.period_start ? new Date(invoice.period_start * 1000).toISOString() : null,
+              period_end: invoice.period_end ? new Date(invoice.period_end * 1000).toISOString() : null,
+            },
+            { onConflict: 'stripe_invoice_id' }
+          )
         }
         break
       }

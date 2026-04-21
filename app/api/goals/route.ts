@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import type { TablesUpdate } from '@/lib/types/database'
 
 // GET - Fetch user's goals
 export async function GET(request: NextRequest) {
@@ -137,7 +138,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Goal not found' }, { status: 404 })
     }
 
-    const updates: Record<string, any> = { updated_at: new Date().toISOString() }
+    const updates: TablesUpdate<'teacher_goals'> = { updated_at: new Date().toISOString() }
     if (title !== undefined) updates.title = title.trim()
     if (description !== undefined) updates.description = description?.trim() || null
     if (status !== undefined) updates.status = status
