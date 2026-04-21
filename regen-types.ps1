@@ -3,7 +3,7 @@
 # Regenerates MTT's Supabase TypeScript types from the live database schema.
 #
 # USAGE (from the MTT repo root):
-#   .\scripts\regen-types.ps1
+#   .\regen-types.ps1
 #
 # WHAT IT DOES:
 #   1. Verifies you are in the MTT repo (checks package.json name)
@@ -161,7 +161,8 @@ Write-Host "  $TypesPath updated ($newSize bytes)"
 Write-Host "  Backup kept at $BackupPath"
 Write-Host ''
 Write-Host 'Next steps:' -ForegroundColor Cyan
-Write-Host '  1. npm run build        (verify clean build)'
-Write-Host '  2. If build passes, remove `typescript: { ignoreBuildErrors: true }` from next.config.js'
-Write-Host '  3. git add lib/types/database.ts && git commit -m "chore: regen Supabase types"'
+Write-Host '  1. Remove-Item .next -Recurse -Force   (clear Next.js cache)'
+Write-Host '  2. npm run typecheck                   (verify clean)'
+Write-Host '  3. npm run build                       (full build)'
+Write-Host '  4. git add lib/types/database.ts && git commit -m "chore: regen Supabase types"'
 Write-Host ''

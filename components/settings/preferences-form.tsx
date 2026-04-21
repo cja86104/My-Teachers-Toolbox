@@ -9,12 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import type { Json } from '@/lib/types/database'
+import type { Json, TablesUpdate } from '@/lib/types/database'
 
 // Shape of the user's saved preferences blob stored in profiles.preferences
 // (a jsonb column). All fields are optional because a brand-new account has
-// no saved preferences until the first save.
-interface UserPreferences {
+// no saved preferences until the first save. Exported so the server-side
+// page can type the data it loads from the DB before passing it here.
+export interface UserPreferences {
   email_notifications?: boolean
   weekly_digest?: boolean
   lesson_reminders?: boolean
@@ -62,9 +63,18 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
         preferred_subjects: preferredSubjects,
       }
 
+      // Type the update payload explicitly against the profiles table
+      // Update type. Without this, the Supabase client's strict
+      // RejectExcessProperties helper collapses the preferences field's
+      // expected type to `never` and rejects the Json value below.
+      const updatePayload: TablesUpdate<'profiles'> = {
+        preferences,
+        updated_at: new Date().toISOString(),
+      }
+
       const { error } = await supabase
         .from('profiles')
-        .update({ preferences, updated_at: new Date().toISOString() })
+        .update(updatePayload)
         .eq('id', userId)
 
       if (error) throw error
