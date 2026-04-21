@@ -26,11 +26,22 @@ export async function POST(request: NextRequest) {
     // FIX #2: also fetch trial_ends_at to determine if user has already used a trial
     const { data: profile } = await adminClient
       .from('profiles')
-      .select('stripe_customer_id, email, full_name, trial_ends_at')
+      .select('stripe_customer_id, email, full_name, trial_ends_at, subscription_status, subscription_id')
       .eq('id', user.id)
       .single()
 
     let customerId = profile?.stripe_customer_id
+
+    // Prevent duplicate subscription creation — tier changes must go through the billing portal
+    if (
+      profile?.subscription_id &&
+      (profile.subscription_status === 'active' || profile.subscription_status === 'trialing')
+    ) {
+      return NextResponse.json(
+        { error: 'You already have an active subscription. Use the billing portal to change plans.' },
+        { status: 409 }
+      )
+    }
 
     if (!customerId) {
       // Create new Stripe customer

@@ -52,6 +52,7 @@ export async function activateTrialForUser(
     .from('profiles')
     .update({
       subscription_status: 'trialing',
+      subscription_tier: 'professional',
       trial_ends_at: trialEndsAt,
       updated_at: new Date().toISOString(),
     })

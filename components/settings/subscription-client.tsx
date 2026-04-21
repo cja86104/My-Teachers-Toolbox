@@ -123,6 +123,7 @@ function SubscriptionClientInner() {
       if (response.ok) {
         const data = await response.json()
         setUsageData(data)
+        setBillingHistory(data.billingHistory || [])
       }
     } catch (error) {
       console.error('Failed to load usage data:', error)
@@ -150,7 +151,7 @@ function SubscriptionClientInner() {
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to start checkout. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to start checkout. Please try again.',
         variant: 'destructive',
       })
     } finally {
@@ -175,7 +176,7 @@ function SubscriptionClientInner() {
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Failed to open billing portal. Please try again.',
+        description: error instanceof Error ? error.message : 'Failed to open billing portal. Please try again.',
         variant: 'destructive',
       })
     } finally {

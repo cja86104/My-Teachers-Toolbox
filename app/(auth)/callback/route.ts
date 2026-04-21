@@ -77,9 +77,10 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${origin}/reset-password`);
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+
     // Signup verification — activate the 14-day free trial
     if (type === "signup") {
-      const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         try {
           await activateTrialForUser(user.id);
@@ -87,6 +88,18 @@ export async function GET(request: Request) {
           // Non-fatal: user is verified, just log and continue
           console.error("[callback] Trial activation failed:", trialError);
         }
+      }
+    }
+
+    // Route incomplete users to onboarding instead of honoring `next`
+    if (user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('onboarding_completed')
+        .eq('id', user.id)
+        .single()
+      if (!profile?.onboarding_completed) {
+        return NextResponse.redirect(`${origin}/onboarding`)
       }
     }
 
@@ -128,6 +141,18 @@ export async function GET(request: Request) {
       } catch (trialError) {
         // Non-fatal: session is valid, just log and continue
         console.error("[callback] Trial activation failed:", trialError);
+      }
+    }
+
+    // Route incomplete users to onboarding instead of honoring `next`
+    if (user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('onboarding_completed')
+        .eq('id', user.id)
+        .single()
+      if (!profile?.onboarding_completed) {
+        return NextResponse.redirect(`${origin}/onboarding`)
       }
     }
 

@@ -6,10 +6,9 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-// Helper type for casting Record<string, unknown> to Json
-export type JsonCompatible = Json | Record<string, unknown>
-
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "13.0.5"
   }
@@ -582,11 +581,14 @@ export type Database = {
       }
       curriculum_documents: {
         Row: {
+          description: string | null
           document_type: string
           extracted_text: string | null
           file_name: string
           file_path: string
+          file_size: number | null
           file_type: string | null
+          file_url: string | null
           grade_level: string | null
           id: string
           subject: string | null
@@ -595,11 +597,14 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          description?: string | null
           document_type?: string
           extracted_text?: string | null
           file_name: string
           file_path: string
+          file_size?: number | null
           file_type?: string | null
+          file_url?: string | null
           grade_level?: string | null
           id?: string
           subject?: string | null
@@ -608,11 +613,14 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          description?: string | null
           document_type?: string
           extracted_text?: string | null
           file_name?: string
           file_path?: string
+          file_size?: number | null
           file_type?: string | null
+          file_url?: string | null
           grade_level?: string | null
           id?: string
           subject?: string | null
@@ -1364,6 +1372,24 @@ export type Database = {
           sub_category?: string
           times_served?: number | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      rate_limits: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -2685,19 +2711,14 @@ export type Database = {
         ]
       }
     }
-    Views: Record<string, {
-      Row: Record<string, unknown>
-      Insert: Record<string, unknown>
-      Update: Record<string, unknown>
-      Relationships: {
-        foreignKeyName: string
-        columns: string[]
-        isOneToOne?: boolean
-        referencedRelation: string
-        referencedColumns: string[]
-      }[]
-    }>
+    Views: {
+      [_ in never]: never
+    }
     Functions: {
+      check_rate_limit: {
+        Args: { p_max_requests?: number; p_window_seconds?: number }
+        Returns: boolean
+      }
       cleanup_unused_questions: { Args: never; Returns: number }
       extract_mentions: {
         Args: { comment_text: string; team_id_param: string }
@@ -2739,6 +2760,7 @@ export type Database = {
         Args: { p_student_id: string; p_user_id: string }
         Returns: boolean
       }
+      is_team_member: { Args: { team_uuid: string }; Returns: boolean }
       match_reflections: {
         Args: {
           match_count?: number
@@ -2782,7 +2804,9 @@ export type Database = {
     Enums: {
       team_scope: "PRIVATE" | "STUDENT_TEAM" | "GRADE_TEAM"
     }
-    CompositeTypes: Record<string, unknown>
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
 

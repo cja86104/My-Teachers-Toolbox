@@ -107,6 +107,28 @@ export async function POST(request: NextRequest) {
         break
       }
 
+      case 'customer.subscription.trial_will_end': {
+        const subscription = event.data.object as Stripe.Subscription
+        const customerId = subscription.customer as string
+
+        const { data: profile } = await adminClient
+          .from('profiles')
+          .select('id')
+          .eq('stripe_customer_id', customerId)
+          .single()
+
+        if (profile) {
+          await adminClient.from('notifications').insert({
+            user_id: profile.id,
+            type: 'system',
+            title: 'Your free trial ends in 3 days',
+            message: "Add a payment method to keep your access. You can also explore your plan options at any time.",
+            link: '/settings/subscription',
+          })
+        }
+        break
+      }
+
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription
         const customerId = subscription.customer as string
