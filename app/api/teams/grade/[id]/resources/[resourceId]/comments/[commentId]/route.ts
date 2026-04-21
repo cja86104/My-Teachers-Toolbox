@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 // DELETE - Delete a comment
 export async function DELETE(
@@ -15,6 +16,9 @@ export async function DELETE(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const adminClient = createAdminClient()
 
@@ -74,6 +78,9 @@ export async function PATCH(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json()
     const { comment: newCommentText } = body

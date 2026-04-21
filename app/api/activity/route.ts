@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
 // GET - Fetch user's activity feed
 export async function GET(request: NextRequest) {
@@ -11,6 +12,9 @@ export async function GET(request: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
     const limit = parseInt(searchParams.get('limit') || '10')
@@ -207,11 +211,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
+
     const body = await request.json()
-    const { 
+    const {
       studentId,
       teamId,
-      activityType, 
+      activityType,
       activityData 
     } = body
 

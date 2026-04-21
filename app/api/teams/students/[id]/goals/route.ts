@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requireActiveSubscription } from "@/lib/supabase/subscription";
 
 export async function GET(
   request: NextRequest,
@@ -15,6 +16,9 @@ export async function GET(
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const { data: goals, error } = await supabase
       .from("student_goals")
@@ -54,6 +58,9 @@ export async function POST(
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const body = await request.json();
     const { goal_type, title, description, target_date } = body;

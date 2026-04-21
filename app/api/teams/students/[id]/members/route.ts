@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { checkStudentAccess, checkStudentLeadAccess } from '@/lib/supabase/student-access'
 import { createNotification, notifyTeamMembers } from '@/lib/notifications'
 import type { Json } from '@/lib/types/database'
@@ -17,6 +18,9 @@ export async function GET(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     // Verify access
     const hasAccess = await checkStudentAccess(id, user.id)
@@ -77,6 +81,9 @@ export async function POST(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     // Verify lead/admin access to add members
     const hasLeadAccess = await checkStudentLeadAccess(id, user.id)
@@ -216,6 +223,9 @@ export async function PUT(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
+
     // Verify lead/admin access
     const hasLeadAccess = await checkStudentLeadAccess(id, user.id)
     if (!hasLeadAccess) {
@@ -266,6 +276,9 @@ export async function DELETE(
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
     const memberId = searchParams.get('memberId')

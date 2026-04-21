@@ -40,7 +40,6 @@ const RATE_LIMITED_PATHS = new Set([
   '/api/emergency/sub-plans',
   '/api/emergency/supply-list',
   '/api/emergency/translate',
-  '/api/generate',
   '/api/generate-email',
   '/api/generate-emergency-solution',
   '/api/generate-newsletter',

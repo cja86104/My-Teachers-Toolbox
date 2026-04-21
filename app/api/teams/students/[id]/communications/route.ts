@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { checkStudentAccess } from "@/lib/supabase/student-access";
 
 // GET /api/teams/students/[id]/communications
@@ -19,6 +20,9 @@ export async function GET(
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const hasAccess = await checkStudentAccess(id, user.id);
     if (!hasAccess) {
@@ -72,6 +76,9 @@ export async function POST(
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
+    if (subscriptionBlock) return subscriptionBlock
 
     const hasAccess = await checkStudentAccess(id, user.id);
     if (!hasAccess) {
