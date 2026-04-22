@@ -4,8 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { generateEmbedding } from '@/lib/ai/embeddings'
-import { calculateCost } from '@/lib/utils/cost-calculator'
-import { logApiUsage } from '@/lib/database/mutations'
+import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
+import { logApiUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 import {
@@ -99,23 +99,15 @@ export async function GET(request: NextRequest) {
 
         insightsSummary = response.content
 
-        // Log usage
-        const costBreakdown = calculateCost({
+        const tokens: TokenUsage = {
           input_tokens: response.usage.input_tokens,
           output_tokens: response.usage.output_tokens,
           cache_creation_tokens: response.usage.cache_creation_input_tokens,
           cache_read_tokens: response.usage.cache_read_input_tokens,
-        })
+        }
+        const costBreakdown = calculateCost(tokens)
 
-        await logApiUsage(
-          user.id,
-          'reflection_insights',
-          response.usage.input_tokens,
-          response.usage.output_tokens,
-          response.usage.cache_read_input_tokens || 0,
-          response.usage.cache_creation_input_tokens || 0,
-          costBreakdown.total_cost
-        )
+        await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
       } catch (insightError) {
         console.error('Failed to generate insights:', insightError)
         // Continue without insights
@@ -213,23 +205,15 @@ export async function POST(request: NextRequest) {
       800
     )
 
-    // Log usage
-    const costBreakdown = calculateCost({
+    const tokens: TokenUsage = {
       input_tokens: response.usage.input_tokens,
       output_tokens: response.usage.output_tokens,
       cache_creation_tokens: response.usage.cache_creation_input_tokens,
       cache_read_tokens: response.usage.cache_read_input_tokens,
-    })
+    }
+    const costBreakdown = calculateCost(tokens)
 
-    await logApiUsage(
-      user.id,
-      'reflection_search',
-      response.usage.input_tokens,
-      response.usage.output_tokens,
-      response.usage.cache_read_input_tokens || 0,
-      response.usage.cache_creation_input_tokens || 0,
-      costBreakdown.total_cost
-    )
+    await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
 
     return NextResponse.json({
       answer: response.content,

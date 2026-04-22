@@ -6,8 +6,9 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { LESSON_GENERATION_SYSTEM_PROMPT, buildLessonGenerationPrompt } from '@/lib/ai/prompts/lesson-generation'
-import { calculateCost } from '@/lib/utils/cost-calculator'
-import { logApiUsage, createLessonPlan } from '@/lib/database/mutations'
+import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
+import { createLessonPlan } from '@/lib/database/mutations'
+import { logApiUsage, requireUsageAvailable } from '@/lib/ai/usage'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -92,6 +93,9 @@ export async function POST(request: NextRequest) {
 
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
+
+    const usageBlock = await requireUsageAvailable(supabase, user.id, 'lesson_plan')
+    if (usageBlock) return usageBlock
 
     const { data: body, response: invalid } = await parseRequestBody(
       request,
@@ -342,22 +346,15 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const costBreakdown = calculateCost({
+    const tokens: TokenUsage = {
       input_tokens: response.usage.input_tokens,
       output_tokens: response.usage.output_tokens,
       cache_creation_tokens: response.usage.cache_creation_input_tokens,
       cache_read_tokens: response.usage.cache_read_input_tokens,
-    })
+    }
+    const costBreakdown = calculateCost(tokens)
 
-    await logApiUsage(
-      user.id,
-      'lesson_generation',
-      response.usage.input_tokens,
-      response.usage.output_tokens,
-      response.usage.cache_read_input_tokens || 0,
-      response.usage.cache_creation_input_tokens || 0,
-      costBreakdown.total_cost
-    )
+    await logApiUsage(user.id, 'lesson_plan', tokens, costBreakdown.total_cost)
 
     return NextResponse.json({
       success: true,

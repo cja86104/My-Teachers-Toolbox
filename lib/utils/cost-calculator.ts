@@ -13,13 +13,14 @@ export interface CostBreakdown {
   total_cost: number;
 }
 
-// DeepSeek R1 Distill Llama 70B via OpenRouter
-// Pricing: $0.03/M input, $0.11/M output
+// DeepSeek V3 via OpenRouter (model id: deepseek/deepseek-chat)
+// Source: https://openrouter.ai/deepseek/deepseek-chat
+// Pricing: $0.32/M input, $0.89/M output. No prompt-cache pricing offered on this route.
 const PRICING = {
-  INPUT_PER_MILLION: 0.03,
-  OUTPUT_PER_MILLION: 0.11,
-  CACHE_WRITE_PER_MILLION: 0.0, // Not supported
-  CACHE_READ_PER_MILLION: 0.0, // Not supported
+  INPUT_PER_MILLION: 0.32,
+  OUTPUT_PER_MILLION: 0.89,
+  CACHE_WRITE_PER_MILLION: 0.0,
+  CACHE_READ_PER_MILLION: 0.0,
 };
 
 export function calculateCost(usage: TokenUsage): CostBreakdown {
@@ -55,9 +56,8 @@ export function estimateMonthlyCost(
   avgTokensPerPlan: number = 4000,
 ): number {
   const totalTokens = plansPerMonth * avgTokensPerPlan;
-  const costWithoutCache =
+  return (
     (totalTokens / 1_000_000) *
-    (PRICING.INPUT_PER_MILLION + PRICING.OUTPUT_PER_MILLION);
-  const costWithCache = costWithoutCache * 0.3;
-  return costWithCache;
+    (PRICING.INPUT_PER_MILLION + PRICING.OUTPUT_PER_MILLION)
+  );
 }

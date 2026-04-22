@@ -6,8 +6,8 @@ import {
   RUNSHEET_SYSTEM_PROMPT,
   buildRunsheetPrompt,
 } from "@/lib/ai/prompts/runsheet-generation";
-import { calculateCost } from "@/lib/utils/cost-calculator";
-import { logApiUsage } from "@/lib/database/mutations";
+import { calculateCost, type TokenUsage } from "@/lib/utils/cost-calculator";
+import { logApiUsage } from "@/lib/ai/usage";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
@@ -91,22 +91,15 @@ export async function POST(request: NextRequest) {
       4000,
     );
 
-    const costBreakdown = calculateCost({
+    const tokens: TokenUsage = {
       input_tokens: response.usage.input_tokens,
       output_tokens: response.usage.output_tokens,
       cache_creation_tokens: response.usage.cache_creation_input_tokens,
       cache_read_tokens: response.usage.cache_read_input_tokens,
-    });
+    };
+    const costBreakdown = calculateCost(tokens);
 
-    await logApiUsage(
-      user.id,
-      "runsheet_generation",
-      response.usage.input_tokens,
-      response.usage.output_tokens,
-      response.usage.cache_read_input_tokens || 0,
-      response.usage.cache_creation_input_tokens || 0,
-      costBreakdown.total_cost,
-    );
+    await logApiUsage(user.id, "document_generation", tokens, costBreakdown.total_cost);
 
     return NextResponse.json({
       success: true,

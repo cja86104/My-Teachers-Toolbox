@@ -51,7 +51,7 @@ function normalizeFormField(
 
 /** Zod schema for DELETE query parameters. */
 const DeleteQuerySchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().uuid().max(100),
 })
 
 /** Allowed MIME types for curriculum uploads. */

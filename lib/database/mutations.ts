@@ -11,7 +11,7 @@ export async function createLessonPlan(
   const dbData: Record<string, unknown> = {
     user_id: userId,
   };
-  
+
   if (planData.grade_level) dbData.grade_level = planData.grade_level;
   if (planData.week_start_date) dbData.week_start_date = planData.week_start_date;
   if (planData.status !== undefined) dbData.status = planData.status;
@@ -30,33 +30,4 @@ export async function createLessonPlan(
   }
 
   return data?.id || null;
-}
-
-export async function logApiUsage(
-  userId: string,
-  action: string,
-  inputTokens: number,
-  outputTokens: number,
-  cacheReadTokens: number,
-  cacheCreationTokens: number,
-  costUsd: number,
-): Promise<boolean> {
-  const supabase = await createClient();
-
-  const { error } = await supabase.from("api_usage").insert({
-    user_id: userId,
-    action,
-    input_tokens: inputTokens,
-    output_tokens: outputTokens,
-    cache_read_tokens: cacheReadTokens,
-    cache_creation_tokens: cacheCreationTokens,
-    cost_usd: costUsd,
-  });
-
-  if (error) {
-    console.error("Error logging API usage:", error);
-    return false;
-  }
-
-  return true;
 }
