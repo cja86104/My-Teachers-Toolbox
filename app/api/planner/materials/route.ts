@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import OpenAI from 'openai'
 
 const openrouter = new OpenAI({
   apiKey: process.env.OPENROUTER_API_KEY!,
   baseURL: 'https://openrouter.ai/api/v1',
+})
+
+const POSTRequestSchema = z.object({
+  material: z.string().min(1).max(500),
+  subject: z.string().min(1).max(500),
+  gradeLevel: z.string().min(1).max(100),
+  lessonContext: z.string().max(5_000).optional(),
+  objectives: z.array(z.string().max(500)).max(50).optional(),
 })
 
 // Materials that CAN be generated (printable/digital)
@@ -50,12 +60,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { material, subject, gradeLevel, lessonContext, objectives } = body
-
-    if (!material || !subject || !gradeLevel) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
-    }
 
     if (!canGenerate(material)) {
       return NextResponse.json({ error: 'This is a physical material that cannot be generated digitally' }, { status: 400 })

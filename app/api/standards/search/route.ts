@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import OpenAI from 'openai'
 import { parseAIResponse } from '@/lib/api-utils'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  state: z.string().min(1).max(100),
+  grade_level: z.string().max(100).optional(),
+  subject: z.string().max(500).optional(),
+  topic: z.string().max(500).optional(),
+  specific_request: z.string().max(5_000).optional(),
+})
 
 // OpenRouter client for Perplexity Sonar Pro (web search enabled)
 const openrouter = new OpenAI({
@@ -83,12 +93,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { state, grade_level, subject, topic, specific_request } = body
-
-    if (!state) {
-      return NextResponse.json({ error: 'State is required' }, { status: 400 })
-    }
 
     const stateInfo = STATE_STANDARDS_INFO[state.toLowerCase().replace(/\s+/g, '_')]
     if (!stateInfo) {

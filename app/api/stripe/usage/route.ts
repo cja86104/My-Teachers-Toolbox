@@ -1,10 +1,58 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getLessonLimit } from '@/lib/stripe/config'
+import { parseRequestBody } from '@/lib/validation/request'
 import type { Json } from '@/lib/types/database'
 
-type ActionType = 'lesson_plan' | 'newsletter' | 'activity' | 'ai_refinement' | 'document_generation'
+// Single source of truth for the action_type column's allowed values.
+// Both the Zod enum below and the isActionType type predicate are derived
+// from this tuple, so adding a new action only requires one edit.
+const ACTION_TYPES = [
+  'lesson_plan',
+  'newsletter',
+  'activity',
+  'ai_refinement',
+  'document_generation',
+] as const
+
+type ActionType = (typeof ACTION_TYPES)[number]
+
+/** Narrows an arbitrary string to ActionType. The readonly-widening cast on
+ *  ACTION_TYPES is needed only so Array.includes will accept a string
+ *  argument; it is not a type-narrowing cast, it is the standard idiom for
+ *  working around includes's invariant parameter type. */
+function isActionType(v: string): v is ActionType {
+  return (ACTION_TYPES as readonly string[]).includes(v)
+}
+
+const jsonSchema: z.ZodType<Json> = z.lazy(() =>
+  z.union([
+    z.string().max(10_000),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonSchema).max(500),
+    z
+      .record(z.string().max(200), jsonSchema)
+      .refine((r) => Object.keys(r).length <= 100, {
+        message: 'nested JSON object has too many keys (max 100)',
+      }),
+  ])
+)
+
+const POSTSchema = z
+  .object({
+    actionType: z.enum(ACTION_TYPES),
+    metadata: z
+      .record(z.string().max(200), jsonSchema)
+      .refine((r) => Object.keys(r).length <= 50, {
+        message: 'metadata has too many keys (max 50)',
+      })
+      .optional(),
+  })
+  .strict()
 
 export async function GET(request: NextRequest) {
   try {
@@ -45,8 +93,8 @@ export async function GET(request: NextRequest) {
     }
 
     for (const item of usageData || []) {
-      if (item.action_type in usage) {
-        usage[item.action_type as ActionType]++
+      if (isActionType(item.action_type)) {
+        usage[item.action_type]++
       }
     }
 
@@ -103,13 +151,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
-    const { actionType, metadata } = body as { actionType: ActionType; metadata?: Record<string, unknown> }
-
-    const validTypes: ActionType[] = ['lesson_plan', 'newsletter', 'activity', 'ai_refinement', 'document_generation']
-    if (!validTypes.includes(actionType)) {
-      return NextResponse.json({ error: 'Invalid action type' }, { status: 400 })
-    }
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
+    const { actionType, metadata } = body
 
     const adminClient = createAdminClient()
 
@@ -137,7 +181,7 @@ export async function POST(request: NextRequest) {
 
         if ((count || 0) >= limit) {
           return NextResponse.json(
-            { 
+            {
               error: 'Lesson plan limit reached',
               message: `You've used all ${limit} lesson plans for this period. Upgrade to Professional for unlimited.`,
               limitReached: true,
@@ -153,7 +197,7 @@ export async function POST(request: NextRequest) {
       .insert({
         user_id: user.id,
         action_type: actionType,
-        metadata: (metadata || {}) as Json,
+        metadata: metadata || {},
       })
       .select()
       .single()

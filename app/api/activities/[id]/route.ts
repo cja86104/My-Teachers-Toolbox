@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const PATCHSchema = z
+  .object({
+    is_favorite: z.boolean(),
+  })
+  .strict();
 
 export async function PATCH(
   request: NextRequest,
@@ -20,15 +28,12 @@ export async function PATCH(
     if (subscriptionBlock) return subscriptionBlock
 
     const { id } = await params;
-    const body = await request.json();
 
-    // Only allow toggling is_favorite via PATCH
-    if (typeof body.is_favorite !== "boolean") {
-      return NextResponse.json(
-        { error: "Invalid request: is_favorite must be a boolean" },
-        { status: 400 },
-      );
-    }
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      PATCHSchema,
+    );
+    if (invalid) return invalid;
 
     const { data, error } = await supabase
       .from("activities")

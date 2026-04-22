@@ -1,7 +1,71 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const UnitInsertSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(5_000).nullable().optional(),
+    start_week: z.number().int().min(1).max(52),
+    end_week: z.number().int().min(1).max(52),
+    standards: z.array(z.string().trim().min(1).max(500)).max(200).optional(),
+    essential_questions: z.array(z.string().trim().min(1).max(1_000)).max(100).optional(),
+    resources: z.array(z.string().trim().min(1).max(500)).max(200).optional(),
+    sort_order: z.number().int().min(0).max(10_000).optional(),
+    color: z.string().trim().min(1).max(20).optional(),
+  })
+  .strict()
+
+const UnitUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    description: z.string().trim().max(5_000).nullable().optional(),
+    start_week: z.number().int().min(1).max(52).optional(),
+    end_week: z.number().int().min(1).max(52).optional(),
+    standards: z.array(z.string().trim().min(1).max(500)).max(200).optional(),
+    essential_questions: z.array(z.string().trim().min(1).max(1_000)).max(100).optional(),
+    resources: z.array(z.string().trim().min(1).max(500)).max(200).optional(),
+    sort_order: z.number().int().min(0).max(10_000).optional(),
+    color: z.string().trim().min(1).max(20).optional(),
+  })
+  .strict()
+
+const MapUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    description: z.string().trim().max(5_000).nullable().optional(),
+    grade_level: z.string().trim().min(1).max(100).optional(),
+    subject: z.string().trim().min(1).max(200).optional(),
+    school_year: z.string().trim().min(1).max(50).optional(),
+    is_shared: z.boolean().optional(),
+  })
+  .strict()
+
+const PATCHSchema = z.union([
+  z
+    .object({
+      action: z.literal('add_unit'),
+      unit: UnitInsertSchema,
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('update_unit'),
+      unitId: z.string().uuid().max(100),
+      updates: UnitUpdateSchema,
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('delete_unit'),
+      unitId: z.string().uuid().max(100),
+    })
+    .strict(),
+  MapUpdateSchema,
+])
 
 export async function GET(
   request: NextRequest,
@@ -74,11 +138,13 @@ export async function PATCH(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PATCHSchema)
+    if (invalid) return invalid
+
     const adminClient = createAdminClient()
 
     // Handle unit operations
-    if (body.action === 'add_unit') {
+    if ('action' in body && body.action === 'add_unit') {
       const { unit } = body
       const { data: newUnit, error } = await adminClient
         .from('curriculum_units')
@@ -105,7 +171,7 @@ export async function PATCH(
       return NextResponse.json(newUnit)
     }
 
-    if (body.action === 'update_unit') {
+    if ('action' in body && body.action === 'update_unit') {
       const { unitId, updates } = body
       const { data: updatedUnit, error } = await adminClient
         .from('curriculum_units')
@@ -123,7 +189,7 @@ export async function PATCH(
       return NextResponse.json(updatedUnit)
     }
 
-    if (body.action === 'delete_unit') {
+    if ('action' in body && body.action === 'delete_unit') {
       const { unitId } = body
       const { error } = await adminClient
         .from('curriculum_units')

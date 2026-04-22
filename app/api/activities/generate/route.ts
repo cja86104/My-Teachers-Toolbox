@@ -1,11 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server"
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
 import OpenAI from "openai";
 
 const openrouter = new OpenAI({
   apiKey: process.env.OPENROUTER_API_KEY!,
   baseURL: 'https://openrouter.ai/api/v1',
+});
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().min(1).max(100),
+  subject: z.string().min(1).max(500),
+  duration: z.string().min(1).max(100),
+  activity_type: z.string().min(1).max(100),
+  materials: z.string().max(5_000).optional().default(''),
+  topic: z.string().max(500).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -22,7 +33,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const { grade_level, subject, duration, activity_type, materials, topic } =
       body;
 

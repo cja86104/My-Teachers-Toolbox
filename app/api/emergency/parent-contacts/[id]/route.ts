@@ -1,6 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const PUTSchema = z
+  .object({
+    student_name: z.string().trim().min(1).max(200).optional(),
+    parent_name: z.string().trim().min(1).max(200).optional(),
+    contact_type: z
+      .enum(["email", "phone", "meeting", "note"])
+      .optional(),
+    reason: z.string().trim().min(1).max(5_000).optional(),
+    outcome: z.string().trim().max(5_000).nullable().optional(),
+    follow_up_needed: z.boolean().nullable().optional(),
+    contact_date: z.string().trim().min(1).max(50).optional(),
+  })
+  .strict();
 
 export async function PUT(
   request: NextRequest,
@@ -20,7 +36,11 @@ export async function PUT(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      PUTSchema,
+    );
+    if (invalid) return invalid;
 
     const { data, error } = await supabase
       .from("parent_contacts")

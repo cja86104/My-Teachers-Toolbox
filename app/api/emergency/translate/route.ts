@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  text: z.string().min(1).max(50_000),
+  target_language: z.string().min(1).max(100),
+  context: z.string().max(5_000).optional(),
+  formality: z.string().max(100).optional(),
+})
 
 const SYSTEM_PROMPT = `You are a professional translator specializing in educational communications between teachers and families.
 
@@ -58,15 +67,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const { text, target_language, context, formality } = body;
-
-    if (!text || !target_language) {
-      return NextResponse.json(
-        { error: "Text and target language are required" },
-        { status: 400 },
-      );
-    }
 
     const userMessage = `Translate this educational communication:
 

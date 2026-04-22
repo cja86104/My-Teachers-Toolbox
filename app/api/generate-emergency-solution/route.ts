@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  scenario: z.string().min(1).max(5_000),
+  context: z.string().max(5_000).optional().default(''),
+  grade_level: z.string().min(1).max(100),
+})
 
 const EMERGENCY_SYSTEM_PROMPT = `You are an expert elementary school teacher providing emergency classroom solutions.
 
@@ -71,15 +79,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
-    const { scenario, context = '', grade_level } = body
-
-    if (!scenario || !grade_level) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
+    const { scenario, context, grade_level } = body
 
     const userPrompt = buildEmergencyPrompt(scenario, context, grade_level)
 

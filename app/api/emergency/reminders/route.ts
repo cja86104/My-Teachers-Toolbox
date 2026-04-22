@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().min(1).max(5_000),
+    frequency: z.enum(["daily", "weekly", "monthly"]),
+    day_of_week: z
+      .enum(["monday", "tuesday", "wednesday", "thursday", "friday"])
+      .nullable()
+      .optional(),
+    time_of_day: z.enum(["morning", "afternoon", "endofday"]),
+  })
+  .strict();
 
 export async function GET() {
   try {
@@ -46,15 +61,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { title, description, frequency, day_of_week, time_of_day } = body;
-
-    if (!title || !description || !frequency || !time_of_day) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
-    }
 
     const { data, error } = await supabase
       .from("automated_reminders")

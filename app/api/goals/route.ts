@@ -1,8 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import type { TablesUpdate } from '@/lib/types/database'
+
+const POSTSchema = z
+  .object({
+    title: z.string().trim().min(3).max(500),
+    description: z.string().trim().max(5_000).nullable().optional(),
+    // Accepts ISO date or datetime string; validated to a sane length.
+    targetDate: z.string().trim().max(50).nullable().optional(),
+  })
+  .strict()
+
+const PATCHSchema = z
+  .object({
+    id: z.string().uuid().max(100),
+    title: z.string().trim().min(3).max(500).optional(),
+    description: z.string().trim().max(5_000).nullable().optional(),
+    // No UI allowlist found for teacher_goals status at the time of this pass;
+    // bounded as a string. Consider tightening to z.enum(...) if an
+    // allowlist is defined later.
+    status: z.string().trim().min(1).max(50).optional(),
+    // Accepts ISO date or datetime string; validated to a sane length.
+    targetDate: z.string().trim().max(50).nullable().optional(),
+  })
+  .strict()
+
+const DeleteQuerySchema = z.object({
+  id: z.string().uuid().max(100),
+})
 
 // GET - Fetch user's goals
 export async function GET(request: NextRequest) {
@@ -70,15 +99,9 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { title, description, targetDate } = body
-
-    if (!title || title.trim().length < 3) {
-      return NextResponse.json(
-        { error: 'Goal title is required (min 3 characters)' },
-        { status: 400 }
-      )
-    }
 
     const adminClient = createAdminClient()
     const { data: goal, error } = await adminClient
@@ -117,15 +140,12 @@ export async function PATCH(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PATCHSchema)
+    if (invalid) return invalid
     const { id, title, description, status, targetDate } = body
 
-    if (!id) {
-      return NextResponse.json({ error: 'Goal ID is required' }, { status: 400 })
-    }
-
     const adminClient = createAdminClient()
-    
+
     // Verify ownership
     const { data: existing } = await adminClient
       .from('teacher_goals')
@@ -176,14 +196,20 @@ export async function DELETE(request: NextRequest) {
     if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
-    const id = searchParams.get('id')
-
-    if (!id) {
-      return NextResponse.json({ error: 'Goal ID is required' }, { status: 400 })
+    const queryResult = DeleteQuerySchema.safeParse({ id: searchParams.get('id') })
+    if (!queryResult.success) {
+      return NextResponse.json(
+        {
+          error: 'Invalid query parameters',
+          details: queryResult.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      )
     }
+    const { id } = queryResult.data
 
     const adminClient = createAdminClient()
-    
+
     // Verify ownership and delete
     const { error } = await adminClient
       .from('teacher_goals')

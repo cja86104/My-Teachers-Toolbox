@@ -1,7 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+
+const StudentSchema = z
+  .object({
+    id: z.string().max(100).optional(),
+    name: z.string().trim().min(1).max(200),
+    allergies: z.string().trim().min(1).max(2_000),
+    severity: z.enum(["severe", "moderate", "mild"]),
+    emergency_contact: z.string().trim().max(200).optional(),
+    emergency_phone: z.string().trim().max(50).optional(),
+    medications: z.string().trim().max(2_000).optional(),
+    special_instructions: z.string().trim().max(5_000).optional(),
+  })
+  .strict();
+
+const POSTSchema = z
+  .object({
+    grade_level: z.string().trim().max(100).nullable().optional(),
+    students: z.array(StudentSchema).min(1).max(100),
+  })
+  .strict();
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,14 +39,18 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { grade_level, students } = body;
 
     const pdfDoc = await PDFDocument.create();
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-    students.forEach((student: any) => {
+    students.forEach((student) => {
       const page = pdfDoc.addPage([612, 792]);
       let yPosition = 700;
 
@@ -164,7 +190,7 @@ export async function POST(request: NextRequest) {
         yPosition -= 20;
 
         const lines = student.special_instructions.split("\n");
-        lines.forEach((line: string) => {
+        lines.forEach((line) => {
           if (yPosition < 100) return;
           page.drawText(line, {
             x: 50,
@@ -179,7 +205,7 @@ export async function POST(request: NextRequest) {
 
       // Footer
       page.drawText(
-        `Grade ${grade_level} | Keep this card accessible at all times`,
+        `Grade ${grade_level ?? ""} | Keep this card accessible at all times`,
         {
           x: 50,
           y: 50,

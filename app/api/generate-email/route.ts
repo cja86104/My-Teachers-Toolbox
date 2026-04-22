@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  template_type: z.string().min(1).max(100),
+  student_name: z.string().min(1).max(500),
+  context: z.string().min(1).max(5_000),
+  tone: z.string().max(100).optional().default('friendly'),
+})
 
 const EMAIL_SYSTEM_PROMPT = `You are an expert elementary school teacher helping write parent communications.
 
@@ -64,20 +73,17 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const {
       template_type,
       student_name,
       context,
-      tone = 'friendly'
+      tone,
     } = body
-
-    if (!template_type || !student_name || !context) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      )
-    }
 
     const userPrompt = buildEmailPrompt(template_type, student_name, context, tone)
 

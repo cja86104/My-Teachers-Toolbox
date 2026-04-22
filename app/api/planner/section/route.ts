@@ -1,7 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
-import type { TablesUpdate } from '@/lib/types/database'
+import { parseRequestBody } from '@/lib/validation/request'
+import type { Json, TablesUpdate } from '@/lib/types/database'
+
+const ALLOWED_FIELDS = [
+  'objectives',
+  'materials',
+  'lesson_flow',
+  'differentiation',
+  'assessment',
+  'homework',
+  'notes',
+  'standards',
+] as const
+
+const PATCHRequestSchema = z.object({
+  subjectId: z.string().min(1).max(100),
+  field: z.enum(ALLOWED_FIELDS),
+  value: z.unknown(),
+})
 
 export async function PATCH(request: NextRequest) {
   try {
@@ -14,28 +33,12 @@ export async function PATCH(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      PATCHRequestSchema,
+    )
+    if (invalid) return invalid
     const { subjectId, field, value } = body
-
-    if (!subjectId || !field) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
-    }
-
-    // Validate field name to prevent arbitrary updates
-    const allowedFields = [
-      'objectives',
-      'materials',
-      'lesson_flow',
-      'differentiation',
-      'assessment',
-      'homework',
-      'notes',
-      'standards'
-    ]
-
-    if (!allowedFields.includes(field)) {
-      return NextResponse.json({ error: 'Invalid field name' }, { status: 400 })
-    }
 
     // Verify ownership: subject_lessons → daily_lessons → lesson_plans.user_id
     // must match the authenticated user. Without this check any authenticated
@@ -60,7 +63,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     // Parse value if it's a JSON string for array/object fields
-    let parsedValue = value
+    let parsedValue: unknown = value
     if (['objectives', 'materials', 'standards', 'lesson_flow', 'differentiation'].includes(field)) {
       if (typeof value === 'string') {
         try {
@@ -84,33 +87,31 @@ export async function PATCH(request: NextRequest) {
     }
     switch (field) {
       case 'objectives':
-        updates.objectives = parsedValue
+        updates.objectives = parsedValue as Json | null
         break
       case 'materials':
-        updates.materials = parsedValue
+        updates.materials = parsedValue as Json | null
         break
       case 'lesson_flow':
-        updates.lesson_flow = parsedValue
+        updates.lesson_flow = parsedValue as Json | null
         break
       case 'differentiation':
-        updates.differentiation = parsedValue
+        updates.differentiation = parsedValue as Json | null
         break
       case 'assessment':
-        updates.assessment = parsedValue
+        updates.assessment = typeof parsedValue === 'string' ? parsedValue : null
         break
       case 'homework':
-        updates.homework = parsedValue
+        updates.homework = typeof parsedValue === 'string' ? parsedValue : null
         break
       case 'notes':
-        updates.notes = parsedValue
+        updates.notes = typeof parsedValue === 'string' ? parsedValue : null
         break
       case 'standards':
-        updates.standards = parsedValue
+        updates.standards = Array.isArray(parsedValue)
+          ? parsedValue.filter((item): item is string => typeof item === 'string')
+          : null
         break
-      default:
-        // Unreachable — field was whitelisted above. Guard here anyway so
-        // any future drift between the whitelist and this switch is loud.
-        return NextResponse.json({ error: 'Invalid field name' }, { status: 400 })
     }
 
     // Update the subject lesson

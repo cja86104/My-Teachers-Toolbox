@@ -1,8 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().min(1).max(100),
+  date: z.string().min(1).max(100),
+  subjects: z.string().max(5_000).optional(),
+  topics: z.string().max(5_000).optional(),
+  school_start: z.string().max(100).optional(),
+  school_end: z.string().max(100).optional(),
+  lunch_time: z.string().max(100).optional(),
+  recess_time: z.string().max(100).optional(),
+  specials_time: z.string().max(100).optional(),
+  specials_type: z.string().max(500).optional(),
+  materials: z.string().max(5_000).optional(),
+  special_instructions: z.string().max(5_000).optional(),
+  behavior_system: z.string().max(5_000).optional(),
+  attention_signal: z.string().max(500).optional(),
+})
 
 interface SubPlan {
   header: {
@@ -124,7 +143,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const {
       grade_level,
       date,
@@ -141,13 +164,6 @@ export async function POST(request: NextRequest) {
       behavior_system,
       attention_signal,
     } = body;
-
-    if (!grade_level || !date) {
-      return NextResponse.json(
-        { error: "Missing required fields: grade_level, date" },
-        { status: 400 },
-      );
-    }
 
     const userMessage = `Create substitute teacher plans:
 

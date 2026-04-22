@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    grade_level: z.string().trim().min(1).max(100),
+    school_name: z.string().trim().max(200).nullable().optional(),
+    description: z.string().trim().max(5_000).nullable().optional(),
+  })
+  .strict();
 
 export async function GET() {
   try {
@@ -105,15 +116,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { name, grade_level, school_name, description } = body;
-
-    if (!name || !grade_level) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
-    }
 
     // Create team
     const { data: team, error: teamError } = await supabase

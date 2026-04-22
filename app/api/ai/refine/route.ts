@@ -1,9 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  content: z.string().min(1).max(50_000),
+  modification: z.string().min(1).max(100),
+  style: z.string().max(100).optional(),
+  length: z.string().max(100).optional(),
+  customInstruction: z.string().max(2_000).optional(),
+  contentType: z.string().max(100).optional().default('general'),
+})
 
 const REFINE_SYSTEM_PROMPT = `You are an expert content editor helping teachers refine their educational content.
 
@@ -27,19 +38,19 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
-    const { 
-      content, 
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
+    const {
+      content,
       modification,
       style,
       length,
       customInstruction,
-      contentType = 'general'
+      contentType,
     } = body
-
-    if (!content) {
-      return NextResponse.json({ error: 'Content is required' }, { status: 400 })
-    }
 
     // Build the modification instruction
     let instruction = ''

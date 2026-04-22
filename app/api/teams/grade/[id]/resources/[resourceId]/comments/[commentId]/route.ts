@@ -1,7 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const PATCHSchema = z
+  .object({
+    comment: z.string().trim().min(1).max(10_000),
+  })
+  .strict()
+
+// Shape of a row from the grade_team_members → profiles join below. The
+// generated Supabase types model the `profiles:user_id` join as an array on
+// some versions of the client, so we narrow via `unknown` to the actual
+// single-profile shape we rely on at runtime.
+type TeamMemberWithProfile = {
+  user_id: string
+  profiles: {
+    id: string
+    full_name: string | null
+    email: string
+  } | null
+}
 
 // DELETE - Delete a comment
 export async function DELETE(
@@ -10,6 +31,7 @@ export async function DELETE(
 ) {
   try {
     const { id: teamId, resourceId, commentId } = await params
+    void resourceId
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -72,6 +94,7 @@ export async function PATCH(
 ) {
   try {
     const { id: teamId, resourceId, commentId } = await params
+    void resourceId
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -82,12 +105,9 @@ export async function PATCH(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PATCHSchema)
+    if (invalid) return invalid
     const { comment: newCommentText } = body
-
-    if (!newCommentText || !newCommentText.trim()) {
-      return NextResponse.json({ error: 'Comment cannot be empty' }, { status: 400 })
-    }
 
     const adminClient = createAdminClient()
 
@@ -119,7 +139,8 @@ export async function PATCH(
       `)
       .eq('team_id', teamId)
 
-    const membersList = ((teamMembers || []) as any[]).map(m => ({
+    const teamMembersTyped = (teamMembers ?? []) as unknown as TeamMemberWithProfile[]
+    const membersList = teamMembersTyped.map((m) => ({
       id: m.user_id,
       name: m.profiles?.full_name || m.profiles?.email || '',
     }))
@@ -133,7 +154,7 @@ export async function PATCH(
       const mentionedName = match[1].toLowerCase()
       const member = membersList.find(m => {
         const memberName = m.name.toLowerCase()
-        return memberName === mentionedName || 
+        return memberName === mentionedName ||
                memberName.startsWith(mentionedName) ||
                memberName.split(' ')[0] === mentionedName
       })

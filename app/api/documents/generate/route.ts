@@ -1,8 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import OpenAI from 'openai'
 import { parseAIResponse } from '@/lib/api-utils'
+
+const POSTRequestSchema = z.object({
+  document_type: z.string().min(1).max(500),
+  grade_level: z.string().max(100).optional(),
+  subject: z.string().max(500).optional(),
+  school_name: z.string().max(500).optional(),
+  teacher_name: z.string().max(500).optional(),
+  specific_details: z.string().max(5_000).optional(),
+  include_fields: z.string().max(5_000).optional(),
+})
 
 const openrouter = new OpenAI({
   apiKey: process.env.OPENROUTER_API_KEY!,
@@ -59,20 +71,20 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
-    const { 
-      document_type, 
-      grade_level, 
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
+    const {
+      document_type,
+      grade_level,
       subject,
       school_name,
       teacher_name,
       specific_details,
-      include_fields
+      include_fields,
     } = body
-
-    if (!document_type) {
-      return NextResponse.json({ error: 'Document type is required' }, { status: 400 })
-    }
 
     const systemPrompt = `You are an expert educational document designer creating professional, ready-to-use classroom documents for teachers.
 

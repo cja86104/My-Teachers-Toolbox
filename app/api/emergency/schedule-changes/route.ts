@@ -1,6 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    date: z.string().trim().min(1).max(50),
+    change_type: z.enum([
+      "special_cancelled",
+      "special_rescheduled",
+      "assembly",
+      "testing",
+      "field_trip",
+      "early_dismissal",
+      "other",
+    ]),
+    original_activity: z.string().trim().min(1).max(500),
+    new_activity: z.string().trim().max(500).nullable().optional(),
+    time: z.string().trim().max(100).nullable().optional(),
+    location: z.string().trim().max(500).nullable().optional(),
+    notes: z.string().trim().max(5_000).nullable().optional(),
+  })
+  .strict();
 
 export async function GET() {
   try {
@@ -54,7 +76,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const {
       date,
       change_type,
@@ -64,13 +90,6 @@ export async function POST(request: NextRequest) {
       location,
       notes,
     } = body;
-
-    if (!original_activity || !date) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
-    }
 
     const { data, error } = await supabase
       .from("schedule_changes")

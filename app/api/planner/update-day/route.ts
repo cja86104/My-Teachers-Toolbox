@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  id: z.string().min(1).max(100),
+  morning_routine: z.string().max(5_000).nullable().optional(),
+  closing_routine: z.string().max(5_000).nullable().optional(),
+})
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,12 +23,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { id, morning_routine, closing_routine } = body;
-
-    if (!id) {
-      return NextResponse.json({ error: "Missing required field: id" }, { status: 400 });
-    }
 
     // Verify ownership: daily_lessons → lesson_plans.user_id must match the
     // authenticated user. Without this check any user could overwrite any

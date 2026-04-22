@@ -1,11 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import {
   checkStudentAccess,
   checkStudentLeadAccess,
 } from '@/lib/supabase/student-access'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import type { TablesUpdate } from '@/lib/types/database'
+
+const PUTSchema = z
+  .object({
+    first_name: z.string().trim().min(1).max(100).optional(),
+    last_name: z.string().trim().min(1).max(100).optional(),
+    student_id: z.string().trim().max(100).nullable().optional(),
+    grade_level: z.string().trim().max(100).nullable().optional(),
+    photo_url: z.string().trim().max(2_000).nullable().optional(),
+  })
+  .strict()
 
 // GET /api/teams/students/[id]
 // Any confirmed team member or creator may read the student record.
@@ -85,7 +97,8 @@ export async function PUT(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PUTSchema)
+    if (invalid) return invalid
     const { first_name, last_name, student_id, grade_level, photo_url } = body
 
     const updates: TablesUpdate<'students'> = {}

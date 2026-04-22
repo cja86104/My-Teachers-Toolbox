@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { checkStudentAccess } from "@/lib/supabase/student-access";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    note_type: z
+      .enum(["observation", "behavior", "academic", "social", "medical"])
+      .optional(),
+    content: z.string().trim().min(1).max(10_000),
+    visibility: z.enum(["team", "private"]).optional(),
+  })
+  .strict();
 
 // GET /api/teams/students/[id]/notes
 // Returns notes for a student. The requesting user must be a confirmed team
@@ -107,15 +119,12 @@ export async function POST(
       );
     }
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { note_type, content, visibility } = body;
-
-    if (!content) {
-      return NextResponse.json(
-        { error: "Content is required" },
-        { status: 400 },
-      );
-    }
 
     const { data: note, error } = await supabase
       .from("student_notes")

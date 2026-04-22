@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { parseRequestBody } from '@/lib/validation/request'
 
 interface RouteParams {
   params: Promise<{ id: string }>
 }
+
+const PATCHSchema = z
+  .object({
+    read: z.boolean(),
+  })
+  .strict()
 
 // PATCH - Mark notification as read/unread
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
@@ -17,15 +25,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PATCHSchema)
+    if (invalid) return invalid
     const { read } = body
-
-    if (typeof read !== 'boolean') {
-      return NextResponse.json(
-        { error: 'Missing or invalid "read" field (must be boolean)' },
-        { status: 400 }
-      )
-    }
 
     const adminClient = createAdminClient()
 

@@ -1,6 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+// No UI allowlist found for classroom_inventory.category at the time of this
+// pass (UI surfaces a preset list but accepts any string on the back end);
+// bounded as a string. Consider tightening to z.enum(...) if an allowlist is
+// defined later.
+const PUTSchema = z
+  .object({
+    item_name: z.string().trim().min(1).max(200).optional(),
+    category: z.string().trim().min(1).max(100).optional(),
+    quantity: z.number().int().min(0).max(1_000_000).optional(),
+    low_stock_threshold: z.number().int().min(0).max(1_000_000).optional(),
+    location: z.string().trim().max(500).nullable().optional(),
+    notes: z.string().trim().max(5_000).nullable().optional(),
+  })
+  .strict();
 
 export async function PUT(
   request: NextRequest,
@@ -20,7 +37,11 @@ export async function PUT(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      PUTSchema,
+    );
+    if (invalid) return invalid;
 
     const { data, error } = await supabase
       .from("classroom_inventory")

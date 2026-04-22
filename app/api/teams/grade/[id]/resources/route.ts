@@ -1,7 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { checkGradeTeamAccess } from "@/lib/supabase/team-access";
+import { parseRequestBody } from "@/lib/validation/request";
+import type { Json } from "@/lib/types/database";
+
+const jsonSchema: z.ZodType<Json> = z.lazy(() =>
+  z.union([
+    z.string().max(10_000),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonSchema).max(500),
+    z
+      .record(z.string().max(200), jsonSchema)
+      .refine((r) => Object.keys(r).length <= 100, {
+        message: "nested JSON object has too many keys (max 100)",
+      }),
+  ]),
+);
+
+const POSTSchema = z
+  .object({
+    resource_type: z.enum(["lesson_plan", "activity", "template", "pacing_guide"]),
+    title: z.string().trim().min(1).max(500),
+    description: z.string().trim().max(10_000).nullable().optional(),
+    subject: z.string().trim().max(200).nullable().optional(),
+    standards: z.string().trim().max(5_000).nullable().optional(),
+    content: jsonSchema,
+  })
+  .strict();
 
 // GET /api/teams/grade/[id]/resources
 // Returns shared resources for this grade team.
@@ -119,16 +148,13 @@ export async function POST(
       );
     }
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { resource_type, title, description, subject, standards, content } =
       body;
-
-    if (!title || !content) {
-      return NextResponse.json(
-        { error: "Title and content are required" },
-        { status: 400 },
-      );
-    }
 
     const { data: resource, error } = await supabase
       .from("shared_resources")

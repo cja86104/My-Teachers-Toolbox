@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().email().max(320),
+  })
+  .strict();
 
 export async function POST(
   request: NextRequest,
@@ -20,12 +28,12 @@ export async function POST(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { email } = body;
-
-    if (!email) {
-      return NextResponse.json({ error: "Email is required" }, { status: 400 });
-    }
 
     // Check if inviting user is owner/admin
     const { data: membership } = await supabase
@@ -99,6 +107,7 @@ export async function POST(
       link: `/team/grade/${id}`,
     });
 
+    void newMember;
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Invite POST error:", error);

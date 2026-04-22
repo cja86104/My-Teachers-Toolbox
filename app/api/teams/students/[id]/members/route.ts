@@ -1,10 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { checkStudentAccess, checkStudentLeadAccess } from '@/lib/supabase/student-access'
 import { createNotification, notifyTeamMembers } from '@/lib/notifications'
+import { parseRequestBody } from '@/lib/validation/request'
 import type { Json, TablesUpdate } from '@/lib/types/database'
+
+const STUDENT_MEMBER_ROLES = [
+  'lead_teacher',
+  'co_teacher',
+  'specialist',
+  'interventionist',
+  'therapist',
+  'team_member',
+] as const
+
+const POSTSchema = z
+  .object({
+    user_id: z.string().uuid().max(100).optional(),
+    email: z.string().trim().toLowerCase().email().max(320).optional(),
+    role: z.enum(STUDENT_MEMBER_ROLES).optional(),
+    specialty: z.string().trim().max(200).nullable().optional(),
+  })
+  .strict()
+
+const PUTSchema = z
+  .object({
+    memberId: z.string().uuid().max(100),
+    role: z.enum(STUDENT_MEMBER_ROLES).optional(),
+    specialty: z.string().trim().max(200).nullable().optional(),
+  })
+  .strict()
+
+const DeleteQuerySchema = z.object({
+  memberId: z.string().uuid().max(100),
+})
 
 export async function GET(
   request: NextRequest,
@@ -49,7 +81,7 @@ export async function GET(
 
     // Get user profiles for each member
     const memberIds = (members || []).map(m => m.user_id)
-    
+
     const { data: profiles } = await adminClient
       .from('profiles')
       .select('id, full_name, email')
@@ -91,7 +123,8 @@ export async function POST(
       return NextResponse.json({ error: 'Only lead teachers can add team members' }, { status: 403 })
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { user_id, email, role, specialty } = body
 
     if (!user_id && !email) {
@@ -127,7 +160,7 @@ export async function POST(
       .from('student_team_members')
       .select('id')
       .eq('student_id', id)
-      .eq('user_id', targetUserId)
+      .eq('user_id', targetUserId!)
       .single()
 
     if (existingMember) {
@@ -141,7 +174,7 @@ export async function POST(
       .from('student_team_members')
       .insert({
         student_id: id,
-        user_id: targetUserId,
+        user_id: targetUserId!,
         role: role || 'team_member',
         specialty,
         added_by: user.id,
@@ -186,7 +219,7 @@ export async function POST(
 
     // Notify the added user
     await createNotification({
-      userId: targetUserId,
+      userId: targetUserId!,
       type: 'team_invite',
       title: 'Added to Student Team',
       message: `${adderName} added you to ${studentName}'s support team as ${role || 'team member'}.`,
@@ -232,12 +265,9 @@ export async function PUT(
       return NextResponse.json({ error: 'Only lead teachers can update team members' }, { status: 403 })
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PUTSchema)
+    if (invalid) return invalid
     const { memberId, role, specialty } = body
-
-    if (!memberId) {
-      return NextResponse.json({ error: 'Member ID required' }, { status: 400 })
-    }
 
     const adminClient = createAdminClient()
 
@@ -281,11 +311,19 @@ export async function DELETE(
     if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
-    const memberId = searchParams.get('memberId')
-
-    if (!memberId) {
-      return NextResponse.json({ error: 'Member ID required' }, { status: 400 })
+    const queryResult = DeleteQuerySchema.safeParse({
+      memberId: searchParams.get('memberId'),
+    })
+    if (!queryResult.success) {
+      return NextResponse.json(
+        {
+          error: 'Invalid query parameters',
+          details: queryResult.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      )
     }
+    const { memberId } = queryResult.data
 
     const adminClient = createAdminClient()
 

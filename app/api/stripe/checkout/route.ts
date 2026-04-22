@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { stripe, PLANS, PlanTier } from '@/lib/stripe/config'
+import { parseRequestBody } from '@/lib/validation/request'
+
+// Derive the enum directly from PLANS so adding a tier in lib/stripe/config.ts
+// keeps this schema in sync without a manual edit here. The tuple cast is the
+// standard idiom for lifting Object.keys() (string[]) into the non-empty tuple
+// shape that z.enum() requires; it is legitimate narrowing, not a suppression.
+const TIER_KEYS = Object.keys(PLANS) as [PlanTier, ...PlanTier[]]
+
+const CheckoutSchema = z.object({
+  tier: z.enum(TIER_KEYS),
+})
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,12 +24,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
-    const { tier } = body as { tier: PlanTier }
-
-    if (!tier || !PLANS[tier]) {
-      return NextResponse.json({ error: 'Invalid plan tier' }, { status: 400 })
-    }
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      CheckoutSchema,
+    )
+    if (invalid) return invalid
+    const { tier } = body
 
     const plan = PLANS[tier]
     const adminClient = createAdminClient()

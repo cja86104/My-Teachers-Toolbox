@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { parseRequestBody } from '@/lib/validation/request'
 
 // Quick topic suggestions for the UI
 const QUICK_TOPICS = [
@@ -17,6 +19,12 @@ const QUICK_TOPICS = [
   { name: 'Pear Deck', query: 'pear deck tutorial for teachers' },
 ]
 
+const POSTSchema = z
+  .object({
+    query: z.string().trim().min(2).max(500),
+  })
+  .strict()
+
 function createYouTubeSearchUrl(query: string): string {
   const searchQuery = encodeURIComponent(query)
   return `https://www.youtube.com/results?search_query=${searchQuery}`
@@ -24,7 +32,7 @@ function createYouTubeSearchUrl(query: string): string {
 
 function generateSearchSuggestions(userQuery: string): Array<{ title: string; description: string; url: string }> {
   const baseQuery = userQuery.toLowerCase().trim()
-  
+
   const suggestions = [
     {
       title: `${userQuery} - Tutorial for Teachers`,
@@ -83,15 +91,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { query } = body
-
-    if (!query || query.trim().length < 2) {
-      return NextResponse.json(
-        { error: 'Please enter a search query' },
-        { status: 400 }
-      )
-    }
 
     // Generate YouTube search suggestions
     const suggestions = generateSearchSuggestions(query.trim())

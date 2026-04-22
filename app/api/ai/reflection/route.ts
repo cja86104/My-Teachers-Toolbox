@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { generateWithClaude } from '@/lib/ai/deepseek'
@@ -6,18 +7,19 @@ import { generateEmbedding } from '@/lib/ai/embeddings'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import {
   REFLECTION_PROCESSING_SYSTEM_PROMPT,
   buildReflectionProcessingPrompt,
 } from '@/lib/ai/prompts/reflection-coach'
 
-interface ReflectionRequest {
-  transcript: string
-  subject?: string
-  className?: string
-  mood?: string
-  goalId?: string | null
-}
+const POSTRequestSchema = z.object({
+  transcript: z.string().min(10).max(50_000),
+  subject: z.string().max(500).optional(),
+  className: z.string().max(500).optional(),
+  mood: z.string().max(100).optional(),
+  goalId: z.string().max(100).nullable().optional(),
+})
 
 interface ProcessedReflection {
   summary: string
@@ -32,7 +34,7 @@ interface ProcessedReflection {
 function parseBulletString(input: string | string[]): string[] {
   if (Array.isArray(input)) return input
   if (!input || typeof input !== 'string') return []
-  
+
   // Split by bullet points (•) or newlines, filter empty strings
   return input
     .split(/[•\n]/)
@@ -55,15 +57,12 @@ export async function POST(request: NextRequest) {
     if (subscriptionBlock) return subscriptionBlock
 
     // Parse request body
-    const body: ReflectionRequest = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { transcript, subject, className, mood, goalId } = body
-
-    if (!transcript || transcript.trim().length < 10) {
-      return NextResponse.json(
-        { error: 'Transcript is required and must be at least 10 characters' },
-        { status: 400 }
-      )
-    }
 
     // Get goal context if provided
     let goalContext: string | undefined
@@ -104,9 +103,9 @@ export async function POST(request: NextRequest) {
         .replace(/```json\s*/g, '')
         .replace(/```\s*/g, '')
         .trim()
-      
+
       processed = JSON.parse(cleanContent)
-    } catch (parseError) {
+    } catch {
       console.error('Failed to parse Claude response:', response.content)
       return NextResponse.json(
         { error: 'Failed to process reflection - invalid AI response' },
@@ -126,12 +125,12 @@ export async function POST(request: NextRequest) {
 
     // Store reflection in database
     const adminClient = createAdminClient()
-    
+
     // Parse bullet strings into arrays
     const parsedWins = parseBulletString(processed.wins)
     const parsedChallenges = parseBulletString(processed.challenges)
     const parsedNextSteps = parseBulletString(processed.next_steps)
-    
+
     const { data: reflection, error: insertError } = await adminClient
       .from('teacher_reflections')
       .insert({
@@ -204,7 +203,7 @@ export async function POST(request: NextRequest) {
 }
 
 // GET endpoint to fetch user's goals for the dropdown
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()

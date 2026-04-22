@@ -1,6 +1,30 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import type { Json } from '@/lib/types/database'
+
+const jsonSchema: z.ZodType<Json> = z.lazy(() =>
+  z.union([
+    z.string().max(10_000),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonSchema).max(500),
+    z
+      .record(z.string().max(200), jsonSchema)
+      .refine((r) => Object.keys(r).length <= 100, {
+        message: 'nested JSON object has too many keys (max 100)',
+      }),
+  ])
+)
+
+const POSTSchema = z
+  .object({
+    procedures: jsonSchema.optional(),
+  })
+  .strict()
 
 // GET - Load saved emergency procedures
 export async function GET(request: NextRequest) {
@@ -47,7 +71,9 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const { procedures } = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
+    const { procedures } = body
 
     // Check if record exists
     const { data: existing } = await supabase

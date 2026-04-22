@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().min(1).max(100),
+  subject: z.string().min(1).max(500),
+  standard: z.string().max(500).optional(),
+  standard_description: z.string().max(5_000).optional(),
+  time_available: z.string().min(1).max(100),
+  constraints: z.string().max(5_000).optional(),
+  materials_available: z.string().max(5_000).optional(),
+})
 
 interface ActivityPlan {
   suggestions: Array<{
@@ -84,7 +96,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const {
       grade_level,
       subject,
@@ -94,16 +110,6 @@ export async function POST(request: NextRequest) {
       constraints,
       materials_available,
     } = body;
-
-    if (!grade_level || !subject || !time_available) {
-      return NextResponse.json(
-        {
-          error:
-            "Missing required fields: grade_level, subject, time_available",
-        },
-        { status: 400 },
-      );
-    }
 
     // Fetch curriculum context for this user, grade, and subject
     let curriculumSection = "";

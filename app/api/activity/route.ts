@@ -1,7 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+import type { Json } from '@/lib/types/database'
+
+const jsonSchema: z.ZodType<Json> = z.lazy(() =>
+  z.union([
+    z.string().max(10_000),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonSchema).max(500),
+    z
+      .record(z.string().max(200), jsonSchema)
+      .refine((r) => Object.keys(r).length <= 100, {
+        message: 'nested JSON object has too many keys (max 100)',
+      }),
+  ])
+)
+
+// No UI allowlist found for team_activity activity_type at the time of this pass;
+// bounded as a string. Consider tightening to z.enum(...) if an
+// allowlist is defined later.
+const POSTSchema = z
+  .object({
+    studentId: z.string().uuid().max(100).optional(),
+    teamId: z.string().uuid().max(100).optional(),
+    activityType: z.string().trim().min(1).max(100),
+    activityData: z
+      .record(z.string().max(200), jsonSchema)
+      .refine((r) => Object.keys(r).length <= 50, {
+        message: 'activityData has too many keys (max 50)',
+      })
+      .optional(),
+  })
+  .strict()
 
 // GET - Fetch user's activity feed
 export async function GET(request: NextRequest) {
@@ -61,7 +96,7 @@ export async function GET(request: NextRequest) {
       if (!allStudentIds.includes(studentId)) {
         return NextResponse.json({ error: 'Not authorized to view this student' }, { status: 403 })
       }
-      
+
       const { data, error } = await adminClient
         .from('team_activity')
         .select('*')
@@ -214,20 +249,9 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
-    const {
-      studentId,
-      teamId,
-      activityType,
-      activityData 
-    } = body
-
-    if (!activityType) {
-      return NextResponse.json(
-        { error: 'Missing required field: activityType' },
-        { status: 400 }
-      )
-    }
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
+    const { studentId, teamId, activityType, activityData } = body
 
     if (!studentId && !teamId) {
       return NextResponse.json(

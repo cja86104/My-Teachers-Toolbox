@@ -1,6 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const PUTSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    description: z.string().trim().min(1).max(5_000).optional(),
+    frequency: z.enum(["daily", "weekly", "monthly"]).optional(),
+    day_of_week: z
+      .enum(["monday", "tuesday", "wednesday", "thursday", "friday"])
+      .nullable()
+      .optional(),
+    time_of_day: z.enum(["morning", "afternoon", "endofday"]).optional(),
+    is_active: z.boolean().nullable().optional(),
+  })
+  .strict();
 
 export async function PUT(
   request: NextRequest,
@@ -20,7 +36,11 @@ export async function PUT(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      PUTSchema,
+    );
+    if (invalid) return invalid;
 
     const { data, error } = await supabase
       .from("automated_reminders")

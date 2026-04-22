@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(5_000).optional(),
+    grade_level: z.string().trim().min(1).max(100),
+    subject: z.string().trim().min(1).max(200),
+    school_year: z.string().trim().min(1).max(50),
+  })
+  .strict()
 
 export async function GET(request: NextRequest) {
   try {
@@ -56,12 +68,9 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { name, description, grade_level, subject, school_year } = body
-
-    if (!name || !grade_level || !subject || !school_year) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
-    }
 
     const adminClient = createAdminClient()
 

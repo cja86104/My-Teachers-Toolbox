@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
 
 import OpenAI from 'openai'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 
 
 
@@ -15,6 +17,13 @@ const openrouter = new OpenAI({
     'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://myteacherstoolbox.com',
     'X-Title': 'My Teachers Toolbox',
   },
+})
+
+const POSTRequestSchema = z.object({
+  incident_type: z.string().min(1).max(100),
+  student_names: z.string().min(1).max(5_000),
+  description: z.string().min(1).max(5_000),
+  severity: z.string().max(100).optional().default(''),
 })
 
 
@@ -39,7 +48,11 @@ export async function POST(request: NextRequest) {
 
 
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
 
     const { incident_type, student_names, description, severity } = body
 

@@ -1,6 +1,7 @@
 export const maxDuration = 120
 
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { generateWithClaude } from '@/lib/ai/deepseek'
@@ -9,20 +10,33 @@ import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage, createLessonPlan } from '@/lib/database/mutations'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 
-interface DaySubject {
-  name: string
-  duration: number
-  standards?: string
-  objectives?: string
-  notes?: string
-}
+const DaySubjectSchema = z.object({
+  name: z.string().min(1).max(500),
+  duration: z.number().finite(),
+  standards: z.string().max(5_000).optional(),
+  objectives: z.string().max(5_000).optional(),
+  notes: z.string().max(5_000).optional(),
+})
 
-interface DayPlan {
-  day_of_week: string
-  date: string
-  subjects: DaySubject[]
-}
+const DayPlanSchema = z.object({
+  day_of_week: z.string().max(100),
+  date: z.string().max(100),
+  subjects: z.array(DaySubjectSchema).max(50),
+})
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().min(1).max(100),
+  week_start_date: z.string().min(1).max(100),
+  subjects: z.array(z.string().max(500)).max(50).optional(),
+  days: z.array(DayPlanSchema).max(50).optional(),
+  focus_areas: z.array(z.string().max(5_000)).max(50).optional().default([]),
+  student_needs: z.string().max(5_000).optional().default(''),
+})
+
+type DaySubject = z.infer<typeof DaySubjectSchema>
+type DayPlan = z.infer<typeof DayPlanSchema>
 
 // Types matching the AI response structure
 interface AISubjectLesson {
@@ -79,14 +93,18 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const {
       grade_level,
       week_start_date,
       subjects: subjectsFlat,
       days,
-      focus_areas = [],
-      student_needs = '',
+      focus_areas,
+      student_needs,
     } = body
 
     let subjects: string[] = []
@@ -94,14 +112,14 @@ export async function POST(request: NextRequest) {
     let derivedFocusAreas: string[] = [...focus_areas]
     const subjectDurations: Record<string, number> = {}
 
-    if (days && Array.isArray(days) && days.length > 0) {
-      const allNames: string[] = (days as DayPlan[]).flatMap(day =>
-        (day.subjects || []).map(s => s.name).filter(Boolean)
+    if (days && days.length > 0) {
+      const allNames: string[] = days.flatMap((day: DayPlan) =>
+        (day.subjects || []).map((s: DaySubject) => s.name).filter(Boolean)
       )
       subjects = [...new Set(allNames)]
 
       // Capture duration per subject (use first encountered value per subject)
-      for (const day of days as DayPlan[]) {
+      for (const day of days) {
         for (const subject of day.subjects || []) {
           if (subject.name && subject.duration > 0 && !subjectDurations[subject.name]) {
             subjectDurations[subject.name] = subject.duration
@@ -109,14 +127,14 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      derivedStandards = (days as DayPlan[]).flatMap(day =>
+      derivedStandards = days.flatMap((day: DayPlan) =>
         (day.subjects || [])
-          .map(s => s.standards ?? '')
-          .filter(std => std.trim() !== '')
+          .map((s: DaySubject) => s.standards ?? '')
+          .filter((std: string) => std.trim() !== '')
       )
 
       const extraContext: string[] = []
-      for (const day of days as DayPlan[]) {
+      for (const day of days) {
         for (const subject of day.subjects || []) {
           if (subject.objectives?.trim()) {
             extraContext.push(
@@ -133,11 +151,11 @@ export async function POST(request: NextRequest) {
       if (extraContext.length > 0) {
         derivedFocusAreas = [...derivedFocusAreas, ...extraContext]
       }
-    } else if (subjectsFlat && Array.isArray(subjectsFlat)) {
-      subjects = subjectsFlat as string[]
+    } else if (subjectsFlat && subjectsFlat.length > 0) {
+      subjects = subjectsFlat
     }
 
-    if (!grade_level || !week_start_date || subjects.length === 0) {
+    if (subjects.length === 0) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }

@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    goal_type: z.enum(["iep", "intervention", "behavior", "academic"]).optional(),
+    title: z.string().trim().min(1).max(500),
+    description: z.string().trim().max(10_000).nullable().optional(),
+    target_date: z.string().trim().max(50).nullable().optional(),
+  })
+  .strict();
 
 export async function GET(
   request: NextRequest,
@@ -38,7 +49,7 @@ export async function GET(
   } catch (error) {
     console.error("Goals GET error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to fetch goals" },
       { status: 500 },
     );
   }
@@ -62,12 +73,12 @@ export async function POST(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { goal_type, title, description, target_date } = body;
-
-    if (!title) {
-      return NextResponse.json({ error: "Title is required" }, { status: 400 });
-    }
 
     const { data: goal, error } = await supabase
       .from("student_goals")

@@ -3,6 +3,21 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 
+// Shape of a row from the grade_team_members → profiles join below. The
+// generated Supabase types model the `profiles:user_id` join as an array on
+// some versions of the client, so we narrow via `unknown` to the actual
+// single-profile shape we rely on at runtime. Matches the same type declared
+// in the sibling comments routes — duplicated here because the Phase 1 Zod
+// pattern rules out shared validation/type files.
+type TeamMemberWithProfile = {
+  user_id: string
+  profiles: {
+    id: string
+    full_name: string | null
+    email: string
+  } | null
+}
+
 // GET - Fetch single resource with comments
 export async function GET(
   request: NextRequest,
@@ -98,10 +113,12 @@ export async function GET(
       `)
       .eq('team_id', teamId)
 
+    const teamMembersTyped = (teamMembers ?? []) as unknown as TeamMemberWithProfile[]
+
     return NextResponse.json({
       resource,
       comments: comments || [],
-      teamMembers: ((teamMembers || []) as any[]).map(m => ({
+      teamMembers: teamMembersTyped.map((m) => ({
         id: m.user_id,
         name: m.profiles?.full_name || m.profiles?.email || 'Unknown',
         email: m.profiles?.email,

@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    date: z.string().trim().min(1).max(50),
+    sub_name: z.string().trim().min(1).max(200),
+    overall_behavior: z.enum(["excellent", "good", "fair", "challenging"]),
+    completed_work: z.string().trim().max(10_000).nullable().optional(),
+    issues: z.string().trim().max(10_000).nullable().optional(),
+    positive_notes: z.string().trim().max(10_000).nullable().optional(),
+  })
+  .strict();
 
 export async function GET() {
   try {
@@ -54,7 +67,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const {
       date,
       sub_name,
@@ -63,13 +80,6 @@ export async function POST(request: NextRequest) {
       issues,
       positive_notes,
     } = body;
-
-    if (!sub_name || !date) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
-    }
 
     const { data, error } = await supabase
       .from("sub_feedback")
@@ -97,7 +107,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Sub feedback POST error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to create feedback" },
       { status: 500 },
     );
   }

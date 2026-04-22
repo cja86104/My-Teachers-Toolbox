@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import {
@@ -8,6 +9,11 @@ import {
 import { calculateCost } from "@/lib/utils/cost-calculator";
 import { logApiUsage } from "@/lib/database/mutations";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  daily_lesson_id: z.string().min(1).max(100),
+})
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,15 +29,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const { daily_lesson_id } = body;
-
-    if (!daily_lesson_id) {
-      return NextResponse.json(
-        { error: "Missing daily_lesson_id" },
-        { status: 400 },
-      );
-    }
 
     const { data: dailyLesson } = await supabase
       .from("daily_lessons")

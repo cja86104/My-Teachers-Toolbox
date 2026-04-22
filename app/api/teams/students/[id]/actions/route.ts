@@ -1,10 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { checkStudentAccess } from '@/lib/supabase/student-access'
 import { createNotification } from '@/lib/notifications'
+import { parseRequestBody } from '@/lib/validation/request'
 import type { Json, TablesUpdate } from '@/lib/types/database'
+
+// No UI allowlist found for student_actions.priority / status at the time of
+// this pass; bounded as strings. Consider tightening to z.enum(...) if an
+// allowlist is defined later.
+const POSTSchema = z
+  .object({
+    title: z.string().trim().min(1).max(500),
+    description: z.string().trim().max(10_000).nullable().optional(),
+    assigned_to: z.string().uuid().max(100).nullable().optional(),
+    due_date: z.string().trim().max(50).nullable().optional(),
+    priority: z.string().trim().min(1).max(50).optional(),
+  })
+  .strict()
+
+const PUTSchema = z
+  .object({
+    actionId: z.string().uuid().max(100),
+    status: z.string().trim().min(1).max(50).optional(),
+    title: z.string().trim().min(1).max(500).optional(),
+    description: z.string().trim().max(10_000).nullable().optional(),
+    assigned_to: z.string().uuid().max(100).nullable().optional(),
+    due_date: z.string().trim().max(50).nullable().optional(),
+    priority: z.string().trim().min(1).max(50).optional(),
+  })
+  .strict()
+
+const DeleteQuerySchema = z.object({
+  actionId: z.string().uuid().max(100),
+})
 
 export async function GET(
   request: NextRequest,
@@ -70,15 +101,9 @@ export async function POST(
       return NextResponse.json({ error: 'Access denied' }, { status: 403 })
     }
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { title, description, assigned_to, due_date, priority } = body
-
-    if (!title) {
-      return NextResponse.json(
-        { error: 'Title is required' },
-        { status: 400 }
-      )
-    }
 
     const adminClient = createAdminClient()
 
@@ -168,12 +193,9 @@ export async function PUT(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, PUTSchema)
+    if (invalid) return invalid
     const { actionId, status, title, description, assigned_to, due_date, priority } = body
-
-    if (!actionId) {
-      return NextResponse.json({ error: 'Action ID required' }, { status: 400 })
-    }
 
     const adminClient = createAdminClient()
 
@@ -237,6 +259,7 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params
+    void id
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -248,11 +271,19 @@ export async function DELETE(
     if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
-    const actionId = searchParams.get('actionId')
-
-    if (!actionId) {
-      return NextResponse.json({ error: 'Action ID required' }, { status: 400 })
+    const queryResult = DeleteQuerySchema.safeParse({
+      actionId: searchParams.get('actionId'),
+    })
+    if (!queryResult.success) {
+      return NextResponse.json(
+        {
+          error: 'Invalid query parameters',
+          details: queryResult.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      )
     }
+    const { actionId } = queryResult.data
 
     const adminClient = createAdminClient()
 

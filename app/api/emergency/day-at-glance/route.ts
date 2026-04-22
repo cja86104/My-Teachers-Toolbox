@@ -1,7 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+
+const ScheduleBlockSchema = z
+  .object({
+    time: z.string().trim().min(1).max(100),
+    activity: z.string().trim().min(1).max(500),
+    notes: z.string().trim().max(1_000).optional(),
+  })
+  .strict();
+
+const POSTSchema = z
+  .object({
+    date: z.string().trim().min(1).max(50),
+    grade_level: z.string().trim().max(100).nullable().optional(),
+    schedule_blocks: z.array(ScheduleBlockSchema).max(50),
+    emergency_procedures: z.string().trim().max(10_000).optional(),
+    backup_lesson: z.string().trim().max(10_000).optional(),
+    important_contacts: z.string().trim().max(5_000).optional(),
+  })
+  .strict();
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +38,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const {
       date,
       grade_level,
@@ -53,7 +78,7 @@ export async function POST(request: NextRequest) {
       },
     );
     yPosition -= 10;
-    page.drawText(`Grade ${grade_level}`, {
+    page.drawText(`Grade ${grade_level ?? ""}`, {
       x: 50,
       y: yPosition,
       size: 12,
@@ -71,7 +96,7 @@ export async function POST(request: NextRequest) {
     });
     yPosition -= 25;
 
-    schedule_blocks.forEach((block: any) => {
+    schedule_blocks.forEach((block) => {
       if (yPosition < 100) return;
       page.drawText(`${block.time} - ${block.activity}`, {
         x: 60,
@@ -106,7 +131,7 @@ export async function POST(request: NextRequest) {
       yPosition -= 20;
 
       const lines = emergency_procedures.split("\n");
-      lines.forEach((line: string) => {
+      lines.forEach((line) => {
         if (yPosition < 100) return;
         page.drawText(line, {
           x: 60,
@@ -131,7 +156,7 @@ export async function POST(request: NextRequest) {
       yPosition -= 20;
 
       const lines = backup_lesson.split("\n");
-      lines.forEach((line: string) => {
+      lines.forEach((line) => {
         if (yPosition < 100) return;
         page.drawText(line, {
           x: 60,
@@ -156,7 +181,7 @@ export async function POST(request: NextRequest) {
       yPosition -= 20;
 
       const lines = important_contacts.split("\n");
-      lines.forEach((line: string) => {
+      lines.forEach((line) => {
         if (yPosition < 100) return;
         page.drawText(line, {
           x: 60,

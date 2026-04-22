@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { generateWithClaude } from '@/lib/ai/deepseek'
@@ -6,12 +7,17 @@ import { generateEmbedding } from '@/lib/ai/embeddings'
 import { calculateCost } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/database/mutations'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import {
   REFLECTION_INSIGHTS_SYSTEM_PROMPT,
   SEMANTIC_SEARCH_SYSTEM_PROMPT,
   buildInsightsSummaryPrompt,
   buildSemanticSearchPrompt,
 } from '@/lib/ai/prompts/reflection-coach'
+
+const POSTRequestSchema = z.object({
+  query: z.string().min(3).max(500),
+})
 
 // GET - Fetch recent reflections and aggregated insights
 export async function GET(request: NextRequest) {
@@ -142,15 +148,12 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock2 = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock2) return subscriptionBlock2
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { query } = body
-
-    if (!query || query.trim().length < 3) {
-      return NextResponse.json(
-        { error: 'Search query must be at least 3 characters' },
-        { status: 400 }
-      )
-    }
 
     // Generate embedding for the search query
     let queryEmbedding: number[]

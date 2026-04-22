@@ -1,7 +1,64 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const PortalPostInsertSchema = z
+  .object({
+    post_type: z.enum(['newsletter', 'homework', 'event', 'announcement']),
+    title: z.string().trim().min(1).max(500),
+    content: z.string().trim().min(1).max(10_000),
+    event_date: z.string().trim().max(50).nullable().optional(),
+    due_date: z.string().trim().max(50).nullable().optional(),
+    is_pinned: z.boolean().optional(),
+  })
+  .strict()
+
+const PortalSettingsUpdateSchema = z
+  .object({
+    portalId: z.string().uuid().max(100),
+    name: z.string().trim().min(1).max(200).optional(),
+    grade_level: z.string().trim().min(1).max(100).optional(),
+    welcome_message: z.string().trim().max(5_000).nullable().optional(),
+    theme_color: z.string().trim().max(50).nullable().optional(),
+    is_active: z.boolean().optional(),
+    show_events: z.boolean().optional(),
+    show_homework: z.boolean().optional(),
+    show_newsletters: z.boolean().optional(),
+  })
+  .strict()
+
+const POSTSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    grade_level: z.string().trim().min(1).max(100),
+    welcome_message: z.string().trim().max(5_000).nullable().optional(),
+  })
+  .strict()
+
+const PATCHSchema = z.union([
+  z
+    .object({
+      portalId: z.string().uuid().max(100),
+      action: z.literal('add_post'),
+      post: PortalPostInsertSchema,
+    })
+    .strict(),
+  z
+    .object({
+      portalId: z.string().uuid().max(100),
+      action: z.literal('delete_post'),
+      postId: z.string().uuid().max(100),
+    })
+    .strict(),
+  PortalSettingsUpdateSchema,
+])
+
+const DeleteQuerySchema = z.object({
+  id: z.string().uuid().max(100),
+})
 
 function generateAccessCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -57,12 +114,9 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { name, grade_level, welcome_message } = body
-
-    if (!name || !grade_level) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
-    }
 
     const adminClient = createAdminClient()
 
@@ -116,12 +170,10 @@ export async function PATCH(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
-    const { portalId, ...updates } = body
+    const { data: body, response: invalid } = await parseRequestBody(request, PATCHSchema)
+    if (invalid) return invalid
 
-    if (!portalId) {
-      return NextResponse.json({ error: 'Missing portal ID' }, { status: 400 })
-    }
+    const { portalId } = body
 
     const adminClient = createAdminClient()
 
@@ -140,8 +192,8 @@ export async function PATCH(request: NextRequest) {
     }
 
     // Handle post operations
-    if (updates.action === 'add_post') {
-      const { post } = updates
+    if ('action' in body && body.action === 'add_post') {
+      const { post } = body
       const { data: newPost, error } = await adminClient
         .from('portal_posts')
         .insert({
@@ -164,8 +216,8 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json(newPost)
     }
 
-    if (updates.action === 'delete_post') {
-      const { postId } = updates
+    if ('action' in body && body.action === 'delete_post') {
+      const { postId } = body
       const { error } = await adminClient
         .from('portal_posts')
         .delete()
@@ -179,7 +231,10 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ success: true })
     }
 
-    // Update portal settings
+    // Update portal settings — body is narrowed to PortalSettingsUpdateSchema
+    const { portalId: _portalId, ...updates } = body
+    void _portalId
+
     const { data: portal, error } = await adminClient
       .from('class_portals')
       .update({
@@ -215,11 +270,17 @@ export async function DELETE(request: NextRequest) {
     if (subscriptionBlock) return subscriptionBlock
 
     const { searchParams } = new URL(request.url)
-    const portalId = searchParams.get('id')
-
-    if (!portalId) {
-      return NextResponse.json({ error: 'Missing portal ID' }, { status: 400 })
+    const queryResult = DeleteQuerySchema.safeParse({ id: searchParams.get('id') })
+    if (!queryResult.success) {
+      return NextResponse.json(
+        {
+          error: 'Invalid query parameters',
+          details: queryResult.error.flatten().fieldErrors,
+        },
+        { status: 400 }
+      )
     }
+    const { id: portalId } = queryResult.data
 
     const adminClient = createAdminClient()
 

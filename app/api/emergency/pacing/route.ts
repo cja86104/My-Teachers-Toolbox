@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { getCurriculumContext } from '@/lib/database/curriculum'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().min(1).max(100),
+  subject: z.string().min(1).max(500),
+  time_period: z.string().min(1).max(100),
+  current_unit: z.string().max(500).optional().default(''),
+})
 
 const PACING_SYSTEM_PROMPT = `You are an expert curriculum pacing specialist. Your job is to create realistic, classroom-ready pacing guides.
 
@@ -23,7 +32,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { grade_level, subject, time_period, current_unit } = body
 
     // Fetch curriculum context for this user, grade, and subject

@@ -1,7 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+
+const POSTSchema = z
+  .object({
+    grade_level: z.string().trim().max(100).nullable().optional(),
+    fire: z.string().max(20_000),
+    lockdown: z.string().max(20_000),
+    medical: z.string().max(20_000),
+    allergy: z.string().max(20_000),
+  })
+  .strict();
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +29,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { grade_level, fire, lockdown, medical, allergy } = body;
 
     const pdfDoc = await PDFDocument.create();
@@ -57,7 +73,7 @@ export async function POST(request: NextRequest) {
       });
       yPosition -= 40;
 
-      page.drawText(`Grade ${grade_level} - Emergency Procedures`, {
+      page.drawText(`Grade ${grade_level ?? ""} - Emergency Procedures`, {
         x: 50,
         y: yPosition,
         size: 12,
@@ -80,7 +96,7 @@ export async function POST(request: NextRequest) {
 
       // Content
       const lines = proc.content.split("\n");
-      lines.forEach((line: string) => {
+      lines.forEach((line) => {
         if (yPosition < 120) return;
         page.drawText(line, {
           x: 60,

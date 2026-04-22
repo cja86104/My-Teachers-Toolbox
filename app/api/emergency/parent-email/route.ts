@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server"
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().max(100).optional().default(''),
+  email_type: z.string().min(1).max(100),
+  student_name: z.string().max(500).optional(),
+  situation: z.string().max(5_000).optional(),
+  tone: z.string().max(100).optional(),
+  specific_details: z.string().max(5_000).optional(),
+});
 
 const SYSTEM_PROMPT = `You are an expert at teacher-parent communication, helping teachers write professional, effective emails to parents.
 
@@ -56,7 +67,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const {
       grade_level,
       email_type,
@@ -69,7 +84,7 @@ export async function POST(request: NextRequest) {
     // Accept either 'situation' or 'specific_details' — the component sends specific_details
     const resolvedSituation = (situation || specific_details || '').trim();
 
-    if (!email_type || !resolvedSituation) {
+    if (!resolvedSituation) {
       return NextResponse.json(
         { error: "Email type and situation details are required" },
         { status: 400 },

@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTRequestSchema = z.object({
+  subject_id: z.string().min(1).max(100),
+  day_of_week: z.string().max(100).optional(),
+  subject_name: z.string().max(500).optional(),
+  duration_minutes: z.number().finite().optional(),
+  grade_level: z.string().max(100).optional(),
+})
 
 const REGENERATE_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer. Your task is to regenerate lesson content while maintaining quality and standards alignment.
 
@@ -24,7 +34,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id);
     if (subscriptionBlock) return subscriptionBlock;
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const {
       subject_id,
       day_of_week,
@@ -32,10 +46,6 @@ export async function POST(request: NextRequest) {
       duration_minutes,
       grade_level,
     } = body;
-
-    if (!subject_id) {
-      return NextResponse.json({ error: "Missing required field: subject_id" }, { status: 400 });
-    }
 
     // Verify ownership: subject_lessons → daily_lessons → lesson_plans.user_id
     // Without this check any authenticated user can overwrite another teacher's

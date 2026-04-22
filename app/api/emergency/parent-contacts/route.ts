@@ -1,6 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    student_name: z.string().trim().min(1).max(200),
+    parent_name: z.string().trim().min(1).max(200),
+    contact_type: z.enum(["email", "phone", "meeting", "note"]),
+    reason: z.string().trim().min(1).max(5_000),
+    outcome: z.string().trim().max(5_000).nullable().optional(),
+    follow_up_needed: z.boolean().nullable().optional(),
+    contact_date: z.string().trim().min(1).max(50).optional(),
+  })
+  .strict();
 
 export async function GET() {
   try {
@@ -48,7 +62,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const {
       student_name,
       parent_name,
@@ -59,19 +77,12 @@ export async function POST(request: NextRequest) {
       contact_date,
     } = body;
 
-    if (!student_name || !contact_type || !reason) {
-      return NextResponse.json(
-        { error: "Student name, contact type, and reason are required" },
-        { status: 400 },
-      );
-    }
-
     const { data, error } = await supabase
       .from("parent_contacts")
       .insert({
         user_id: user.id,
         student_name,
-        parent_name: parent_name || null,
+        parent_name,
         contact_type,
         reason,
         outcome: outcome || null,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithClaude } from "@/lib/ai/deepseek";
 import {
@@ -8,6 +9,15 @@ import {
 import { calculateCost } from "@/lib/utils/cost-calculator";
 import { logApiUsage } from "@/lib/database/mutations";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  week_start_date: z.string().min(1).max(100),
+  grade_level: z.string().min(1).max(100),
+  what_we_learned: z.array(z.string().max(5_000)).max(50).optional().default([]),
+  upcoming_events: z.array(z.string().max(5_000)).max(50).optional().default([]),
+  reminders: z.array(z.string().max(5_000)).max(50).optional().default([]),
+})
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,21 +33,18 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    );
+    if (invalid) return invalid;
     const {
       week_start_date,
       grade_level,
-      what_we_learned = [],
-      upcoming_events = [],
-      reminders = [],
+      what_we_learned,
+      upcoming_events,
+      reminders,
     } = body;
-
-    if (!week_start_date || !grade_level) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
-    }
 
     const userPrompt = buildNewsletterPrompt(
       week_start_date,

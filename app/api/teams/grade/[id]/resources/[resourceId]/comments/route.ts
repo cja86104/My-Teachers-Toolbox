@@ -1,7 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTSchema = z
+  .object({
+    comment: z.string().trim().min(1).max(10_000),
+  })
+  .strict()
+
+// Shape of a row from the grade_team_members → profiles join below. The
+// generated Supabase types model the `profiles:user_id` join as an array on
+// some versions of the client, so we narrow via `unknown` to the actual
+// single-profile shape we rely on at runtime.
+type TeamMemberWithProfile = {
+  user_id: string
+  profiles: {
+    id: string
+    full_name: string | null
+    email: string
+  } | null
+}
 
 // Helper to extract @mentions from comment text
 function extractMentions(text: string, teamMembers: { id: string; name: string }[]): string[] {
@@ -11,11 +32,11 @@ function extractMentions(text: string, teamMembers: { id: string; name: string }
 
   while ((match = mentionRegex.exec(text)) !== null) {
     const mentionedName = match[1].toLowerCase()
-    
+
     // Find matching team member
     const member = teamMembers.find(m => {
       const memberName = m.name.toLowerCase()
-      return memberName === mentionedName || 
+      return memberName === mentionedName ||
              memberName.startsWith(mentionedName) ||
              memberName.split(' ')[0] === mentionedName
     })
@@ -45,12 +66,9 @@ export async function POST(
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const { comment } = body
-
-    if (!comment || !comment.trim()) {
-      return NextResponse.json({ error: 'Comment cannot be empty' }, { status: 400 })
-    }
 
     const adminClient = createAdminClient()
 
@@ -91,7 +109,8 @@ export async function POST(
       `)
       .eq('team_id', teamId)
 
-    const membersList = ((teamMembers || []) as any[]).map(m => ({
+    const teamMembersTyped = (teamMembers ?? []) as unknown as TeamMemberWithProfile[]
+    const membersList = teamMembersTyped.map((m) => ({
       id: m.user_id,
       name: m.profiles?.full_name || m.profiles?.email || '',
     }))

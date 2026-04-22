@@ -1,9 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { generateWithClaude } from '@/lib/ai/deepseek'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
+
+const POSTRequestSchema = z.object({
+  grade_level: z.string().min(1).max(100),
+  subject: z.string().max(500).optional(),
+  assignment_type: z.string().min(1).max(100),
+  assignment_title: z.string().min(1).max(500),
+  focus_areas: z.string().max(5_000).optional(),
+})
 
 const RUBRIC_SYSTEM_PROMPT = `You are an expert assessment specialist. Your job is to create clear, grade-appropriate rubrics that are aligned to standards.
 
@@ -22,7 +32,11 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTRequestSchema,
+    )
+    if (invalid) return invalid
     const { grade_level, subject, assignment_type, assignment_title, focus_areas } = body
 
     // Fetch curriculum context for this user, grade, and subject

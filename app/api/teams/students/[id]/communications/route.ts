@@ -1,7 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { checkStudentAccess } from "@/lib/supabase/student-access";
+import { parseRequestBody } from "@/lib/validation/request";
+
+const POSTSchema = z
+  .object({
+    communication_type: z
+      .enum(["parent_meeting", "team_meeting", "email", "phone", "note"])
+      .optional(),
+    subject: z.string().trim().max(500).nullable().optional(),
+    content: z.string().trim().min(1).max(20_000),
+    participants: z
+      .array(z.string().trim().min(1).max(200))
+      .max(50)
+      .optional(),
+    date: z.string().trim().max(50).optional(),
+  })
+  .strict();
 
 // GET /api/teams/students/[id]/communications
 // Returns the full parent/guardian communication log for a student.
@@ -91,15 +108,12 @@ export async function POST(
       );
     }
 
-    const body = await request.json();
+    const { data: body, response: invalid } = await parseRequestBody(
+      request,
+      POSTSchema,
+    );
+    if (invalid) return invalid;
     const { communication_type, subject, content, participants, date } = body;
-
-    if (!content) {
-      return NextResponse.json(
-        { error: "Content is required" },
-        { status: 400 },
-      );
-    }
 
     const { data: communication, error } = await supabase
       .from("student_communications")

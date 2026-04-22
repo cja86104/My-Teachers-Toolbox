@@ -1,6 +1,29 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
+import { parseRequestBody } from '@/lib/validation/request'
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+
+const POSTSchema = z
+  .object({
+    student_name: z.string().trim().min(1).max(200),
+    incident_type: z.enum([
+      'injury',
+      'illness',
+      'behavior',
+      'nurse_visit',
+      'other',
+    ]),
+    date: z.string().trim().min(1).max(50),
+    time: z.string().trim().min(1).max(50),
+    location: z.string().trim().max(500).nullable().optional(),
+    description: z.string().trim().min(1).max(10_000),
+    action_taken: z.string().trim().max(10_000).nullable().optional(),
+    witnesses: z.string().trim().max(2_000).nullable().optional(),
+    parent_contacted: z.boolean().nullable().optional(),
+    follow_up_needed: z.boolean().nullable().optional(),
+  })
+  .strict()
 
 // GET - List all incidents for the user
 export async function GET(request: NextRequest) {
@@ -46,7 +69,8 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    const body = await request.json()
+    const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
+    if (invalid) return invalid
     const {
       student_name,
       incident_type,
