@@ -2,9 +2,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { stripe, getPlanByPriceId } from '@/lib/stripe/config'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Stripe from 'stripe'
-import type { Json } from '@/lib/types/database'
+import type { Json, TablesUpdate } from '@/lib/types/database'
 
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
+// Fail fast at module load if the webhook secret is missing. Without this
+// assertion, stripe.webhooks.constructEvent would throw a cryptic error
+// at request time instead of a clear configuration failure at boot.
+const webhookSecret: string = (() => {
+  const s = process.env.STRIPE_WEBHOOK_SECRET
+  if (!s) throw new Error('STRIPE_WEBHOOK_SECRET is not set')
+  return s
+})()
 
 export async function POST(request: NextRequest) {
   const body = await request.text()
@@ -25,28 +32,42 @@ export async function POST(request: NextRequest) {
 
   const adminClient = createAdminClient()
 
-  // Idempotency guard — Stripe retries on any perceived failure.
-  // If we've already successfully processed this event, short-circuit
-  // with 200 so Stripe stops retrying.
-  const { data: existing } = await adminClient
+  // Atomic idempotency claim. Relies on the UNIQUE INDEX on stripe_event_id
+  // (migration 002) — INSERT ... ON CONFLICT DO NOTHING returns our row
+  // only if this is the first delivery. Concurrent deliveries of the same
+  // event can't both pass this check.
+  const { data: claimed } = await adminClient
     .from('stripe_webhook_events')
-    .select('processed')
-    .eq('stripe_event_id', event.id)
-    .maybeSingle()
+    .upsert(
+      {
+        stripe_event_id: event.id,
+        event_type: event.type,
+        payload: event.data.object as unknown as Json,
+        processed: false,
+      },
+      { onConflict: 'stripe_event_id', ignoreDuplicates: true }
+    )
+    .select('id')
 
-  if (existing?.processed) {
-    return NextResponse.json({ received: true, duplicate: true })
+  const weOwnThisEvent = Array.isArray(claimed) && claimed.length > 0
+
+  if (!weOwnThisEvent) {
+    // Event row already existed. Either a concurrent worker is handling it,
+    // or a prior attempt completed / failed. Check its state.
+    const { data: existing } = await adminClient
+      .from('stripe_webhook_events')
+      .select('processed')
+      .eq('stripe_event_id', event.id)
+      .maybeSingle()
+
+    if (existing?.processed) {
+      // Already processed successfully — tell Stripe to stop retrying.
+      return NextResponse.json({ received: true, duplicate: true })
+    }
+    // Not yet processed. Fall through and run the handler. DB handlers are
+    // idempotent (profile updates, upsert-on-invoice-id). Duplicate
+    // system notifications are possible but tolerable.
   }
-
-  // Log the webhook event
-  await adminClient.from('stripe_webhook_events').upsert(
-    {
-      stripe_event_id: event.id,
-      event_type: event.type,
-      payload: event.data.object as unknown as Json,
-    },
-    { onConflict: 'stripe_event_id' }
-  )
 
   try {
     switch (event.type) {
@@ -202,6 +223,13 @@ export async function POST(request: NextRequest) {
             },
             { onConflict: 'stripe_invoice_id' }
           )
+
+          // A successful payment resolves any prior failure — clear the
+          // grace window so requireActiveSubscription re-grants full access.
+          await adminClient
+            .from('profiles')
+            .update({ payment_failed_at: null })
+            .eq('id', profile.id)
         }
         break
       }
@@ -212,14 +240,23 @@ export async function POST(request: NextRequest) {
 
         const { data: profile } = await adminClient
           .from('profiles')
-          .select('id')
+          .select('id, payment_failed_at')
           .eq('stripe_customer_id', customerId)
           .single()
 
         if (profile) {
+          const updates: TablesUpdate<'profiles'> = { subscription_status: 'past_due' }
+          // Only stamp payment_failed_at on the FIRST failure in a window.
+          // Stripe's smart retries re-fire invoice.payment_failed on each
+          // failed retry; without this guard the 3-day grace clock would
+          // reset every retry and the grace window would never close.
+          if (profile.payment_failed_at === null) {
+            updates.payment_failed_at = new Date().toISOString()
+          }
+
           await adminClient
             .from('profiles')
-            .update({ subscription_status: 'past_due' })
+            .update(updates)
             .eq('id', profile.id)
 
           await adminClient.from('notifications').insert({
@@ -244,10 +281,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Webhook handler error:', error)
 
+    // Record the error but leave processed=false so Stripe retries with
+    // its exponential backoff. Previously this branch set processed=true,
+    // which silently dropped failed events and stopped all retries.
     await adminClient
       .from('stripe_webhook_events')
       .update({
-        processed: true,
         error: error instanceof Error ? error.message : 'Unknown error',
       })
       .eq('stripe_event_id', event.id)

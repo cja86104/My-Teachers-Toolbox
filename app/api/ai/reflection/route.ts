@@ -8,6 +8,7 @@ import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
+import { parseAndValidateAIResponse } from '@/lib/validation/ai-response'
 import {
   REFLECTION_PROCESSING_SYSTEM_PROMPT,
   buildReflectionProcessingPrompt,
@@ -21,14 +22,20 @@ const POSTRequestSchema = z.object({
   goalId: z.string().max(100).nullable().optional(),
 })
 
-interface ProcessedReflection {
-  summary: string
-  wins: string | string[]
-  challenges: string | string[]
-  next_steps: string | string[]
-  tags: string[]
-  follow_up_questions: string[]
-}
+// Shape the reflection-coach system prompt asks the model to return.
+// wins / challenges / next_steps are unioned because the model sometimes
+// returns a bullet-delimited string and sometimes a pre-split array;
+// parseBulletString below normalises both.
+const ProcessedReflectionSchema = z
+  .object({
+    summary: z.string(),
+    wins: z.union([z.string(), z.array(z.string())]),
+    challenges: z.union([z.string(), z.array(z.string())]),
+    next_steps: z.union([z.string(), z.array(z.string())]),
+    tags: z.array(z.string()),
+    follow_up_questions: z.array(z.string()),
+  })
+  .passthrough()
 
 // Helper to convert bullet-point strings to arrays
 function parseBulletString(input: string | string[]): string[] {
@@ -95,23 +102,15 @@ export async function POST(request: NextRequest) {
       2000
     )
 
-    // Parse Claude's response
-    let processed: ProcessedReflection
-    try {
-      // Clean response - remove any markdown artifacts
-      const cleanContent = response.content
-        .replace(/```json\s*/g, '')
-        .replace(/```\s*/g, '')
-        .trim()
-
-      processed = JSON.parse(cleanContent)
-    } catch {
-      console.error('Failed to parse Claude response:', response.content)
-      return NextResponse.json(
-        { error: 'Failed to process reflection - invalid AI response' },
-        { status: 500 }
-      )
-    }
+    // Parse and validate the model's JSON output. A 502 is returned on
+    // either malformed JSON or schema drift; parseAndValidateAIResponse
+    // logs the raw prefix and schema errors for observability.
+    const { data: processed, response: aiInvalid } = parseAndValidateAIResponse(
+      response.content,
+      ProcessedReflectionSchema,
+      'ai/reflection',
+    )
+    if (aiInvalid) return aiInvalid
 
     // Generate embedding for the transcript
     let embedding: number[] | null = null

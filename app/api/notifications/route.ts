@@ -22,7 +22,6 @@ const jsonSchema: z.ZodType<Json> = z.lazy(() =>
 
 const POSTSchema = z
   .object({
-    targetUserId: z.string().uuid().max(100).optional(),
     type: z.enum([
       'team_invite',
       'team_join',
@@ -109,18 +108,17 @@ export async function POST(request: NextRequest) {
 
     const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
     if (invalid) return invalid
-    const { targetUserId, type, title, message, link, metadata } = body
+    const { type, title, message, link, metadata } = body
 
     const adminClient = createAdminClient()
 
-    // If targetUserId provided, create notification for that user
-    // Otherwise create for current user (self-notification)
-    const notificationUserId = targetUserId || user.id
-
+    // Self-notifications only. Server-side code that needs to notify a
+    // different user (webhooks, team invites, etc.) must insert directly
+    // via the admin client after performing its own authorization check.
     const { data: notification, error } = await adminClient
       .from('notifications')
       .insert({
-        user_id: notificationUserId,
+        user_id: user.id,
         type,
         title,
         message,

@@ -5,6 +5,7 @@ import { generateWithClaude } from "@/lib/ai/deepseek";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
+import { parseAndValidateAIResponse, JsonSchema } from "@/lib/validation/ai-response";
 
 const POSTRequestSchema = z.object({
   day_id: z.string().min(1).max(100),
@@ -12,6 +13,34 @@ const POSTRequestSchema = z.object({
   date: z.string().max(100).optional(),
   grade_level: z.string().max(100).optional(),
 })
+
+// Shape returned by the regenerate-day prompt (see prompt below for the
+// template). All subject fields are .optional() because the downstream
+// DB writes all use `|| null` / `|| []` fallbacks, but we still validate
+// the type when the field IS present so we never push e.g. a string
+// into a column that expects an array.
+const SubjectRegenerationSchema = z
+  .object({
+    subject: z.string().optional(),
+    duration_minutes: z.number().optional(),
+    standards: z.array(z.string()).nullable().optional(),
+    objectives: z.array(z.string()).optional(),
+    materials: z.array(z.string()).optional(),
+    lesson_flow: z.array(JsonSchema).optional(),
+    differentiation: JsonSchema.optional(),
+    assessment: z.string().nullable().optional(),
+    homework: z.string().nullable().optional(),
+    notes: z.string().nullable().optional(),
+  })
+  .passthrough()
+
+const RegeneratedDaySchema = z
+  .object({
+    morning_routine: z.string(),
+    closing_routine: z.string(),
+    subjects: z.array(SubjectRegenerationSchema),
+  })
+  .passthrough()
 
 const REGENERATE_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer. Your task is to regenerate lesson content while maintaining quality and standards alignment.
 
@@ -129,23 +158,12 @@ Return ONLY valid JSON (no markdown):
 
     const response = await generateWithClaude(REGENERATE_SYSTEM_PROMPT, prompt, 8000);
 
-    let dayData;
-    try {
-      const textContent = response.content || "";
-      let jsonText = textContent.trim();
-      if (jsonText.startsWith("```json")) {
-        jsonText = jsonText.replace(/^```json\n?/, "").replace(/\n?```$/, "");
-      } else if (jsonText.startsWith("```")) {
-        jsonText = jsonText.replace(/^```\n?/, "").replace(/\n?```$/, "");
-      }
-      dayData = JSON.parse(jsonText);
-    } catch (parseError) {
-      console.error("Failed to parse:", parseError);
-      return NextResponse.json(
-        { error: "Failed to parse AI response" },
-        { status: 500 },
-      );
-    }
+    const { data: dayData, response: aiInvalid } = parseAndValidateAIResponse(
+      response.content || "",
+      RegeneratedDaySchema,
+      "planner/regenerate-day",
+    );
+    if (aiInvalid) return aiInvalid;
 
     // Update daily lesson
     await supabase

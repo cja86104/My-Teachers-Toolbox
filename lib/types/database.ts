@@ -1276,6 +1276,7 @@ export type Database = {
           grade_level: string | null
           id: string
           onboarding_completed: boolean
+          payment_failed_at: string | null
           preferences: Json
           school_name: string | null
           state: string | null
@@ -1296,6 +1297,7 @@ export type Database = {
           grade_level?: string | null
           id: string
           onboarding_completed?: boolean
+          payment_failed_at?: string | null
           preferences?: Json
           school_name?: string | null
           state?: string | null
@@ -1316,6 +1318,7 @@ export type Database = {
           grade_level?: string | null
           id?: string
           onboarding_completed?: boolean
+          payment_failed_at?: string | null
           preferences?: Json
           school_name?: string | null
           state?: string | null

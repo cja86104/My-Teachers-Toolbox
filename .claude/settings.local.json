@@ -6,7 +6,8 @@
       "Bash(grep -v \"^$\")",
       "Bash(git *)",
       "PowerShell($files = @\\('C:\\\\Users\\\\cja86\\\\Desktop\\\\My-Teachers-Toolbox\\\\supabase\\\\migrations\\\\002_webhook_idempotency.sql','C:\\\\Users\\\\cja86\\\\Desktop\\\\My-Teachers-Toolbox\\\\app\\\\api\\\\stripe\\\\webhook\\\\route.ts'\\); foreach \\($f in $files\\) { $text = [System.IO.File]::ReadAllText\\($f\\); $text = $text -replace \"`r`n\",\"`n\"; $text = $text -replace \"`n\",\"`r`n\"; [System.IO.File]::WriteAllText\\($f, $text, \\(New-Object System.Text.UTF8Encoding $false\\)\\) })",
-      "WebFetch(domain:openrouter.ai)"
+      "WebFetch(domain:openrouter.ai)",
+      "Bash(npx next *)"
     ]
   }
 }

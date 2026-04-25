@@ -19,7 +19,7 @@ export async function requireActiveSubscription(
 ): Promise<NextResponse | null> {
   const { data: profile } = await supabase
     .from('profiles')
-    .select('subscription_status, trial_ends_at')
+    .select('subscription_status, trial_ends_at, payment_failed_at')
     .eq('id', userId)
     .single()
 
@@ -27,7 +27,21 @@ export async function requireActiveSubscription(
 
   // ── Paid / active ────────────────────────────────────────────────────────
   if (status === 'active') return null
-  if (status === 'past_due') return null  // failed payment grace period
+
+  // ── past_due: 3-day grace window from payment_failed_at ──────────────────
+  // Stripe flags a subscription 'past_due' on the first failed invoice and
+  // retries for several days. We allow full access for 3 days from the
+  // first failure (payment_failed_at, stamped once in the webhook — retries
+  // do NOT reset the clock). Beyond that, we fall through to the 403 block
+  // below. Legacy past_due rows with a NULL payment_failed_at are
+  // grandfathered through so the migration rollout doesn't lock anyone out.
+  if (status === 'past_due') {
+    const failedAt = profile?.payment_failed_at
+    if (failedAt == null) return null
+    const GRACE_MS = 3 * 24 * 60 * 60 * 1000
+    if (Date.now() - new Date(failedAt).getTime() < GRACE_MS) return null
+    // Else: past_due beyond the 3-day grace — fall through to the 403.
+  }
 
   // ── Legacy status values from old billing system ─────────────────────────
   if (status === 'paid') return null

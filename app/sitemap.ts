@@ -1,5 +1,30 @@
 import { MetadataRoute } from 'next'
 
+/**
+ * MTT public sitemap.
+ *
+ * INCLUDED
+ *   Marketing surface that Google should crawl and rank:
+ *     - landing (priority 1.0, highest signal)
+ *     - signup (priority 0.9, primary conversion path)
+ *     - blog hub + every blog post (priority 0.8 / 0.7, content marketing)
+ *     - faq, contact, terms, privacy (priority 0.6 / 0.5 / 0.3)
+ *
+ * REMOVED
+ *   /login is intentionally absent. The login page sets
+ *   `robots: { index: false }` in its metadata (see app/(auth)/login/page.tsx),
+ *   so it is not part of the indexable surface. Sitemaps are crawl hints:
+ *   listing /login here while telling Google not to index it is
+ *   contradictory and wastes crawl budget on a page that will never
+ *   rank. Users wanting to bookmark /login can do so directly without
+ *   the URL needing to appear in any sitemap.
+ *
+ * BLOG POST LIST
+ *   Keep the blogPosts array in sync with actual page files under
+ *   app/blog/. New post → add slug here, otherwise Google may take
+ *   longer to discover it via internal linking alone.
+ */
+
 // Keep this list in sync with actual blog page files under app/blog/
 const blogPosts = [
   'free-weekly-lesson-plan-template-elementary',
@@ -10,62 +35,57 @@ const blogPosts = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://myteacherstoolbox.com'
+  const now = new Date()
 
-  const staticPages = [
+  const staticPages: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/login`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 1.0,
     },
     {
       url: `${baseUrl}/signup`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
+      lastModified: now,
+      changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly' as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly' as const,
-      priority: 0.3,
+      url: `${baseUrl}/blog`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.8,
     },
     {
       url: `${baseUrl}/faq`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
+      lastModified: now,
+      changeFrequency: 'monthly',
       priority: 0.6,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly' as const,
+      lastModified: now,
+      changeFrequency: 'yearly',
       priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/privacy`,
+      lastModified: now,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/terms`,
+      lastModified: now,
+      changeFrequency: 'yearly',
+      priority: 0.3,
     },
   ]
 
-  const blogPages = blogPosts.map((slug) => ({
+  const blogPages: MetadataRoute.Sitemap = blogPosts.map((slug) => ({
     url: `${baseUrl}/blog/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
+    lastModified: now,
+    changeFrequency: 'monthly',
     priority: 0.7,
   }))
 
