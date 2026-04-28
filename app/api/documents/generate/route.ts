@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
-import OpenAI from 'openai'
+import { generateJSONWithAI } from '@/lib/ai/deepseek'
 import { parseAIResponse } from '@/lib/api-utils'
 
 const POSTRequestSchema = z.object({
@@ -16,11 +16,6 @@ const POSTRequestSchema = z.object({
   teacher_name: z.string().max(500).optional(),
   specific_details: z.string().max(5_000).optional(),
   include_fields: z.string().max(5_000).optional(),
-})
-
-const openrouter = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY!,
-  baseURL: 'https://openrouter.ai/api/v1',
 })
 
 // Document categories that DON'T overlap with other app features
@@ -149,22 +144,9 @@ ${specific_details ? `Specific requirements: ${specific_details}` : ''}
 
 Make it complete and ready to print.`
 
-    const response = await openrouter.chat.completions.create({
-      model: 'deepseek/deepseek-chat',
-      max_tokens: 4096,
-      messages: [
-        {
-          role: 'system',
-          content: systemPrompt,
-        },
-        {
-          role: 'user',
-          content: userMessage
-        }
-      ],
-    })
+    const response = await generateJSONWithAI(systemPrompt, userMessage, 4096)
 
-    const content = response.choices[0]?.message?.content || ''
+    const content = response.content
     if (!content) {
       throw new Error('Unexpected response type')
     }
@@ -175,10 +157,10 @@ Make it complete and ready to print.`
     return NextResponse.json({
       ...data,
       usage: {
-        input_tokens: response.usage?.prompt_tokens || 0,
-        output_tokens: response.usage?.completion_tokens || 0,
-        cache_creation_input_tokens: 0,
-        cache_read_input_tokens: 0,
+        input_tokens: response.usage.input_tokens,
+        output_tokens: response.usage.output_tokens,
+        cache_creation_input_tokens: response.usage.cache_creation_input_tokens,
+        cache_read_input_tokens: response.usage.cache_read_input_tokens,
         processing_time_ms: processingTime,
       }
     })

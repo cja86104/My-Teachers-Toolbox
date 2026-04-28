@@ -5,12 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server"
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
-import OpenAI from "openai";
-
-const openrouter = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY!,
-  baseURL: 'https://openrouter.ai/api/v1',
-});
+import { generateSimple } from "@/lib/ai/deepseek";
 
 const POSTRequestSchema = z.object({
   grade_level: z.string().min(1).max(100),
@@ -70,19 +65,9 @@ Format as JSON:
 
 Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level}.`;
 
-    const message = await openrouter.chat.completions.create({
-      model: 'deepseek/deepseek-chat',
-      max_tokens: 1500,
-      messages: [
-        {
-          role: "user",
-          content: prompt,
-        },
-      ],
-    });
+    const message = await generateSimple(prompt, 1500);
 
-    const responseText =
-      message.choices[0]?.message?.content || '';
+    const responseText = message.content;
 
     // Parse JSON from response
     const jsonMatch = responseText.match(/\{[\s\S]*\}/);
