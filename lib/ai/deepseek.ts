@@ -33,6 +33,7 @@ interface ChatCompletionRequestBody {
   model: string;
   max_tokens: number;
   stream?: boolean;
+  temperature?: number;
   messages: ChatMessage[];
   provider: ProviderRoutingPreferences;
 }
@@ -114,9 +115,10 @@ function buildRequestBody(
   systemPrompt: string,
   userMessage: string,
   maxTokens: number,
-  stream: boolean
+  stream: boolean,
+  temperature: number | undefined
 ): ChatCompletionRequestBody {
-  return {
+  const body: ChatCompletionRequestBody = {
     model: MODEL,
     max_tokens: maxTokens,
     stream,
@@ -129,6 +131,10 @@ function buildRequestBody(
       allow_fallbacks: true,
     },
   };
+  if (typeof temperature === "number") {
+    body.temperature = temperature;
+  }
+  return body;
 }
 
 function startRequestTimeout(): RequestController {
@@ -204,10 +210,11 @@ async function postChatCompletion(
 export async function generateWithAI(
   systemPrompt: string,
   userMessage: string,
-  maxTokens: number = 4000
+  maxTokens: number = 4000,
+  temperature?: number
 ): Promise<AIResponse> {
   const ctl = startRequestTimeout();
-  const body = buildRequestBody(systemPrompt, userMessage, maxTokens, false);
+  const body = buildRequestBody(systemPrompt, userMessage, maxTokens, false, temperature);
   const response = await postChatCompletion(body, ctl, "request");
 
   let payload: unknown;
@@ -229,32 +236,36 @@ export async function generateWithAI(
 export async function generateJSONWithAI(
   systemPrompt: string,
   userMessage: string,
-  maxTokens: number = 4000
+  maxTokens: number = 4000,
+  temperature?: number
 ): Promise<AIResponse> {
   const jsonSystemPrompt = `${systemPrompt}
 
 CRITICAL: Always respond with valid JSON only. No markdown formatting, no code blocks, no preamble or explanation. Just the raw JSON object.`;
-  return generateWithAI(jsonSystemPrompt, userMessage, maxTokens);
+  return generateWithAI(jsonSystemPrompt, userMessage, maxTokens, temperature);
 }
 
 export async function generateSimple(
   userMessage: string,
-  maxTokens: number = 4000
+  maxTokens: number = 4000,
+  temperature?: number
 ): Promise<AIResponse> {
   return generateWithAI(
     "You are a helpful assistant. Always respond with valid JSON when the user requests JSON format.",
     userMessage,
-    maxTokens
+    maxTokens,
+    temperature
   );
 }
 
 export async function generateStreamWithAI(
   systemPrompt: string,
   userMessage: string,
-  maxTokens: number = 4000
+  maxTokens: number = 4000,
+  temperature?: number
 ): Promise<ReadableStream<string>> {
   const ctl = startRequestTimeout();
-  const body = buildRequestBody(systemPrompt, userMessage, maxTokens, true);
+  const body = buildRequestBody(systemPrompt, userMessage, maxTokens, true, temperature);
   const response = await postChatCompletion(body, ctl, "stream");
 
   const upstream = response.body;
