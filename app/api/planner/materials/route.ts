@@ -5,12 +5,7 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
-import OpenAI from 'openai'
-
-const openrouter = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY!,
-  baseURL: 'https://openrouter.ai/api/v1',
-})
+import { generateWithAI } from '@/lib/ai/deepseek'
 
 const POSTRequestSchema = z.object({
   material: z.string().min(1).max(500),
@@ -151,17 +146,9 @@ Objectives: ${objectives?.join(', ') || 'Practice and reinforcement'}
 
 Analyze what this material should be and generate the complete, ready-to-print version. Return ONLY valid JSON.`
 
-    const response = await openrouter.chat.completions.create({
-      model: 'deepseek/deepseek-chat',
-      max_tokens: 4000,
-      temperature: 0.7,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userMessage },
-      ],
-    })
+    const response = await generateWithAI(systemPrompt, userMessage, 4000, 0.7)
 
-    const textContent = response.choices[0]?.message?.content || ''
+    const textContent = response.content
     if (!textContent) {
       throw new Error('No response from AI')
     }
