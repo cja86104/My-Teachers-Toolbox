@@ -6,20 +6,11 @@ import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
 
-import OpenAI from 'openai'
+import { generateSimple } from '@/lib/ai/deepseek'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
 
-
-const openrouter = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY!,
-  baseURL: 'https://openrouter.ai/api/v1',
-  defaultHeaders: {
-    'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://myteacherstoolbox.com',
-    'X-Title': 'My Teachers Toolbox',
-  },
-})
 
 const POSTRequestSchema = z.object({
   student_name: z.string().min(1).max(500),
@@ -147,19 +138,11 @@ Format as JSON:
 
 
 
-    const message = await openrouter.chat.completions.create({
-
-      model: 'deepseek/deepseek-chat',
-
-      max_tokens: 2500,
-
-      messages: [{ role: 'user', content: prompt }],
-
-    })
+    const message = await generateSimple(prompt, 2500)
 
 
 
-    const content = message.choices[0]?.message?.content || ''
+    const content = message.content
 
     if (!content) {
 
