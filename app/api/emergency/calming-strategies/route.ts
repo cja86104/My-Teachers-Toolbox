@@ -1,3 +1,5 @@
+// app/api/emergency/calming-strategies/route.ts
+
 export const maxDuration = 120
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -5,41 +7,34 @@ import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
-
-import { generateSimple } from '@/lib/ai/deepseek'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
+import { generateSimple } from '@/lib/ai/deepseek'
 
+interface Strategy {
+  title: string
+  duration: string
+  description: string
+}
 
 const POSTRequestSchema = z.object({
   grade_level: z.string().min(1).max(100),
-  student_name: z.string().min(1).max(500),
-  behavior: z.string().min(1).max(5_000),
-  context: z.string().max(5_000).optional().default(''),
+  situation: z.string().min(1).max(5_000),
+  time_available: z.string().min(1).max(100),
 })
 
-
-
 export async function POST(request: NextRequest) {
-
   try {
-
     const supabase = await createClient()
-
     const { data: { user } } = await supabase.auth.getUser()
 
-
-
     if (!user) {
-
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
     }
+
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
-
-
 
     const { data: body, response: invalid } = await parseRequestBody(
       request,
@@ -47,92 +42,59 @@ export async function POST(request: NextRequest) {
     )
     if (invalid) return invalid
 
-    const { grade_level, student_name, behavior, context } = body
+    const { grade_level, situation, time_available } = body
 
+    const prompt = `Provide calming strategies for a ${grade_level} student experiencing ${situation}.
 
+Time Available: ${time_available} minutes
 
-    const prompt = `Create a behavior intervention plan for a ${grade_level} student.
+Generate 3 different calming strategies that:
 
+- Are age-appropriate for ${grade_level}
 
+- Can be completed in ${time_available} minutes or less
 
-Student: ${student_name}
+- Are specific to helping with ${situation}
 
-Behavior Concern: ${behavior}
+- Include step-by-step instructions
 
-Context: ${context}
+- Are practical for a classroom setting
 
-
-
-Create a comprehensive behavior plan with:
-
-
-
-1. Target Behavior (specific, observable description)
-
-2. Replacement Behavior (what we want them to do instead)
-
-3. Triggers & Antecedents (what sets off this behavior based on context provided)
-
-4. Teaching Strategies (5-7 specific strategies to teach the replacement behavior)
-
-5. Reinforcement (specific rewards/incentives appropriate for this age)
-
-6. Consequences (logical consequences for continued behavior)
-
-7. Data Tracking (simple method to track progress)
-
-
-
-Be SPECIFIC to the context provided. Reference the actual situation. Make it implementable tomorrow.
-
-
+Each strategy should be distinct and use different approaches (breathing, movement, sensory, cognitive, etc).
 
 Format as JSON:
 
 {
 
-  "targetBehavior": "specific description",
+  "strategies": [
 
-  "replacement": "what to do instead",
+    {
 
-  "triggers": "analysis of what causes this",
+      "title": "strategy name",
 
-  "strategies": ["strategy 1", "strategy 2", ...],
+      "duration": "X minutes",
 
-  "rewards": "reinforcement plan",
-
-  "consequences": "consequence plan",
-
-  "dataTracking": "how to measure progress"
-
-}`
-
-
-
-    const message = await generateSimple(prompt, 3000)
-
-
-
-    const content = message.content
-
-    if (!content) {
-
-      throw new Error('Unexpected response type')
+      "description": "Step-by-step instructions:\n1. ...\n2. ...\n3. ..."
 
     }
 
+  ]
 
+}
 
-    const plan = parseAIResponse(content)
+Provide exactly 3 strategies.`
 
-    return NextResponse.json({ plan })
+    const message = await generateSimple(prompt, 2000)
 
+    const content = message.content
+    if (!content) {
+      throw new Error('Unexpected response type')
+    }
+
+    const result = parseAIResponse<{ strategies: Strategy[] }>(content)
+    return NextResponse.json({ strategies: result.strategies })
   } catch (error) {
-
-    console.error('Behavior plan error:', error)
-
+    console.error('Calming strategies error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
-
   }
-
 }

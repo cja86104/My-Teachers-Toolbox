@@ -1,3 +1,5 @@
+// app/api/emergency/incident/route.ts
+
 export const maxDuration = 120
 
 import { NextRequest, NextResponse } from 'next/server'
@@ -5,40 +7,38 @@ import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
-
-import { generateSimple } from '@/lib/ai/deepseek'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
+import { generateSimple } from '@/lib/ai/deepseek'
 
+interface IncidentReport {
+  summary: string
+  detailedDescription: string
+  studentsInvolved: string
+  immediateActions: string
+  followUpRequired: string
+  parentNotification: string
+}
 
 const POSTRequestSchema = z.object({
-  grade_level: z.string().min(1).max(100),
-  situation: z.string().min(1).max(5_000),
-  time_available: z.string().min(1).max(100),
+  incident_type: z.string().min(1).max(100),
+  student_names: z.string().min(1).max(2_000),
+  description: z.string().min(1).max(10_000),
+  severity: z.string().min(1).max(50),
 })
 
-
-
 export async function POST(request: NextRequest) {
-
   try {
-
     const supabase = await createClient()
-
     const { data: { user } } = await supabase.auth.getUser()
 
-
-
     if (!user) {
-
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
     }
+
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
-
-
 
     const { data: body, response: invalid } = await parseRequestBody(
       request,
@@ -46,86 +46,75 @@ export async function POST(request: NextRequest) {
     )
     if (invalid) return invalid
 
-    const { grade_level, situation, time_available } = body
+    const { incident_type, student_names, description, severity } = body
 
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user.id)
+      .single()
 
+    const teacherName = profile?.full_name || 'Teacher'
 
-    const prompt = `Provide calming strategies for a ${grade_level} student experiencing ${situation}.
+    const prompt = `You are writing a professional incident report for school records.
 
+Incident Type: ${incident_type}
 
+Students Involved: ${student_names}
 
-Time Available: ${time_available} minutes
+Description: ${description}
 
+Severity Level: ${severity}
 
+Date/Time: ${new Date().toLocaleString()}
 
-Generate 3 different calming strategies that:
+Reporting Teacher: ${teacherName}
 
-- Are age-appropriate for ${grade_level}
+Write a complete, professional incident report that includes:
 
-- Can be completed in ${time_available} minutes or less
+1. Incident Summary (2-3 sentences of what happened)
 
-- Are specific to helping with ${situation}
+2. Detailed Description (comprehensive account with timeline if applicable)
 
-- Include step-by-step instructions
+3. Students Involved (names and their roles in the incident)
 
-- Are practical for a classroom setting
+4. Immediate Actions Taken (what the teacher did right away)
 
+5. Follow-Up Required (what needs to happen next)
 
+6. Parent Notification Status (whether parents need to be contacted and why)
 
-Each strategy should be distinct and use different approaches (breathing, movement, sensory, cognitive, etc).
-
-
+Use professional, objective language. Be specific and factual. Include relevant details from the description provided.
 
 Format as JSON:
 
 {
 
-  "strategies": [
+  "summary": "brief summary",
 
-    {
+  "detailedDescription": "comprehensive description",
 
-      "title": "strategy name",
+  "studentsInvolved": "details about each student",
 
-      "duration": "X minutes",
+  "immediateActions": "what was done immediately",
 
-      "description": "Step-by-step instructions:\n1. ...\n2. ...\n3. ..."
+  "followUpRequired": "next steps needed",
 
-    }
+  "parentNotification": "parent contact plan"
 
-  ]
+}`
 
-}
-
-
-
-Provide exactly 3 strategies.`
-
-
-
-    const message = await generateSimple(prompt, 2000)
-
-
+    const message = await generateSimple(prompt, 3000)
 
     const content = message.content
-
     if (!content) {
-
       throw new Error('Unexpected response type')
-
     }
 
-
-
-    const result = parseAIResponse<{ strategies: string[] }>(content)
-
-    return NextResponse.json({ strategies: result.strategies })
-
+    const report = parseAIResponse<IncidentReport>(content)
+    return NextResponse.json({ report })
   } catch (error) {
-
-    console.error('Calming strategies error:', error)
-
+    console.error('Incident report error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
-
   }
-
 }
