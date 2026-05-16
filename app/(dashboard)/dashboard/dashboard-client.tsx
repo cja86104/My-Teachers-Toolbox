@@ -1,7 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { RecentPlans } from '@/components/dashboard/recent-plans'
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
@@ -12,16 +10,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { 
-  Calendar, 
-  MessageSquare, 
-  Plus, 
-  Package, 
-  AlertTriangle, 
+import {
+  Calendar,
+  MessageSquare,
+  Plus,
+  Package,
+  AlertTriangle,
   Users,
   TrendingUp,
-  Search,
-  Upload
+  Upload,
 } from 'lucide-react'
 
 interface ReflectionStats {
@@ -39,6 +36,20 @@ interface DashboardClientProps {
   reflectionStats: ReflectionStats
 }
 
+// Shared class strings for the dashboard's quick-access / quick-action cards.
+// Extracted so the four card sites stay in lock-step.
+const CARD_BASE =
+  'group bg-white rounded-xl px-6 py-5 flex items-center gap-4 border border-slate-200 ' +
+  'transition-all no-underline text-inherit ' +
+  'hover:border-blue-500 hover:shadow-[0_4px_12px_rgba(59,130,246,0.15)] hover:-translate-y-0.5 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
+
+const CARD_ICON_BASE =
+  'w-12 h-12 rounded-xl flex items-center justify-center shrink-0'
+
+const CARD_ARROW_BASE =
+  'ml-auto text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-blue-500'
+
 export function DashboardClient({
   totalPlans,
   plansThisMonth,
@@ -47,184 +58,25 @@ export function DashboardClient({
   userId,
   reflectionStats,
 }: DashboardClientProps) {
-  const router = useRouter()
-  const [journeySearch, setJourneySearch] = useState('')
-
-  const handleJourneySearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const q = journeySearch.trim()
-    if (q) {
-      router.push(`/dashboard?search=${encodeURIComponent(q)}`)
-    }
-  }
-
   return (
     <>
+      {/*
+        These selectors reach into shadcn-rendered class names
+        (`[class*="CardHeader"]` etc.) inside AIReflectionCoach, RecentPlans,
+        and ActivityFeed to compose them into the dashboard's compact layout.
+        They are load-bearing until the child components are refactored to
+        expose a `compact` variant prop (Phase 2 of the design-system alignment
+        work). Keep these in sync with any shadcn class-name changes from
+        upstream upgrades.
+      */}
       <style jsx global>{`
-        /* ============ PAGE HEADER ============ */
-        .page-header {
-          margin-bottom: 20px;
-        }
-
-        .page-header h1 {
-          font-size: 24px;
-          font-weight: 700;
-          color: #0f172a;
-          margin-bottom: 4px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .page-header p {
-          color: #64748b;
-          font-size: 14px;
-        }
-
-        /* ============ DISTRICT BANNER - COMPACT ============ */
-        .district-banner {
-          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
-          border-radius: 12px;
-          padding: 16px 24px;
-          margin-bottom: 20px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-        }
-
-        .district-banner-content h2 {
-          font-size: 16px;
-          font-weight: 600;
-          color: white;
-          margin-bottom: 4px;
-        }
-
-        .district-banner-content p {
-          font-size: 13px;
-          color: #bfdbfe;
-        }
-
-        .district-banner-btn {
-          background: white;
-          color: #1d4ed8;
-          border: none;
-          padding: 10px 20px;
-          border-radius: 8px;
-          font-size: 13px;
-          font-weight: 600;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          transition: all 0.15s ease;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-          flex-shrink: 0;
-        }
-
-        .district-banner-btn:hover {
-          background: #f8fafc;
-          transform: translateY(-1px);
-        }
-
-        /* ============ QUICK ACCESS ROW ============ */
-        .quick-access-row {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 16px;
-          margin-bottom: 20px;
-        }
-
-        .quick-access-card {
-          background: white;
-          border-radius: 12px;
-          padding: 20px 24px;
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          border: 1px solid #e2e8f0;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          text-decoration: none;
-          color: inherit;
-        }
-
-        .quick-access-card:hover {
-          border-color: #3b82f6;
-          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-          transform: translateY(-2px);
-        }
-
-        .quick-access-icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .quick-access-icon.blue {
-          background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-          color: #1d4ed8;
-        }
-
-        .quick-access-icon.purple {
-          background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
-          color: #7c3aed;
-        }
-
-        .quick-access-content h3 {
-          font-size: 16px;
-          font-weight: 600;
-          color: #0f172a;
-          margin-bottom: 2px;
-        }
-
-        .quick-access-content p {
-          font-size: 13px;
-          color: #64748b;
-        }
-
-        .quick-access-arrow {
-          margin-left: auto;
-          color: #94a3b8;
-          transition: transform 0.2s ease;
-        }
-
-        .quick-access-card:hover .quick-access-arrow {
-          transform: translateX(4px);
-          color: #3b82f6;
-        }
-
-        /* ============ MAIN GRID - TWO COLUMNS ============ */
-        .main-grid {
-          display: grid;
-          grid-template-columns: 1fr 320px;
-          gap: 20px;
-        }
-
-        .left-column {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-
-        .right-column {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-
-        /* ============ AI REFLECTION COACH - COMPACT ============ */
         .reflection-coach-wrapper {
           background: white;
-          border-radius: 12px;
+          border-radius: 0.75rem;
           border: 1px solid #e2e8f0;
           overflow: hidden;
         }
 
-        /* Hide all the extra cards, only show first one */
         .reflection-coach-wrapper > div {
           background: transparent !important;
           border: none !important;
@@ -240,259 +92,77 @@ export function DashboardClient({
           margin-bottom: 0 !important;
         }
 
-        /* Hide Teaching Journey, Search, and other cards */
         .reflection-coach-wrapper > div > div:not(:first-child) {
           display: none !important;
         }
 
-        .reflection-coach-wrapper [class*="CardHeader"] {
-          padding: 16px 20px !important;
+        .reflection-coach-wrapper [class*='CardHeader'] {
+          padding: 1rem 1.25rem !important;
           border-bottom: 1px solid #f1f5f9 !important;
         }
 
-        .reflection-coach-wrapper [class*="CardTitle"] {
-          font-size: 15px !important;
+        .reflection-coach-wrapper [class*='CardTitle'] {
+          font-size: 0.9375rem !important;
           font-weight: 600 !important;
           color: #0f172a !important;
         }
 
-        .reflection-coach-wrapper [class*="CardTitle"] svg {
+        .reflection-coach-wrapper [class*='CardTitle'] svg {
           color: #3b82f6 !important;
-          width: 20px !important;
-          height: 20px !important;
+          width: 1.25rem !important;
+          height: 1.25rem !important;
         }
 
-        .reflection-coach-wrapper [class*="CardDescription"] {
-          font-size: 12px !important;
+        .reflection-coach-wrapper [class*='CardDescription'] {
+          font-size: 0.75rem !important;
           color: #64748b !important;
         }
 
-        .reflection-coach-wrapper [class*="CardContent"] {
-          padding: 16px 20px !important;
+        .reflection-coach-wrapper [class*='CardContent'] {
+          padding: 1rem 1.25rem !important;
         }
 
-        /* Voice/Type Toggle */
-        .reflection-coach-wrapper button[class*="bg-blue-500"] {
+        .reflection-coach-wrapper button[class*='bg-blue-500'] {
           background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%) !important;
-          padding: 8px 16px !important;
-          border-radius: 8px !important;
-          font-size: 13px !important;
+          padding: 0.5rem 1rem !important;
+          border-radius: 0.5rem !important;
+          font-size: 0.8125rem !important;
         }
 
-        .reflection-coach-wrapper button[class*="border-blue-300"]:not([class*="bg-blue"]) {
+        .reflection-coach-wrapper button[class*='border-blue-300']:not([class*='bg-blue']) {
           background: #f1f5f9 !important;
           border: none !important;
-          padding: 8px 16px !important;
-          border-radius: 8px !important;
-          font-size: 13px !important;
+          padding: 0.5rem 1rem !important;
+          border-radius: 0.5rem !important;
+          font-size: 0.8125rem !important;
           color: #64748b !important;
         }
 
-        /* Main Record Button - COMPACT */
-        .reflection-coach-wrapper button[class*="h-24"] {
+        .reflection-coach-wrapper button[class*='h-24'] {
           height: auto !important;
-          padding: 14px !important;
+          padding: 0.875rem !important;
           background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-          border-radius: 10px !important;
+          border-radius: 0.625rem !important;
         }
 
-        .reflection-coach-wrapper button[class*="h-24"] svg {
-          width: 18px !important;
-          height: 18px !important;
+        .reflection-coach-wrapper button[class*='h-24'] svg {
+          width: 1.125rem !important;
+          height: 1.125rem !important;
         }
 
-        .reflection-coach-wrapper button[class*="h-24"] span {
-          font-size: 14px !important;
+        .reflection-coach-wrapper button[class*='h-24'] span {
+          font-size: 0.875rem !important;
         }
 
-        /* Ghost button for add context */
-        .reflection-coach-wrapper button[class*="ghost"] {
-          font-size: 12px !important;
+        .reflection-coach-wrapper button[class*='ghost'] {
+          font-size: 0.75rem !important;
           color: #64748b !important;
-          padding: 6px 0 !important;
+          padding: 0.375rem 0 !important;
         }
 
-        /* ============ TEACHING JOURNEY - COMPACT BAR ============ */
-        .journey-compact {
-          background: white;
-          border-radius: 12px;
-          border: 1px solid #e2e8f0;
-          padding: 16px 20px;
-          display: flex;
-          align-items: center;
-          gap: 20px;
-        }
-
-        .journey-compact-header {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex-shrink: 0;
-        }
-
-        .journey-compact-header .icon {
-          width: 28px;
-          height: 28px;
-          border-radius: 8px;
-          background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-          color: #047857;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .journey-compact-header h3 {
-          font-size: 14px;
-          font-weight: 600;
-          color: #0f172a;
-        }
-
-        .journey-compact-stats {
-          display: flex;
-          gap: 24px;
-          flex: 1;
-        }
-
-        .journey-compact-stat {
-          text-align: center;
-        }
-
-        .journey-compact-stat .value {
-          font-size: 18px;
-          font-weight: 700;
-          color: #3b82f6;
-        }
-
-        .journey-compact-stat .label {
-          font-size: 10px;
-          color: #64748b;
-        }
-
-        .journey-compact-search {
-          display: flex;
-          gap: 8px;
-          flex: 1;
-          max-width: 280px;
-        }
-
-        .journey-compact-search input {
-          flex: 1;
-          padding: 8px 12px;
-          border: 1px solid #e2e8f0;
-          border-radius: 6px;
-          font-size: 12px;
-          color: #1e293b;
-        }
-
-        .journey-compact-search input:focus {
-          outline: none;
-          border-color: #3b82f6;
-        }
-
-        .journey-compact-search input::placeholder {
-          color: #94a3b8;
-        }
-
-        .journey-compact-search button {
-          padding: 8px 12px;
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-          border: none;
-          border-radius: 6px;
-          color: white;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .journey-compact-search button:hover {
-          opacity: 0.9;
-        }
-
-        /* ============ QUICK ACTIONS - BIG CARDS GRID ============ */
-        .quick-actions-grid {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 16px;
-        }
-
-        .quick-action-card {
-          background: white;
-          border-radius: 12px;
-          padding: 20px 24px;
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          border: 1px solid #e2e8f0;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          text-decoration: none;
-          color: inherit;
-        }
-
-        .quick-action-card:hover {
-          border-color: #3b82f6;
-          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-          transform: translateY(-2px);
-        }
-
-        .quick-action-card-icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .quick-action-card-icon.blue {
-          background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
-          color: #1d4ed8;
-        }
-
-        .quick-action-card-icon.purple {
-          background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
-          color: #7c3aed;
-        }
-
-        .quick-action-card-icon.red {
-          background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-          color: #dc2626;
-        }
-
-        .quick-action-card-icon.green {
-          background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-          color: #047857;
-        }
-
-        .quick-action-card-content h4 {
-          font-size: 16px;
-          font-weight: 600;
-          color: #0f172a;
-          margin-bottom: 2px;
-        }
-
-        .quick-action-card-content p {
-          font-size: 13px;
-          color: #64748b;
-        }
-
-        .quick-action-card-arrow {
-          margin-left: auto;
-          color: #94a3b8;
-          transition: transform 0.2s ease;
-        }
-
-        .quick-action-card:hover .quick-action-card-arrow {
-          transform: translateX(4px);
-          color: #3b82f6;
-        }
-
-        /* ============ RIGHT COLUMN CARDS ============ */
         .card-wrapper {
           background: white;
-          border-radius: 12px;
+          border-radius: 0.75rem;
           border: 1px solid #e2e8f0;
           overflow: hidden;
         }
@@ -503,230 +173,228 @@ export function DashboardClient({
           box-shadow: none !important;
         }
 
-        .card-wrapper [class*="CardHeader"] {
-          padding: 16px 20px !important;
+        .card-wrapper [class*='CardHeader'] {
+          padding: 1rem 1.25rem !important;
           border-bottom: 1px solid #f1f5f9 !important;
         }
 
-        .card-wrapper [class*="CardTitle"] {
-          font-size: 15px !important;
+        .card-wrapper [class*='CardTitle'] {
+          font-size: 0.9375rem !important;
           font-weight: 600 !important;
           color: #0f172a !important;
         }
 
-        .card-wrapper [class*="CardContent"] {
-          padding: 16px 20px !important;
+        .card-wrapper [class*='CardContent'] {
+          padding: 1rem 1.25rem !important;
         }
 
-        /* Recent Plans styling */
-        .card-wrapper [class*="rounded-lg"][class*="border"] {
+        .card-wrapper [class*='rounded-lg'][class*='border'] {
           background: #f8fafc !important;
           border: none !important;
-          border-radius: 8px !important;
-          padding: 10px 12px !important;
+          border-radius: 0.5rem !important;
+          padding: 0.625rem 0.75rem !important;
         }
 
-        .card-wrapper [class*="rounded-lg"][class*="border"]:hover {
+        .card-wrapper [class*='rounded-lg'][class*='border']:hover {
           background: #f1f5f9 !important;
-        }
-
-        /* ============ RESPONSIVE ============ */
-        @media (max-width: 1024px) {
-          .main-grid {
-            grid-template-columns: 1fr;
-          }
-          
-          .journey-compact {
-            flex-wrap: wrap;
-          }
-          
-          .journey-compact-search {
-            max-width: 100%;
-            width: 100%;
-          }
-        }
-
-        @media (max-width: 768px) {
-          .quick-access-row,
-          .quick-actions-grid {
-            grid-template-columns: 1fr;
-          }
-          
-          .district-banner {
-            flex-direction: column;
-            text-align: center;
-            gap: 16px;
-          }
-          
-          .journey-compact {
-            flex-direction: column;
-            align-items: flex-start;
-          }
-          
-          .journey-compact-stats {
-            width: 100%;
-            justify-content: space-around;
-          }
         }
       `}</style>
 
       <div className="space-y-0 max-w-7xl mx-auto">
-        {/* Header */}
+        {/* Header — .page-header is defined in globals.css and reused by emergency-client.tsx */}
         <header className="page-header">
           <h1>
-            <span>📊</span> Dashboard
+            <span aria-hidden="true">📊</span> Dashboard
           </h1>
           <p>Overview of your teaching toolkit</p>
         </header>
 
-        {/* District Banner - Compact */}
-        <div className="district-banner">
-          <div className="district-banner-content">
-            <h2>Works With YOUR District Standards</h2>
-            <p>Upload standards → AI creates compliant lesson plans, sub plans, IEPs automatically</p>
+        {/* District Banner */}
+        <div className="bg-gradient-to-br from-blue-800 to-blue-500 rounded-xl px-6 py-4 mb-5 flex items-center justify-between gap-4 max-md:flex-col max-md:text-center">
+          <div>
+            <h2 className="text-base font-semibold text-white mb-1">
+              Works With YOUR District Standards
+            </h2>
+            <p className="text-[13px] text-blue-100">
+              Upload standards → AI creates compliant lesson plans, sub plans, IEPs automatically
+            </p>
           </div>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Link href="/documents?tab=curriculum">
-                  <button className="district-banner-btn">
-                    <Upload size={16} />
-                    Align With My District
-                  </button>
+                <Link
+                  href="/documents?tab=curriculum"
+                  className="bg-white text-blue-700 px-5 py-2.5 rounded-lg text-[13px] font-semibold flex items-center gap-2 transition-all shadow-md shrink-0 hover:bg-slate-50 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-700"
+                >
+                  <Upload size={16} aria-hidden="true" />
+                  Align With My District
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="bottom" className="max-w-xs text-center bg-slate-900 text-white p-3">
-                <p>Upload your district standards, IEPs, pacing guides → auto-aligns ALL lesson plans, subs, IEPs perfectly</p>
+              <TooltipContent
+                side="bottom"
+                className="max-w-xs text-center bg-slate-900 text-white p-3"
+              >
+                <p>
+                  Upload your district standards, IEPs, pacing guides → auto-aligns ALL lesson
+                  plans, subs, IEPs perfectly
+                </p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </div>
 
-        {/* Quick Access Cards - Weekly Planner & Parent Communication */}
-        <div className="quick-access-row">
-          <Link href="/planner" className="quick-access-card">
-            <div className="quick-access-icon blue">
-              <Calendar size={24} />
+        {/* Quick Access Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <Link href="/planner" className={CARD_BASE}>
+            <div
+              className={`${CARD_ICON_BASE} bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700`}
+            >
+              <Calendar size={24} aria-hidden="true" />
             </div>
-            <div className="quick-access-content">
-              <h3>Weekly Planner</h3>
-              <p>Plan and organize your week</p>
+            <div>
+              <h3 className="text-base font-semibold text-slate-900 mb-0.5">Weekly Planner</h3>
+              <p className="text-[13px] text-slate-500">Plan and organize your week</p>
             </div>
-            <div className="quick-access-arrow">→</div>
+            <span aria-hidden="true" className={CARD_ARROW_BASE}>
+              →
+            </span>
           </Link>
-          
-          <Link href="/communication" className="quick-access-card">
-            <div className="quick-access-icon purple">
-              <MessageSquare size={24} />
+
+          <Link href="/communication" className={CARD_BASE}>
+            <div
+              className={`${CARD_ICON_BASE} bg-gradient-to-br from-violet-100 to-violet-200 text-violet-600`}
+            >
+              <MessageSquare size={24} aria-hidden="true" />
             </div>
-            <div className="quick-access-content">
-              <h3>Parent Communication</h3>
-              <p>Messages, updates & newsletters</p>
+            <div>
+              <h3 className="text-base font-semibold text-slate-900 mb-0.5">
+                Parent Communication
+              </h3>
+              <p className="text-[13px] text-slate-500">Messages, updates & newsletters</p>
             </div>
-            <div className="quick-access-arrow">→</div>
+            <span aria-hidden="true" className={CARD_ARROW_BASE}>
+              →
+            </span>
           </Link>
         </div>
 
-        {/* Main Grid - Two Columns */}
-        <div className="main-grid">
+        {/* Main Grid — 2-column at lg+, stacked below */}
+        <div className="grid gap-5 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px]">
           {/* Left Column */}
-          <div className="left-column">
-            {/* AI Reflection Coach - Compact */}
+          <div className="flex flex-col gap-5 min-w-0">
             <div className="reflection-coach-wrapper">
               <AIReflectionCoach isPro={isPro} userId={userId} />
             </div>
 
-            {/* Teaching Journey - Compact Bar */}
-            <div className="journey-compact">
-              <div className="journey-compact-header">
-                <div className="icon">
-                  <TrendingUp size={16} />
+            {/* Teaching Journey */}
+            <div className="bg-white rounded-xl border border-slate-200 px-5 py-4 flex flex-col items-start gap-5 lg:flex-row lg:items-center lg:flex-wrap xl:flex-nowrap">
+              <div className="flex items-center gap-2.5 shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-700 flex items-center justify-center">
+                  <TrendingUp size={16} aria-hidden="true" />
                 </div>
-                <h3>Your Teaching Journey</h3>
+                <h3 className="text-sm font-semibold text-slate-900">Your Teaching Journey</h3>
               </div>
-              <div className="journey-compact-stats">
-                <div className="journey-compact-stat">
-                  <div className="value">{reflectionStats.totalReflections}</div>
-                  <div className="label">Reflections</div>
+              <div className="flex gap-6 flex-1 max-lg:w-full max-lg:justify-around">
+                <div className="text-center">
+                  <div className="text-lg font-bold text-blue-500">
+                    {reflectionStats.totalReflections}
+                  </div>
+                  <div className="text-[10px] text-slate-500">Reflections</div>
                 </div>
-                <div className="journey-compact-stat">
-                  <div className="value">{reflectionStats.avgPerWeek.toFixed(1)}</div>
-                  <div className="label">Per Week</div>
+                <div className="text-center">
+                  <div className="text-lg font-bold text-blue-500">
+                    {reflectionStats.avgPerWeek.toFixed(1)}
+                  </div>
+                  <div className="text-[10px] text-slate-500">Per Week</div>
                 </div>
-                <div className="journey-compact-stat">
-                  <div className="value">{reflectionStats.topicsCount}</div>
-                  <div className="label">Topics</div>
+                <div className="text-center">
+                  <div className="text-lg font-bold text-blue-500">
+                    {reflectionStats.topicsCount}
+                  </div>
+                  <div className="text-[10px] text-slate-500">Topics</div>
                 </div>
               </div>
-              <form className="journey-compact-search" onSubmit={handleJourneySearch}>
-                <input
-                  type="text"
-                  placeholder="Search reflections..."
-                  value={journeySearch}
-                  onChange={(e) => setJourneySearch(e.target.value)}
-                />
-                <button type="submit">
-                  <Search size={14} />
-                </button>
-              </form>
             </div>
 
-            {/* Quick Actions - Big Cards Grid */}
-            <div className="quick-actions-grid">
-              <Link href="/planner/new" className="quick-action-card">
-                <div className="quick-action-card-icon blue">
-                  <Plus size={24} />
+            {/* Quick Actions */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Link href="/planner/new" className={CARD_BASE}>
+                <div
+                  className={`${CARD_ICON_BASE} bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700`}
+                >
+                  <Plus size={24} aria-hidden="true" />
                 </div>
-                <div className="quick-action-card-content">
-                  <h4>New Lesson Plan</h4>
-                  <p>Generate AI lesson plan for the week</p>
+                <div>
+                  <h4 className="text-base font-semibold text-slate-900 mb-0.5">New Lesson Plan</h4>
+                  <p className="text-[13px] text-slate-500">
+                    Generate AI lesson plan for the week
+                  </p>
                 </div>
-                <div className="quick-action-card-arrow">→</div>
+                <span aria-hidden="true" className={CARD_ARROW_BASE}>
+                  →
+                </span>
               </Link>
-              
-              <Link href="/activities" className="quick-action-card">
-                <div className="quick-action-card-icon purple">
-                  <Package size={24} />
+
+              <Link href="/activities" className={CARD_BASE}>
+                <div
+                  className={`${CARD_ICON_BASE} bg-gradient-to-br from-violet-100 to-violet-200 text-violet-600`}
+                >
+                  <Package size={24} aria-hidden="true" />
                 </div>
-                <div className="quick-action-card-content">
-                  <h4>Browse Activities</h4>
-                  <p>Find bell ringers, brain breaks, and more</p>
+                <div>
+                  <h4 className="text-base font-semibold text-slate-900 mb-0.5">
+                    Browse Activities
+                  </h4>
+                  <p className="text-[13px] text-slate-500">
+                    Find bell ringers, brain breaks, and more
+                  </p>
                 </div>
-                <div className="quick-action-card-arrow">→</div>
+                <span aria-hidden="true" className={CARD_ARROW_BASE}>
+                  →
+                </span>
               </Link>
-              
-              <Link href="/emergency" className="quick-action-card">
-                <div className="quick-action-card-icon red">
-                  <AlertTriangle size={24} />
+
+              <Link href="/emergency" className={CARD_BASE}>
+                <div
+                  className={`${CARD_ICON_BASE} bg-gradient-to-br from-red-100 to-red-200 text-red-600`}
+                >
+                  <AlertTriangle size={24} aria-hidden="true" />
                 </div>
-                <div className="quick-action-card-content">
-                  <h4>Emergency Help</h4>
-                  <p>Quick solutions for classroom issues</p>
+                <div>
+                  <h4 className="text-base font-semibold text-slate-900 mb-0.5">Emergency Help</h4>
+                  <p className="text-[13px] text-slate-500">
+                    Quick solutions for classroom issues
+                  </p>
                 </div>
-                <div className="quick-action-card-arrow">→</div>
+                <span aria-hidden="true" className={CARD_ARROW_BASE}>
+                  →
+                </span>
               </Link>
-              
-              <Link href="/team" className="quick-action-card">
-                <div className="quick-action-card-icon green">
-                  <Users size={24} />
+
+              <Link href="/team" className={CARD_BASE}>
+                <div
+                  className={`${CARD_ICON_BASE} bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-700`}
+                >
+                  <Users size={24} aria-hidden="true" />
                 </div>
-                <div className="quick-action-card-content">
-                  <h4>Team Collaboration</h4>
-                  <p>Share plans with grade-level team</p>
+                <div>
+                  <h4 className="text-base font-semibold text-slate-900 mb-0.5">
+                    Team Collaboration
+                  </h4>
+                  <p className="text-[13px] text-slate-500">Share plans with grade-level team</p>
                 </div>
-                <div className="quick-action-card-arrow">→</div>
+                <span aria-hidden="true" className={CARD_ARROW_BASE}>
+                  →
+                </span>
               </Link>
             </div>
           </div>
 
           {/* Right Column */}
-          <div className="right-column">
-            {/* Recent Plans */}
+          <div className="flex flex-col gap-5 min-w-0">
             <div className="card-wrapper">
               <RecentPlans plans={lessonPlans} />
             </div>
-
-            {/* Activity Feed */}
             <div className="card-wrapper">
               <ActivityFeed limit={10} />
             </div>

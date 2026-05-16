@@ -23,13 +23,16 @@ type LessonPlan = Tables<'lesson_plans'>
 type SubjectLesson = Tables<'subject_lessons'>
 type DailyLessonRow = Tables<'daily_lessons'>
 
-// Helper types for Json fields
+// Helper types for Json fields.
+// Mirrors the schema produced by `/api/planner/generate` and accepted by
+// `/api/planner/update-subject` (see `lib/ai/prompts/week-planner.ts`).
 interface LessonFlowSection {
   section: string
   duration_minutes: number
   description?: string
   teacher_actions?: string
   student_actions?: string
+  management_tips?: string
 }
 
 interface Differentiation {
@@ -55,6 +58,39 @@ function asLessonFlow(value: Json | null | undefined): LessonFlowSection[] {
 function asDifferentiation(value: Json | null | undefined): Differentiation | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   return value as Differentiation
+}
+
+const DIFFERENTIATION_KEYS = [
+  'below_grade_level',
+  'on_grade_level',
+  'above_grade_level',
+  'ell_support',
+  'special_needs',
+] as const
+
+// Parse user-edited differentiation text into a sanitized Differentiation.
+// Returns null if the input is not a valid JSON object — callers must surface
+// an error rather than write the raw text to a Json column (which would
+// silently break the read path on next load).
+function parseDifferentiationInput(text: string): Differentiation | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return null
+  }
+  const source = parsed as Record<string, unknown>
+  const sanitized: Differentiation = {}
+  for (const key of DIFFERENTIATION_KEYS) {
+    const value = source[key]
+    if (typeof value === 'string' && value.trim().length > 0) {
+      sanitized[key] = value
+    }
+  }
+  return sanitized
 }
 
 // Extended type for daily lessons with nested subjects
@@ -441,9 +477,21 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
               printSettings.compactMode ? 'print-compact' : ''
             }`}
           >
-            <CardHeader 
-              className="cursor-pointer hover:bg-blue-50/50 transition-colors print:cursor-default print:hover:bg-transparent"
+            <CardHeader
+              className="cursor-pointer hover:bg-blue-50/50 transition-colors print:cursor-default print:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 rounded-t-lg"
+              role="button"
+              tabIndex={0}
+              aria-expanded={expandedDays.has(day.day_of_week)}
+              aria-label={`${expandedDays.has(day.day_of_week) ? 'Collapse' : 'Expand'} ${day.day_of_week} schedule`}
               onClick={() => toggleDay(day.day_of_week)}
+              onKeyDown={(e) => {
+                // Only handle keys targeted at the header itself, not nested controls.
+                if (e.target !== e.currentTarget) return
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  toggleDay(day.day_of_week)
+                }
+              }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -487,9 +535,20 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                       key={subject.id}
                       className="bg-white border-rose-300/50 print:break-inside-avoid print:border print:border-gray-300"
                     >
-                      <CardHeader 
-                        className="cursor-pointer hover:bg-rose-50/30 transition-colors print:cursor-default print:hover:bg-transparent"
+                      <CardHeader
+                        className="cursor-pointer hover:bg-rose-50/30 transition-colors print:cursor-default print:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 rounded-t-lg"
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={expandedSubjects.has(subject.id)}
+                        aria-label={`${expandedSubjects.has(subject.id) ? 'Collapse' : 'Expand'} ${subject.subject} details`}
                         onClick={() => toggleSubject(subject.id)}
+                        onKeyDown={(e) => {
+                          if (e.target !== e.currentTarget) return
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            toggleSubject(subject.id)
+                          }
+                        }}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
@@ -567,12 +626,20 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                         {material}
                                         {isGeneratable && (
                                           <button
+                                            type="button"
                                             onClick={(e) => {
                                               e.stopPropagation()
                                               handleGenerateMaterial(material, subject)
                                             }}
+                                            onKeyDown={(e) => {
+                                              // Prevent Space/Enter on this button from also toggling the parent CardHeader.
+                                              if (e.key === 'Enter' || e.key === ' ') {
+                                                e.stopPropagation()
+                                              }
+                                            }}
                                             disabled={isGenerating}
-                                            className="ml-1.5 p-0.5 hover:bg-slate-200 rounded transition-colors print:hidden"
+                                            className="ml-1.5 p-0.5 hover:bg-slate-200 rounded transition-colors print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                            aria-label={isGenerating ? `Generating ${material}` : `Generate ${material} as printable worksheet`}
                                             title="Generate & Download"
                                           >
                                             {isGenerating ? (
@@ -622,10 +689,12 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.student_actions}</p>
                                       </div>
                                     )}
-                                    {(section as any).management_tips && (
+                                    {section.management_tips && (
                                       <div className="bg-yellow-50 rounded p-2 mt-2 print:bg-transparent print:border print:border-gray-300">
-                                        <p className="text-sm font-semibold text-yellow-800 print:text-black">💡 Management Tip:</p>
-                                        <p className="text-sm text-slate-700 whitespace-pre-line">{(section as any).management_tips}</p>
+                                        <p className="text-sm font-semibold text-yellow-800 print:text-black">
+                                          <span aria-hidden="true">💡 </span>Management Tip:
+                                        </p>
+                                        <p className="text-sm text-slate-700 whitespace-pre-line">{section.management_tips}</p>
                                       </div>
                                     )}
                                   </div>
@@ -642,13 +711,17 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                   <RefineToolbar
                                     content={JSON.stringify(subject.differentiation, null, 2)}
                                     onContentUpdate={(newContent) => {
-                                      try {
-                                        const parsed = JSON.parse(newContent)
-                                        updateSubjectSection(subject.id, 'differentiation', JSON.stringify(parsed))
-                                      } catch {
-                                        // If not valid JSON, try to parse as key-value pairs
-                                        updateSubjectSection(subject.id, 'differentiation', newContent)
+                                      const sanitized = parseDifferentiationInput(newContent)
+                                      if (!sanitized) {
+                                        toast({
+                                          title: 'Invalid Differentiation Format',
+                                          description:
+                                            'Differentiation must be a JSON object with these keys: below_grade_level, on_grade_level, above_grade_level, ell_support, special_needs. Your changes were not saved.',
+                                          variant: 'destructive',
+                                        })
+                                        return
                                       }
+                                      updateSubjectSection(subject.id, 'differentiation', JSON.stringify(sanitized))
                                     }}
                                     contentType="lesson_plan"
                                     compact
@@ -681,8 +754,8 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                   </div>
                                 )}
                                 {asDifferentiation(subject.differentiation)?.special_needs && (
-                                  <div className="bg-blue-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
-                                    <p className="text-sm font-semibold text-blue-900 mb-1 print:text-black">Special Needs:</p>
+                                  <div className="bg-rose-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300">
+                                    <p className="text-sm font-semibold text-rose-900 mb-1 print:text-black">Special Needs:</p>
                                     <p className="text-sm text-slate-700 whitespace-pre-line">{asDifferentiation(subject.differentiation)?.special_needs}</p>
                                   </div>
                                 )}
