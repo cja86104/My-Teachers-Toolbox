@@ -41,15 +41,15 @@ export default function LandingPage() {
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-          --bg:        #1A0E05;
-          --bg-deep:   #120A03;
+          --bg:        #0b1228;  /* cool dark navy, replaces warm brown */
+          --bg-deep:   #060a1a;  /* deeper navy */
           --bg-card:   rgba(255,255,255,0.04);
           --bg-card-h: rgba(37,99,235,0.09);
-          --border:    rgba(245,236,215,0.07);
+          --border:    rgba(226,232,240,0.08);   /* derived from slate-200 text */
           --border-h:  rgba(37,99,235,0.35);
-          --text:      #F5ECD7;
-          --text-dim:  rgba(245,236,215,0.55);
-          --text-faint:rgba(245,236,215,0.32);
+          --text:      #e2e8f0;  /* slate-200, cool light */
+          --text-dim:  rgba(226,232,240,0.62);
+          --text-faint:rgba(226,232,240,0.36);
           --accent:    #2563eb;
           --accent-d:  #1d4ed8;
           --accent-glow: rgba(37,99,235,0.35);
@@ -75,8 +75,8 @@ export default function LandingPage() {
           z-index: 0;
           background:
             radial-gradient(ellipse 80vw 60vh at 20% 0%,   rgba(37,99,235,0.07) 0%, transparent 70%),
-            radial-gradient(ellipse 60vw 50vh at 85% 80%,  rgba(234,88,12,0.05)  0%, transparent 60%),
-            radial-gradient(ellipse 100vw 40vh at 50% 50%, rgba(180,83,9,0.03)   0%, transparent 80%);
+            radial-gradient(ellipse 60vw 50vh at 85% 80%,  rgba(14,165,233,0.05)  0%, transparent 60%),
+            radial-gradient(ellipse 100vw 40vh at 50% 50%, rgba(29,78,216,0.03)   0%, transparent 80%);
         }
 
         /* ── HEADER ── */
@@ -91,7 +91,7 @@ export default function LandingPage() {
           transition: background 0.3s, border-color 0.3s, padding 0.3s;
         }
         .site-header.scrolled {
-          background: rgba(26,14,5,0.92);
+          background: rgba(11,18,40,0.92);
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
           border-bottom: 1px solid var(--border);
@@ -170,7 +170,7 @@ export default function LandingPage() {
           display: none;
           position: fixed;
           top: 65px; left: 0; right: 0;
-          background: rgba(26,14,5,0.97);
+          background: rgba(11,18,40,0.97);
           backdrop-filter: blur(16px);
           border-bottom: 1px solid var(--border);
           padding: 20px 48px 28px;
@@ -468,7 +468,7 @@ export default function LandingPage() {
           display: flex;
           align-items: center;
           gap: 10px;
-          color: rgba(245,236,215,0.65);
+          color: rgba(226,232,240,0.65);
           font-size: 15px;
           font-weight: 500;
         }
@@ -667,7 +667,7 @@ export default function LandingPage() {
         }
         .honest-text {
           font-size: 19px;
-          color: rgba(245,236,215,0.78);
+          color: rgba(226,232,240,0.78);
           line-height: 1.8;
           margin-bottom: 28px;
           font-style: italic;
