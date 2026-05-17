@@ -281,7 +281,7 @@ export function EditLessonPlanClient({
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg shadow-md">
             <Calendar className="h-6 w-6 text-white" />
           </div>
           <div>
@@ -309,7 +309,7 @@ export function EditLessonPlanClient({
           <Button
             onClick={handleSave}
             disabled={loading}
-            className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+            className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             <Save className="h-4 w-4 mr-2" />
             Save Changes
@@ -321,7 +321,7 @@ export function EditLessonPlanClient({
         {editedLessons.map((day) => (
           <Card
             key={day.id}
-            className="bg-white/60 backdrop-blur-sm border-orange-300/50"
+            className="bg-white/60 backdrop-blur-sm border-blue-300/50"
           >
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -336,7 +336,7 @@ export function EditLessonPlanClient({
                     setRegenerateDialogOpen(true);
                   }}
                   disabled={loading}
-                  className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                  className="border-blue-300 text-blue-700 hover:bg-blue-50"
                 >
                   <RefreshCw className="h-4 w-4 mr-1" />
                   Regenerate Day
@@ -350,12 +350,12 @@ export function EditLessonPlanClient({
                   value={day.morning_routine || ""}
                   onChange={(e) => updateMorningRoutine(day.id, e.target.value)}
                   rows={3}
-                  className="bg-white/60 border-orange-300/50 text-slate-900"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
 
               {day.subjects.map((subject) => (
-                <Card key={subject.id} className="bg-white border-rose-300/50">
+                <Card key={subject.id} className="bg-white border-blue-300/50">
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-lg text-slate-900">
@@ -372,7 +372,7 @@ export function EditLessonPlanClient({
                           setRegenerateDialogOpen(true);
                         }}
                         disabled={loading}
-                        className="border-rose-300 text-rose-700 hover:bg-rose-50"
+                        className="border-blue-300 text-blue-700 hover:bg-blue-50"
                       >
                         <RefreshCw className="h-4 w-4 mr-1" />
                         Regenerate
@@ -393,7 +393,7 @@ export function EditLessonPlanClient({
                               e.target.value,
                             )
                           }
-                          className="bg-white/60 border-pink-300/50 text-slate-900"
+                          className="bg-white/60 border-blue-300/50 text-slate-900"
                         />
                       </div>
                       <div className="space-y-2">
@@ -411,7 +411,7 @@ export function EditLessonPlanClient({
                               parseInt(e.target.value),
                             )
                           }
-                          className="bg-white/60 border-pink-300/50 text-slate-900"
+                          className="bg-white/60 border-blue-300/50 text-slate-900"
                         />
                       </div>
                     </div>
@@ -429,7 +429,7 @@ export function EditLessonPlanClient({
                           )
                         }
                         rows={2}
-                        className="bg-white/60 border-pink-300/50 text-slate-900"
+                        className="bg-white/60 border-blue-300/50 text-slate-900"
                       />
                     </div>
 
@@ -446,7 +446,7 @@ export function EditLessonPlanClient({
                           )
                         }
                         rows={2}
-                        className="bg-white/60 border-pink-300/50 text-slate-900"
+                        className="bg-white/60 border-blue-300/50 text-slate-900"
                       />
                     </div>
 
@@ -463,7 +463,7 @@ export function EditLessonPlanClient({
                           )
                         }
                         rows={2}
-                        className="bg-white/60 border-pink-300/50 text-slate-900"
+                        className="bg-white/60 border-blue-300/50 text-slate-900"
                       />
                     </div>
 
@@ -511,7 +511,7 @@ export function EditLessonPlanClient({
                   value={day.closing_routine || ""}
                   onChange={(e) => updateClosingRoutine(day.id, e.target.value)}
                   rows={3}
-                  className="bg-white/60 border-orange-300/50 text-slate-900"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
             </CardContent>
@@ -545,7 +545,7 @@ export function EditLessonPlanClient({
                   if (day) handleRegenerateSubject(day.id, regenerateTarget.id);
                 }
               }}
-              className="bg-orange-500 hover:bg-orange-600"
+              className="bg-blue-500 hover:bg-blue-600"
             >
               Regenerate
             </AlertDialogAction>

@@ -302,7 +302,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                         }
                       }}
                       disabled={loading}
-                      className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+                      className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                     >
                       <Plus className="h-4 w-4 mr-1" />
                       Add Subject
@@ -326,7 +326,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                       type="button"
                       onClick={() => addSubject(dayIndex)}
                       disabled={loading}
-                      className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+                      className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Add Subject to {dayPlan.day}
@@ -426,7 +426,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                     type="button"
                     onClick={() => addSubject(dayIndex)}
                     disabled={loading}
-                    className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-md"
+                    className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white shadow-md"
                   >
                     <Plus className="h-4 w-4 mr-2" />
                     Add Another Subject to {dayPlan.day}
@@ -452,7 +452,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         <Button
           type="submit"
           disabled={loading}
-          className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white px-8 shadow-md"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white px-8 shadow-md"
         >
           {loading ? (
             <>Generating with AI...</>

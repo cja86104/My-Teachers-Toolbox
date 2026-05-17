@@ -9,12 +9,12 @@ interface StatsCardsProps {
 export function StatsCards({ totalPlans, plansThisMonth }: StatsCardsProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg text-slate-900">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-slate-900">
             Total Lesson Plans
           </CardTitle>
-          <Calendar className="h-4 w-4 text-orange-600" />
+          <Calendar className="h-4 w-4 text-blue-600" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-slate-900">{totalPlans}</div>
@@ -22,12 +22,12 @@ export function StatsCards({ totalPlans, plansThisMonth }: StatsCardsProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 shadow-lg text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-sky-300/50 shadow-lg text-slate-900">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-slate-900">
             Plans This Month
           </CardTitle>
-          <TrendingUp className="h-4 w-4 text-rose-600" />
+          <TrendingUp className="h-4 w-4 text-sky-600" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-slate-900">

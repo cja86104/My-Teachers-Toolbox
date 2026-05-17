@@ -155,7 +155,7 @@ export default function NotificationsPage() {
     return (
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-amber-400 to-orange-400 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg shadow-md">
             <Bell className="h-6 w-6 text-slate-900" />
           </div>
           <div>
@@ -174,7 +174,7 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-amber-400 to-orange-400 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg shadow-md">
             <Bell className="h-6 w-6 text-slate-900" />
           </div>
           <div>

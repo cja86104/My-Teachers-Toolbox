@@ -139,7 +139,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 bg-white/90 backdrop-blur-sm p-6 rounded-lg border border-orange-300/50 shadow-lg"
+      className="space-y-4 bg-white/90 backdrop-blur-sm p-6 rounded-lg border border-blue-300/50 shadow-lg"
     >
       <div className="space-y-2">
         <Label htmlFor="fullName" className="text-slate-700 font-medium">
@@ -152,7 +152,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           disabled={loading}
-          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
+          className="bg-white border-blue-300/50 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
         />
       </div>
 
@@ -165,7 +165,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           onValueChange={setGradeLevel}
           disabled={loading}
         >
-          <SelectTrigger aria-label="Grade Level" className="bg-white border-orange-300/50 text-slate-900 focus:border-orange-500 focus:ring-orange-500">
+          <SelectTrigger aria-label="Grade Level" className="bg-white border-blue-300/50 text-slate-900 focus:border-blue-500 focus:ring-blue-500">
             <SelectValue placeholder="Select grade level" />
           </SelectTrigger>
           <SelectContent>
@@ -190,7 +190,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={schoolName}
           onChange={(e) => setSchoolName(e.target.value)}
           disabled={loading}
-          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
+          className="bg-white border-blue-300/50 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
         />
       </div>
 
@@ -205,7 +205,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           value={districtName}
           onChange={(e) => setDistrictName(e.target.value)}
           disabled={loading}
-          className="bg-white border-orange-300/50 text-slate-900 placeholder:text-slate-400 focus:border-orange-500 focus:ring-orange-500"
+          className="bg-white border-blue-300/50 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-blue-500"
         />
       </div>
 
@@ -218,7 +218,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
           onValueChange={setState}
           disabled={loading}
         >
-          <SelectTrigger aria-label="State" className="bg-white border-orange-300/50 text-slate-900 focus:border-orange-500 focus:ring-orange-500">
+          <SelectTrigger aria-label="State" className="bg-white border-blue-300/50 text-slate-900 focus:border-blue-500 focus:ring-blue-500">
             <SelectValue placeholder="Select your state" />
           </SelectTrigger>
           <SelectContent>
@@ -279,7 +279,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
 
       <Button
         type="submit"
-        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-medium"
+        className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white font-medium"
         disabled={loading}
       >
         {loading ? "Setting up your classroom..." : "Complete Setup"}

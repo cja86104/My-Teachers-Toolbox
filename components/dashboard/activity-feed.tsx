@@ -173,18 +173,18 @@ export function ActivityFeed({
 
   if (isLoading) {
     return (
-      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
         {showHeader && (
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
-              <ActivityIcon className="h-5 w-5 text-orange-500" />
+              <ActivityIcon className="h-5 w-5 text-blue-500" />
               Recent Activity
             </CardTitle>
           </CardHeader>
         )}
         <CardContent>
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+            <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
           </div>
         </CardContent>
       </Card>
@@ -193,11 +193,11 @@ export function ActivityFeed({
 
   if (error) {
     return (
-      <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
         {showHeader && (
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
-              <ActivityIcon className="h-5 w-5 text-orange-500" />
+              <ActivityIcon className="h-5 w-5 text-blue-500" />
               Recent Activity
             </CardTitle>
           </CardHeader>
@@ -210,11 +210,11 @@ export function ActivityFeed({
   }
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm border-orange-200">
+    <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
       {showHeader && (
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
-            <ActivityIcon className="h-5 w-5 text-orange-500" />
+            <ActivityIcon className="h-5 w-5 text-blue-500" />
             Recent Activity
           </CardTitle>
         </CardHeader>
@@ -235,9 +235,9 @@ export function ActivityFeed({
                 const link = getActivityLink(activity)
                 const content = (
                   <div 
-                    className={`flex items-start gap-3 ${link ? 'hover:bg-orange-50 rounded-lg p-2 -m-2 transition-colors cursor-pointer' : ''}`}
+                    className={`flex items-start gap-3 ${link ? 'hover:bg-blue-50 rounded-lg p-2 -m-2 transition-colors cursor-pointer' : ''}`}
                   >
-                    <div className="mt-0.5 p-1.5 rounded-full bg-orange-100">
+                    <div className="mt-0.5 p-1.5 rounded-full bg-blue-100">
                       {getActivityIcon(activity.type)}
                     </div>
                     <div className="flex-1 min-w-0">

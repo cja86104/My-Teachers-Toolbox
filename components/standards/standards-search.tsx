@@ -172,7 +172,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-orange-500" />
+            <Sparkles className="h-5 w-5 text-blue-500" />
             AI Standards Search
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -268,7 +268,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
           <Button
             onClick={handleSearch}
             disabled={loading || !selectedState}
-            className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -289,7 +289,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
       {result && (
         <div className="space-y-4">
           {/* Results Header */}
-          <Card className="bg-gradient-to-r from-orange-50 to-rose-50 border-orange-200">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-200">
             <CardContent className="py-4">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
@@ -303,7 +303,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
                     variant="outline"
                     size="sm"
                     onClick={handleCopyAll}
-                    className="border-orange-300 text-orange-700 hover:bg-orange-100"
+                    className="border-blue-300 text-blue-700 hover:bg-blue-100"
                   >
                     <Copy className="h-4 w-4 mr-2" />
                     Copy All
@@ -361,10 +361,10 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
                         
                         {/* Kid Friendly Version */}
                         {standard.kid_friendly && (
-                          <div className="mt-3 bg-orange-50 rounded-lg p-3 border border-orange-100">
+                          <div className="mt-3 bg-blue-50 rounded-lg p-3 border border-blue-100">
                             <div className="flex items-center gap-2 mb-1">
-                              <BookOpen className="h-4 w-4 text-orange-500" />
-                              <span className="text-sm font-medium text-orange-800">Kid-Friendly Version</span>
+                              <BookOpen className="h-4 w-4 text-blue-500" />
+                              <span className="text-sm font-medium text-blue-800">Kid-Friendly Version</span>
                             </div>
                             <p className="text-sm text-slate-700 italic">&ldquo;{standard.kid_friendly}&rdquo;</p>
                           </div>

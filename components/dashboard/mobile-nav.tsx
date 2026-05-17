@@ -48,13 +48,13 @@ export function MobileNav() {
           <span className="sr-only">Open navigation menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-64 p-0 bg-gradient-to-b from-orange-100 to-rose-100 border-r border-orange-300/50">
+      <SheetContent side="left" className="w-64 p-0 bg-gradient-to-b from-sky-50 to-blue-100 border-r border-sky-300/50">
         <div className="flex flex-col h-full">
-          <div className="flex items-center gap-2 p-6 border-b border-orange-300/50">
-            <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-purple-600">
+          <div className="flex items-center gap-2 p-6 border-b border-sky-300/50">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600">
               <BookOpen className="h-6 w-6 text-slate-900" />
             </div>
-            <span className="font-bold text-lg bg-gradient-to-r from-orange-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="font-bold text-lg bg-gradient-to-r from-sky-600 to-blue-700 bg-clip-text text-transparent">
               My Teachers Toolbox
             </span>
           </div>
@@ -70,8 +70,8 @@ export function MobileNav() {
                       className={cn(
                         'group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold transition-colors',
                         isActive
-                          ? 'bg-gradient-to-r from-orange-300 to-rose-300 text-slate-900 shadow-sm'
-                          : 'text-slate-900 hover:text-slate-900 hover:bg-orange-200/50'
+                          ? 'bg-gradient-to-r from-sky-300 to-blue-300 text-slate-900 shadow-sm'
+                          : 'text-slate-900 hover:text-slate-900 hover:bg-sky-200/50'
                       )}
                     >
                       <item.icon

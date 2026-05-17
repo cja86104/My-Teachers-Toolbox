@@ -97,7 +97,7 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Notifications</CardTitle>
           <CardDescription className="text-slate-600">
@@ -140,7 +140,7 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Lesson Planning</CardTitle>
           <CardDescription className="text-slate-600">
@@ -151,7 +151,7 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
           <div className="space-y-2">
             <Label className="text-slate-900">Default Lesson Length</Label>
             <Select value={defaultLessonLength} onValueChange={setDefaultLessonLength}>
-              <SelectTrigger aria-label="Preference" className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Preference" className="bg-white/60 border-blue-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -166,7 +166,7 @@ export function PreferencesForm({ userId, initialPreferences }: PreferencesFormP
           <div className="space-y-2">
             <Label className="text-slate-900">Preferred Subjects</Label>
             <Select value={preferredSubjects} onValueChange={setPreferredSubjects}>
-              <SelectTrigger aria-label="Preference" className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Preference" className="bg-white/60 border-blue-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

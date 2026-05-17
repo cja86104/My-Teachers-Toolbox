@@ -105,7 +105,7 @@ function LoginFormInner() {
           </Label>
           <Link
             href="/forgot-password"
-            className="text-xs text-orange-600 hover:text-orange-700 underline underline-offset-2"
+            className="text-xs text-blue-600 hover:text-blue-700 underline underline-offset-2"
           >
             Forgot password?
           </Link>

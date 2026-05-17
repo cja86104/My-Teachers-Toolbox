@@ -66,7 +66,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-gradient-to-br from-blue-400 to-indigo-400 rounded-lg">
+                    <div className="p-2 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg">
                       <Calendar className="h-5 w-5 text-slate-900" />
                     </div>
                     <div>
@@ -81,9 +81,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
                           },
                         )}
                       </CardTitle>
-                      <CardDescription
-                        className="text-slate-900"
-                      >
+                      <CardDescription>
                         Grade {plan.grade_level}
                       </CardDescription>
                     </div>

@@ -733,7 +733,7 @@ export function GradeTeamClient({
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <CardTitle className="flex items-center gap-2 text-slate-900">
-                    <Users className="h-5 w-5 text-orange-500" />
+                    <Users className="h-5 w-5 text-blue-500" />
                     {team.name}
                   </CardTitle>
                   <Button

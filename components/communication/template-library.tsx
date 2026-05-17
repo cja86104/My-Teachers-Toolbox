@@ -230,7 +230,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
   return (
     <div className="space-y-6">
       {/* AI Email Generator */}
-      <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+      <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-blue-500" />
@@ -280,7 +280,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
           <Button
             onClick={handleGenerateCustom}
             disabled={generating || !customSituation.trim()}
-            className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {generating ? (
               <>
@@ -406,7 +406,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
               </Button>
               <Button
                 onClick={handleCopyToClipboard}
-                className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+                className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
               >
                 <Copy className="h-4 w-4 mr-2" />
                 Copy to Clipboard

@@ -46,14 +46,14 @@ export function DocumentsClient({ profile }: DocumentsClientProps) {
         <TabsList className="grid w-full grid-cols-2 mb-6 bg-slate-100">
           <TabsTrigger
             value="generator"
-            className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-orange-600"
+            className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600"
           >
             <Sparkles className="h-4 w-4" />
             Document Generator
           </TabsTrigger>
           <TabsTrigger
             value="curriculum"
-            className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-orange-600"
+            className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600"
           >
             <Upload className="h-4 w-4" />
             My Curriculum

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Calendar, Download, Edit, ChevronDown, ChevronUp, Clock, BookOpen, FileDown, Loader2 } from 'lucide-react'
+import { Calendar, Download, Edit, ChevronDown, ChevronUp, Clock, BookOpen, FileDown, Loader2, UserCog, GraduationCap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +12,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { PrintSettingsDialog, PrintSettings } from './print-settings-dialog'
@@ -142,28 +144,23 @@ const PHYSICAL_ITEMS = [
 
 function canGenerateMaterial(material: string): boolean {
   const lower = material.toLowerCase().trim()
-  
-  // Check if it's purely a physical item (exact or near-exact match)
-  for (const physical of PHYSICAL_ITEMS) {
-    // If the material is just the physical item (with minor variations)
-    if (lower === physical || 
-        lower === physical + 's' || 
-        lower === 'student ' + physical ||
-        lower === 'student ' + physical + 's' ||
-        lower.startsWith(physical + ' ') && lower.split(' ').length <= 3) {
-      
-      // But check if there's a generatable keyword that overrides
-      const hasOverride = ['prompt', 'example', 'starter', 'question', 'problem', 
-                          'multiplication', 'addition', 'subtraction', 'division',
-                          'vocabulary', 'spelling'].some(g => lower.includes(g))
-      if (!hasOverride) {
-        return false
-      }
-    }
+  const words = lower.split(/\s+/)
+  const hasGeneratableKeyword = GENERATABLE_KEYWORDS.some(g => lower.includes(g))
+
+  // Block only when the material is JUST a physical noun (one word, or
+  // "student <noun>") with no generatable keyword. The previous heuristic
+  // also matched any phrase starting with a physical noun (≤ 3 words), which
+  // produced false negatives like "scissors for cutting practice cards" —
+  // "cards" should make that generatable.
+  const isPurelyPhysical =
+    (words.length === 1 && PHYSICAL_ITEMS.includes(words[0])) ||
+    (words.length === 2 && words[0] === 'student' && PHYSICAL_ITEMS.includes(words[1]))
+
+  if (isPurelyPhysical && !hasGeneratableKeyword) {
+    return false
   }
-  
-  // Check if it contains generatable keywords
-  return GENERATABLE_KEYWORDS.some(g => lower.includes(g))
+
+  return hasGeneratableKeyword
 }
 
 export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: LessonPlanClientProps) {
@@ -186,15 +183,50 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     showHeader: true,
   })
   const [generatingMaterial, setGeneratingMaterial] = useState<string | null>(null)
+  const [printPending, setPrintPending] = useState(false)
 
-  // Update a section of a subject lesson
+  // When a print is queued, wait for two animation frames so React has
+  // committed the expand-all state change and the browser has laid out and
+  // painted the new content. Only then call window.print().
+  useEffect(() => {
+    if (!printPending) return
+    let frame2 = 0
+    const frame1 = requestAnimationFrame(() => {
+      frame2 = requestAnimationFrame(() => {
+        window.print()
+        setPrintPending(false)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(frame1)
+      if (frame2) cancelAnimationFrame(frame2)
+    }
+  }, [printPending])
+
+  // Update a section of a subject lesson.
+  // Optimistic: the local state updates immediately for responsiveness, then
+  // rolls back to the pre-edit snapshot if the PATCH fails. The previous
+  // implementation only updated state after the API returned, which both felt
+  // pessimistic and left no recovery path if the API rejected the write.
   const updateSubjectSection = async (
-    subjectId: string, 
-    field: string, 
+    subjectId: string,
+    field: string,
     newContent: string
   ) => {
+    const snapshot = lessons
+
+    setLessons(prevLessons =>
+      prevLessons.map(day => ({
+        ...day,
+        subjects: day.subjects.map(subject =>
+          subject.id === subjectId
+            ? { ...subject, [field]: newContent }
+            : subject
+        ),
+      }))
+    )
+
     try {
-      // Update in database
       const response = await fetch('/api/planner/section', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -205,26 +237,16 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         throw new Error('Failed to update section')
       }
 
-      // Update local state
-      setLessons(prevLessons => 
-        prevLessons.map(day => ({
-          ...day,
-          subjects: day.subjects.map(subject => 
-            subject.id === subjectId 
-              ? { ...subject, [field]: newContent }
-              : subject
-          )
-        }))
-      )
-
       toast({
         title: 'Section Updated',
         description: 'Your changes have been saved.',
       })
     } catch (error) {
+      // Roll back so the UI never diverges from server truth.
+      setLessons(snapshot)
       toast({
         title: 'Update Failed',
-        description: 'Could not save changes. Please try again.',
+        description: 'Could not save changes. Your edits were reverted.',
         variant: 'destructive',
       })
     }
@@ -360,14 +382,15 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   }
 
   const handlePrint = (settings: PrintSettings) => {
+    // Queue print for after the expand-all state changes have committed and
+    // the browser has laid out + painted (see the effect below). The previous
+    // implementation used setTimeout(100) which was fragile on large plans —
+    // the dialog could appear mid-reflow with content still collapsing into
+    // place.
     setPrintSettings(settings)
-    
     setExpandedDays(new Set(sortedDailyLessons.map(d => d.day_of_week)))
     setExpandedSubjects(new Set(sortedDailyLessons.flatMap(d => d.subjects.map(s => s.id))))
-    
-    setTimeout(() => {
-      window.print()
-    }, 100)
+    setPrintPending(true)
   }
 
   const getTotalMinutes = (day: DailyLesson) => {
@@ -378,7 +401,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between print:hidden">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-blue-400 to-indigo-400 rounded-lg shadow-md">
+          <div className="p-2 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg shadow-md">
             <Calendar className="h-6 w-6 text-white" />
           </div>
           <div>
@@ -426,31 +449,35 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                 Download
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => handleDownload('txt')}>
-                Plain Text (.txt)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleDownload('md')}>
-                Markdown (.md)
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleDownload('html')}>
-                HTML (.html)
-              </DropdownMenuItem>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="text-xs text-slate-500 font-normal">
+                Recommended
+              </DropdownMenuLabel>
               <DropdownMenuItem onClick={() => handleDownload('pdf')}>
-                PDF Document (.pdf)
+                PDF (.pdf)
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleDownload('docx')}>
                 Word Document (.docx)
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleDownload('json')}>
-                JSON Data (.json)
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs text-slate-500 font-normal">
+                Other formats
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => handleDownload('html')}>
+                HTML (.html)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('md')}>
+                Markdown (.md)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleDownload('txt')}>
+                Plain Text (.txt)
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           
           <Button
             onClick={() => router.push(`/planner/${lessonPlan.id}/edit`)}
-            className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white"
+            className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             <Edit className="h-4 w-4 mr-2" />
             Edit
@@ -524,7 +551,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
               <CardContent className="space-y-4 print:block">
                 {day.morning_routine && (
                   <div className="bg-blue-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
-                    <h4 className="font-semibold text-slate-900 mb-2">☀️ Morning Routine</h4>
+                    <h4 className="font-semibold text-slate-900 mb-2"><span aria-hidden="true">☀️</span> Morning Routine</h4>
                     <p className="text-slate-700 whitespace-pre-line">{day.morning_routine}</p>
                   </div>
                 )}
@@ -533,10 +560,10 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                   {day.subjects.map((subject) => (
                     <Card 
                       key={subject.id}
-                      className="bg-white border-rose-300/50 print:break-inside-avoid print:border print:border-gray-300"
+                      className="bg-white border-blue-300/50 print:break-inside-avoid print:border print:border-gray-300"
                     >
                       <CardHeader
-                        className="cursor-pointer hover:bg-rose-50/30 transition-colors print:cursor-default print:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 rounded-t-lg"
+                        className="cursor-pointer hover:bg-blue-50/30 transition-colors print:cursor-default print:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 rounded-t-lg"
                         role="button"
                         tabIndex={0}
                         aria-expanded={expandedSubjects.has(subject.id)}
@@ -553,7 +580,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             <h4 className="text-lg font-semibold text-slate-900">{subject.subject}</h4>
-                            <Badge variant="outline" className="bg-rose-100 border-rose-300 text-rose-900 print:bg-transparent print:border-gray-400">
+                            <Badge variant="outline" className="bg-blue-100 border-blue-300 text-blue-900 print:bg-transparent print:border-gray-400">
                               {subject.duration_minutes} min
                             </Badge>
                           </div>
@@ -571,10 +598,10 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                         <CardContent className="space-y-4 print:block">
                           {subject.standards && subject.standards.length > 0 && (
                             <div>
-                              <h5 className="font-semibold text-slate-900 mb-2">📚 Standards</h5>
+                              <h5 className="font-semibold text-slate-900 mb-2"><span aria-hidden="true">📚</span> Standards</h5>
                               <div className="flex flex-wrap gap-2">
                                 {subject.standards.map((standard, idx) => (
-                                  <Badge key={idx} variant="outline" className="bg-purple-50 border-purple-300 text-purple-900 print:bg-transparent print:border-gray-400">
+                                  <Badge key={idx} variant="outline" className="bg-blue-50 border-blue-300 text-blue-900 print:bg-transparent print:border-gray-400">
                                     {standard}
                                   </Badge>
                                 ))}
@@ -585,7 +612,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           {asStringArray(subject.objectives).length > 0 && (
                             <div className="group">
                               <div className="flex items-center justify-between mb-2">
-                                <h5 className="font-semibold text-slate-900">🎯 Learning Objectives</h5>
+                                <h5 className="font-semibold text-slate-900"><span aria-hidden="true">🎯</span> Learning Objectives</h5>
                                 <div className="print:hidden">
                                   <RefineToolbar
                                     content={asStringArray(subject.objectives).join('\n')}
@@ -608,7 +635,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
                           {asStringArray(subject.materials).length > 0 && (
                             <div>
-                              <h5 className="font-semibold text-slate-900 mb-2">🛠️ Materials Needed</h5>
+                              <h5 className="font-semibold text-slate-900 mb-2"><span aria-hidden="true">🛠️</span> Materials Needed</h5>
                               <div className="flex flex-wrap gap-2">
                                 {asStringArray(subject.materials).map((material, idx) => {
                                   const isGeneratable = canGenerateMaterial(material)
@@ -655,7 +682,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                 })}
                               </div>
                               <p className="text-xs text-slate-500 mt-2 print:hidden">
-                                💡 Click <FileDown className="h-3 w-3 inline text-blue-500" /> to generate printable materials
+                                <span aria-hidden="true">💡</span> Click <FileDown aria-hidden="true" className="h-3 w-3 inline text-blue-500" /> to generate printable materials
                               </p>
                             </div>
                           )}
@@ -664,7 +691,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
 
                           {asLessonFlow(subject.lesson_flow).length > 0 && (
                             <div>
-                              <h5 className="font-semibold text-slate-900 mb-3">📖 Lesson Flow</h5>
+                              <h5 className="font-semibold text-slate-900 mb-3"><span aria-hidden="true">📖</span> Lesson Flow</h5>
                               <div className="space-y-4">
                                 {asLessonFlow(subject.lesson_flow).map((section, idx) => (
                                   <div key={idx} className="bg-slate-50 rounded-lg p-4 print:bg-transparent print:border print:border-gray-300">
@@ -679,13 +706,19 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                     )}
                                     {section.teacher_actions && (
                                       <div className="mb-2">
-                                        <p className="text-sm font-semibold text-blue-800 print:text-black">Teacher Actions:</p>
+                                        <p className="text-sm font-semibold text-blue-800 print:text-black flex items-center gap-1.5">
+                                          <UserCog aria-hidden="true" className="h-4 w-4 shrink-0" />
+                                          Teacher Actions:
+                                        </p>
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.teacher_actions}</p>
                                       </div>
                                     )}
                                     {section.student_actions && (
                                       <div className="mb-2">
-                                        <p className="text-sm font-semibold text-green-800 print:text-black">Student Actions:</p>
+                                        <p className="text-sm font-semibold text-green-800 print:text-black flex items-center gap-1.5">
+                                          <GraduationCap aria-hidden="true" className="h-4 w-4 shrink-0" />
+                                          Student Actions:
+                                        </p>
                                         <p className="text-sm text-slate-700 whitespace-pre-line">{section.student_actions}</p>
                                       </div>
                                     )}
@@ -706,7 +739,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           {asDifferentiation(subject.differentiation) && (
                             <div className="group">
                               <div className="flex items-center justify-between mb-3">
-                                <h5 className="font-semibold text-slate-900">🎨 Differentiation</h5>
+                                <h5 className="font-semibold text-slate-900"><span aria-hidden="true">🎨</span> Differentiation</h5>
                                 <div className="print:hidden">
                                   <RefineToolbar
                                     content={JSON.stringify(subject.differentiation, null, 2)}
@@ -766,7 +799,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           {subject.assessment && (
                             <div className="group">
                               <div className="flex items-center justify-between mb-2">
-                                <h5 className="font-semibold text-slate-900">✅ Assessment</h5>
+                                <h5 className="font-semibold text-slate-900"><span aria-hidden="true">✅</span> Assessment</h5>
                                 <div className="print:hidden">
                                   <RefineToolbar
                                     content={subject.assessment}
@@ -783,7 +816,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           {subject.homework && (
                             <div className="group">
                               <div className="flex items-center justify-between mb-2">
-                                <h5 className="font-semibold text-slate-900">📝 Homework</h5>
+                                <h5 className="font-semibold text-slate-900"><span aria-hidden="true">📝</span> Homework</h5>
                                 <div className="print:hidden">
                                   <RefineToolbar
                                     content={subject.homework}
@@ -800,7 +833,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                           {subject.notes && (
                             <div className="bg-amber-50 rounded-lg p-3 print:bg-transparent print:border print:border-gray-300 group">
                               <div className="flex items-center justify-between mb-2">
-                                <h5 className="font-semibold text-amber-900 print:text-black">💭 Teacher Notes</h5>
+                                <h5 className="font-semibold text-amber-900 print:text-black"><span aria-hidden="true">💭</span> Teacher Notes</h5>
                                 <div className="print:hidden">
                                   <RefineToolbar
                                     content={subject.notes}
@@ -820,8 +853,8 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                 </div>
 
                 {day.closing_routine && (
-                  <div className="bg-purple-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
-                    <h4 className="font-semibold text-slate-900 mb-2">🌙 Closing Routine</h4>
+                  <div className="bg-sky-50/50 rounded-lg p-4 print:break-inside-avoid print:bg-transparent print:border print:border-gray-300">
+                    <h4 className="font-semibold text-slate-900 mb-2"><span aria-hidden="true">🌙</span> Closing Routine</h4>
                     <p className="text-slate-700 whitespace-pre-line">{day.closing_routine}</p>
                   </div>
                 )}
@@ -869,10 +902,22 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
             text-align: center;
           }
           
+          /*
+           * Black & white print mode: normalize backgrounds and borders so a
+           * B&W printer doesn't waste ink on the dashboard's coloured cards.
+           * Text colour is NOT overridden — Tailwind's print:text-black
+           * utilities on the coloured labels (Teacher Actions, Student
+           * Actions, differentiation tiers, etc.) already ensure those print
+           * as black. Body text is already dark slate which prints fine.
+           */
+          .print-bw,
           .print-bw * {
-            background: white !important;
-            color: black !important;
-            border-color: black !important;
+            background-color: white !important;
+            background-image: none !important;
+          }
+
+          .print-bw [class*='border'] {
+            border-color: #555 !important;
           }
           
           .print-compact {

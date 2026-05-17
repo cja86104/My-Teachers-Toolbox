@@ -82,7 +82,7 @@ export function ProfileForm({ profile, userId }: ProfileFormProps) {
   }
 
   return (
-    <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+    <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
       <CardHeader>
         <div className="flex items-center gap-2">
           <User className="h-5 w-5 text-slate-700" />
@@ -104,7 +104,7 @@ export function ProfileForm({ profile, userId }: ProfileFormProps) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your name"
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
               disabled={saving}
             />
           </div>
@@ -114,7 +114,7 @@ export function ProfileForm({ profile, userId }: ProfileFormProps) {
               Grade Level
             </Label>
             <Select value={gradeLevel} onValueChange={setGradeLevel} disabled={saving}>
-              <SelectTrigger aria-label="Grade Level" className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Grade Level" className="bg-white/60 border-blue-300/50 text-slate-900">
                 <SelectValue placeholder="Select grade level" />
               </SelectTrigger>
               <SelectContent>
@@ -137,7 +137,7 @@ export function ProfileForm({ profile, userId }: ProfileFormProps) {
               value={schoolName}
               onChange={(e) => setSchoolName(e.target.value)}
               placeholder="Your school"
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
               disabled={saving}
             />
           </div>

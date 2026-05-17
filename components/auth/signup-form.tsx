@@ -185,7 +185,7 @@ export function SignupForm() {
           <Link
             href="/terms"
             target="_blank"
-            className="text-orange-600 hover:text-orange-700 underline"
+            className="text-blue-600 hover:text-blue-700 underline"
           >
             Terms of Service
           </Link>{" "}
@@ -193,7 +193,7 @@ export function SignupForm() {
           <Link
             href="/privacy"
             target="_blank"
-            className="text-orange-600 hover:text-orange-700 underline"
+            className="text-blue-600 hover:text-blue-700 underline"
           >
             Privacy Policy
           </Link>
@@ -202,7 +202,7 @@ export function SignupForm() {
       
       <Button 
         type="submit" 
-        className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600" 
+        className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600" 
         disabled={loading || !agreedToTerms}
       >
         {loading ? "Creating account..." : "Create Account"}

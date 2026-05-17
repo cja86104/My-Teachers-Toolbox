@@ -306,7 +306,7 @@ export function DocumentGenerator() {
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-orange-500" />
+            <Sparkles className="h-5 w-5 text-blue-500" />
             Document Generator
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -345,7 +345,7 @@ export function DocumentGenerator() {
                 <Badge
                   key={i}
                   variant="outline"
-                  className="cursor-pointer hover:bg-orange-50 hover:border-orange-300 transition-colors"
+                  className="cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-colors"
                   onClick={() => setDocumentType(example)}
                 >
                   {example}
@@ -435,7 +435,7 @@ export function DocumentGenerator() {
           <Button
             onClick={handleGenerate}
             disabled={loading || !documentType.trim()}
-            className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -524,7 +524,7 @@ export function DocumentGenerator() {
 
       {/* Helpful Note */}
       {!generatedDoc && !loading && (
-        <Card className="bg-gradient-to-r from-orange-50 to-rose-50 border-orange-200">
+        <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-200">
           <CardContent className="py-4">
             <p className="text-sm text-slate-700">
               <strong>Tip:</strong> Need lesson plans, parent emails, or sub plans? Those have dedicated sections in the sidebar with more powerful features!

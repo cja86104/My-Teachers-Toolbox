@@ -305,7 +305,7 @@ export function PortalSettingsClient({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     )
   }
@@ -332,7 +332,7 @@ export function PortalSettingsClient({
           </div>
         </div>
 
-        <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -364,7 +364,7 @@ export function PortalSettingsClient({
             <div className="flex justify-end">
               <Dialog open={postDialogOpen} onOpenChange={setPostDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white">
+                  <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                     <Plus className="h-4 w-4 mr-2" />
                     Add Post
                   </Button>
@@ -433,13 +433,13 @@ export function PortalSettingsClient({
                     <CardContent className="py-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3">
-                          <div className="p-2 rounded-full bg-orange-100 text-orange-600">
+                          <div className="p-2 rounded-full bg-blue-100 text-blue-700">
                             {getPostIcon(post.post_type)}
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold text-slate-900">{post.title}</h4>
-                              {post.is_pinned && <Pin className="h-3 w-3 text-orange-500" />}
+                              {post.is_pinned && <Pin className="h-3 w-3 text-blue-500" />}
                             </div>
                             <p className="text-sm text-slate-600 capitalize">{post.post_type}</p>
                             <p className="text-xs text-slate-500 mt-1">
@@ -529,7 +529,7 @@ export function PortalSettingsClient({
       <div className="flex justify-end">
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white">
+            <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Create Portal
             </Button>

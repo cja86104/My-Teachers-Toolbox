@@ -237,7 +237,7 @@ export function MyCurriculum() {
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
-            <Upload className="h-5 w-5 text-orange-500" />
+            <Upload className="h-5 w-5 text-blue-500" />
             Upload Curriculum Documents
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -248,7 +248,7 @@ export function MyCurriculum() {
           {!showUploadForm ? (
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center cursor-pointer hover:border-orange-400 hover:bg-orange-50/50 transition-colors"
+              className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition-colors"
             >
               <Upload className="h-12 w-12 mx-auto mb-4 text-slate-400" />
               <p className="text-slate-700 font-medium">Click to upload or drag and drop</p>
@@ -350,7 +350,7 @@ export function MyCurriculum() {
               <Button
                 onClick={handleUpload}
                 disabled={uploading}
-                className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
               >
                 {uploading ? (
                   <>
@@ -373,7 +373,7 @@ export function MyCurriculum() {
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
-            <FolderOpen className="h-5 w-5 text-orange-500" />
+            <FolderOpen className="h-5 w-5 text-blue-500" />
             My Documents
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -448,13 +448,13 @@ export function MyCurriculum() {
       </Card>
 
       {/* How It Works */}
-      <Card className="bg-gradient-to-r from-orange-50 to-rose-50 border-orange-200">
+      <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-200">
         <CardHeader>
           <CardTitle className="text-slate-900 text-lg">How Curriculum Documents Work</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-600 font-semibold text-sm shrink-0">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm shrink-0">
               1
             </div>
             <div>
@@ -463,7 +463,7 @@ export function MyCurriculum() {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-600 font-semibold text-sm shrink-0">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm shrink-0">
               2
             </div>
             <div>
@@ -472,7 +472,7 @@ export function MyCurriculum() {
             </div>
           </div>
           <div className="flex items-start gap-3">
-            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-600 font-semibold text-sm shrink-0">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-semibold text-sm shrink-0">
               3
             </div>
             <div>

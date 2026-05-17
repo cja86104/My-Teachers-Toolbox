@@ -387,7 +387,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
               </li>
             </ul>
             <Link href="/settings/subscription" className="block">
-              <Button className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600">
+              <Button className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600">
                 Upgrade to Pro
               </Button>
             </Link>
@@ -442,7 +442,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
               {!audioBlob && !isRecording && (
                 <Button
                   onClick={startRecording}
-                  className="w-full h-24 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600"
+                  className="w-full h-24 bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600"
                 >
                   <Mic className="h-8 w-8 mr-3" />
                   <span className="text-lg">Start Recording</span>
@@ -707,11 +707,11 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
             {/* Follow-up Questions */}
             {reflection.follow_up_questions && reflection.follow_up_questions.length > 0 && (
-              <div className="p-4 bg-purple-50 rounded-lg">
-                <h4 className="font-medium text-purple-700 mb-3">Questions to Consider</h4>
+              <div className="p-4 bg-blue-50 rounded-lg">
+                <h4 className="font-medium text-blue-700 mb-3">Questions to Consider</h4>
                 <ul className="space-y-2">
                   {reflection.follow_up_questions.map((q, i) => (
-                    <li key={i} className="text-purple-600 text-sm">• {q}</li>
+                    <li key={i} className="text-blue-700 text-sm">• {q}</li>
                   ))}
                 </ul>
               </div>

@@ -105,7 +105,7 @@ export default function TutorialsClient() {
   if (initialLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <RefreshCw className="h-8 w-8 animate-spin text-orange-500" />
+        <RefreshCw className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     )
   }
@@ -122,7 +122,7 @@ export default function TutorialsClient() {
       <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
-            <Search className="h-5 w-5 text-orange-500" />
+            <Search className="h-5 w-5 text-blue-500" />
             Search for Tutorials
           </CardTitle>
           <CardDescription className="text-slate-600">
@@ -143,7 +143,7 @@ export default function TutorialsClient() {
             <Button
               onClick={() => handleSearch(searchQuery)}
               disabled={loading || !searchQuery.trim()}
-              className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+              className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               {loading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -164,7 +164,7 @@ export default function TutorialsClient() {
                 <Badge
                   key={topic.name}
                   variant="outline"
-                  className="cursor-pointer hover:bg-orange-50 hover:border-orange-300 transition-colors text-slate-700"
+                  className="cursor-pointer hover:bg-blue-50 hover:border-blue-300 transition-colors text-slate-700"
                   onClick={() => handleQuickTopic(topic)}
                 >
                   {topic.name}
@@ -179,7 +179,7 @@ export default function TutorialsClient() {
       {loading && (
         <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
           <CardContent className="py-12 text-center">
-            <RefreshCw className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
+            <RefreshCw className="h-8 w-8 animate-spin text-blue-500 mx-auto mb-4" />
             <p className="text-slate-600">Generating search links...</p>
           </CardContent>
         </Card>
@@ -209,13 +209,13 @@ export default function TutorialsClient() {
             {suggestions.map((suggestion, index) => (
               <Card 
                 key={index} 
-                className="bg-white border-slate-200 hover:shadow-lg hover:border-orange-300 transition-all cursor-pointer group"
+                className="bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 transition-all cursor-pointer group"
                 onClick={() => openLink(suggestion.url)}
               >
                 <CardContent className="py-4">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <h3 className="font-semibold text-slate-900 group-hover:text-orange-600 transition-colors">
+                      <h3 className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
                         {suggestion.title}
                       </h3>
                       <p className="text-sm text-slate-600 mt-1">
@@ -224,7 +224,7 @@ export default function TutorialsClient() {
                     </div>
                     <div className="flex items-center gap-2 ml-4">
                       <Youtube className="h-5 w-5 text-red-500" />
-                      <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-orange-500" />
+                      <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-blue-500" />
                     </div>
                   </div>
                 </CardContent>
@@ -236,9 +236,9 @@ export default function TutorialsClient() {
 
       {/* Empty state */}
       {!loading && suggestions.length === 0 && (
-        <Card className="bg-gradient-to-br from-orange-50 to-rose-50 border-orange-200">
+        <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
           <CardContent className="py-12 text-center">
-            <Video className="h-12 w-12 text-orange-400 mx-auto mb-4" />
+            <Video className="h-12 w-12 text-blue-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
               Find the Perfect Tutorial
             </h3>

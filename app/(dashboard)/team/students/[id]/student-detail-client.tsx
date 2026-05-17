@@ -515,10 +515,10 @@ export function StudentDetailClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 backdrop-blur-sm border-orange-200">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2">
-              <CheckSquare className="h-5 w-5 text-orange-600" />
+              <CheckSquare className="h-5 w-5 text-blue-700" />
               <div>
                 <p className="text-2xl font-bold text-slate-900">
                   {actionItems.filter((a) => a.status === "pending").length}
@@ -1090,7 +1090,7 @@ export function StudentDetailClient({
                 <CardTitle className="text-slate-900">Action Items</CardTitle>
                 <Dialog open={addActionOpen} onOpenChange={setAddActionOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-orange-600 hover:bg-orange-700 text-white">
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                       <Plus className="h-4 w-4 mr-2" />
                       Create Action
                     </Button>

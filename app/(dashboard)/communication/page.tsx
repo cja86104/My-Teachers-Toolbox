@@ -71,7 +71,7 @@ export default async function CommunicationPage() {
               <CardDescription className="text-slate-600">{section.description}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white">
+              <Button asChild className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                 <Link href={section.href}>Open</Link>
               </Button>
             </CardContent>
@@ -97,9 +97,9 @@ export default async function CommunicationPage() {
                 Use concrete examples instead of general statements
               </p>
             </div>
-            <div className="p-4 rounded-lg bg-purple-50 border border-purple-100">
-              <h4 className="font-medium text-purple-900">Be Solution-Focused</h4>
-              <p className="text-sm text-purple-700 mt-1">
+            <div className="p-4 rounded-lg bg-blue-50 border border-blue-100">
+              <h4 className="font-medium text-blue-900">Be Solution-Focused</h4>
+              <p className="text-sm text-blue-700 mt-1">
                 Always include next steps or ways parents can help
               </p>
             </div>

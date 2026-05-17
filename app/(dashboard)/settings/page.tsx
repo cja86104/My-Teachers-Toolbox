@@ -64,7 +64,7 @@ export default async function SettingsPage() {
         description="Manage your account and preferences"
       />
 
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Account Overview</CardTitle>
         </CardHeader>
@@ -92,10 +92,10 @@ export default async function SettingsPage() {
 
       <div className="grid md:grid-cols-2 gap-4">
         {sections.map((section) => (
-          <Card key={section.title} className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+          <Card key={section.title} className="bg-white/60 backdrop-blur-sm border-blue-300/50">
             <CardHeader>
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-orange-100 to-rose-100">
+                <div className="p-2 rounded-lg bg-gradient-to-br from-blue-100 to-sky-100">
                   <section.icon className="h-5 w-5 text-slate-700" />
                 </div>
                 <div>

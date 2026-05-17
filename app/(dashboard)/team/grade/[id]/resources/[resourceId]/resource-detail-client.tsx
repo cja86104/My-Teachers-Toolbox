@@ -497,7 +497,7 @@ export function ResourceDetailClient({
       </div>
 
       {/* Resource Card */}
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="space-y-2">
@@ -547,7 +547,7 @@ export function ResourceDetailClient({
       </Card>
 
       {/* Comments Section */}
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
             <MessageSquare className="h-5 w-5" />
@@ -566,7 +566,7 @@ export function ResourceDetailClient({
               onChange={handleCommentChange}
               onKeyDown={handleKeyDown}
               placeholder="Add a comment... (use @ to mention teammates)"
-              className="bg-white/60 border-orange-300/50 text-slate-900 min-h-[80px] pr-12"
+              className="bg-white/60 border-blue-300/50 text-slate-900 min-h-[80px] pr-12"
             />
             <Button
               size="sm"
@@ -650,7 +650,7 @@ export function ResourceDetailClient({
                         <Textarea
                           value={editingText}
                           onChange={e => setEditingText(e.target.value)}
-                          className="bg-white/60 border-orange-300/50 text-slate-900"
+                          className="bg-white/60 border-blue-300/50 text-slate-900"
                         />
                         <div className="flex gap-2">
                           <Button

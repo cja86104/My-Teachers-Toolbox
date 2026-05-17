@@ -262,7 +262,7 @@ export function DashboardClient({
 
           <Link href="/communication" className={CARD_BASE}>
             <div
-              className={`${CARD_ICON_BASE} bg-gradient-to-br from-violet-100 to-violet-200 text-violet-600`}
+              className={`${CARD_ICON_BASE} bg-gradient-to-br from-sky-100 to-sky-200 text-sky-700`}
             >
               <MessageSquare size={24} aria-hidden="true" />
             </div>
@@ -337,7 +337,7 @@ export function DashboardClient({
 
               <Link href="/activities" className={CARD_BASE}>
                 <div
-                  className={`${CARD_ICON_BASE} bg-gradient-to-br from-violet-100 to-violet-200 text-violet-600`}
+                  className={`${CARD_ICON_BASE} bg-gradient-to-br from-sky-100 to-sky-200 text-sky-700`}
                 >
                   <Package size={24} aria-hidden="true" />
                 </div>

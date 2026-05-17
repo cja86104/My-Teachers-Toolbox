@@ -13,10 +13,10 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-purple-600">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-sky-500">
                 <BookOpen className="h-5 w-5 text-white" />
               </div>
-              <span className="font-bold text-lg bg-gradient-to-r from-orange-600 to-purple-600 bg-clip-text text-transparent">
+              <span className="font-bold text-lg bg-gradient-to-r from-blue-600 to-sky-600 bg-clip-text text-transparent">
                 My Teachers Toolbox
               </span>
             </div>
@@ -30,22 +30,22 @@ export function Footer() {
             <h4 className="font-semibold text-slate-900 mb-4">Product</h4>
             <ul className="space-y-2">
               <li>
-                <Link href="/signup" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/signup" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Start Free Trial
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/login" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Sign In
                 </Link>
               </li>
               <li>
-                <Link href="/#pricing" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/#pricing" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Pricing
                 </Link>
               </li>
               <li>
-                <Link href="/#features" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/#features" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Features
                 </Link>
               </li>
@@ -59,20 +59,20 @@ export function Footer() {
               <li>
                 <a 
                   href="mailto:support@myteacherstoolbox.com" 
-                  className="text-slate-600 hover:text-orange-600 text-sm transition-colors"
+                  className="text-slate-600 hover:text-blue-600 text-sm transition-colors"
                 >
                   Contact Us
                 </a>
               </li>
               <li>
-                <Link href="/refunds" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/refunds" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Refund Policy
                 </Link>
               </li>
               <li>
                 <a 
                   href="mailto:support@myteacherstoolbox.com?subject=Bug Report" 
-                  className="text-slate-600 hover:text-orange-600 text-sm transition-colors"
+                  className="text-slate-600 hover:text-blue-600 text-sm transition-colors"
                 >
                   Report a Bug
                 </a>
@@ -85,17 +85,17 @@ export function Footer() {
             <h4 className="font-semibold text-slate-900 mb-4">Legal</h4>
             <ul className="space-y-2">
               <li>
-                <Link href="/terms" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/terms" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/privacy" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/refunds" className="text-slate-600 hover:text-orange-600 text-sm transition-colors">
+                <Link href="/refunds" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Refund Policy
                 </Link>
               </li>
@@ -110,15 +110,15 @@ export function Footer() {
               © {currentYear} My Teachers Toolbox. All rights reserved.
             </p>
             <div className="flex items-center gap-6">
-              <Link href="/terms" className="text-slate-500 hover:text-orange-600 text-sm transition-colors">
+              <Link href="/terms" className="text-slate-500 hover:text-blue-600 text-sm transition-colors">
                 Terms
               </Link>
-              <Link href="/privacy" className="text-slate-500 hover:text-orange-600 text-sm transition-colors">
+              <Link href="/privacy" className="text-slate-500 hover:text-blue-600 text-sm transition-colors">
                 Privacy
               </Link>
               <a 
                 href="mailto:support@myteacherstoolbox.com" 
-                className="text-slate-500 hover:text-orange-600 text-sm transition-colors"
+                className="text-slate-500 hover:text-blue-600 text-sm transition-colors"
               >
                 support@myteacherstoolbox.com
               </a>

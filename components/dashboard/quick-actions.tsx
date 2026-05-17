@@ -42,7 +42,7 @@ export function QuickActions() {
   ];
 
   return (
-    <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 shadow-lg">
+    <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg">
       <CardHeader>
         <CardTitle className="text-slate-900">Quick Actions</CardTitle>
         <CardDescription className="text-slate-600">
@@ -54,10 +54,10 @@ export function QuickActions() {
           <Button
             key={action.title}
             variant="outline"
-            className="justify-start h-auto p-4 bg-white/40 border-orange-300/50 hover:bg-orange-100/50 text-slate-900"
+            className="justify-start h-auto p-4 bg-white/40 border-blue-300/50 hover:bg-blue-100/50 text-slate-900"
             onClick={action.onClick}
           >
-            <action.icon className="h-5 w-5 mr-3 text-orange-600" />
+            <action.icon className="h-5 w-5 mr-3 text-blue-700" />
             <div className="text-left">
               <div className="font-semibold text-slate-900">{action.title}</div>
               <div className="text-sm text-slate-600">{action.description}</div>

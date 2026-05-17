@@ -207,7 +207,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
-          <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 sticky top-6 text-slate-900">
+          <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 sticky top-6 text-slate-900">
             <CardHeader>
               <CardTitle className="text-slate-900">Activity Settings</CardTitle>
             </CardHeader>
@@ -215,7 +215,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Subject *</Label>
                 <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-blue-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -234,7 +234,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Duration *</Label>
                 <Select value={duration} onValueChange={setDuration}>
-                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-blue-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -251,7 +251,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Activity Type *</Label>
                 <Select value={activityType} onValueChange={setActivityType}>
-                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-blue-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -267,7 +267,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
               <div className="space-y-2">
                 <Label className="text-slate-600">Materials Available *</Label>
                 <Select value={materials} onValueChange={setMaterials}>
-                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-purple-300/50 text-slate-900">
+                  <SelectTrigger aria-label="Filter" className="bg-white/60 border-blue-300/50 text-slate-900">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -287,14 +287,14 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g., Fractions, Main idea, States of matter"
                   rows={3}
-                  className="bg-white/60 border-purple-300/50 text-slate-900 text-slate-900"
+                  className="bg-white/60 border-blue-300/50 text-slate-900 text-slate-900"
                 />
               </div>
 
               <Button
                 onClick={handleGenerate}
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900"
+                className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
               >
                 {loading ? (
                   <>Generating...</>
@@ -311,7 +311,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
 
         <div className="lg:col-span-2 space-y-6">
           {generatedActivity && (
-            <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
+            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div>
@@ -341,7 +341,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                       onClick={handleGenerateSimilar}
                       size="sm"
                       variant="outline"
-                      className="border-purple-300"
+                      className="border-blue-300"
                     >
                       <Copy className="h-4 w-4 mr-1" />
                       Similar
@@ -452,7 +452,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                             onClick={() => setViewingActivity(activity)}
                             size="sm"
                             variant="ghost"
-                            className="text-purple-600 hover:text-purple-700 hover:bg-purple-50"
+                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                           >
                             <Eye className="h-4 w-4" />
                           </Button>

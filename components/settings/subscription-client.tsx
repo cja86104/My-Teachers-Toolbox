@@ -187,7 +187,7 @@ function SubscriptionClientInner() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     )
   }
@@ -199,7 +199,7 @@ function SubscriptionClientInner() {
   return (
     <div className="space-y-6">
       {/* Current Plan Status */}
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Current Plan</CardTitle>
           <CardDescription className="text-slate-600">
@@ -225,7 +225,7 @@ function SubscriptionClientInner() {
                 ? 'bg-green-100 text-green-800' 
                 : isTrialing 
                   ? 'bg-blue-100 text-blue-800'
-                  : 'bg-orange-100 text-orange-800'
+                  : 'bg-blue-100 text-blue-800'
             }>
               {isActive ? 'Active' : isTrialing ? 'Trial' : 'Inactive'}
             </Badge>
@@ -251,7 +251,7 @@ function SubscriptionClientInner() {
 
       {/* Usage Stats */}
       {usageData && (
-        <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
           <CardHeader>
             <CardTitle className="text-slate-900 flex items-center gap-2">
               <Zap className="h-5 w-5" />
@@ -278,7 +278,7 @@ function SubscriptionClientInner() {
                 />
               )}
               {usageData.limits.lesson_plan !== -1 && usageData.lessonPlansRemaining <= 3 && usageData.lessonPlansRemaining > 0 && (
-                <p className="text-xs text-orange-600 mt-1 flex items-center gap-1">
+                <p className="text-xs text-blue-600 mt-1 flex items-center gap-1">
                   <AlertCircle className="h-3 w-3" />
                   Only {usageData.lessonPlansRemaining} lesson plans remaining
                 </p>
@@ -319,12 +319,12 @@ function SubscriptionClientInner() {
           <Card 
             key={plan.tier} 
             className={`bg-white/60 backdrop-blur-sm relative ${
-              plan.popular ? 'border-orange-400 border-2' : 'border-orange-300/50'
+              plan.popular ? 'border-blue-400 border-2' : 'border-blue-300/50'
             }`}
           >
             {plan.popular && (
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-gradient-to-r from-orange-500 to-rose-500 text-white">
+                <Badge className="bg-gradient-to-r from-blue-500 to-sky-500 text-white">
                   <Sparkles className="h-3 w-3 mr-1" />
                   Best Value
                 </Badge>
@@ -349,7 +349,7 @@ function SubscriptionClientInner() {
               <Button 
                 className={`w-full ${
                   plan.popular 
-                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white' 
+                    ? 'bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white' 
                     : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-100'
                 }`}
                 variant={plan.popular ? 'default' : 'outline'}
@@ -376,7 +376,7 @@ function SubscriptionClientInner() {
       </div>
 
       {/* Billing History */}
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Billing History</CardTitle>
           <CardDescription className="text-slate-600">

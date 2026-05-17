@@ -478,7 +478,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="text-slate-900 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-orange-500" />
+                <Sparkles className="h-5 w-5 text-blue-500" />
                 Desktop Name Label Generator
               </CardTitle>
               <CardDescription className="text-slate-600">
@@ -497,14 +497,14 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
             <Button
               variant={mode === 'single' ? 'default' : 'outline'}
               onClick={() => setMode('single')}
-              className={mode === 'single' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+              className={mode === 'single' ? 'bg-blue-500 hover:bg-blue-600' : ''}
             >
               Single Name
             </Button>
             <Button
               variant={mode === 'batch' ? 'default' : 'outline'}
               onClick={() => setMode('batch')}
-              className={mode === 'batch' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+              className={mode === 'batch' ? 'bg-blue-500 hover:bg-blue-600' : ''}
             >
               <Users className="h-4 w-4 mr-2" />
               Batch (Whole Class)
@@ -546,7 +546,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
                 <Button
                   variant={nameStyle === 'cursive' ? 'default' : 'outline'}
                   onClick={() => setNameStyle('cursive')}
-                  className={nameStyle === 'cursive' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+                  className={nameStyle === 'cursive' ? 'bg-blue-500 hover:bg-blue-600' : ''}
                   style={{ fontFamily: "'Dancing Script', cursive" }}
                 >
                   Cursive
@@ -554,7 +554,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
                 <Button
                   variant={nameStyle === 'manuscript' ? 'default' : 'outline'}
                   onClick={() => setNameStyle('manuscript')}
-                  className={nameStyle === 'manuscript' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+                  className={nameStyle === 'manuscript' ? 'bg-blue-500 hover:bg-blue-600' : ''}
                   style={{ fontFamily: "'Comic Sans MS', cursive" }}
                 >
                   Manuscript
@@ -567,7 +567,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
                 <Button
                   variant={alphabetStyle === 'cursive' ? 'default' : 'outline'}
                   onClick={() => setAlphabetStyle('cursive')}
-                  className={alphabetStyle === 'cursive' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+                  className={alphabetStyle === 'cursive' ? 'bg-blue-500 hover:bg-blue-600' : ''}
                   style={{ fontFamily: "'Dancing Script', cursive" }}
                   disabled={!includeUppercase && !includeLowercase}
                 >
@@ -576,7 +576,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
                 <Button
                   variant={alphabetStyle === 'manuscript' ? 'default' : 'outline'}
                   onClick={() => setAlphabetStyle('manuscript')}
-                  className={alphabetStyle === 'manuscript' ? 'bg-orange-500 hover:bg-orange-600' : ''}
+                  className={alphabetStyle === 'manuscript' ? 'bg-blue-500 hover:bg-blue-600' : ''}
                   style={{ fontFamily: "'Comic Sans MS', cursive" }}
                   disabled={!includeUppercase && !includeLowercase}
                 >
@@ -624,7 +624,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
                   onClick={() => setSelectedDesign(design.value)}
                   className={`p-3 rounded-lg border-2 text-left transition-all ${
                     selectedDesign === design.value
-                      ? 'border-orange-500 ring-2 ring-orange-200'
+                      ? 'border-blue-500 ring-2 ring-blue-200'
                       : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
@@ -678,7 +678,7 @@ export function DesktopNameLabelGenerator({ onClose }: DesktopNameLabelGenerator
           <div className="flex gap-3 pt-4 border-t">
             <Button
               onClick={handlePrint}
-              className="flex-1 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+              className="flex-1 bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               <Printer className="h-4 w-4 mr-2" />
               Print Labels
