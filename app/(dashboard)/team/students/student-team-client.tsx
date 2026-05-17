@@ -140,7 +140,7 @@ export function StudentTeamClient({
         </div>
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900">
+            <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Add Student
             </Button>
@@ -228,7 +228,7 @@ export function StudentTeamClient({
             </p>
             <Button
               onClick={() => setCreateDialogOpen(true)}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900"
+              className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Your First Student
@@ -240,12 +240,12 @@ export function StudentTeamClient({
           {students.map((student) => (
             <Card
               key={student.id}
-              className="bg-white/60 backdrop-blur-sm border-purple-200 hover:shadow-lg transition-all cursor-pointer text-slate-900"
+              className="bg-white/60 backdrop-blur-sm border-blue-200 hover:shadow-lg transition-all cursor-pointer text-slate-900"
               onClick={() => router.push(`/team/students/${student.id}`)}
             >
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-slate-900 font-bold text-lg">
+                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-400 to-sky-400 flex items-center justify-center text-white font-bold text-lg">
                     {student.first_name.charAt(0)}
                     {student.last_name.charAt(0)}
                   </div>
@@ -268,10 +268,10 @@ export function StudentTeamClient({
                   </div>
                 </div>
                 <div className="flex gap-2 text-xs">
-                  <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded font-semibold">
+                  <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded font-semibold">
                     {student.notes_count} notes
                   </span>
-                  <span className="px-2 py-1 bg-pink-100 text-pink-800 rounded font-semibold">
+                  <span className="px-2 py-1 bg-sky-100 text-sky-800 rounded font-semibold">
                     {student.goals_count} goals
                   </span>
                 </div>

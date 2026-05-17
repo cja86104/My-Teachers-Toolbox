@@ -228,7 +228,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
               ) : (
                 <div className="flex-1 flex items-center justify-between">
                   <span 
-                    className="cursor-pointer hover:text-orange-600 flex-1"
+                    className="cursor-pointer hover:text-blue-600 flex-1"
                     onClick={() => startEditProcedure(category, index, item)}
                   >
                     {item}
@@ -237,7 +237,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
                     <Button 
                       size="sm" 
                       variant="ghost" 
-                      className="h-6 w-6 p-0 text-slate-500 hover:text-orange-600"
+                      className="h-6 w-6 p-0 text-slate-500 hover:text-blue-600"
                       onClick={() => startEditProcedure(category, index, item)}
                     >
                       <Edit2 className="h-3 w-3" />
@@ -259,7 +259,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
         <Button 
           size="sm" 
           variant="ghost" 
-          className="mt-3 text-slate-600 hover:text-orange-600"
+          className="mt-3 text-slate-600 hover:text-blue-600"
           onClick={() => addProcedureStep(category)}
         >
           <Plus className="h-4 w-4 mr-1" />
@@ -272,7 +272,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     )
   }
@@ -322,11 +322,11 @@ export function SafetyClient({ profile }: { profile: Profile }) {
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={copyAllProcedures} className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50">
+                    <Button variant="outline" onClick={copyAllProcedures} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
                       <Copy className="h-4 w-4 mr-2" />
                       Copy All
                     </Button>
-                    <Button onClick={saveData} disabled={saving} className="bg-orange-500 hover:bg-orange-600 text-white">
+                    <Button onClick={saveData} disabled={saving} className="bg-blue-500 hover:bg-blue-600 text-white">
                       {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                       Save Changes
                     </Button>
@@ -337,27 +337,27 @@ export function SafetyClient({ profile }: { profile: Profile }) {
 
             <div className="grid md:grid-cols-2 gap-6">
               {renderProcedureCard('fire', 'Fire Drill / Emergency', '🔥', {
-                bg: 'bg-gradient-to-br from-red-50 to-orange-50',
+                bg: 'bg-gradient-to-br from-blue-50 to-sky-50',
                 border: 'border-red-200',
                 badge: 'bg-red-500'
               })}
               
               {renderProcedureCard('lockdown', 'Lockdown', '🔒', {
-                bg: 'bg-gradient-to-br from-orange-50 to-amber-50',
-                border: 'border-orange-200',
-                badge: 'bg-orange-500'
+                bg: 'bg-gradient-to-br from-blue-50 to-sky-50',
+                border: 'border-blue-200',
+                badge: 'bg-blue-500'
               })}
               
               {renderProcedureCard('medical', 'Medical Emergency', '🏥', {
-                bg: 'bg-gradient-to-br from-pink-50 to-rose-50',
-                border: 'border-pink-200',
-                badge: 'bg-pink-500'
+                bg: 'bg-gradient-to-br from-blue-50 to-sky-50',
+                border: 'border-blue-200',
+                badge: 'bg-blue-500'
               })}
               
               {renderProcedureCard('allergy', 'Allergic Reaction', '⚠️', {
-                bg: 'bg-gradient-to-br from-purple-50 to-violet-50',
-                border: 'border-purple-200',
-                badge: 'bg-purple-500'
+                bg: 'bg-gradient-to-br from-blue-50 to-sky-50',
+                border: 'border-blue-200',
+                badge: 'bg-blue-500'
               })}
             </div>
 

@@ -216,7 +216,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -262,7 +262,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
           <CardContent>
             <div className="grid md:grid-cols-2 gap-6">
               {supplyList.map((category, categoryIndex) => (
-                <Card key={categoryIndex} className="bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200">
+                <Card key={categoryIndex} className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       {editingCategory === categoryIndex ? (
@@ -286,7 +286,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                         </div>
                       ) : (
                         <CardTitle 
-                          className="text-lg text-slate-900 cursor-pointer hover:text-orange-600 flex items-center gap-1"
+                          className="text-lg text-slate-900 cursor-pointer hover:text-blue-600 flex items-center gap-1"
                           onClick={() => startEditCategory(categoryIndex, category.category)}
                         >
                           {category.category}
@@ -333,7 +333,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                           ) : (
                             <div className="flex-1 flex items-center justify-between">
                               <span 
-                                className="text-sm text-slate-800 cursor-pointer hover:text-orange-600"
+                                className="text-sm text-slate-800 cursor-pointer hover:text-blue-600"
                                 onClick={() => startEditItem(categoryIndex, itemIndex, item)}
                               >
                                 {item}
@@ -354,7 +354,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                     <Button 
                       size="sm" 
                       variant="ghost" 
-                      className="mt-3 text-slate-600 hover:text-orange-600"
+                      className="mt-3 text-slate-600 hover:text-blue-600"
                       onClick={() => addItem(categoryIndex)}
                     >
                       <Plus className="h-4 w-4 mr-1" />

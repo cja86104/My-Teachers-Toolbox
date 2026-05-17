@@ -179,7 +179,7 @@ export function IncidentReport({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -274,7 +274,7 @@ export function IncidentReport({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
+          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📞 Parent Notification

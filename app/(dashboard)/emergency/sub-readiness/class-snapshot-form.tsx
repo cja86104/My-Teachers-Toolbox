@@ -99,7 +99,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Student Information</CardTitle>
         </CardHeader>
@@ -117,7 +117,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
                       updateStudent(student.id, "name", e.target.value)
                     }
                     placeholder="Full name"
-                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                    className="bg-white/60 border-blue-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
@@ -130,7 +130,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
                       updateStudent(student.id, "notes", e.target.value)
                     }
                     placeholder="Allergies, needs, helper role, etc."
-                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                    className="bg-white/60 border-blue-300/50 text-slate-900"
                   />
                 </div>
               </div>
@@ -151,7 +151,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
             type="button"
             variant="outline"
             onClick={addStudent}
-            className="w-full border-orange-300 text-orange-700 hover:bg-orange-50"
+            className="w-full border-blue-300 text-blue-700 hover:bg-blue-50"
           >
             <Plus className="h-4 w-4 mr-2" />
             Add Student
@@ -159,7 +159,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Classroom Details</CardTitle>
         </CardHeader>
@@ -173,7 +173,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
               onChange={(e) => setClassroomHelpers(e.target.value)}
               placeholder="Line leader, door holder, paper passer, etc."
               rows={3}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -186,7 +186,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
               onChange={(e) => setSeatingChart(e.target.value)}
               placeholder="Table groups, special seating arrangements, behavior considerations"
               rows={3}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -199,7 +199,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
               onChange={(e) => setKeyRoutines(e.target.value)}
               placeholder="Morning routine, bathroom breaks, dismissal, attention signals"
               rows={4}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -212,7 +212,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
               onChange={(e) => setEmergencyContacts(e.target.value)}
               placeholder="Principal, nurse, neighboring teacher, office extension"
               rows={3}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
         </CardContent>
@@ -224,7 +224,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
           disabled={
             loading || students.filter((s) => s.name.trim()).length === 0
           }
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {loading ? (
             <>Generating...</>

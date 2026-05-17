@@ -110,7 +110,7 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Rubric Generator</CardTitle>
           <CardDescription className="text-slate-900">
@@ -122,7 +122,7 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Assignment Type *</Label>
               <Select value={assignmentType} onValueChange={setAssignmentType}>
-                <SelectTrigger aria-label="Type" className="bg-white/60 border-purple-300/50 text-slate-900">
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-blue-300/50 text-slate-900">
 <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -146,7 +146,7 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
                 value={assignmentTitle}
                 onChange={(e) => setAssignmentTitle(e.target.value)}
                 placeholder="e.g., Persuasive Essay, Science Fair Project"
-                className="bg-white/60 border-purple-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -158,14 +158,14 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
               onChange={(e) => setFocusAreas(e.target.value)}
               placeholder="What specific skills or elements should be assessed? Leave blank for standard criteria."
               rows={3}
-              className="bg-white/60 border-purple-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>

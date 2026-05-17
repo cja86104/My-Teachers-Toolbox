@@ -128,7 +128,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Pacing Guide Generator
@@ -145,14 +145,14 @@ export function PacingGuide({ profile }: { profile: Profile }) {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="e.g., Math, Reading, Science"
-                className="bg-white/60 border-purple-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
               <Label className="text-slate-900">Time Period *</Label>
               <Select value={timePeriod} onValueChange={setTimePeriod}>
-                <SelectTrigger aria-label="Time Period" className="bg-white/60 border-purple-300/50 text-slate-900">
+                <SelectTrigger aria-label="Time Period" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -168,7 +168,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
                   value={customTimePeriod}
                   onChange={(e) => setCustomTimePeriod(e.target.value)}
                   placeholder="e.g., 3 weeks, 10 days, 6 weeks"
-                  className="bg-white/60 border-purple-300/50 text-slate-900 mt-2"
+                  className="bg-white/60 border-blue-300/50 text-slate-900 mt-2"
                 />
               )}
             </div>
@@ -180,14 +180,14 @@ export function PacingGuide({ profile }: { profile: Profile }) {
               value={currentUnit}
               onChange={(e) => setCurrentUnit(e.target.value)}
               placeholder="e.g., Fractions and Decimals, Ecosystems, Revolutionary War"
-              className="bg-white/60 border-purple-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -217,7 +217,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
             {guide.weeklyBreakdown.map((week, index) => (
               <Card
                 key={index}
-                className="bg-white/60 backdrop-blur-sm border-purple-200"
+                className="bg-white/60 backdrop-blur-sm border-blue-200"
               >
                 <CardHeader>
                   <CardTitle className="text-slate-900">{week.week}</CardTitle>

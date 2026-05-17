@@ -455,7 +455,7 @@ export function StudentDetailClient({
         </Button>
 
         <div className="flex items-start gap-4">
-          <div className="h-20 w-20 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center text-white font-bold text-3xl">
+          <div className="h-20 w-20 rounded-full bg-gradient-to-br from-blue-400 to-sky-400 flex items-center justify-center text-white font-bold text-3xl">
             {student.first_name.charAt(0)}
             {student.last_name.charAt(0)}
           </div>
@@ -473,10 +473,10 @@ export function StudentDetailClient({
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-purple-600" />
+              <Users className="h-5 w-5 text-blue-700" />
               <div>
                 <p className="text-2xl font-bold text-slate-900">
                   {teamMembers.length}
@@ -552,7 +552,7 @@ export function StudentDetailClient({
                     <DialogTrigger asChild>
                       <Button
                         size="sm"
-                        className="bg-purple-600 hover:bg-purple-700 text-white"
+                        className="bg-blue-600 hover:bg-blue-700 text-white"
                       >
                         <UserPlus className="h-4 w-4 mr-1" />
                         Add
@@ -627,7 +627,7 @@ export function StudentDetailClient({
                       key={member.id}
                       className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg"
                     >
-                      <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-semibold">
+                      <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold">
                         {member.profiles?.full_name?.charAt(0) || "?"}
                       </div>
                       <div className="flex-1">
@@ -846,11 +846,11 @@ export function StudentDetailClient({
                               <span
                                 className={`px-2 py-1 text-xs font-semibold rounded ${
                                   goal.goal_type === "iep"
-                                    ? "bg-purple-100 text-purple-800"
+                                    ? "bg-blue-100 text-blue-800"
                                     : goal.goal_type === "intervention"
                                       ? "bg-blue-100 text-blue-800"
                                       : goal.goal_type === "behavior"
-                                        ? "bg-orange-100 text-orange-800"
+                                        ? "bg-amber-100 text-amber-800"
                                         : "bg-green-100 text-green-800"
                                 }`}
                               >
@@ -1164,7 +1164,7 @@ export function StudentDetailClient({
                           <span
                             className={`px-2 py-1 text-xs font-semibold rounded ${
                               action.status === "pending"
-                                ? "bg-orange-100 text-orange-800"
+                                ? "bg-amber-100 text-amber-800"
                                 : action.status === "in_progress"
                                   ? "bg-blue-100 text-blue-800"
                                   : "bg-green-100 text-green-800"

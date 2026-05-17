@@ -179,7 +179,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     );
   }
@@ -194,7 +194,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
         <Button
           onClick={saveStudents}
           disabled={saving}
-          className="bg-orange-500 hover:bg-orange-600 text-white"
+          className="bg-blue-500 hover:bg-blue-600 text-white"
         >
           {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
           Save Changes
@@ -323,7 +323,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
           type="button"
           variant="outline"
           onClick={addStudent}
-          className="w-full bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+          className="w-full bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Another Student
@@ -334,7 +334,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
         <Button
           onClick={handleGenerate}
           disabled={generating}
-          className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {generating ? (
             <>

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-100 via-rose-100 to-purple-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-sky-100 to-blue-200">
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Link 
           href="/" 

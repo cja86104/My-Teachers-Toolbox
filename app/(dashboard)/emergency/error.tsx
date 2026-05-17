@@ -42,7 +42,7 @@ export default function EmergencyError({
           <div className="flex flex-col sm:flex-row gap-3">
             <Button
               onClick={reset}
-              className="flex-1 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+              className="flex-1 bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
               Try Again

@@ -163,7 +163,7 @@ export function CoverageClient({ profile }: { profile: Profile }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     )
   }
@@ -209,15 +209,15 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={copySchedule} className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50">
+                    <Button variant="outline" onClick={copySchedule} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
                       <Copy className="h-4 w-4 mr-2" />
                       Copy
                     </Button>
-                    <Button variant="outline" onClick={addScheduleItem} className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50">
+                    <Button variant="outline" onClick={addScheduleItem} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
                       <Plus className="h-4 w-4 mr-2" />
                       Add Period
                     </Button>
-                    <Button onClick={saveData} disabled={saving} className="bg-orange-500 hover:bg-orange-600 text-white">
+                    <Button onClick={saveData} disabled={saving} className="bg-blue-500 hover:bg-blue-600 text-white">
                       {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                       Save Changes
                     </Button>
@@ -234,7 +234,7 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                       <Button
                         variant="outline"
                         onClick={() => setSchedule(DEFAULT_SCHEDULE)}
-                        className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+                        className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
                       >
                         Load Sample Template
                       </Button>
@@ -264,7 +264,7 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                         </div>
                       ) : (
                         <span 
-                          className="font-mono text-sm text-slate-900 w-36 cursor-pointer hover:text-orange-600 flex items-center gap-1"
+                          className="font-mono text-sm text-slate-900 w-36 cursor-pointer hover:text-blue-600 flex items-center gap-1"
                           onClick={() => startEditSchedule(index, 'time', item.time)}
                         >
                           {item.time}
@@ -295,7 +295,7 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                       ) : (
                         <div className="flex-1 flex items-center justify-between">
                           <span 
-                            className="text-slate-900 font-medium cursor-pointer hover:text-orange-600 flex items-center gap-1"
+                            className="text-slate-900 font-medium cursor-pointer hover:text-blue-600 flex items-center gap-1"
                             onClick={() => startEditSchedule(index, 'subject', item.subject)}
                           >
                             {item.subject}
@@ -331,15 +331,15 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={copyDuties} className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50">
+                    <Button variant="outline" onClick={copyDuties} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
                       <Copy className="h-4 w-4 mr-2" />
                       Copy
                     </Button>
-                    <Button variant="outline" onClick={addDuty} className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50">
+                    <Button variant="outline" onClick={addDuty} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
                       <Plus className="h-4 w-4 mr-2" />
                       Add Duty
                     </Button>
-                    <Button onClick={saveData} disabled={saving} className="bg-orange-500 hover:bg-orange-600 text-white">
+                    <Button onClick={saveData} disabled={saving} className="bg-blue-500 hover:bg-blue-600 text-white">
                       {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
                       Save Changes
                     </Button>
@@ -356,7 +356,7 @@ export function CoverageClient({ profile }: { profile: Profile }) {
                       <Button
                         variant="outline"
                         onClick={() => setDuties(DEFAULT_DUTIES)}
-                        className="bg-white border-orange-300 text-slate-700 hover:bg-orange-50"
+                        className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
                       >
                         Load Sample Template
                       </Button>

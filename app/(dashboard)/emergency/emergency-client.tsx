@@ -136,7 +136,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
 
         .section-link {
           font-size: 0.85rem;
-          color: #f97316;
+          color: #2563eb;
           text-decoration: none;
           font-weight: 600;
           background: none;
@@ -173,7 +173,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
         .quick-card:hover {
           transform: translateY(-4px);
           box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-          border-color: #f97316;
+          border-color: #2563eb;
         }
 
         .quick-card-icon {
@@ -228,7 +228,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           left: 0;
           width: 100%;
           height: 4px;
-          background: linear-gradient(135deg, #f97316, #ec4899);
+          background: linear-gradient(135deg, #2563eb, #0ea5e9);
           transform: scaleX(0);
           transform-origin: left;
           transition: transform 0.3s ease;
@@ -237,7 +237,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
         .category-card:hover {
           transform: translateY(-4px);
           box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-          border-color: #f97316;
+          border-color: #2563eb;
         }
 
         .category-card:hover::before {
@@ -283,7 +283,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           position: absolute;
           top: 1rem;
           right: 1rem;
-          background: linear-gradient(135deg, #f97316, #ea580c);
+          background: linear-gradient(135deg, #2563eb, #0ea5e9);
           color: white;
           font-size: 0.65rem;
           font-weight: 700;
@@ -326,7 +326,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
         {/* Header */}
         <header className="page-header">
           <p className="text-slate-600 text-sm mb-1">{getGreeting()}, {firstName}! 👋</p>
-          <h1 className="text-3xl font-bold text-orange-500 mb-1">Emergency Tools</h1>
+          <h1 className="text-3xl font-bold text-blue-600 mb-1">Emergency Tools</h1>
           <p className="text-slate-600">Quick solutions for every &quot;oh no&quot; moment in your teaching day</p>
         </header>
 

@@ -156,7 +156,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Translation Helper</CardTitle>
           <CardDescription className="text-slate-600">
@@ -205,7 +205,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
                   variant="outline"
                   size="sm"
                   onClick={() => setText(phrase.text)}
-                  className="bg-white border-slate-300 text-slate-700 hover:bg-purple-50"
+                  className="bg-white border-slate-300 text-slate-700 hover:bg-blue-50"
                 >
                   {phrase.label}
                 </Button>
@@ -216,7 +216,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
           <Button
             onClick={handleTranslate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -238,14 +238,14 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">Translation</CardTitle>
-              <Button variant="outline" onClick={copyToClipboard} className="bg-white border-slate-300 text-slate-700 hover:bg-purple-50">
+              <Button variant="outline" onClick={copyToClipboard} className="bg-white border-slate-300 text-slate-700 hover:bg-blue-50">
                 <Copy className="h-4 w-4 mr-2" />
                 Copy
               </Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="bg-purple-50 p-6 rounded-lg border border-purple-200">
+            <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
               <p className="text-slate-900 text-lg leading-relaxed whitespace-pre-wrap">
                 {translatedText}
               </p>

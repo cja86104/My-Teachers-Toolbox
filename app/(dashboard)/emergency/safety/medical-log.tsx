@@ -112,7 +112,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Medical/Health Log</CardTitle>
           <CardDescription className="text-slate-900">
@@ -127,14 +127,14 @@ export function MedicalLog({ profile }: { profile: Profile }) {
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
                 placeholder="Student's name"
-                className="bg-white/60 border-pink-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
             <div className="space-y-2">
               <Label className="text-slate-900">Incident Type *</Label>
               <Select value={incidentType} onValueChange={setIncidentType}>
-                <SelectTrigger aria-label="Type" className="bg-white/60 border-pink-300/50 text-slate-900">
+                <SelectTrigger aria-label="Type" className="bg-white/60 border-blue-300/50 text-slate-900">
 <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -158,7 +158,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
               onChange={(e) => setSymptoms(e.target.value)}
               placeholder="Describe what you observed: symptoms, complaints, visible injuries, behavior changes..."
               rows={4}
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -169,7 +169,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
               onChange={(e) => setActionsTaken(e.target.value)}
               placeholder="What did you do? First aid, sent to nurse, called parent, gave medication, etc."
               rows={3}
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -193,14 +193,14 @@ export function MedicalLog({ profile }: { profile: Profile }) {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Any other relevant information..."
               rows={2}
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -230,7 +230,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-pink-200">
+          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📋 Incident Summary
@@ -293,7 +293,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
+          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 💡 Recommendations

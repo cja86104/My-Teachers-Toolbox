@@ -93,7 +93,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
         </p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Standard to Cover</CardTitle>
         </CardHeader>
@@ -104,7 +104,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
                 Subject *
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger aria-label="Subject" className="bg-white/60 border-rose-300/50 text-slate-900">
+                <SelectTrigger aria-label="Subject" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -124,7 +124,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
                 value={timeAvailable}
                 onChange={(e) => setTimeAvailable(e.target.value)}
                 placeholder="30"
-                className="bg-white/60 border-rose-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
               onChange={(e) => setStandard(e.target.value)}
               placeholder="e.g., 3.NF.1 - Understand fractions as parts of a whole, or 'Students will identify main idea and supporting details'"
               rows={3}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -151,14 +151,14 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
               onChange={(e) => setConstraints(e.target.value)}
               placeholder="No technology, minimal prep, small group only, etc."
               rows={2}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-rose-500 to-red-500 hover:from-rose-600 hover:to-red-600 text-slate-900"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>Generating...</>

@@ -119,7 +119,7 @@ export function QuickWins({ profile }: { profile: Profile }) {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-300">
+        <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-300">
           <CardHeader>
             <CardTitle className="text-slate-900 flex items-center gap-2">
               <Clock className="h-5 w-5 text-blue-600" />

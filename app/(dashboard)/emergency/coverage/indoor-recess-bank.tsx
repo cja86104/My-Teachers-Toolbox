@@ -452,7 +452,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
 
                 <Badge
                   variant="outline"
-                  className="bg-purple-50 text-purple-800 border-purple-300"
+                  className="bg-blue-50 text-blue-800 border-blue-300"
                 >
                   {activity.grade_range}
                 </Badge>

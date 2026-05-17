@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-100 via-rose-100 to-purple-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-sky-100 to-blue-200">
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Link 
           href="/" 
@@ -26,8 +26,8 @@ export default function ContactPage() {
 
           <div className="grid md:grid-cols-2 gap-8 mb-12">
             {/* Email Support */}
-            <div className="p-6 bg-gradient-to-br from-orange-50 to-rose-50 rounded-xl border border-orange-200">
-              <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg flex items-center justify-center mb-4">
+            <div className="p-6 bg-gradient-to-br from-blue-50 to-sky-50 rounded-xl border border-blue-200">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg flex items-center justify-center mb-4">
                 <Mail className="h-6 w-6 text-white" />
               </div>
               <h2 className="text-xl font-bold text-slate-900 mb-2">Email Support</h2>
@@ -36,7 +36,7 @@ export default function ContactPage() {
               </p>
               <a 
                 href="mailto:support@myteacherstoolbox.com"
-                className="text-orange-600 hover:text-orange-700 font-medium"
+                className="text-blue-600 hover:text-blue-700 font-medium"
               >
                 support@myteacherstoolbox.com
               </a>
@@ -66,7 +66,7 @@ export default function ContactPage() {
             <div className="grid md:grid-cols-2 gap-4">
               <a 
                 href="mailto:support@myteacherstoolbox.com?subject=Technical Issue"
-                className="p-4 border border-slate-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors"
+                className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
               >
                 <h3 className="font-semibold text-slate-900">🔧 Technical Issue</h3>
                 <p className="text-sm text-slate-600">Something not working right? Let us know.</p>
@@ -74,7 +74,7 @@ export default function ContactPage() {
               
               <a 
                 href="mailto:support@myteacherstoolbox.com?subject=Billing Question"
-                className="p-4 border border-slate-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors"
+                className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
               >
                 <h3 className="font-semibold text-slate-900">💳 Billing Question</h3>
                 <p className="text-sm text-slate-600">Questions about your subscription or payments.</p>
@@ -82,7 +82,7 @@ export default function ContactPage() {
               
               <a 
                 href="mailto:support@myteacherstoolbox.com?subject=Feature Request"
-                className="p-4 border border-slate-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors"
+                className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
               >
                 <h3 className="font-semibold text-slate-900">💡 Feature Request</h3>
                 <p className="text-sm text-slate-600">Have an idea to make the tool better?</p>
@@ -90,7 +90,7 @@ export default function ContactPage() {
               
               <a 
                 href="mailto:support@myteacherstoolbox.com?subject=School/District Pricing"
-                className="p-4 border border-slate-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors"
+                className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
               >
                 <h3 className="font-semibold text-slate-900">🏫 School/District Pricing</h3>
                 <p className="text-sm text-slate-600">Interested in team or site licenses?</p>
@@ -98,7 +98,7 @@ export default function ContactPage() {
               
               <a 
                 href="mailto:support@myteacherstoolbox.com?subject=Refund Request"
-                className="p-4 border border-slate-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors"
+                className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
               >
                 <h3 className="font-semibold text-slate-900">↩️ Refund Request</h3>
                 <p className="text-sm text-slate-600">30-day money-back guarantee, no questions asked.</p>
@@ -106,7 +106,7 @@ export default function ContactPage() {
               
               <a 
                 href="mailto:support@myteacherstoolbox.com?subject=Partnership Inquiry"
-                className="p-4 border border-slate-200 rounded-lg hover:border-orange-300 hover:bg-orange-50 transition-colors"
+                className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
               >
                 <h3 className="font-semibold text-slate-900">🤝 Partnership</h3>
                 <p className="text-sm text-slate-600">Interested in working together?</p>
@@ -118,16 +118,16 @@ export default function ContactPage() {
           <div className="border-t border-slate-200 pt-8">
             <h2 className="text-lg font-semibold text-slate-900 mb-4">Quick Links</h2>
             <div className="flex flex-wrap gap-4">
-              <Link href="/faq" className="text-orange-600 hover:text-orange-700">
+              <Link href="/faq" className="text-blue-600 hover:text-blue-700">
                 FAQ →
               </Link>
-              <Link href="/refunds" className="text-orange-600 hover:text-orange-700">
+              <Link href="/refunds" className="text-blue-600 hover:text-blue-700">
                 Refund Policy →
               </Link>
-              <Link href="/privacy" className="text-orange-600 hover:text-orange-700">
+              <Link href="/privacy" className="text-blue-600 hover:text-blue-700">
                 Privacy Policy →
               </Link>
-              <Link href="/terms" className="text-orange-600 hover:text-orange-700">
+              <Link href="/terms" className="text-blue-600 hover:text-blue-700">
                 Terms of Service →
               </Link>
             </div>

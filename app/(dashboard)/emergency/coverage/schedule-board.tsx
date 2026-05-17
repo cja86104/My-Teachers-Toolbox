@@ -310,7 +310,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                           : change.change_type === "assembly"
                             ? "bg-blue-100 text-blue-800"
                             : change.change_type === "testing"
-                              ? "bg-purple-100 text-purple-800"
+                              ? "bg-blue-100 text-blue-800"
                               : "bg-teal-100 text-teal-800"
                       }`}
                     >

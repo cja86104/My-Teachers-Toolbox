@@ -203,7 +203,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     );
   }
@@ -214,7 +214,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-rose-500">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-sky-500">
                 <Archive className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -228,7 +228,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
             </div>
             <Button
               onClick={() => setIsAdding(!isAdding)}
-              className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+              className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Item
@@ -322,7 +322,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
                   <Button
                     onClick={addItem}
                     disabled={saving}
-                    className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white"
+                    className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                   >
                     {saving ? (
                       <>

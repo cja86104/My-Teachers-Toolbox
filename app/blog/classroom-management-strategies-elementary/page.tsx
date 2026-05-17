@@ -55,7 +55,7 @@ export default function ClassroomManagementPost() {
       <article className="prose prose-lg max-w-none">
         {/* Breadcrumb */}
         <nav className="text-sm text-gray-500 mb-8 not-prose">
-          <Link href="/blog" className="hover:text-orange-600">Blog</Link>
+          <Link href="/blog" className="hover:text-blue-600">Blog</Link>
           <span className="mx-2">›</span>
           <span>{post.category}</span>
         </nav>
@@ -63,7 +63,7 @@ export default function ClassroomManagementPost() {
         {/* Header */}
         <header className="mb-8 not-prose">
           <div className="flex items-center gap-3 text-sm text-gray-500 mb-4">
-            <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded">
+            <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded">
               {post.category}
             </span>
             <span>January 23, 2026</span>
@@ -171,7 +171,7 @@ export default function ClassroomManagementPost() {
         <p>
           Public correction embarrasses kids and escalates situations. Walk over quietly:
         </p>
-        <p className="italic pl-4 border-l-4 border-orange-200">
+        <p className="italic pl-4 border-l-4 border-blue-200">
           "Hey Marcus, can you step over here with me for a second?"
           (Away from other students)
           "I noticed you're having a hard time staying focused. What's going on?"
@@ -196,7 +196,7 @@ export default function ClassroomManagementPost() {
         <p>
           Give two acceptable options:
         </p>
-        <p className="italic pl-4 border-l-4 border-orange-200">
+        <p className="italic pl-4 border-l-4 border-blue-200">
           "You can finish this at your desk or at the back table. Which works better for you?"
         </p>
         <p>
@@ -207,7 +207,7 @@ export default function ClassroomManagementPost() {
         <p>
           Sometimes kids just need space:
         </p>
-        <p className="italic pl-4 border-l-4 border-orange-200">
+        <p className="italic pl-4 border-l-4 border-blue-200">
           "I can see you're frustrated. Take a few minutes at the calm-down corner 
           and come back when you're ready."
         </p>
@@ -276,7 +276,7 @@ export default function ClassroomManagementPost() {
         </p>
 
         {/* CTA Box */}
-        <div className="not-prose my-12 bg-gradient-to-r from-orange-50 to-rose-50 rounded-xl p-8 border border-orange-200">
+        <div className="not-prose my-12 bg-gradient-to-r from-blue-50 to-sky-50 rounded-xl p-8 border border-blue-200">
           <h3 className="text-xl font-bold text-gray-900 mb-2">
             Need Help with Specific Students?
           </h3>
@@ -287,7 +287,7 @@ export default function ClassroomManagementPost() {
           </p>
           <Link
             href="/signup"
-            className="inline-block bg-orange-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-orange-600"
+            className="inline-block bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-600"
           >
             Try Free for 14 Days →
           </Link>

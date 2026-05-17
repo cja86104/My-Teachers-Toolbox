@@ -206,7 +206,7 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📋 Conference Agenda

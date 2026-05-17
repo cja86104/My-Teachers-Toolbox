@@ -100,15 +100,15 @@ export function PortalViewClient({ code }: { code: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-rose-50">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-sky-50">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     )
   }
 
   if (error || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 to-rose-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-sky-50 p-4">
         <Card className="max-w-md w-full">
           <CardContent className="py-12 text-center">
             <AlertCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
@@ -121,7 +121,7 @@ export function PortalViewClient({ code }: { code: string }) {
   }
 
   const { portal, teacher_name, posts } = data
-  const themeColor = portal.theme_color || '#f97316'
+  const themeColor = portal.theme_color || '#2563eb'
 
   const newsletters = posts.filter(p => p.post_type === 'newsletter' || p.post_type === 'announcement')
   const homework = posts.filter(p => p.post_type === 'homework')
@@ -130,7 +130,7 @@ export function PortalViewClient({ code }: { code: string }) {
   const pinnedPosts = posts.filter(p => p.is_pinned)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 to-rose-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-sky-50">
       {/* Header */}
       <div className="py-8 px-4" style={{ backgroundColor: themeColor }}>
         <div className="max-w-4xl mx-auto text-white">
@@ -293,7 +293,7 @@ function PostCard({
             <CardTitle className="text-lg text-slate-900">{post.title}</CardTitle>
             <p className="text-sm text-slate-500">{formatDate(post.created_at)}</p>
             {showDueDate && post.due_date && (
-              <Badge variant="outline" className="mt-1 text-orange-600 border-orange-300">
+              <Badge variant="outline" className="mt-1 text-blue-600 border-blue-300">
                 Due: {formatDate(post.due_date)}
               </Badge>
             )}

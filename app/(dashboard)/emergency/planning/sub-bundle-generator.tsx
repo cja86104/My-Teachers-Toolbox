@@ -90,7 +90,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         </p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Plan Details</CardTitle>
         </CardHeader>
@@ -104,7 +104,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="bg-white/60 border-pink-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
@@ -112,7 +112,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
                 Subject Focus (Optional)
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger aria-label="Number of Days" className="bg-white/60 border-pink-300/50 text-slate-900">
+                <SelectTrigger aria-label="Number of Days" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -135,7 +135,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="e.g., Multiplication, Reading Comprehension, States of Matter"
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -148,7 +148,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
               onChange={(e) => setMaterials(e.target.value)}
               placeholder="Worksheets on desk, manipulatives in bin, chromebooks available, etc."
               rows={3}
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -161,14 +161,14 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
               onChange={(e) => setSpecialInstructions(e.target.value)}
               placeholder="Students go to PE at 10:00, lunch at 11:30, avoid group work, etc."
               rows={3}
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>Generating...</>
@@ -183,7 +183,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
       </Card>
 
       {bundle && (
-        <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">
@@ -193,7 +193,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
                 onClick={handleDownload}
                 variant="outline"
                 size="sm"
-                className="border-rose-300"
+                className="border-blue-300"
               >
                 <FileDown className="h-4 w-4 mr-2" />
                 Download

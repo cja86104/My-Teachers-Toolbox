@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RefundPolicyPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-100 via-rose-100 to-purple-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-sky-100 to-blue-200">
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Link 
           href="/" 
@@ -113,9 +113,9 @@ export default function RefundPolicyPage() {
               <li><strong>Response Time:</strong> Within 24-48 hours on business days</li>
             </ul>
 
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-6 mt-8">
-              <h3 className="text-lg font-semibold text-orange-800 mb-2">💡 Our Promise</h3>
-              <p className="text-orange-700 mb-0">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-8">
+              <h3 className="text-lg font-semibold text-blue-800 mb-2">💡 Our Promise</h3>
+              <p className="text-blue-700 mb-0">
                 We're teachers too. We built this tool to help, not to cause stress. If something 
                 isn't working for you, just reach out. We'll make it right.
               </p>

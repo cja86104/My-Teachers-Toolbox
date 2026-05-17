@@ -101,7 +101,7 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-indigo-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Student Referral Generator
@@ -116,7 +116,7 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Referral Type *</Label>
               <Select value={referralType} onValueChange={setReferralType}>
-                <SelectTrigger aria-label="Referral Type" className="bg-white/60 border-indigo-300/50 text-slate-900">
+                <SelectTrigger aria-label="Referral Type" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -142,7 +142,7 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
                 placeholder="Student's name"
-                className="bg-white/60 border-indigo-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -154,14 +154,14 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
               onChange={(e) => setConcernDetails(e.target.value)}
               placeholder="Describe specific behaviors, academic concerns, or social-emotional needs. Include dates, frequency, and examples..."
               rows={6}
-              className="bg-white/60 border-indigo-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <div className="space-y-2">
             <Label className="text-slate-900">Urgency Level *</Label>
             <Select value={urgency} onValueChange={setUrgency}>
-              <SelectTrigger aria-label="Referral Type" className="bg-white/60 border-indigo-300/50 text-slate-900">
+              <SelectTrigger aria-label="Referral Type" className="bg-white/60 border-blue-300/50 text-slate-900">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -178,7 +178,7 @@ export function ReferralTemplates({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>

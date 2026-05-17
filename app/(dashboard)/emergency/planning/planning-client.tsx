@@ -354,7 +354,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
           <div className="space-y-6">
 
-            <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
 
               <CardHeader>
 
@@ -378,7 +378,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                     <Select value={subject} onValueChange={setSubject}>
 
-                      <SelectTrigger aria-label="Subject" className="bg-white/60 border-orange-300/50 text-slate-900">
+                      <SelectTrigger aria-label="Subject" className="bg-white/60 border-blue-300/50 text-slate-900">
 <SelectValue placeholder="Select subject" />
 
                       </SelectTrigger>
@@ -409,7 +409,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                     <Select value={duration} onValueChange={setDuration}>
 
-                      <SelectTrigger aria-label="Selection" className="bg-white/60 border-orange-300/50 text-slate-900">
+                      <SelectTrigger aria-label="Selection" className="bg-white/60 border-blue-300/50 text-slate-900">
 
                         <SelectValue />
 
@@ -449,7 +449,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                     rows={2}
 
-                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                    className="bg-white/60 border-blue-300/50 text-slate-900"
 
                   />
 
@@ -463,7 +463,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                   disabled={loading}
 
-                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+                  className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
 
                 >
 
@@ -571,7 +571,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                   {quickPlanTemplates.map((template, index) => (
 
-                    <Card key={index} className="bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200">
+                    <Card key={index} className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
 
                       <CardHeader>
 
@@ -579,7 +579,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                           <CardTitle className="text-slate-900 text-lg">{template.title}</CardTitle>
 
-                          <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-semibold rounded">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
 
                             {template.duration}
 
@@ -603,7 +603,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                             <li key={stepIndex} className="text-sm text-slate-900 flex items-start gap-2">
 
-                              <span className="bg-orange-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">
+                              <span className="bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs flex-shrink-0">
 
                                 {stepIndex + 1}
 

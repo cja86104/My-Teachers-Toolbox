@@ -105,7 +105,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Classroom Reset Toolkit
@@ -118,7 +118,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
           <div className="space-y-2">
             <Label className="text-slate-900">What's Not Working? *</Label>
             <Select value={issue} onValueChange={setIssue}>
-              <SelectTrigger aria-label="Reset Type" className="bg-white/60 border-orange-300/50 text-slate-900">
+              <SelectTrigger aria-label="Reset Type" className="bg-white/60 border-blue-300/50 text-slate-900">
                 <SelectValue placeholder="Select the issue" />
               </SelectTrigger>
               <SelectContent>
@@ -141,14 +141,14 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What's happening? When does it occur? How long has this been going on? What have you already tried?"
               rows={5}
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -174,7 +174,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-r from-red-50 to-orange-50 border-red-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 🚨 IMMEDIATE - Do This NOW
@@ -197,7 +197,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-orange-50 to-yellow-50 border-orange-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
             <CardHeader>
               <CardTitle className="text-slate-900">📅 THIS WEEK</CardTitle>
             </CardHeader>
@@ -206,9 +206,9 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
                 {strategies.thisWeek.map((item, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-3 p-3 bg-white rounded-lg border border-orange-200"
+                    className="flex items-start gap-3 p-3 bg-white rounded-lg border border-blue-200"
                   >
-                    <span className="bg-orange-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                    <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {index + 1}
                     </span>
                     <span className="text-slate-900">{item}</span>

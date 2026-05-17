@@ -171,7 +171,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -264,7 +264,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
           </Card>
 
           <div className="grid md:grid-cols-2 gap-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-purple-200">
+            <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   🏆 Reinforcement Plan
@@ -277,7 +277,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
               </CardContent>
             </Card>
 
-            <Card className="bg-white/60 backdrop-blur-sm border-orange-200">
+            <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   ⚖️ Consequence Plan

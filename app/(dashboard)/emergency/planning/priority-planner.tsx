@@ -119,7 +119,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Priority Planner</CardTitle>
           <CardDescription className="text-slate-900">
@@ -131,7 +131,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Time Available *</Label>
               <Select value={timeAvailable} onValueChange={setTimeAvailable}>
-                <SelectTrigger aria-label="Number of Priorities" className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectTrigger aria-label="Number of Priorities" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -150,7 +150,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
                 value={subjects}
                 onChange={(e) => setSubjects(e.target.value)}
                 placeholder="e.g., Math, Reading, Science"
-                className="bg-white/60 border-orange-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -162,14 +162,14 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
               onChange={(e) => setCurrentSituation(e.target.value)}
               placeholder="Describe what's going on. What are you behind on? What's coming up? What's stressing you?"
               rows={4}
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -195,7 +195,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-r from-red-50 to-orange-50 border-red-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 🔴 MUST DO - Non-Negotiable

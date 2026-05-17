@@ -128,7 +128,7 @@ const faqs = [
 
 export default function FAQPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-100 via-rose-100 to-purple-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 via-sky-100 to-blue-200">
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Link 
           href="/" 
@@ -140,7 +140,7 @@ export default function FAQPage() {
 
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-gradient-to-br from-orange-400 to-rose-400 rounded-lg">
+            <div className="p-2 bg-gradient-to-br from-blue-400 to-sky-400 rounded-lg">
               <HelpCircle className="h-6 w-6 text-white" />
             </div>
             <h1 className="text-4xl font-bold text-slate-900">FAQ</h1>
@@ -156,7 +156,7 @@ export default function FAQPage() {
                 <Accordion type="single" collapsible className="w-full">
                   {section.questions.map((faq, faqIndex) => (
                     <AccordionItem key={faqIndex} value={`${sectionIndex}-${faqIndex}`}>
-                      <AccordionTrigger className="text-left text-slate-900 hover:text-orange-600">
+                      <AccordionTrigger className="text-left text-slate-900 hover:text-blue-600">
                         {faq.q}
                       </AccordionTrigger>
                       <AccordionContent className="text-slate-600">
@@ -169,14 +169,14 @@ export default function FAQPage() {
             ))}
           </div>
 
-          <div className="mt-12 p-6 bg-gradient-to-r from-orange-50 to-rose-50 rounded-xl border border-orange-200">
+          <div className="mt-12 p-6 bg-gradient-to-r from-blue-50 to-sky-50 rounded-xl border border-blue-200">
             <h3 className="text-lg font-semibold text-slate-900 mb-2">Still have questions?</h3>
             <p className="text-slate-600 mb-4">
               We're here to help! Reach out to our support team.
             </p>
             <a 
               href="mailto:support@myteacherstoolbox.com"
-              className="inline-flex items-center text-orange-600 hover:text-orange-700 font-medium"
+              className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
             >
               support@myteacherstoolbox.com →
             </a>

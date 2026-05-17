@@ -329,7 +329,7 @@ export function ContactTracker() {
                           {contact.contact_type}
                         </span>
                         {contact.follow_up_needed && (
-                          <span className="px-2 py-1 bg-orange-100 text-orange-800 text-xs font-semibold rounded">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
                             Follow-up needed
                           </span>
                         )}

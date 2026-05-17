@@ -44,15 +44,15 @@ export default function LandingPage() {
           --bg:        #1A0E05;
           --bg-deep:   #120A03;
           --bg-card:   rgba(255,255,255,0.04);
-          --bg-card-h: rgba(249,115,22,0.09);
+          --bg-card-h: rgba(37,99,235,0.09);
           --border:    rgba(245,236,215,0.07);
-          --border-h:  rgba(249,115,22,0.35);
+          --border-h:  rgba(37,99,235,0.35);
           --text:      #F5ECD7;
           --text-dim:  rgba(245,236,215,0.55);
           --text-faint:rgba(245,236,215,0.32);
-          --orange:    #F97316;
-          --orange-d:  #EA6C10;
-          --orange-glow: rgba(249,115,22,0.35);
+          --accent:    #2563eb;
+          --accent-d:  #1d4ed8;
+          --accent-glow: rgba(37,99,235,0.35);
           --serif:     'Fraunces', Georgia, serif;
           --sans:      'Plus Jakarta Sans', system-ui, sans-serif;
         }
@@ -74,7 +74,7 @@ export default function LandingPage() {
           inset: 0;
           z-index: 0;
           background:
-            radial-gradient(ellipse 80vw 60vh at 20% 0%,   rgba(249,115,22,0.07) 0%, transparent 70%),
+            radial-gradient(ellipse 80vw 60vh at 20% 0%,   rgba(37,99,235,0.07) 0%, transparent 70%),
             radial-gradient(ellipse 60vw 50vh at 85% 80%,  rgba(234,88,12,0.05)  0%, transparent 60%),
             radial-gradient(ellipse 100vw 40vh at 50% 50%, rgba(180,83,9,0.03)   0%, transparent 80%);
         }
@@ -110,11 +110,11 @@ export default function LandingPage() {
         }
         .logo-mark {
           width: 38px; height: 38px;
-          background: linear-gradient(145deg, var(--orange), #B45309);
+          background: linear-gradient(145deg, var(--accent), #1e40af);
           border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
           display: flex; align-items: center; justify-content: center;
           font-size: 18px;
-          box-shadow: 0 0 20px var(--orange-glow), 0 0 40px rgba(249,115,22,0.15);
+          box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(37,99,235,0.15);
           flex-shrink: 0;
         }
 
@@ -135,17 +135,17 @@ export default function LandingPage() {
         .header-nav a:hover { color: var(--text); }
 
         .btn-nav {
-          background: var(--orange) !important;
+          background: var(--accent) !important;
           color: white !important;
           padding: 10px 24px !important;
           border-radius: 100px !important;
           font-weight: 600 !important;
-          box-shadow: 0 0 20px var(--orange-glow);
+          box-shadow: 0 0 20px var(--accent-glow);
           transition: box-shadow 0.2s, transform 0.15s !important;
           margin-left: 8px;
         }
         .btn-nav:hover {
-          box-shadow: 0 0 32px rgba(249,115,22,0.5) !important;
+          box-shadow: 0 0 32px rgba(37,99,235,0.5) !important;
           transform: translateY(-1px);
         }
 
@@ -188,7 +188,7 @@ export default function LandingPage() {
           border-bottom: 1px solid var(--border);
         }
         .mobile-menu .btn-mobile-cta {
-          background: var(--orange);
+          background: var(--accent);
           color: white;
           text-align: center;
           padding: 14px;
@@ -217,8 +217,8 @@ export default function LandingPage() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          background: rgba(249,115,22,0.1);
-          border: 1px solid rgba(249,115,22,0.28);
+          background: rgba(37,99,235,0.1);
+          border: 1px solid rgba(37,99,235,0.28);
           color: #FB923C;
           border-radius: 100px;
           padding: 8px 22px;
@@ -242,7 +242,7 @@ export default function LandingPage() {
         }
         .hero h1 em {
           font-style: italic;
-          color: var(--orange);
+          color: var(--accent);
         }
 
         .hero-sub {
@@ -266,7 +266,7 @@ export default function LandingPage() {
         }
 
         .btn-primary {
-          background: var(--orange);
+          background: var(--accent);
           color: white;
           border: none;
           padding: 17px 44px;
@@ -277,12 +277,12 @@ export default function LandingPage() {
           cursor: pointer;
           text-decoration: none;
           display: inline-block;
-          box-shadow: 0 0 40px var(--orange-glow), 0 4px 16px rgba(0,0,0,0.3);
+          box-shadow: 0 0 40px var(--accent-glow), 0 4px 16px rgba(0,0,0,0.3);
           transition: box-shadow 0.2s, transform 0.15s;
           letter-spacing: -0.2px;
         }
         .btn-primary:hover {
-          box-shadow: 0 0 60px rgba(249,115,22,0.55), 0 4px 20px rgba(0,0,0,0.3);
+          box-shadow: 0 0 60px rgba(37,99,235,0.55), 0 4px 20px rgba(0,0,0,0.3);
           transform: translateY(-2px);
         }
 
@@ -356,7 +356,7 @@ export default function LandingPage() {
           border-color: var(--border-h);
           color: var(--text);
           background: var(--bg-card-h);
-          box-shadow: 0 0 16px rgba(249,115,22,0.1);
+          box-shadow: 0 0 16px rgba(37,99,235,0.1);
         }
         .tool-chip .chip-icon { font-size: 16px; }
 
@@ -376,7 +376,7 @@ export default function LandingPage() {
           font-family: var(--serif);
           font-style: italic;
           font-size: 16px;
-          color: var(--orange);
+          color: var(--accent);
           text-align: center;
           margin-bottom: 14px;
           letter-spacing: 0.3px;
@@ -393,7 +393,7 @@ export default function LandingPage() {
         }
         .section-heading em {
           font-style: italic;
-          color: var(--orange);
+          color: var(--accent);
         }
         .section-body {
           font-size: 17px;
@@ -423,7 +423,7 @@ export default function LandingPage() {
           background: var(--bg-card-h);
           border-color: var(--border-h);
           transform: translateY(-8px) scale(1.02);
-          box-shadow: 0 20px 48px rgba(249,115,22,0.12), 0 0 0 1px rgba(249,115,22,0.15);
+          box-shadow: 0 20px 48px rgba(37,99,235,0.12), 0 0 0 1px rgba(37,99,235,0.15);
         }
         .lantern-icon { font-size: 36px; margin-bottom: 14px; }
         .lantern h3 {
@@ -453,7 +453,7 @@ export default function LandingPage() {
           content: '';
           position: absolute;
           inset: 0;
-          background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(249,115,22,0.05), transparent 70%);
+          background: radial-gradient(ellipse 80% 100% at 50% 0%, rgba(37,99,235,0.05), transparent 70%);
           pointer-events: none;
         }
         .promise-strip .section-heading { margin-bottom: 20px; }
@@ -474,9 +474,9 @@ export default function LandingPage() {
         }
         .promise-dot {
           width: 8px; height: 8px;
-          background: var(--orange);
+          background: var(--accent);
           border-radius: 50%;
-          box-shadow: 0 0 10px var(--orange-glow);
+          box-shadow: 0 0 10px var(--accent-glow);
           flex-shrink: 0;
         }
 
@@ -500,12 +500,12 @@ export default function LandingPage() {
           font-style: italic;
           font-size: 52px;
           font-weight: 600;
-          color: rgba(249,115,22,0.18);
+          color: rgba(37,99,235,0.18);
           line-height: 1;
           margin-bottom: 20px;
           transition: color 0.2s;
         }
-        .step:hover .step-number { color: rgba(249,115,22,0.35); }
+        .step:hover .step-number { color: rgba(37,99,235,0.35); }
         .step h3 {
           font-family: var(--serif);
           font-size: 22px;
@@ -535,13 +535,13 @@ export default function LandingPage() {
           transition: border-color 0.2s;
         }
         .pricing-card.featured {
-          background: rgba(249,115,22,0.07);
-          border-color: rgba(249,115,22,0.35);
-          box-shadow: 0 0 48px rgba(249,115,22,0.08);
+          background: rgba(37,99,235,0.07);
+          border-color: rgba(37,99,235,0.35);
+          box-shadow: 0 0 48px rgba(37,99,235,0.08);
         }
         .pricing-badge {
           display: inline-block;
-          background: var(--orange);
+          background: var(--accent);
           color: white;
           font-size: 12px;
           font-weight: 700;
@@ -576,7 +576,7 @@ export default function LandingPage() {
         }
         .pricing-trial {
           font-size: 13px;
-          color: var(--orange);
+          color: var(--accent);
           font-weight: 600;
           margin-bottom: 28px;
         }
@@ -595,7 +595,7 @@ export default function LandingPage() {
         }
         .pricing-features li::before {
           content: '✓';
-          color: var(--orange);
+          color: var(--accent);
           font-weight: 700;
           flex-shrink: 0;
         }
@@ -611,11 +611,11 @@ export default function LandingPage() {
           transition: all 0.2s;
         }
         .btn-pricing.primary {
-          background: var(--orange);
+          background: var(--accent);
           color: white;
-          box-shadow: 0 0 24px var(--orange-glow);
+          box-shadow: 0 0 24px var(--accent-glow);
         }
-        .btn-pricing.primary:hover { box-shadow: 0 0 36px rgba(249,115,22,0.5); transform: translateY(-1px); }
+        .btn-pricing.primary:hover { box-shadow: 0 0 36px rgba(37,99,235,0.5); transform: translateY(-1px); }
         .btn-pricing.secondary {
           background: transparent;
           border: 1px solid var(--border);
@@ -637,7 +637,7 @@ export default function LandingPage() {
           transition: border-color 0.2s;
         }
         .quote-card:hover { border-color: var(--border-h); }
-        .quote-stars { color: var(--orange); font-size: 15px; margin-bottom: 14px; }
+        .quote-stars { color: var(--accent); font-size: 15px; margin-bottom: 14px; }
         .quote-text {
           font-size: 15px;
           color: var(--text-dim);
@@ -653,8 +653,8 @@ export default function LandingPage() {
           margin: 0 auto;
         }
         .honest-inner {
-          background: rgba(249,115,22,0.06);
-          border: 1px solid rgba(249,115,22,0.22);
+          background: rgba(37,99,235,0.06);
+          border: 1px solid rgba(37,99,235,0.22);
           border-radius: 28px;
           padding: 52px 60px;
           text-align: center;
@@ -663,7 +663,7 @@ export default function LandingPage() {
         .honest-mark {
           font-size: 36px;
           margin-bottom: 24px;
-          filter: drop-shadow(0 0 12px rgba(249,115,22,0.4));
+          filter: drop-shadow(0 0 12px rgba(37,99,235,0.4));
         }
         .honest-text {
           font-size: 19px;
@@ -677,7 +677,7 @@ export default function LandingPage() {
         .honest-sig {
           font-size: 15px;
           font-weight: 600;
-          color: var(--orange);
+          color: var(--accent);
           letter-spacing: 0.3px;
         }
 
@@ -691,7 +691,7 @@ export default function LandingPage() {
           content: '';
           position: absolute;
           inset: 0;
-          background: radial-gradient(ellipse 60% 80% at 50% 40%, rgba(249,115,22,0.06), transparent 70%);
+          background: radial-gradient(ellipse 60% 80% at 50% 40%, rgba(37,99,235,0.06), transparent 70%);
           pointer-events: none;
         }
         .final-cta h2 {
@@ -704,7 +704,7 @@ export default function LandingPage() {
           margin-bottom: 20px;
           line-height: 1.1;
         }
-        .final-cta h2 span { color: var(--orange); }
+        .final-cta h2 span { color: var(--accent); }
         .final-cta p {
           font-size: 18px;
           color: var(--text-dim);
@@ -828,7 +828,7 @@ export default function LandingPage() {
         <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How It Works</a>
         <a href="#pricing" onClick={() => setMenuOpen(false)}>Pricing</a>
         <Link href="/login" style={{ color: 'var(--text-dim)', textDecoration: 'none', fontSize: '17px', fontWeight: '500', padding: '12px 0', borderBottom: '1px solid var(--border)' }}>Sign In</Link>
-        <Link href="/signup" className="btn-mobile-cta" style={{ background: 'var(--orange)', color: 'white', textAlign: 'center', padding: '14px', borderRadius: '12px', marginTop: '8px', fontWeight: '600', textDecoration: 'none', display: 'block' }}>
+        <Link href="/signup" className="btn-mobile-cta" style={{ background: 'var(--accent)', color: 'white', textAlign: 'center', padding: '14px', borderRadius: '12px', marginTop: '8px', fontWeight: '600', textDecoration: 'none', display: 'block' }}>
           Start Free Trial
         </Link>
       </div>

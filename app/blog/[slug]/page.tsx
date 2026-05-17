@@ -81,7 +81,7 @@ export default async function BlogPost({
       <article className="prose prose-lg max-w-none">
         {/* Breadcrumb */}
         <nav className="text-sm text-gray-500 mb-8 not-prose">
-          <Link href="/blog" className="hover:text-orange-600">Blog</Link>
+          <Link href="/blog" className="hover:text-blue-600">Blog</Link>
           <span className="mx-2">›</span>
           <span>Lesson Planning</span>
         </nav>
@@ -89,7 +89,7 @@ export default async function BlogPost({
         {/* Header */}
         <header className="mb-8 not-prose">
           <div className="flex items-center gap-3 text-sm text-gray-500 mb-4">
-            <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded">
+            <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded">
               Lesson Planning
             </span>
             <span>January 25, 2026</span>
@@ -151,7 +151,7 @@ export default async function BlogPost({
         </p>
 
         {/* CTA Box */}
-        <div className="not-prose my-12 bg-gradient-to-r from-orange-50 to-rose-50 rounded-xl p-8 border border-orange-200">
+        <div className="not-prose my-12 bg-gradient-to-r from-blue-50 to-sky-50 rounded-xl p-8 border border-blue-200">
           <h3 className="text-xl font-bold text-gray-900 mb-2">
             Want AI to Write Your Lesson Plans?
           </h3>
@@ -161,7 +161,7 @@ export default async function BlogPost({
           </p>
           <Link
             href="/signup"
-            className="inline-block bg-orange-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-orange-600"
+            className="inline-block bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-600"
           >
             Try Free for 14 Days →
           </Link>

@@ -265,7 +265,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
                 ) : (
                   <div className="flex-1 flex items-center justify-between">
                     <span
-                      className="text-slate-800 text-sm cursor-pointer hover:text-orange-600 flex-1"
+                      className="text-slate-800 text-sm cursor-pointer hover:text-blue-600 flex-1"
                       onClick={() => startEdit(category, index, step)}
                     >
                       {step}
@@ -274,7 +274,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-6 w-6 p-0 text-slate-500 hover:text-orange-600"
+                        className="h-6 w-6 p-0 text-slate-500 hover:text-blue-600"
                         onClick={() => startEdit(category, index, step)}
                       >
                         <Edit2 className="h-3 w-3" />
@@ -296,7 +296,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           <Button
             size="sm"
             variant="ghost"
-            className="mt-3 text-slate-600 hover:text-orange-600"
+            className="mt-3 text-slate-600 hover:text-blue-600"
             onClick={() => addStep(category)}
           >
             <Plus className="h-4 w-4 mr-1" />
@@ -310,7 +310,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
       </div>
     );
   }
@@ -325,14 +325,14 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
         <Button
           onClick={saveProcedures}
           disabled={saving}
-          className="bg-orange-500 hover:bg-orange-600 text-white"
+          className="bg-blue-500 hover:bg-blue-600 text-white"
         >
           {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
           Save Changes
         </Button>
       </div>
 
-      <div className="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-lg p-4">
+      <div className="bg-gradient-to-r from-blue-50 to-sky-50 border-l-4 border-blue-500 rounded-lg p-4">
         <div className="flex items-start gap-3">
           <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
           <div>
@@ -352,22 +352,22 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
           iconColor: "text-red-600",
         })}
 
-        {renderProcedureCard("lockdown", <Lock className="h-5 w-5 text-orange-600" />, {
-          border: "border-orange-200",
-          badge: "bg-orange-500",
-          iconColor: "text-orange-600",
+        {renderProcedureCard("lockdown", <Lock className="h-5 w-5 text-blue-700" />, {
+          border: "border-blue-200",
+          badge: "bg-blue-500",
+          iconColor: "text-blue-700",
         })}
 
-        {renderProcedureCard("medical", <HeartPulse className="h-5 w-5 text-pink-600" />, {
-          border: "border-pink-200",
-          badge: "bg-pink-500",
-          iconColor: "text-pink-600",
+        {renderProcedureCard("medical", <HeartPulse className="h-5 w-5 text-blue-700" />, {
+          border: "border-blue-200",
+          badge: "bg-blue-500",
+          iconColor: "text-blue-700",
         })}
 
-        {renderProcedureCard("allergy", <AlertCircle className="h-5 w-5 text-purple-600" />, {
-          border: "border-purple-200",
-          badge: "bg-purple-500",
-          iconColor: "text-purple-600",
+        {renderProcedureCard("allergy", <AlertCircle className="h-5 w-5 text-blue-700" />, {
+          border: "border-blue-200",
+          badge: "bg-blue-500",
+          iconColor: "text-blue-700",
         })}
       </div>
 
@@ -375,7 +375,7 @@ export function EmergencyProcedures({ profile }: { profile: Profile }) {
         <Button
           onClick={handleGenerate}
           disabled={generating}
-          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {generating ? (
             <>

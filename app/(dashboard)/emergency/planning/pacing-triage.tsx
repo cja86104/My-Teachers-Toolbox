@@ -91,7 +91,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         </p>
       </div>
 
-      <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 rounded-lg p-4">
+      <div className="bg-gradient-to-r from-blue-50 to-sky-50 border-l-4 border-blue-500 rounded-lg p-4">
         <div className="flex items-start gap-3">
           <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
           <div>
@@ -105,7 +105,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Current Situation</CardTitle>
         </CardHeader>
@@ -116,7 +116,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
                 Subject *
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger aria-label="Time Period" className="bg-white/60 border-purple-300/50 text-slate-900">
+                <SelectTrigger aria-label="Time Period" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -136,7 +136,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 placeholder="e.g., Fractions, Westward Expansion"
-                className="bg-white/60 border-purple-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -151,7 +151,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
                 value={daysRemaining}
                 onChange={(e) => setDaysRemaining(e.target.value)}
                 placeholder="5"
-                className="bg-white/60 border-purple-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
@@ -162,7 +162,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
                 value={currentLesson}
                 onChange={(e) => setCurrentLesson(e.target.value)}
                 placeholder="Lesson 7"
-                className="bg-white/60 border-purple-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
             <div className="space-y-2">
@@ -174,7 +174,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
                 value={lessonsLeft}
                 onChange={(e) => setLessonsLeft(e.target.value)}
                 placeholder="8"
-                className="bg-white/60 border-purple-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
           </div>
@@ -188,14 +188,14 @@ export function PacingTriage({ profile }: { profile: Profile }) {
               onChange={(e) => setChallenges(e.target.value)}
               placeholder="Students struggling with word problems, lost 2 days to assembly, need extra practice on..."
               rows={3}
-              className="bg-white/60 border-purple-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-slate-900"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>Generating...</>
@@ -210,7 +210,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
       </Card>
 
       {suggestions && (
-        <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">
               📋 Pacing Recommendations

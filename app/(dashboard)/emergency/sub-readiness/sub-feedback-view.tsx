@@ -119,7 +119,7 @@ export function SubFeedbackView() {
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {showForm ? (
             <>
@@ -136,7 +136,7 @@ export function SubFeedbackView() {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">
               Submit Sub Feedback
@@ -152,7 +152,7 @@ export function SubFeedbackView() {
                   value={subName}
                   onChange={(e) => setSubName(e.target.value)}
                   placeholder="Full name"
-                  className="bg-white/60 border-pink-300/50 text-slate-900"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
               <div className="space-y-2">
@@ -163,7 +163,7 @@ export function SubFeedbackView() {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="bg-white/60 border-pink-300/50 text-slate-900"
+                  className="bg-white/60 border-blue-300/50 text-slate-900"
                 />
               </div>
             </div>
@@ -176,7 +176,7 @@ export function SubFeedbackView() {
                 value={overallBehavior}
                 onValueChange={setOverallBehavior}
               >
-                <SelectTrigger aria-label="Filter" className="bg-white/60 border-pink-300/50 text-slate-900">
+                <SelectTrigger aria-label="Filter" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -197,7 +197,7 @@ export function SubFeedbackView() {
                 onChange={(e) => setCompletedWork(e.target.value)}
                 placeholder="Which lessons/activities were completed? What wasn't finished?"
                 rows={3}
-                className="bg-white/60 border-pink-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -210,7 +210,7 @@ export function SubFeedbackView() {
                 onChange={(e) => setIssues(e.target.value)}
                 placeholder="Any behavior issues, student concerns, or problems that arose?"
                 rows={3}
-                className="bg-white/60 border-pink-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -223,7 +223,7 @@ export function SubFeedbackView() {
                 onChange={(e) => setPositiveNotes(e.target.value)}
                 placeholder="Students who were especially helpful, positive moments, etc."
                 rows={3}
-                className="bg-white/60 border-pink-300/50 text-slate-900"
+                className="bg-white/60 border-blue-300/50 text-slate-900"
               />
             </div>
 
@@ -238,7 +238,7 @@ export function SubFeedbackView() {
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
+                className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
               >
                 {loading ? (
                   <>Submitting...</>
@@ -266,7 +266,7 @@ export function SubFeedbackView() {
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-slate-900"
+                  className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                 >
                   Create First Feedback Form
                 </Button>
@@ -276,7 +276,7 @@ export function SubFeedbackView() {
             feedbackList.map((feedback) => (
               <Card
                 key={feedback.id}
-                className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900"
+                className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900"
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">

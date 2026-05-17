@@ -60,7 +60,7 @@ export default function BlogPage() {
         {['All', 'Lesson Planning', 'Classroom Management', 'Parent Communication', 'Time Savers'].map((cat) => (
           <button
             key={cat}
-            className="px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-orange-300 hover:text-orange-600 transition-colors"
+            className="px-4 py-2 rounded-full bg-white border border-gray-200 text-gray-600 hover:border-blue-300 hover:text-blue-600 transition-colors"
           >
             {cat}
           </button>
@@ -73,10 +73,10 @@ export default function BlogPage() {
           <Link 
             key={post.slug} 
             href={`/blog/${post.slug}`}
-            className="block bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md hover:border-orange-200 transition-all"
+            className="block bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-200 transition-all"
           >
             <div className="flex items-center gap-3 text-sm text-gray-500 mb-3">
-              <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded">
+              <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded">
                 {post.category}
               </span>
               <span>{post.date}</span>
@@ -94,7 +94,7 @@ export default function BlogPage() {
       </div>
 
       {/* CTA */}
-      <div className="mt-16 text-center bg-gradient-to-r from-orange-500 to-rose-500 rounded-2xl p-8 text-white">
+      <div className="mt-16 text-center bg-gradient-to-r from-blue-500 to-sky-500 rounded-2xl p-8 text-white">
         <h2 className="text-2xl font-bold mb-2">
           Stop Spending Sundays on Lesson Plans
         </h2>
@@ -103,7 +103,7 @@ export default function BlogPage() {
         </p>
         <Link
           href="/signup"
-          className="inline-block bg-white text-orange-600 font-semibold px-6 py-3 rounded-lg hover:bg-orange-50"
+          className="inline-block bg-white text-blue-600 font-semibold px-6 py-3 rounded-lg hover:bg-blue-50"
         >
           Try Free for 14 Days
         </Link>

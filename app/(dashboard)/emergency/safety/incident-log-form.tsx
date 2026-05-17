@@ -221,7 +221,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
             }
             setShowForm(!showForm);
           }}
-          className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {showForm ? (
             <>
@@ -381,7 +381,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
             <Button
               onClick={handleSubmit}
               disabled={loading}
-              className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+              className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               {loading ? (
                 <>
@@ -401,7 +401,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
         <div className="space-y-4">
           {loadingIncidents ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+              <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
             </div>
           ) : incidents.length === 0 ? (
             <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
@@ -415,7 +415,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white"
+                  className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                 >
                   Log First Incident
                 </Button>
@@ -445,7 +445,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                           incident.incident_type === "injury"
                             ? "bg-red-100 text-red-800"
                             : incident.incident_type === "illness"
-                              ? "bg-orange-100 text-orange-800"
+                              ? "bg-blue-100 text-blue-800"
                               : incident.incident_type === "behavior"
                                 ? "bg-yellow-100 text-yellow-800"
                                 : "bg-blue-100 text-blue-800"
@@ -457,7 +457,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-8 w-8 p-0 text-slate-500 hover:text-orange-600"
+                          className="h-8 w-8 p-0 text-slate-500 hover:text-blue-600"
                           onClick={() => startEdit(incident)}
                         >
                           <Edit2 className="h-4 w-4" />

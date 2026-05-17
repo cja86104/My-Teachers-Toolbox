@@ -102,7 +102,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -118,7 +118,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -145,7 +145,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
                       updateScheduleBlock(block.id, "time", e.target.value)
                     }
                     placeholder="8:00 AM"
-                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                    className="bg-white/60 border-blue-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
@@ -160,7 +160,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
                       updateScheduleBlock(block.id, "activity", e.target.value)
                     }
                     placeholder="Subject/Activity"
-                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                    className="bg-white/60 border-blue-300/50 text-slate-900"
                   />
                 </div>
                 <div className="space-y-2">
@@ -175,7 +175,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
                       updateScheduleBlock(block.id, "notes", e.target.value)
                     }
                     placeholder="Room number, helpers, etc."
-                    className="bg-white/60 border-orange-300/50 text-slate-900"
+                    className="bg-white/60 border-blue-300/50 text-slate-900"
                   />
                 </div>
               </div>
@@ -184,7 +184,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-rose-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Emergency Procedures</CardTitle>
         </CardHeader>
@@ -198,13 +198,13 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
               onChange={(e) => setEmergencyProcedures(e.target.value)}
               placeholder="Fire: Line up at door, walk to field. Lockdown: Lock door, lights off, quiet corner. Medical: Call office (ext 100), send runner if needed."
               rows={5}
-              className="bg-white/60 border-rose-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Backup Lesson Plan</CardTitle>
         </CardHeader>
@@ -218,13 +218,13 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
               onChange={(e) => setBackupLesson(e.target.value)}
               placeholder="If plans run short: Silent reading for 20 min, then partner share favorite part. Math: Fact practice on whiteboards. Writing: Journal prompt on board."
               rows={5}
-              className="bg-white/60 border-pink-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Important Contacts</CardTitle>
         </CardHeader>
@@ -238,7 +238,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
               onChange={(e) => setImportantContacts(e.target.value)}
               placeholder="Office: ext 100. Nurse: ext 105. Principal: Mrs. Smith, ext 110. Neighboring teacher: Mr. Jones, Room 203."
               rows={4}
-              className="bg-white/60 border-purple-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
         </CardContent>
@@ -248,7 +248,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         <Button
           onClick={handleGenerate}
           disabled={loading}
-          className="bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-slate-900"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {loading ? (
             <>Generating...</>

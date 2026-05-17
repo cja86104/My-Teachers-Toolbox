@@ -65,10 +65,10 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
         </Link>
 
         <Link href="/team/students">
-          <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200 hover:shadow-xl transition-all cursor-pointer h-full">
+          <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200 hover:shadow-xl transition-all cursor-pointer h-full">
             <CardHeader>
               <div className="flex items-start justify-between">
-                <div className="p-3 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500">
+                <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-sky-500">
                   <UserCheck className="h-8 w-8 text-slate-900" />
                 </div>
               </div>
@@ -82,19 +82,19 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
                 <p className="text-sm font-medium text-slate-900">Features:</p>
                 <ul className="space-y-1">
                   <li className="text-sm text-slate-900 flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-purple-400" />
+                    <div className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                     Student dashboards with all info
                   </li>
                   <li className="text-sm text-slate-900 flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-purple-400" />
+                    <div className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                     Track IEP goals and progress
                   </li>
                   <li className="text-sm text-slate-900 flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-purple-400" />
+                    <div className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                     Communication logs
                   </li>
                   <li className="text-sm text-slate-900 flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-purple-400" />
+                    <div className="h-1.5 w-1.5 rounded-full bg-blue-400" />
                     Action items and assignments
                   </li>
                 </ul>

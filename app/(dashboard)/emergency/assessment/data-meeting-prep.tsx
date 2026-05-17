@@ -112,7 +112,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
         <CardHeader>
           <CardTitle className="text-slate-900">Data Meeting Prep</CardTitle>
           <CardDescription className="text-slate-900">
@@ -124,7 +124,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Meeting Type *</Label>
               <Select value={meetingType} onValueChange={setMeetingType}>
-                <SelectTrigger aria-label="Data Type" className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectTrigger aria-label="Data Type" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue placeholder="Select meeting type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -141,7 +141,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
             <div className="space-y-2">
               <Label className="text-slate-900">Data Type</Label>
               <Select value={dataType} onValueChange={setDataType}>
-                <SelectTrigger aria-label="Data Type" className="bg-white/60 border-orange-300/50 text-slate-900">
+                <SelectTrigger aria-label="Data Type" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue placeholder="Select data type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -163,7 +163,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
               onChange={(e) => setDataPoints(e.target.value)}
               placeholder="Enter your data: scores, percentages, observations, trends. Example: '65% proficient on unit test, down from 78% last time. 5 students below 50%, 3 students at 90%+'"
               rows={5}
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 
@@ -176,7 +176,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
               onChange={(e) => setContext(e.target.value)}
               placeholder="Any context: absences, new students, curriculum changes, interventions tried..."
               rows={3}
-              className="bg-white/60 border-orange-300/50 text-slate-900"
+              className="bg-white/60 border-blue-300/50 text-slate-900"
             />
           </div>
 

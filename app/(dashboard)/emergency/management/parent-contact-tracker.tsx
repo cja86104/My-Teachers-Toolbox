@@ -439,7 +439,7 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
             <p className="text-slate-600 mb-4">
               Start tracking your parent communications
               </p>
-            <Button onClick={() => setDialogOpen(true)} className="bg-orange-500 hover:bg-orange-600 text-white">
+            <Button onClick={() => setDialogOpen(true)} className="bg-blue-500 hover:bg-blue-600 text-white">
               <Plus className="h-4 w-4 mr-2" />
               Log First Contact
             </Button>
