@@ -275,12 +275,10 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           transcript: text,
-          metadata: {
-            subject: subject || undefined,
-            class_name: className || undefined,
-            mood: mood || undefined,
-            goal_id: selectedGoal || undefined,
-          },
+          subject: subject || undefined,
+          className: className || undefined,
+          mood: mood || undefined,
+          goalId: selectedGoal || undefined,
         }),
       });
 
@@ -406,101 +404,106 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
     <div className="space-y-6">
       {/* Main Recording Card */}
       <Card className="bg-white border-slate-200">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-slate-900">
-            <Sparkles className="h-5 w-5 text-blue-500" />
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+            <Sparkles className="h-3.5 w-3.5 text-blue-500" />
             AI Reflection Coach
           </CardTitle>
-          <CardDescription className="text-slate-700">
+          <CardDescription className="text-[11px] text-slate-700">
             Record or type your daily teaching reflection
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-2.5 pt-0">
           {/* Input Mode Toggle */}
-          <div className="flex gap-2">
+          <div className="flex gap-1.5">
             <Button
+              size="sm"
               variant={inputMode === 'voice' ? 'default' : 'outline'}
               onClick={() => setInputMode('voice')}
-              className={inputMode === 'voice' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-white border-blue-300 text-slate-700 hover:bg-blue-50'}
+              className={`h-7 text-xs px-2.5 ${inputMode === 'voice' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-white border-blue-300 text-slate-700 hover:bg-blue-50'}`}
             >
-              <Volume2 className="h-4 w-4 mr-2" />
+              <Volume2 className="h-3 w-3 mr-1.5" />
               Voice
             </Button>
             <Button
+              size="sm"
               variant={inputMode === 'text' ? 'default' : 'outline'}
               onClick={() => setInputMode('text')}
-              className={inputMode === 'text' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-white border-blue-300 text-slate-700 hover:bg-blue-50'}
+              className={`h-7 text-xs px-2.5 ${inputMode === 'text' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-white border-blue-300 text-slate-700 hover:bg-blue-50'}`}
             >
-              <Keyboard className="h-4 w-4 mr-2" />
+              <Keyboard className="h-3 w-3 mr-1.5" />
               Type
             </Button>
           </div>
 
           {/* Voice Recording Mode */}
           {inputMode === 'voice' && !reflection && (
-            <div className="space-y-4">
+            <div className="space-y-2">
               {!audioBlob && !isRecording && (
                 <Button
                   onClick={startRecording}
-                  className="w-full h-24 bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600"
+                  className="w-full h-9 text-sm bg-[#1e3a5f] hover:bg-[#2a4f7a]"
                 >
-                  <Mic className="h-8 w-8 mr-3" />
-                  <span className="text-lg">Start Recording</span>
+                  <Mic className="h-3.5 w-3.5 mr-2" />
+                  Start Recording
                 </Button>
               )}
 
               {isRecording && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-center gap-4 p-6 bg-red-50 rounded-lg border border-red-200">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-center gap-3 p-3 bg-red-50 rounded-lg border border-red-200">
                     <div className="animate-pulse">
-                      <MicOff className="h-8 w-8 text-red-500" />
+                      <MicOff className="h-4 w-4 text-red-500" />
                     </div>
                     <div className="text-center">
-                      <p className="text-2xl font-bold text-red-600">{formatTime(recordingTime)}</p>
-                      <p className="text-sm text-red-500">Recording...</p>
+                      <p className="text-base font-bold text-red-600">{formatTime(recordingTime)}</p>
+                      <p className="text-xs text-red-500">Recording...</p>
                     </div>
                   </div>
                   <Button
                     onClick={stopRecording}
                     variant="destructive"
-                    className="w-full"
+                    size="sm"
+                    className="w-full h-8 text-xs"
                   >
-                    <Square className="h-4 w-4 mr-2" />
+                    <Square className="h-3 w-3 mr-1.5" />
                     Stop Recording
                   </Button>
                 </div>
               )}
 
               {audioBlob && !isRecording && !transcript && (
-                <div className="space-y-4">
-                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                    <p className="text-green-700 font-medium">Recording saved ({formatTime(recordingTime)})</p>
+                <div className="space-y-2">
+                  <div className="p-2.5 bg-green-50 rounded-lg border border-green-200">
+                    <p className="text-xs text-green-700 font-medium">Recording saved ({formatTime(recordingTime)})</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5">
                     <Button
                       onClick={transcribeAudio}
                       disabled={isTranscribing}
-                      className="flex-1 bg-blue-500 hover:bg-blue-600"
+                      size="sm"
+                      className="flex-1 h-8 text-xs bg-[#1e3a5f] hover:bg-[#2a4f7a]"
                     >
                       {isTranscribing ? (
                         <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
                           Transcribing...
                         </>
                       ) : (
                         <>
-                          <Sparkles className="h-4 w-4 mr-2" />
+                          <Sparkles className="h-3 w-3 mr-1.5" />
                           Process Reflection
                         </>
                       )}
                     </Button>
                     <Button
                       variant="outline"
+                      size="sm"
                       onClick={() => {
                         setAudioBlob(null);
                         setRecordingTime(0);
                       }}
-                      className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
+                      className="h-8 text-xs bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
                     >
                       Re-record
                     </Button>
@@ -512,26 +515,27 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
           {/* Text Input Mode */}
           {inputMode === 'text' && !reflection && (
-            <div className="space-y-4">
+            <div className="space-y-2">
               <Textarea
                 placeholder="How did your teaching day go? What worked well? What challenges did you face?"
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
-                className="min-h-[150px] bg-white border-blue-200 text-slate-900 placeholder:text-slate-400"
+                className="min-h-[72px] text-sm bg-white border-blue-200 text-slate-900 placeholder:text-slate-400"
               />
               <Button
                 onClick={handleTextSubmit}
                 disabled={isProcessing || !textInput.trim()}
-                className="w-full bg-blue-500 hover:bg-blue-600"
+                size="sm"
+                className="w-full h-8 text-xs bg-[#1e3a5f] hover:bg-[#2a4f7a]"
               >
                 {isProcessing ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-3 w-3 mr-1.5 animate-spin" />
                     Processing...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4 mr-2" />
+                    <Sparkles className="h-3 w-3 mr-1.5" />
                     Process Reflection
                   </>
                 )}
@@ -541,14 +545,14 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
           {/* Optional Metadata */}
           {!reflection && (
-            <div className="pt-2">
+            <div className="pt-0">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowMetadata(!showMetadata)}
-                className="text-slate-600 hover:text-slate-900 hover:bg-blue-100"
+                className="h-7 text-xs text-slate-500 hover:text-slate-900 hover:bg-blue-100 px-1"
               >
-                {showMetadata ? <ChevronUp className="h-4 w-4 mr-2" /> : <ChevronDown className="h-4 w-4 mr-2" />}
+                {showMetadata ? <ChevronUp className="h-3 w-3 mr-1" /> : <ChevronDown className="h-3 w-3 mr-1" />}
                 Add context (optional)
               </Button>
               

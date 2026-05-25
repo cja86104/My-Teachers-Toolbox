@@ -13,10 +13,10 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  // Fetch profile to check subscription
+  // Fetch profile to check subscription and get display name
   const { data: profile } = await supabase
     .from('profiles')
-    .select('subscription_tier, subscription_status')
+    .select('subscription_tier, subscription_status, full_name, grade_level')
     .eq('id', user.id)
     .single()
 
@@ -68,6 +68,7 @@ export default async function DashboardPage() {
       isPro={isPro}
       userId={user.id}
       reflectionStats={reflectionStats}
+      userName={profile?.full_name ?? null}
     />
   )
 }
