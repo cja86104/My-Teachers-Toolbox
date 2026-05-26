@@ -30,8 +30,8 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-100">
-      <Sidebar />
+    <div className="min-h-screen bg-[#e2ebf5]">
+      <Sidebar user={user} profile={profile} />
       <div className="lg:pl-64">
         <Header user={user} profile={profile} />
         <main className="py-6 px-4 sm:px-6 lg:px-8">{children}</main>
