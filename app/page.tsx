@@ -6,6 +6,23 @@ import LandingPage from './landing-page'
 const BASE_URL = 'https://myteacherstoolbox.com'
 
 /**
+ * Supabase auth query parameters that indicate this request is actually an
+ * email-verification (or password-recovery) callback that landed on the site
+ * root instead of /callback. This happens when Supabase's project Site URL
+ * is the root and the verification redirect falls back to it. When we detect
+ * any of these we forward the entire query string to /callback so the auth
+ * route can exchange the code / verify the token_hash and route the user to
+ * /onboarding (incomplete profile) or /dashboard (completed profile).
+ */
+const AUTH_CALLBACK_PARAMS = [
+  'code',
+  'token_hash',
+  'type',
+  'error',
+  'error_description',
+] as const
+
+/**
  * Landing page SEO metadata.
  *
  * WHY THIS EXISTS
@@ -122,11 +139,53 @@ const structuredData = {
   },
 }
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  // Forward Supabase auth callbacks that land on "/" instead of "/callback".
+  // Preserves the full query string so the callback route can exchange the
+  // code or verify the token_hash and route the user appropriately.
+  const params = await searchParams
+  const hasAuthCallback = AUTH_CALLBACK_PARAMS.some((key) => {
+    const value = params[key]
+    return typeof value === 'string' && value.length > 0
+  })
+
+  if (hasAuthCallback) {
+    const forwarded = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (typeof value === 'string') {
+        forwarded.set(key, value)
+      } else if (Array.isArray(value)) {
+        const first = value.find((v): v is string => typeof v === 'string')
+        if (first !== undefined) {
+          forwarded.set(key, first)
+        }
+      }
+    }
+    redirect(`/callback?${forwarded.toString()}`)
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
   if (user) {
+    // Send users who have not finished onboarding to /onboarding instead of
+    // the dashboard. This covers the case where Supabase establishes a
+    // session during email verification and the browser lands here with no
+    // callback query params.
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('onboarding_completed')
+      .eq('id', user.id)
+      .single()
+
+    if (!profile?.onboarding_completed) {
+      redirect('/onboarding')
+    }
+
     redirect('/dashboard')
   }
 
