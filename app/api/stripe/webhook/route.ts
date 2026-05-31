@@ -13,6 +13,42 @@ const webhookSecret: string = (() => {
   return s
 })()
 
+/**
+ * Resolve the current_period_end timestamp from a Stripe Subscription, working
+ * across Stripe API versions.
+ *
+ * In API version 2025-04-30.basil and later, current_period_end was moved from
+ * the Subscription object to each SubscriptionItem. The SDK in this project is
+ * pinned to 2025-02-24.acacia, but webhook payloads arrive in the API version
+ * configured on the endpoint, which may be newer. As a result, the field the
+ * SDK types as `number` on Subscription can be undefined at runtime when the
+ * event payload comes from a newer version. Read from both locations
+ * defensively so this handler remains correct as Stripe versions drift.
+ */
+function resolveSubscriptionPeriodEnd(subscription: Stripe.Subscription): number {
+  // Top-level location (acacia and earlier). The SDK types this as `number`,
+  // but on a webhook payload from basil or later it is undefined at runtime,
+  // so narrow before use.
+  const topLevel = subscription.current_period_end as number | undefined
+  if (typeof topLevel === 'number' && Number.isFinite(topLevel)) {
+    return topLevel
+  }
+
+  // Item-level location (basil and later). Not declared on Stripe.SubscriptionItem
+  // in the acacia type set, so widen the item type to include the optional field.
+  const firstItem = subscription.items.data[0] as
+    | (Stripe.SubscriptionItem & { current_period_end?: number })
+    | undefined
+  const itemLevel = firstItem?.current_period_end
+  if (typeof itemLevel === 'number' && Number.isFinite(itemLevel)) {
+    return itemLevel
+  }
+
+  throw new Error(
+    `Unable to resolve current_period_end for subscription ${subscription.id}`
+  )
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.text()
   const signature = request.headers.get('stripe-signature')
@@ -89,7 +125,9 @@ export async function POST(request: NextRequest) {
               subscription_status: subscription.status,
               subscription_tier: tier,
               subscription_id: subscriptionId,
-              subscription_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+              subscription_period_end: new Date(
+                resolveSubscriptionPeriodEnd(subscription) * 1000
+              ).toISOString(),
               // FIX #1: persist trial_ends_at so requireActiveSubscription can gate correctly
               trial_ends_at: isTrialing && subscription.trial_end
                 ? new Date(subscription.trial_end * 1000).toISOString()
@@ -133,7 +171,9 @@ export async function POST(request: NextRequest) {
               subscription_status: subscription.status,
               subscription_tier: tier || 'free',
               subscription_id: subscription.id,
-              subscription_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+              subscription_period_end: new Date(
+                resolveSubscriptionPeriodEnd(subscription) * 1000
+              ).toISOString(),
               // FIX #1: write trial_ends_at so trialing users pass the subscription gate
               trial_ends_at: isTrialing && subscription.trial_end
                 ? new Date(subscription.trial_end * 1000).toISOString()
