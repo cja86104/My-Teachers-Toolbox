@@ -49,7 +49,7 @@ const RATE_LIMITED_PATHS = new Set([
   '/api/planner/regenerate-day',
   '/api/planner/regenerate-subject',
   '/api/standards/search',
-])
+  '/parents',
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
