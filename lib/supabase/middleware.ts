@@ -49,7 +49,7 @@ const RATE_LIMITED_PATHS = new Set([
   '/api/planner/regenerate-day',
   '/api/planner/regenerate-subject',
   '/api/standards/search',
-  '/parents',
+])
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -99,6 +99,7 @@ export async function updateSession(request: NextRequest) {
     '/faq',
     '/contact',
     '/refund',
+    '/parents',           // Parent-facing marketing landing page — public, no auth required
   ]
   
   const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))
