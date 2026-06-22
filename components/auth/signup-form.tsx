@@ -11,6 +11,22 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/ui/use-toast";
 import { AnalyticsEvents } from "@/components/analytics/GoogleAnalytics";
 
+interface CompleteSignupErrorBody {
+  error?: string;
+}
+
+async function readErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as CompleteSignupErrorBody;
+    if (typeof body.error === "string" && body.error.length > 0) {
+      return body.error;
+    }
+  } catch {
+    // Fall through to the generic message.
+  }
+  return `Request failed (${response.status})`;
+}
+
 export function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,22 +39,29 @@ export function SignupForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Track signup attempt
     AnalyticsEvents.signupStarted();
-    
+
     if (!agreedToTerms) {
       toast({
         title: "Terms Required",
-        description: "Please agree to the Terms of Service and Privacy Policy to continue.",
+        description:
+          "Please agree to the Terms of Service and Privacy Policy to continue.",
         variant: "destructive",
       });
       return;
     }
-    
+
     setLoading(true);
 
     try {
+      // Email verification is intentionally disabled at the Supabase Auth
+      // level (Authentication -> Providers -> Email -> "Confirm email" = OFF),
+      // so signUp returns an authenticated session on the first response
+      // and the new user is routed straight into classroom onboarding.
+      // We deliberately do NOT pass emailRedirectTo here: there is no
+      // verification round-trip to redirect back from.
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -48,7 +71,6 @@ export function SignupForm() {
             agreed_to_terms: true,
             terms_agreed_at: new Date().toISOString(),
           },
-          emailRedirectTo: `${window.location.origin}/callback`,
         },
       });
 
@@ -61,54 +83,66 @@ export function SignupForm() {
         return;
       }
 
-      // If session exists, email verification is disabled — user is authenticated immediately
-      if (data.session && data.user) {
-        // Track successful signup
-        AnalyticsEvents.signupCompleted();
-
-        // Upsert the profile now that we have a valid session (RLS requires auth.uid())
-        const { error: profileError } = await supabase.from("profiles").upsert(
+      if (!data.session || !data.user) {
+        // Defensive: this branch is unreachable while "Confirm email" is
+        // disabled in Supabase. If it ever fires, the most likely cause is
+        // that verification was re-enabled at the project level. Surface a
+        // real error instead of silently stranding the user with a stale
+        // "check your email" message.
+        console.error(
+          "[signup] signUp returned no session - is 'Confirm email' enabled in Supabase Auth?",
           {
-            id: data.user.id,
-            email: data.user.email!,
-            full_name: fullName,
-            terms_accepted_at: new Date().toISOString(),
-          },
-          { onConflict: "id" }
+            hasUser: Boolean(data.user),
+            hasSession: Boolean(data.session),
+          }
         );
-
-        if (profileError) {
-          console.error("Profile creation error:", profileError.message, profileError.code, profileError.details);
-          toast({
-            title: "Setup incomplete",
-            description: "Your account was created but we couldn't save your profile. Please try signing in — if the problem persists, contact support.",
-            variant: "destructive",
-          });
-          return;
-        }
-
-        // Activate 14-day free trial via server route (uses admin client).
-        // Fire-and-forget: don't block the signup UX on this.
-        fetch("/api/auth/activate-trial", { method: "POST" }).catch((err) =>
-          console.error("Trial activation request failed:", err)
-        );
-
         toast({
-          title: "Welcome!",
-          description: "Account created successfully.",
+          title: "Sign-up incomplete",
+          description:
+            "We couldn't sign you in automatically. Please try signing in. If the problem continues, contact support.",
+          variant: "destructive",
         });
-        router.push("/onboarding");
-        router.refresh();
-      } else if (data.user) {
-        // Email verification is ON — profile will be created after the user confirms their email
-        // Do not attempt the upsert here: no session means RLS will reject it
-        AnalyticsEvents.signupCompleted();
-        toast({
-          title: "Almost there!",
-          description: "Account created! Please check your email to verify your account.",
-        });
+        return;
       }
-    } catch (error) {
+
+      // Profile creation + trial activation must run server-side because
+      // the `profiles` table's RLS does not grant authenticated users a
+      // direct INSERT path. The complete-signup route uses the service-role
+      // client to write the user's own profile row and activate their
+      // trial in a single authenticated call.
+      const completeResponse = await fetch("/api/auth/complete-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ full_name: fullName }),
+      });
+
+      if (!completeResponse.ok) {
+        const message = await readErrorMessage(completeResponse);
+        console.error(
+          "[signup] complete-signup route failed:",
+          completeResponse.status,
+          message
+        );
+        toast({
+          title: "Setup incomplete",
+          description:
+            "Your account was created but we couldn't finish setting it up. Please try signing in. If the problem persists, contact support.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Track successful signup only after the profile is committed.
+      AnalyticsEvents.signupCompleted();
+
+      toast({
+        title: "Welcome!",
+        description: "Account created successfully.",
+      });
+      router.push("/onboarding");
+      router.refresh();
+    } catch (err) {
+      console.error("[signup] Unexpected error:", err);
       toast({
         title: "Error",
         description: "An unexpected error occurred",
@@ -122,13 +156,16 @@ export function SignupForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label className="text-slate-900 dark:text-slate-100" htmlFor="fullName">
+        <Label
+          className="text-slate-900 dark:text-slate-100"
+          htmlFor="fullName"
+        >
           Full Name
         </Label>
         <Input
           id="fullName"
           type="text"
-          placeholder="John Doe"
+          placeholder="Jane Smith"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           required
@@ -142,7 +179,7 @@ export function SignupForm() {
         <Input
           id="email"
           type="email"
-          placeholder="name@example.com"
+          placeholder="you@yourschool.org"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -150,13 +187,16 @@ export function SignupForm() {
         />
       </div>
       <div className="space-y-2">
-        <Label className="text-slate-900 dark:text-slate-100" htmlFor="password">
+        <Label
+          className="text-slate-900 dark:text-slate-100"
+          htmlFor="password"
+        >
           Password
         </Label>
         <Input
           id="password"
           type="password"
-          placeholder="••••••••"
+          placeholder="********"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -167,13 +207,13 @@ export function SignupForm() {
           Must be at least 8 characters
         </p>
       </div>
-      
+
       {/* Terms of Service Checkbox */}
       <div className="flex items-start space-x-3 py-2">
         <Checkbox
           id="terms"
           checked={agreedToTerms}
-          onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+          onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
           disabled={loading}
           className="mt-0.5"
         />
@@ -199,18 +239,18 @@ export function SignupForm() {
           </Link>
         </label>
       </div>
-      
-      <Button 
-        type="submit" 
-        className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600" 
+
+      <Button
+        type="submit"
+        className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600"
         disabled={loading || !agreedToTerms}
       >
         {loading ? "Creating account..." : "Create Account"}
       </Button>
-      
+
       <p className="text-xs text-center text-slate-500 dark:text-slate-400">
-        By creating an account, you agree to receive product updates and marketing emails. 
-        You can unsubscribe at any time.
+        By creating an account, you agree to receive product updates and
+        marketing emails. You can unsubscribe at any time.
       </p>
     </form>
   );
