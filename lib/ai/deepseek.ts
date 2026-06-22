@@ -106,7 +106,7 @@ function buildHeaders(): HeadersInit {
   return {
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
-    "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://myteacherstoolbox.com",
+    "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://myteacherstoolbox.com",
     "X-Title": "My Teachers Toolbox",
   };
 }
