@@ -1,13 +1,81 @@
 # My Teachers Toolbox — Claude working notes
 
-Production Next.js + Supabase SaaS for elementary teachers. See `CLAUDE-CODE-BRIEF.md` for the AI-speed brief and Allen Code Standards (hard rules: no `any`, no placeholders, complete files, work in sections).
+Production Next.js + Supabase SaaS for elementary teachers. See `CLAUDE-CODE-BRIEF.md` for the AI-speed brief and Allen Code Standards. Hard rules: no `any`, no placeholders, complete files, work in sections.
 
-## Important context for any session
+## Core context
 
-**Brand palette is blue/sky.** See [`memory/brand-colors.md`](memory/brand-colors.md) for the full spec, including the established per-category exceptions and the list of off-brand colors (orange/rose/pink/purple/indigo/violet/fuchsia) that should not appear in new chrome.
+- Brand palette is blue/sky. See `memory/brand-colors.md` for the full spec, including established per-category exceptions and the list of off-brand colors that should not appear in new chrome.
+- Default button is blue. `components/ui/button.tsx`'s default variant uses `bg-blue-500 hover:bg-blue-600`. Do not override with custom gradients unless the design explicitly calls for the canonical `from-blue-500 to-sky-500` brand gradient.
+- Subscription field updates need a service-role JWT. The `profiles` table has a `prevent_profile_tampering()` trigger. For admin SQL grants, wrap in a transaction and call `SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);` first.
 
-**Default button is blue.** `components/ui/button.tsx`'s default variant uses `bg-blue-500 hover:bg-blue-600`. Don't override with custom gradients unless the design calls for the canonical `from-blue-500 to-sky-500` brand gradient.
+## Required verification
 
-**Subscription field updates need service-role JWT.** The `profiles` table has a `prevent_profile_tampering()` trigger. For admin SQL grants, wrap in a transaction and `SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);` first.
+- Treat every change as production-bound.
+- No mock data, fake code, placeholder values, or unfinished logic unless explicitly requested and clearly marked temporary.
+- Do not use `any`.
+- Do not leave files partial or “mostly done.”
+- Read the modified file back before claiming the change is complete.
+- Run the relevant validation commands after every change.
+- If tests exist for the area changed, run them.
+- If lint or typecheck is relevant, run them.
+- If a command fails, fix the issue and rerun before reporting back.
+- Do not claim success without real verification output.
 
-**Section-by-section workflow.** Per the Allen Code Standards in `CLAUDE-CODE-BRIEF.md`: stop and report after each labeled section; wait for explicit "continue" before moving on.
+## Testing ladder
+
+Use the narrowest useful checks first, then expand only if needed.
+
+1. Run the most direct validation for the change.
+2. Run `pnpm typecheck` for TypeScript and data-shape changes.
+3. Run `pnpm lint` for code-style or structural changes.
+4. Run `pnpm build` for changes that affect app compilation, routing, or deployability.
+5. Run `pnpm test` when unit/integration tests exist for the area changed.
+6. Run `pnpm test:e2e` for user-flow changes, auth flows, or anything that must work in the browser.
+7. If a step fails, stop and fix that failure before moving up the ladder.
+
+## Repo scripts
+
+This repo supports:
+- `pnpm lint`
+- `pnpm typecheck`
+- `pnpm build`
+- `pnpm start`
+- `pnpm test` if test infrastructure exists
+- `pnpm test:e2e` if Playwright exists
+- `pnpm db:generate`
+- `pnpm db:migrate`
+- `pnpm db:reset`
+
+## Section-by-section workflow
+
+- Work in labeled sections only.
+- Stop after each section.
+- Report what changed and what was verified.
+- Wait for explicit `continue` before moving to the next section.
+- Do not combine multiple sections into one rushed response.
+
+## Client-facing answers
+
+A response is client-facing if it is intended to be sent to a client, stakeholder, or end user as a status update, handoff, estimate, or completion note.
+
+Before any client-facing answer, include a short verification summary with:
+
+- Files changed:
+- Commands run:
+- Results:
+- Known limitations:
+- Ready for client: yes/no
+
+Rules:
+- Do not leave any field blank.
+- If nothing changed, say `none`.
+- If no commands were run, say `none` and explain why.
+- If anything is unverified, list it under `Known limitations`.
+- Never mark `Ready for client: yes` unless the result was actually verified in this session.
+
+## Output discipline
+
+- Be concise and factual.
+- Do not invent missing details.
+- Ask first if a requirement is unclear.
+- Do not continue beyond the requested section.
