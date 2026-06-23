@@ -1,6 +1,9 @@
 'use client'
 
 import { useState, useEffect, Suspense } from 'react'
+import type { Database } from '@/lib/types/database'
+
+type ProfileRow = Database['public']['Tables']['profiles']['Row']
 import { useSearchParams } from 'next/navigation'
 import { PageHeader } from '@/components/shared/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -9,7 +12,7 @@ import { MyCurriculum } from '@/components/documents/my-curriculum'
 import { FileText, Sparkles, Upload } from 'lucide-react'
 
 interface DocumentsClientProps {
-  profile: any
+  profile: ProfileRow | null
 }
 
 // Isolated component so useSearchParams is wrapped in a Suspense boundary,

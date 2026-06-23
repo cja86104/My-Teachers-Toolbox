@@ -35,6 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { Json } from "@/lib/types/database";
 
 interface Profile {
   id: string;
@@ -81,7 +82,7 @@ interface Goal {
   description: string | null;
   target_date: string | null;
   status: string;
-  progress_notes: any;
+  progress_notes: Json | null;
   created_at: string;
 }
 

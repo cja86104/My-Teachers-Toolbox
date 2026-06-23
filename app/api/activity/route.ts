@@ -4,7 +4,9 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
-import type { Json } from '@/lib/types/database'
+import type { Json, Database } from '@/lib/types/database'
+
+type TeamActivityRow = Database['public']['Tables']['team_activity']['Row']
 
 const jsonSchema: z.ZodType<Json> = z.lazy(() =>
   z.union([
@@ -89,7 +91,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Build query based on filters
-    let activities: any[] = []
+    let activities: TeamActivityRow[] = []
 
     if (studentId) {
       // Specific student activity
@@ -131,7 +133,7 @@ export async function GET(request: NextRequest) {
 
     } else {
       // All accessible activity - query separately to avoid complex OR
-      const activityResults: any[] = []
+      const activityResults: TeamActivityRow[] = []
 
       if (allStudentIds.length > 0) {
         const { data: studentActivities } = await adminClient
@@ -161,14 +163,14 @@ export async function GET(request: NextRequest) {
 
       // Sort combined results by created_at and limit
       activities = activityResults
-        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime())
         .slice(0, limit)
     }
 
     // Get related data for activities
-    const actorIds = [...new Set(activities.map(a => a.user_id).filter(Boolean))]
-    const activityStudentIds = [...new Set(activities.map(a => a.student_id).filter(Boolean))]
-    const activityTeamIds = [...new Set(activities.map(a => a.team_id).filter(Boolean))]
+    const actorIds = [...new Set(activities.map(a => a.user_id))]
+    const activityStudentIds = [...new Set(activities.map(a => a.student_id).filter((id): id is string => id !== null))]
+    const activityTeamIds = [...new Set(activities.map(a => a.team_id).filter((id): id is string => id !== null))]
 
     // Fetch profiles
     let profileMap = new Map()

@@ -97,7 +97,7 @@ export function EditLessonPlanClient({
     dayId: string,
     subjectId: string,
     field: keyof SubjectLesson,
-    value: any,
+    value: SubjectLesson[keyof SubjectLesson],
   ) => {
     setEditedLessons(
       editedLessons.map((day) =>

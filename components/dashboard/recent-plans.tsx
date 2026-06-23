@@ -12,8 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Eye } from "lucide-react";
 
+interface PlanSummary {
+  id: string;
+  week_start_date: string;
+  grade_level: string;
+  status?: string | null;
+}
+
 interface RecentPlansProps {
-  plans: any[];
+  plans: PlanSummary[];
 }
 
 export function RecentPlans({ plans }: RecentPlansProps) {

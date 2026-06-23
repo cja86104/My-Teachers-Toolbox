@@ -1,9 +1,5 @@
 import jsPDF from "jspdf";
-
-interface ExportData {
-  lessonPlan: any;
-  dailyLessons: any[];
-}
+import type { ExportData, SubjectLesson, LessonFlowSection } from "./lesson-plan-exporter";
 
 const DAY_ORDER: Record<string, number> = {
   Monday: 1,
@@ -123,7 +119,7 @@ export class PDFGenerator {
         this.addSection("Morning Routine", day.morning_routine);
       }
 
-      day.subjects.forEach((subject: any) => {
+      day.subjects.forEach((subject: SubjectLesson) => {
         this.checkPageBreak(30);
         this.addHeading(
           `${subject.subject} (${subject.duration_minutes} min)`,
@@ -148,7 +144,7 @@ export class PDFGenerator {
 
         if (subject.lesson_flow?.length) {
           this.addText("Lesson Flow:", 10, true);
-          subject.lesson_flow.forEach((section: any) => {
+          subject.lesson_flow.forEach((section: LessonFlowSection) => {
             this.checkPageBreak(25);
             this.yPosition += 2;
             this.addText(

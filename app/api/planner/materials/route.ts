@@ -187,11 +187,49 @@ Analyze what this material should be and generate the complete, ready-to-print v
   }
 }
 
+
+// ============================================================
+// RENDERER TYPES — shapes returned by the AI for each format
+// ============================================================
+
+interface StripItem   { number?: number; text: string; icon?: string }
+interface CardItem    { icon?: string; front?: string; word?: string; term?: string; back?: string }
+interface GoSection   { label: string; prompt?: string; lines?: number }
+interface AnchorSection { icon?: string; heading: string; points?: string[] }
+interface CheckItem   { text?: string; icon?: string }
+interface CheckSection { heading?: string; items?: (string | CheckItem)[] }
+interface RubricCriterion { name: string; weight?: number; levels?: Record<string, string> }
+interface ExitQuestion { number: number; question: string; type?: string; options?: string[] }
+
+interface StripsContent    { strips?: StripItem[]; answerKey?: string }
+interface CardsContent     { cards?: CardItem[]; activityIdeas?: string[] }
+interface GoContent        { sections?: GoSection[]; centerLabel?: string }
+interface WorksheetContent { directions?: string; wordBank?: string[]; problems?: string[]; writingPrompt?: string; writingLines?: number; challenge?: string }
+interface AnchorContent    { sections?: AnchorSection[]; subtitle?: string; memoryTrick?: string; examples?: string[] }
+interface ChecklistContent { sections?: CheckSection[]; celebration?: string }
+interface RubricContent    { criteria?: RubricCriterion[]; totalPoints?: number }
+interface ExitContent      { questions?: ExitQuestion[]; selfAssessment?: string }
+interface ReferenceContent { chartType?: string; data?: unknown[][] }
+interface GameContent      { gameType?: string; items?: string[]; instructions?: string }
+
+type FormatContent =
+  | StripsContent | CardsContent | GoContent | WorksheetContent
+  | AnchorContent | ChecklistContent | RubricContent | ExitContent
+  | ReferenceContent | GameContent
+
+interface MaterialPayload {
+  format?: string
+  title?: string
+  theme?: string
+  teacherNote?: string
+  content?: FormatContent
+}
+
 // ============================================================
 // DYNAMIC RENDERER - Handles any format the AI returns
 // ============================================================
 
-function renderMaterial(data: any, grade: string, subject: string): string {
+function renderMaterial(data: MaterialPayload, grade: string, subject: string): string {
   const format = data.format || 'worksheet'
   const title = data.title || 'Classroom Material'
   const content = data.content || {}
@@ -200,16 +238,16 @@ function renderMaterial(data: any, grade: string, subject: string): string {
   let body = ''
 
   switch (format) {
-    case 'strips': body = renderStrips(data, content); break
-    case 'cards': body = renderCards(data, content); break
-    case 'graphic_organizer': body = renderGraphicOrganizer(data, content); break
-    case 'anchor_chart': body = renderAnchorChart(data, content); break
-    case 'checklist': body = renderChecklist(data, content); break
-    case 'rubric': body = renderRubric(data, content); break
-    case 'exit_ticket': body = renderExitTicket(data, content); break
-    case 'reference': body = renderReference(data, content); break
-    case 'game': body = renderGame(data, content); break
-    default: body = renderWorksheet(data, content); break
+    case 'strips':           body = renderStrips(data, content as StripsContent); break
+    case 'cards':            body = renderCards(data, content as CardsContent); break
+    case 'graphic_organizer':body = renderGraphicOrganizer(data, content as GoContent); break
+    case 'anchor_chart':     body = renderAnchorChart(data, content as AnchorContent); break
+    case 'checklist':        body = renderChecklist(data, content as ChecklistContent); break
+    case 'rubric':           body = renderRubric(data, content as RubricContent); break
+    case 'exit_ticket':      body = renderExitTicket(data, content as ExitContent); break
+    case 'reference':        body = renderReference(data, content as ReferenceContent); break
+    case 'game':             body = renderGame(data, content as GameContent); break
+    default:                 body = renderWorksheet(data, content as WorksheetContent); break
   }
 
   return `<!DOCTYPE html>
@@ -358,13 +396,13 @@ function getStyles(): string {
 // INDIVIDUAL RENDERERS
 // ============================================================
 
-function renderStrips(data: any, content: any): string {
+function renderStrips(data: MaterialPayload, content: StripsContent): string {
   const strips = content.strips || []
   let html = `
     <div class="header"><h1>${data.title}</h1></div>
     ${data.teacherNote ? `<div class="teacher-note no-print"><strong>📋</strong> ${data.teacherNote}</div>` : ''}
   `
-  strips.forEach((s: any, i: number) => {
+  strips.forEach((s: StripItem, i: number) => {
     html += `
       <div class="strip">
         <div class="strip-num">${s.number || i + 1}</div>
@@ -380,14 +418,14 @@ function renderStrips(data: any, content: any): string {
   return html
 }
 
-function renderCards(data: any, content: any): string {
+function renderCards(data: MaterialPayload, content: CardsContent): string {
   const cards = content.cards || []
   let html = `
     <div class="header"><h1>${data.title}</h1></div>
     ${data.teacherNote ? `<div class="teacher-note no-print"><strong>✂️</strong> ${data.teacherNote}</div>` : ''}
     <div class="cards-grid">
   `
-  cards.forEach((c: any) => {
+  cards.forEach((c: CardItem) => {
     html += `
       <div class="card">
         ${c.icon ? `<div class="icon">${c.icon}</div>` : ''}
@@ -403,7 +441,7 @@ function renderCards(data: any, content: any): string {
   return html
 }
 
-function renderGraphicOrganizer(data: any, content: any): string {
+function renderGraphicOrganizer(data: MaterialPayload, content: GoContent): string {
   const sections = content.sections || []
   let html = `
     <div class="header"><h1>${data.title}</h1></div>
@@ -415,7 +453,7 @@ function renderGraphicOrganizer(data: any, content: any): string {
       ${content.centerLabel ? `<div class="go-center">${content.centerLabel}</div>` : ''}
       <div class="go-sections">
   `
-  sections.forEach((s: any) => {
+  sections.forEach((s: GoSection) => {
     html += `
       <div class="go-box">
         <h4>${s.label}</h4>
@@ -428,7 +466,7 @@ function renderGraphicOrganizer(data: any, content: any): string {
   return html
 }
 
-function renderWorksheet(data: any, content: any): string {
+function renderWorksheet(data: MaterialPayload, content: WorksheetContent): string {
   const problems = content.problems || []
   let html = `
     <div class="header">
@@ -459,13 +497,13 @@ function renderWorksheet(data: any, content: any): string {
   return html
 }
 
-function renderAnchorChart(data: any, content: any): string {
+function renderAnchorChart(data: MaterialPayload, content: AnchorContent): string {
   const sections = content.sections || []
   let html = `<div class="anchor"><h1>${data.title}</h1>`
   if (content.subtitle) html += `<div class="subtitle">${content.subtitle}</div>`
   if (content.memoryTrick) html += `<div class="memory">💡 ${content.memoryTrick}</div>`
   
-  sections.forEach((s: any) => {
+  sections.forEach((s: AnchorSection) => {
     html += `
       <div class="anchor-section">
         <h3>${s.icon || '⭐'} ${s.heading}</h3>
@@ -481,7 +519,7 @@ function renderAnchorChart(data: any, content: any): string {
   return html
 }
 
-function renderChecklist(data: any, content: any): string {
+function renderChecklist(data: MaterialPayload, content: ChecklistContent): string {
   const sections = content.sections || []
   let html = `
     <div class="checklist">
@@ -491,9 +529,9 @@ function renderChecklist(data: any, content: any): string {
         <div><label>Date:</label><span class="field" style="min-width:80px;"></span></div>
       </div>
   `
-  sections.forEach((sec: any) => {
+  sections.forEach((sec: CheckSection) => {
     html += `<div class="check-section">${sec.heading ? `<h3>${sec.heading}</h3>` : ''}`
-    ;(sec.items || []).forEach((item: any) => {
+    ;(sec.items || []).forEach((item: string | CheckItem) => {
       const text = typeof item === 'string' ? item : item.text
       const icon = typeof item === 'object' ? item.icon : '📌'
       html += `<div class="check-item"><div class="checkbox"></div><span class="icon">${icon}</span><span class="text">${text}</span></div>`
@@ -505,7 +543,7 @@ function renderChecklist(data: any, content: any): string {
   return html
 }
 
-function renderRubric(data: any, content: any): string {
+function renderRubric(data: MaterialPayload, content: RubricContent): string {
   const criteria = content.criteria || []
   let html = `
     <div class="header"><h1>${data.title}</h1></div>
@@ -517,7 +555,7 @@ function renderRubric(data: any, content: any): string {
       <thead><tr><th>Criteria</th><th>4 - Exceeds</th><th>3 - Meets</th><th>2 - Approaching</th><th>1 - Beginning</th><th>Score</th></tr></thead>
       <tbody>
   `
-  criteria.forEach((c: any) => {
+  criteria.forEach((c: RubricCriterion) => {
     html += `<tr>
       <td class="criteria">${c.name}<br><small>(${c.weight || 25}pts)</small></td>
       <td class="l4">${c.levels?.['4'] || ''}</td>
@@ -539,7 +577,7 @@ function renderRubric(data: any, content: any): string {
   return html
 }
 
-function renderExitTicket(data: any, content: any): string {
+function renderExitTicket(data: MaterialPayload, content: ExitContent): string {
   const questions = content.questions || []
   const ticketHTML = `
     <div class="exit-ticket">
@@ -548,7 +586,7 @@ function renderExitTicket(data: any, content: any): string {
         <div><label>Name:</label><span class="field"></span></div>
         <div><label>Date:</label><span class="field" style="min-width:70px;"></span></div>
       </div>
-      ${questions.map((q: any) => `
+      ${questions.map((q: ExitQuestion) => `
         <div class="question">
           <span class="q-num">${q.number}.</span> ${q.question}
           ${q.type === 'multiple_choice' && q.options ? 
@@ -567,7 +605,7 @@ function renderExitTicket(data: any, content: any): string {
   return ticketHTML + '<div class="cut-line" style="margin:5px 0;">cut here</div>' + ticketHTML
 }
 
-function renderReference(data: any, content: any): string {
+function renderReference(data: MaterialPayload, content: ReferenceContent): string {
   const chartType = content.chartType || 'custom'
   let html = `<div class="header"><h1>${data.title}</h1></div>`
   
@@ -594,11 +632,11 @@ function renderReference(data: any, content: any): string {
     // Custom data table
     html += `<table class="ref-table">`
     if (Array.isArray(content.data[0])) {
-      content.data.forEach((row: any[], i: number) => {
+      content.data.forEach((row: unknown[], i: number) => {
         html += `<tr>${row.map((cell, j) => i === 0 || j === 0 ? `<th>${cell}</th>` : `<td>${cell}</td>`).join('')}</tr>`
       })
     } else {
-      html += `<tr>${content.data.map((item: any) => `<td style="padding:15px;font-size:16px;">${item}</td>`).join('')}</tr>`
+      html += `<tr>${(content.data ?? []).flat().map((item) => `<td style="padding:15px;font-size:16px;">${item}</td>`).join('')}</tr>`
     }
     html += `</table>`
   }
@@ -606,7 +644,7 @@ function renderReference(data: any, content: any): string {
   return html
 }
 
-function renderGame(data: any, content: any): string {
+function renderGame(data: MaterialPayload, content: GameContent): string {
   const items = content.items || []
   let html = `<div class="header"><h1>${data.title}</h1></div>`
   

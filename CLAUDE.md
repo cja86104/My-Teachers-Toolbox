@@ -2,6 +2,37 @@
 
 Production Next.js + Supabase SaaS for elementary teachers. See `CLAUDE-CODE-BRIEF.md` for the AI-speed brief and Allen Code Standards. Hard rules: no `any`, no placeholders, complete files, work in sections.
 
+
+## File editing — ALWAYS use bash/Python, never the Edit/Write tools
+
+The Edit and Write tools truncate files on disk in this repo. Every file change MUST go through bash.
+
+- Use `python3` with `open(path, 'r+')` or `'w'` for any file modification.
+- Never call the Edit tool or Write tool on source files.
+- To make a targeted change: read with `cat`, build the new content in Python, write atomically.
+- Verify after every write: `tail -5 <file>` + `wc -l <file>` to confirm the file is not truncated.
+- Then run the typecheck ladder as normal.
+### If a file is already truncated (tsc reports unterminated string / unexpected EOF)
+
+Switch to this Python repair pattern — do NOT use Edit or Write:
+
+```python
+path = 'path/to/file.ts'
+with open(path, 'rb') as f:
+    content = f.read()
+# Find the last known-good marker before the truncation point
+marker = b"last complete line or recognisable string just before the cut"
+idx = content.rfind(marker)
+# Write everything up to that marker, then append the correct tail
+tail = b"...correct completion..."
+with open(path, 'wb') as f:
+    f.write(content[:idx] + tail)
+```
+
+Then verify: `tail -6 <file> && wc -l <file>`
+
+
+
 ## Core context
 
 - Brand palette is blue/sky. See `memory/brand-colors.md` for the full spec, including established per-category exceptions and the list of off-brand colors that should not appear in new chrome.

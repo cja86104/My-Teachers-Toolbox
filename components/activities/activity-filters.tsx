@@ -13,8 +13,15 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
+interface ActivityFilterValues {
+  duration: [number, number]
+  setupTime: string
+  spaceNeeded: string[]
+  materials: string[]
+}
+
 interface ActivityFiltersProps {
-  onFilterChange: (filters: any) => void;
+  onFilterChange: (filters: ActivityFilterValues) => void;
 }
 
 export function ActivityFilters({ onFilterChange }: ActivityFiltersProps) {

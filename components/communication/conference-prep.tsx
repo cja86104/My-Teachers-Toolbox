@@ -93,7 +93,29 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
     }
   }
 
-  const formatConferenceNotes = (data: any): string => {
+
+  // guide format and conference format from AI — all fields optional
+  type ConferenceData = {
+    // guide format
+    agenda?: string | string[]
+    talkingPoints?: string | string[]
+    strengthsToHighlight?: string | string[]
+    concernsToAddress?: string | string[]
+    questionsToAsk?: string | string[]
+    actionSteps?: string | string[]
+    // conference format
+    opening?: string
+    academic_discussion?: string
+    strengths?: string | string[]
+    growth_areas?: string | string[]
+    behavior_social?: string
+    goals?: string | string[]
+    home_strategies?: string | string[]
+    questions_for_parents?: string | string[]
+    closing?: string
+  }
+
+  const formatConferenceNotes = (data: string | ConferenceData): string => {
     if (!data) return 'No conference data available'
     if (typeof data === 'string') return data
     

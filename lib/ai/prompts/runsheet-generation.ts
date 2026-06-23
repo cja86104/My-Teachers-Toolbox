@@ -1,3 +1,22 @@
+export interface RunsheetLesson {
+  day_of_week: string
+  date: string
+  bell_ringer?: { title?: string | null } | null
+  morning_circle?: { title?: string | null } | null
+  subject_lessons?: { subject?: string | null }[] | null
+  brain_breaks?: unknown[] | null
+  closing_circle?: { title?: string | null } | null
+}
+
+export interface RunsheetSchedule {
+  start_time: string
+  end_time: string
+  lunch_start: string
+  lunch_end: string
+  recess_start: string
+  recess_end: string
+}
+
 export const RUNSHEET_SYSTEM_PROMPT = `You are an expert elementary teacher creating minute-by-minute daily runsheets.
 
 CRITICAL: This is NOT just displaying lessons - it's a detailed GUIDE for execution.
@@ -42,8 +61,8 @@ Tone: Like a mentor teacher guiding every minute of the day.
 Output: Formatted text (not JSON) with visual structure.`;
 
 export function buildRunsheetPrompt(
-  dailyLesson: any,
-  schoolSchedule: any,
+  dailyLesson: RunsheetLesson,
+  schoolSchedule: RunsheetSchedule,
 ): string {
   return `Generate a minute-by-minute runsheet for this daily lesson:
 
@@ -56,7 +75,7 @@ Recess: ${schoolSchedule.recess_start} - ${schoolSchedule.recess_end}
 Lesson Components:
 - Bell Ringer: ${dailyLesson.bell_ringer?.title || "None"}
 - Morning Circle: ${dailyLesson.morning_circle?.title || "None"}
-- Subjects: ${dailyLesson.subject_lessons?.map((s: any) => s.subject).join(", ")}
+- Subjects: ${dailyLesson.subject_lessons?.map((s) => s.subject).join(", ")}
 - Brain Breaks: ${dailyLesson.brain_breaks?.length || 0} scheduled
 - Closing Circle: ${dailyLesson.closing_circle?.title || "None"}
 

@@ -14,6 +14,19 @@ import { PacingGuide } from './pacing-guide'
 
 import { PriorityPlanner } from './priority-planner'
 
+interface QuickPlanLesson {
+  subject: string
+  objective: string
+  duration: string
+  instructions: string
+  materials?: string
+}
+
+interface QuickPlan {
+  lessonPlans?: QuickPlanLesson[]
+}
+
+
 import { PacingTriage } from './pacing-triage'
 
 import { StandardsFiller } from './standards-filler'
@@ -66,7 +79,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
   const [objective, setObjective] = useState('')
 
-  const [quickPlan, setQuickPlan] = useState<any>(null)
+  const [quickPlan, setQuickPlan] = useState<QuickPlan | null>(null)
 
 
 
@@ -509,7 +522,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                 <CardContent>
 
-                  {quickPlan.lessonPlans && quickPlan.lessonPlans.map((lesson: any, index: number) => (
+                  {quickPlan.lessonPlans && quickPlan.lessonPlans.map((lesson: QuickPlanLesson, index: number) => (
 
                     <div key={index} className="space-y-4">
 

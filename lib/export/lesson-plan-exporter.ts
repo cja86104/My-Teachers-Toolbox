@@ -6,6 +6,7 @@ import {
   AlignmentType,
   Packer,
 } from "docx";
+import type { Json } from "@/lib/types/database";
 import { PDFGenerator } from "./pdf-generator";
 
 interface SubjectInput {
@@ -28,9 +29,43 @@ interface WeekPlannerInput {
   days: DayInput[];
 }
 
-interface ExportData {
-  lessonPlan: any;
-  dailyLessons: any[];
+export interface LessonFlowSection {
+  section: string
+  duration_minutes?: number
+  description?: string
+  teacher_actions?: string
+  student_actions?: string
+}
+
+export interface SubjectLesson {
+  subject: string
+  duration_minutes?: number
+  standards?: string[] | null
+  objectives?: string[] | null
+  materials?: string[] | null
+  lesson_flow?: LessonFlowSection[] | null
+  assessment?: string | null
+  homework?: string | null
+  notes?: string | null
+  differentiation?: Json | null
+}
+
+export interface DailyLesson {
+  day_of_week: string
+  date: string
+  morning_routine?: string | null
+  closing_routine?: string | null
+  subjects: SubjectLesson[]
+}
+
+export interface LessonPlanMeta {
+  week_start_date: string
+  grade_level: string
+}
+
+export interface ExportData {
+  lessonPlan: LessonPlanMeta
+  dailyLessons: DailyLesson[]
 }
 
 const DAY_ORDER: Record<string, number> = {
@@ -40,6 +75,105 @@ const DAY_ORDER: Record<string, number> = {
   Thursday: 4,
   Friday: 5,
 };
+
+// ---------------------------------------------------------------------------
+// Normalizers
+//
+// Several columns on subject_lessons are stored as Postgres `jsonb` and arrive
+// from Supabase typed as `Json`. The exporters need concrete `string[]` /
+// `LessonFlowSection[]` shapes, so we coerce here at the boundary instead of
+// scattering type guards through every render path.
+// ---------------------------------------------------------------------------
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
+function normalizeLessonFlow(value: unknown): LessonFlowSection[] {
+  if (!Array.isArray(value)) return [];
+  const sections: LessonFlowSection[] = [];
+  for (const entry of value) {
+    if (!isPlainObject(entry)) continue;
+    const section = entry.section;
+    if (typeof section !== "string") continue;
+    const duration = entry.duration_minutes;
+    const description = entry.description;
+    const teacherActions = entry.teacher_actions;
+    const studentActions = entry.student_actions;
+    sections.push({
+      section,
+      duration_minutes: typeof duration === "number" ? duration : undefined,
+      description: typeof description === "string" ? description : undefined,
+      teacher_actions:
+        typeof teacherActions === "string" ? teacherActions : undefined,
+      student_actions:
+        typeof studentActions === "string" ? studentActions : undefined,
+    });
+  }
+  return sections;
+}
+
+function normalizeNullableString(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function normalizeNullableNumber(value: unknown): number | undefined {
+  return typeof value === "number" ? value : undefined;
+}
+
+export interface RawSubjectLessonLike {
+  subject?: unknown
+  duration_minutes?: unknown
+  standards?: unknown
+  objectives?: unknown
+  materials?: unknown
+  lesson_flow?: unknown
+  assessment?: unknown
+  homework?: unknown
+  notes?: unknown
+  differentiation?: unknown
+}
+
+export interface RawDailyLessonLike {
+  day_of_week?: unknown
+  date?: unknown
+  morning_routine?: unknown
+  closing_routine?: unknown
+  subjects?: RawSubjectLessonLike[]
+}
+
+export function normalizeSubjectLesson(
+  raw: RawSubjectLessonLike,
+): SubjectLesson {
+  return {
+    subject: typeof raw.subject === "string" ? raw.subject : "",
+    duration_minutes: normalizeNullableNumber(raw.duration_minutes),
+    standards: normalizeStringArray(raw.standards),
+    objectives: normalizeStringArray(raw.objectives),
+    materials: normalizeStringArray(raw.materials),
+    lesson_flow: normalizeLessonFlow(raw.lesson_flow),
+    assessment: normalizeNullableString(raw.assessment),
+    homework: normalizeNullableString(raw.homework),
+    notes: normalizeNullableString(raw.notes),
+    differentiation: (raw.differentiation ?? null) as Json | null,
+  };
+}
+
+export function normalizeDailyLesson(raw: RawDailyLessonLike): DailyLesson {
+  return {
+    day_of_week:
+      typeof raw.day_of_week === "string" ? raw.day_of_week : "",
+    date: typeof raw.date === "string" ? raw.date : "",
+    morning_routine: normalizeNullableString(raw.morning_routine),
+    closing_routine: normalizeNullableString(raw.closing_routine),
+    subjects: (raw.subjects ?? []).map(normalizeSubjectLesson),
+  };
+}
 
 export class LessonPlanExporter {
   private data: ExportData;
@@ -66,7 +200,7 @@ export class LessonPlanExporter {
         text += `MORNING ROUTINE:\n${day.morning_routine}\n\n`;
       }
 
-      day.subjects.forEach((subject: any) => {
+      day.subjects.forEach((subject: SubjectLesson) => {
         text += `\n[${subject.subject}] - ${subject.duration_minutes} minutes\n\n`;
 
         if (subject.standards?.length) {
@@ -75,7 +209,7 @@ export class LessonPlanExporter {
 
         if (subject.objectives?.length) {
           text += `Learning Objectives:\n`;
-          subject.objectives.forEach((obj: string) => (text += `  - ${obj}\n`));
+          subject.objectives.forEach((obj) => (text += `  - ${obj}\n`));
           text += `\n`;
         }
 
@@ -85,7 +219,7 @@ export class LessonPlanExporter {
 
         if (subject.lesson_flow?.length) {
           text += `Lesson Flow:\n`;
-          subject.lesson_flow.forEach((section: any) => {
+          subject.lesson_flow.forEach((section: LessonFlowSection) => {
             text += `\n  ${section.section} (${section.duration_minutes} min)\n`;
             if (section.description) text += `  ${section.description}\n`;
             if (section.teacher_actions)
@@ -134,7 +268,7 @@ export class LessonPlanExporter {
         md += `### ☀️ Morning Routine\n${day.morning_routine}\n\n`;
       }
 
-      day.subjects.forEach((subject: any) => {
+      day.subjects.forEach((subject: SubjectLesson) => {
         md += `### 📚 ${subject.subject} (${subject.duration_minutes} minutes)\n\n`;
 
         if (subject.standards?.length) {
@@ -143,7 +277,7 @@ export class LessonPlanExporter {
 
         if (subject.objectives?.length) {
           md += `**Learning Objectives:**\n`;
-          subject.objectives.forEach((obj: string) => (md += `- ${obj}\n`));
+          subject.objectives.forEach((obj) => (md += `- ${obj}\n`));
           md += `\n`;
         }
 
@@ -153,7 +287,7 @@ export class LessonPlanExporter {
 
         if (subject.lesson_flow?.length) {
           md += `**Lesson Flow:**\n\n`;
-          subject.lesson_flow.forEach((section: any) => {
+          subject.lesson_flow.forEach((section: LessonFlowSection) => {
             md += `#### ${section.section} (${section.duration_minutes} min)\n`;
             if (section.description) md += `${section.description}\n\n`;
             if (section.teacher_actions)
@@ -216,7 +350,7 @@ export class LessonPlanExporter {
         html += `<div class="routine"><h3>☀️ Morning Routine</h3><p>${day.morning_routine}</p></div>`;
       }
 
-      day.subjects.forEach((subject: any) => {
+      day.subjects.forEach((subject: SubjectLesson) => {
         html += `<div class="subject">`;
         html += `<h3>📚 ${subject.subject} (${subject.duration_minutes} minutes)</h3>`;
 
@@ -227,7 +361,7 @@ export class LessonPlanExporter {
         if (subject.objectives?.length) {
           html += `<p><strong>Learning Objectives:</strong></p><ul>`;
           subject.objectives.forEach(
-            (obj: string) => (html += `<li>${obj}</li>`),
+            (obj) => (html += `<li>${obj}</li>`),
           );
           html += `</ul>`;
         }
@@ -238,7 +372,7 @@ export class LessonPlanExporter {
 
         if (subject.lesson_flow?.length) {
           html += `<h4>Lesson Flow</h4>`;
-          subject.lesson_flow.forEach((section: any) => {
+          subject.lesson_flow.forEach((section: LessonFlowSection) => {
             html += `<div class="lesson-section">`;
             html += `<strong>${section.section} (${section.duration_minutes} min)</strong>`;
             if (section.description) html += `<p>${section.description}</p>`;
@@ -313,7 +447,7 @@ export class LessonPlanExporter {
         );
       }
 
-      day.subjects.forEach((subject: any) => {
+      day.subjects.forEach((subject: SubjectLesson) => {
         sections.push(
           new Paragraph({
             text: `${subject.subject} (${subject.duration_minutes} minutes)`,
@@ -327,7 +461,7 @@ export class LessonPlanExporter {
               children: [new TextRun({ text: "Learning Objectives:", bold: true })],
             }),
           );
-          subject.objectives.forEach((obj: string) => {
+          subject.objectives.forEach((obj) => {
             sections.push(
               new Paragraph({ text: `• ${obj}`, bullet: { level: 0 } }),
             );

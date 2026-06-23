@@ -31,11 +31,16 @@ interface DocumentCategory {
   examples: string[]
 }
 
-interface DocumentSection {
-  section_title: string
-  content: any
-  type: 'text' | 'table' | 'form_fields' | 'checklist' | 'grid'
-}
+interface TableContent  { headers?: string[]; rows?: string[][] }
+interface FormField    { label: string; width?: 'full' | 'half' | 'third' }
+interface CheckItem    { item: string }
+
+type DocumentSection =
+  | { type: 'text';        section_title: string; content: string }
+  | { type: 'table';       section_title: string; content: TableContent }
+  | { type: 'form_fields'; section_title: string; content: FormField[] }
+  | { type: 'checklist';   section_title: string; content: CheckItem[] }
+  | { type: 'grid';        section_title: string; content: string }
 
 interface GeneratedDocument {
   title: string
@@ -261,7 +266,7 @@ export function DocumentGenerator() {
           <div key={index} className="my-4">
             {section.section_title && <h2 className="font-semibold text-lg mb-2">{section.section_title}</h2>}
             <div className="grid gap-3">
-              {section.content?.map((field: any, i: number) => (
+              {section.content?.map((field, i) => (
                 <div key={i} className={`form-field ${field.width === 'half' ? 'w-1/2' : field.width === 'third' ? 'w-1/3' : 'w-full'}`}>
                   <label className="block font-medium text-slate-700 mb-1">{field.label}</label>
                   <div className="border-b border-slate-400 h-6"></div>
@@ -276,7 +281,7 @@ export function DocumentGenerator() {
           <div key={index} className="my-4">
             {section.section_title && <h2 className="font-semibold text-lg mb-2">{section.section_title}</h2>}
             <div className="space-y-2">
-              {section.content?.map((item: any, i: number) => (
+              {section.content?.map((item, i) => (
                 <div key={i} className="flex items-center gap-3">
                   <div className="w-4 h-4 border border-slate-400 rounded-sm shrink-0"></div>
                   <span className="text-slate-700">{item.item}</span>

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
-import { LessonPlanExporter } from "@/lib/export/lesson-plan-exporter";
+import {
+  LessonPlanExporter,
+  normalizeDailyLesson,
+} from "@/lib/export/lesson-plan-exporter";
 
 export async function GET(
   request: NextRequest,
@@ -45,12 +48,13 @@ export async function GET(
       .select("*")
       .in("daily_lesson_id", dailyLessonIds);
 
-    const lessonsByDay =
-      dailyLessons?.map((day) => ({
+    const lessonsByDay = (dailyLessons ?? []).map((day) =>
+      normalizeDailyLesson({
         ...day,
         subjects:
-          subjectLessons?.filter((s) => s.daily_lesson_id === day.id) || [],
-      })) || [];
+          subjectLessons?.filter((s) => s.daily_lesson_id === day.id) ?? [],
+      }),
+    );
 
     const exporter = new LessonPlanExporter({
       lessonPlan,

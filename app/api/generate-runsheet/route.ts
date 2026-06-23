@@ -7,6 +7,7 @@ import { generateWithClaude } from "@/lib/ai/deepseek";
 import {
   RUNSHEET_SYSTEM_PROMPT,
   buildRunsheetPrompt,
+  type RunsheetSchedule,
 } from "@/lib/ai/prompts/runsheet-generation";
 import { calculateCost, type TokenUsage } from "@/lib/utils/cost-calculator";
 import { logApiUsage } from "@/lib/ai/usage";
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const schoolSchedule = (lessonPlan?.school_schedule as Record<string, string> | null) ?? {
+    const schoolSchedule: RunsheetSchedule = (lessonPlan?.school_schedule as RunsheetSchedule | null) ?? {
       start_time: "08:00",
       end_time: "15:00",
       lunch_start: "11:30",

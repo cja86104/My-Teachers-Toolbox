@@ -10,6 +10,10 @@ import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
+import type { Database } from '@/lib/types/database'
+
+type MatchReflectionRow = Database['public']['Functions']['match_reflections']['Returns'][number]
+
 import {
   REFLECTION_INSIGHTS_SYSTEM_PROMPT,
   SEMANTIC_SEARCH_SYSTEM_PROMPT,
@@ -188,7 +192,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate synthesized answer using Claude
-    const formattedMatches = matches.map((m: any) => ({
+    const formattedMatches = matches.map((m: MatchReflectionRow) => ({
       date: new Date(m.created_at).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -219,7 +223,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       answer: response.content,
-      matches: matches.map((m: any) => ({
+      matches: matches.map((m: MatchReflectionRow) => ({
         id: m.id,
         date: m.created_at,
         summary: m.summary,

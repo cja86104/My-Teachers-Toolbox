@@ -117,11 +117,11 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error changing password:', error)
       toast({
         title: 'Error',
-        description: error.message || 'Failed to change password.',
+        description: error instanceof Error ? error.message : 'Failed to change password.',
         variant: 'destructive',
       })
     } finally {
@@ -150,11 +150,11 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
       })
 
       router.push('/')
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting account:', error)
       toast({
         title: 'Error',
-        description: error.message || 'Failed to delete account.',
+        description: error instanceof Error ? error.message : 'Failed to delete account.',
         variant: 'destructive',
       })
     } finally {
@@ -203,7 +203,7 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
         title: 'Data Exported',
         description: 'Your data has been downloaded.',
       })
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error exporting data:', error)
       toast({
         title: 'Error',

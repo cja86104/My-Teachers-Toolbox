@@ -81,10 +81,14 @@ interface SearchResult {
   similarity: number;
 }
 
-// Helper to safely get stats values regardless of case
-function getStatsValue(stats: ReflectionStats | null, snakeKey: keyof ReflectionStats, camelKey: keyof ReflectionStats): any {
-  if (!stats) return undefined;
-  return stats[snakeKey] ?? stats[camelKey];
+// Typed helpers to access stats regardless of snake_case vs camelCase key
+function getNumberStat(stats: ReflectionStats | null, snakeKey: 'total_reflections' | 'avg_per_week', camelKey: 'totalReflections' | 'avgPerWeek'): number {
+  if (!stats) return 0;
+  return (stats[snakeKey] ?? stats[camelKey] ?? 0) as number;
+}
+function getTagsStat(stats: ReflectionStats | null): string[] {
+  if (!stats) return [];
+  return (stats.common_tags ?? stats.commonTags ?? []) as string[];
 }
 
 export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
@@ -396,9 +400,9 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   }
 
   // Get stats values safely (handles both snake_case and camelCase)
-  const totalReflections = getStatsValue(stats, 'total_reflections', 'totalReflections') ?? 0;
-  const avgPerWeek = getStatsValue(stats, 'avg_per_week', 'avgPerWeek') ?? 0;
-  const commonTags = getStatsValue(stats, 'common_tags', 'commonTags') ?? [];
+  const totalReflections = getNumberStat(stats, 'total_reflections', 'totalReflections');
+  const avgPerWeek = getNumberStat(stats, 'avg_per_week', 'avgPerWeek');
+  const commonTags = getTagsStat(stats);
 
   return (
     <div className="space-y-6">
