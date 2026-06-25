@@ -10,6 +10,75 @@ machine-readable contract.
 
 ---
 
+## 2026-06-24 — Vitest 4 upgrade & subscription guard hardening
+
+Follow-up session after `npm audit` flagged 8 vulnerabilities (2 critical,
+1 high, 5 moderate). Triage showed all 8 are dev-only — none affect the
+production Next build — but the toolchain was worth modernising and the
+upgrade surfaced two real issues that needed fixing.
+
+### Dependency audit & vitest 2 → 4 upgrade
+- Reviewed `audit.json`: vitest/vite/esbuild chain (7 of 8 advisories) only
+  loads under `vitest`, and the headline critical (GHSA-5xrq-8626-4rwp) is
+  gated on launching `vitest --ui` and exposing that local server. The
+  remaining advisory is `postcss` bundled inside `next`; cleared by Next's
+  own next patch, not actionable here.
+- Bumped `vitest` and `@vitest/coverage-v8` from `^2.1.9` to `^4.1.9`. Vite
+  resolved to 8.1.0 as a transitive consequence.
+- Audited `vitest.config.ts` against v4 breaking changes before running:
+  every surface in use (`environment`, `include`, `exclude`, `globals`,
+  `resolve.alias`) is stable across 2 → 4. The new default `pool: forks` is
+  fine — these tests are pure server-side logic with mocked Supabase, no
+  native modules.
+
+### Test resolver fixes exposed by Vite 8's stricter module resolution
+- `lib/ai/usage.ts` does `import 'server-only'`. In Next 15 that package
+  lives at `next/dist/compiled/server-only`; there is no top-level
+  `server-only` for Vite to resolve. Added `test/stubs/server-only.ts`
+  (empty `export {}`) and aliased `server-only` to it in `vitest.config.ts`.
+- `lib/stripe/config.ts` throws at module-load time if `STRIPE_SECRET_KEY`
+  or `NEXT_PUBLIC_APP_URL` is unset. Added `test/setup.ts` registered via
+  `setupFiles` to stub both with inert placeholders before any source
+  module is imported. Uses `||=` so real env vars (if a developer runs
+  tests against `.env.local`) are preserved.
+
+### Security bug fix in `requireActiveSubscription`
+- The "signup race" branch on line 68 of `lib/supabase/subscription.ts`
+  allowed any user whose `profile` row was missing entirely to bypass the
+  subscription gate, because `profile?.trial_ends_at == null` is true when
+  `profile` itself is null. The intent of that branch was to handle a brand
+  new user whose row EXISTS but whose trial fields haven't been stamped
+  yet by `activate-trial`. Added a `profile != null` guard plus a comment
+  documenting why it's load-bearing. Missing-profile rows now fall through
+  to the 403 response.
+- This was already covered by `lib/supabase/__tests__/subscription.test.ts`
+  ("blocks a non-existent profile row"); the test caught the bug as soon
+  as the suite ran for real against vitest 4. The previous session
+  noted it had not actually executed vitest; today's run confirmed
+  the test was correct and the source needed fixing.
+
+### Verified
+- `npm test` → 2 files, 59/59 tests passing.
+- Files changed: `vitest.config.ts`, `lib/supabase/subscription.ts`,
+  new `test/setup.ts`, new `test/stubs/server-only.ts`,
+  `package.json` (vitest + coverage-v8 → ^4.1.9).
+- Advisories cleared: 7 of 8 (the `next → postcss` advisory remains
+  until Next ships its next patch; `npm audit fix --force` would
+  downgrade Next to 9.x and was not run).
+- Not run this session: `npm run typecheck`, `npm run lint`, `npm run
+  build`. The changes are isolated to test config and one branch
+  predicate; user to run the rest of the ladder before next deploy if
+  there are other in-flight edits.
+
+### Outstanding
+- `next → postcss` advisory (moderate, CSS Stringify XSS) — wait for
+  next Next.js patch release; do not force-downgrade.
+- When migrating off vitest 2's `pool: threads` default has any
+  unexpected effect on future tests that touch native deps, override
+  `pool: 'threads'` in `vitest.config.ts`.
+
+---
+
 ## 2026-06-24 — Audit follow-through: Sections 6, 7.2, 8.3, 9.1, 9.2, 10
 
 Walked the `mtt-audit-checklist-v1.md` from Section 6 onward.
