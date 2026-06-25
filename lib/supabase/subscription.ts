@@ -65,7 +65,11 @@ export async function requireActiveSubscription(
   // ── Race condition: activate-trial fired but hasn't completed yet ─────────
   // Status is null and no trial_ends_at — brand new user. Allow through so
   // the first page load doesn't fail while the background call resolves.
-  if (status == null && profile?.trial_ends_at == null) return null
+  // NOTE: `profile != null` is required. Without it, a missing profile row
+  // (single() → data:null) also satisfies this branch and silently bypasses
+  // the gate. The race condition only applies when the row EXISTS but the
+  // trial fields haven't been stamped yet.
+  if (profile != null && status == null && profile.trial_ends_at == null) return null
 
   // ── trial_ends_at set but status is something unexpected ─────────────────
   if (
