@@ -1381,6 +1381,27 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limit_log: {
+        Row: {
+          created_at: string
+          id: number
+          route: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          route: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          route?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       rate_limits: {
         Row: {
           created_at: string
@@ -2721,10 +2742,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      check_rate_limit: {
-        Args: { p_max_requests?: number; p_window_seconds?: number }
-        Returns: boolean
-      }
+      check_rate_limit:
+        | {
+            Args: { p_max_requests?: number; p_window_seconds?: number }
+            Returns: boolean
+          }
+        | {
+            Args: { p_limit: number; p_route: string; p_window_seconds: number }
+            Returns: boolean
+          }
       cleanup_unused_questions: { Args: never; Returns: number }
       extract_mentions: {
         Args: { comment_text: string; team_id_param: string }

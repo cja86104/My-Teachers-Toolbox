@@ -39,10 +39,20 @@ Mark an item [x] only after a real verification command confirms it.
   Verified by reading lib/supabase/subscription.ts: covers active, past_due
   (3-day grace), paid/premium/admin (legacy), trialing, null race condition. PASS.
 
-- [ ] **HIGH** Subscription gate on non-AI data routes
-  TODO: spot-check 5 data routes (curriculum, communication/logs, teams/grade,
-  students, notifications) to confirm each relies on RLS or explicit auth+subscription.
-  Command: `head -30 app/api/curriculum/route.ts app/api/communication/logs/route.ts app/api/teams/grade/route.ts`
+- [x] **HIGH** Subscription gate on non-AI data routes
+  Verified via `head -35` + `grep requireActiveSubscription` across all non-stripe/webhook routes:
+  - app/api/curriculum/route.ts: auth + requireActiveSubscription. PASS.
+  - app/api/communication/logs/route.ts: auth + requireActiveSubscription. PASS.
+  - app/api/teams/grade/route.ts: auth + requireActiveSubscription. PASS.
+  - app/api/notifications/route.ts: auth only — intentionally ungated so lapsed users
+    receive system notifications (e.g. subscription expiry). Acceptable.
+  - app/api/tutorials/route.ts: auth only — read-only video link suggestions, no
+    sensitive data. Acceptable. No subscription-only content served.
+  - app/api/account/delete/route.ts: auth only — account deletion must work regardless
+    of subscription status. Correct.
+  - app/api/portal/[code]/route.ts: no auth — public parent/student portal lookup by
+    access code. Intentional; no user data exposed.
+  No unacceptable gaps found. PASS.
 
 ---
 
@@ -96,8 +106,10 @@ Mark an item [x] only after a real verification command confirms it.
 - [x] **HIGH** `resolveSubscriptionPeriodEnd` handles Stripe API version drift
   Verified: reads current_period_end from top-level and item-level. PASS.
 
-- [ ] **MEDIUM** Stripe portal route is authenticated
-  TODO: `head -30 app/api/stripe/portal/route.ts` — confirm auth.getUser() + 401
+- [x] **MEDIUM** Stripe portal route is authenticated
+  Verified: app/api/stripe/portal/route.ts calls auth.getUser() and returns 401 if no user.
+  No requireActiveSubscription — intentional: lapsed users need portal access to reactivate.
+  PASS.
 
 ---
 
@@ -197,9 +209,9 @@ Mark an item [x] only after a real verification command confirms it.
 | Severity | Total | Done | Partial | Remaining |
 |---|---|---|---|---|
 | CRITICAL | 4 | 2 | 2 | 0 |
-| HIGH | 13 | 8 | 2 | 3 |
+| HIGH | 13 | 10 | 2 | 1 |
 | MEDIUM | 6 | 1 | 0 | 5 |
-| **Total** | **23** | **11** | **4** | **8** |
+| **Total** | **23** | **13** | **4** | **6** |
 
 ## Manual actions required before next session
 Run these on your machine (index.lock blocks sandbox git):
@@ -226,6 +238,6 @@ Run these on your machine (index.lock blocks sandbox git):
    drop the old one first or add IF NOT EXISTS logic.
 
 ## Next session starting point
-Section 5 complete. Next unchecked HIGH item: Section 4 — Stripe portal route auth check.
-Command: `head -30 app/api/stripe/portal/route.ts`
-Then: Section 5 lint — `pnpm lint` → zero errors.
+Sections 2, 4, 5 HIGH items complete.
+Next: Section 5 lint — `pnpm lint` → zero errors.
+Then: Section 6 input validation gaps.

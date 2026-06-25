@@ -1,7 +1,9 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { activateTrialForUser } from '@/lib/supabase/activate-trial'
+import { parseRequestBody } from '@/lib/validation/request'
 
 /**
  * POST /api/auth/complete-signup
@@ -26,6 +28,8 @@ import { activateTrialForUser } from '@/lib/supabase/activate-trial'
  *     and to activate their own trial. No cross-user access is possible.
  *   - Input validation is strict: only `full_name` is accepted from the
  *     body, and it is trimmed and length-bounded before being persisted.
+ *     Validation uses the shared `parseRequestBody` + Zod pattern so the
+ *     400 response shape matches the rest of the API.
  *
  * Idempotency:
  *   - `profiles.upsert` with `onConflict: 'id'` is safe to call multiple
@@ -34,23 +38,18 @@ import { activateTrialForUser } from '@/lib/supabase/activate-trial'
  *     a try/catch so a transient failure does not block onboarding.
  */
 
-interface CompleteSignupRequest {
-  full_name: string
-}
-
 const FULL_NAME_MAX_LENGTH = 120
 
-function isCompleteSignupRequest(
-  payload: unknown
-): payload is CompleteSignupRequest {
-  if (typeof payload !== 'object' || payload === null) {
-    return false
-  }
-  const candidate = payload as { full_name?: unknown }
-  return typeof candidate.full_name === 'string'
-}
+/**
+ * Zod schema for the request body. `trim()` runs before the length checks
+ * so leading/trailing whitespace cannot satisfy `min(1)` or inflate the
+ * length toward `max`. Mirrors the bounds previously enforced imperatively.
+ */
+const CompleteSignupSchema = z.object({
+  full_name: z.string().trim().min(1).max(FULL_NAME_MAX_LENGTH),
+})
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   // 1) Verify session — only the authenticated user can complete their own signup.
   const supabase = await createClient()
   const {
@@ -73,39 +72,16 @@ export async function POST(request: Request) {
     )
   }
 
-  // 2) Parse + validate body.
-  let payload: unknown
-  try {
-    payload = await request.json()
-  } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON request body' },
-      { status: 400 }
-    )
-  }
+  // 2) Parse + validate body via the shared helper. Returns a 400 with
+  //    structured fieldErrors on malformed JSON or schema violations,
+  //    matching every other mutation route in this API.
+  const { data, response: invalid } = await parseRequestBody(
+    request,
+    CompleteSignupSchema
+  )
+  if (invalid) return invalid
 
-  if (!isCompleteSignupRequest(payload)) {
-    return NextResponse.json(
-      { error: 'Missing or invalid full_name' },
-      { status: 400 }
-    )
-  }
-
-  const fullName = payload.full_name.trim()
-  if (fullName.length === 0) {
-    return NextResponse.json(
-      { error: 'full_name cannot be empty' },
-      { status: 400 }
-    )
-  }
-  if (fullName.length > FULL_NAME_MAX_LENGTH) {
-    return NextResponse.json(
-      {
-        error: `full_name must be ${FULL_NAME_MAX_LENGTH} characters or fewer`,
-      },
-      { status: 400 }
-    )
-  }
+  const fullName = data.full_name
 
   // 3) Upsert profile with admin client. Writes only the fields the signup
   //    form owns — does NOT touch subscription / billing columns (those are

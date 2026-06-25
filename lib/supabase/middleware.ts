@@ -9,46 +9,76 @@ interface CookieToSet {
 }
 
 /**
- * AI route paths that consume OpenRouter/LLM credits.
- * POST requests to these paths are rate-limited (10 per minute per user).
+ * Per-route rate-limit policy for AI / LLM-backed endpoints.
+ *
+ * Tiered by per-request output-token cost (and bandwidth for transcribe):
+ *
+ *   Heavy  — 5 / 60s — planner/generate (up to 16k output tokens),
+ *                      planner/regenerate-day (8k), emergency/sub-bundle (6k),
+ *                      ai/transcribe (25 MB upload cap).
+ *   Medium — 6 / 60s — planner/regenerate-subject, planner/materials,
+ *                      emergency/sub-plans, emergency/batch-tasks,
+ *                      emergency/conference-kit, emergency/standards-filler,
+ *                      documents/generate, generate-runsheet, ai/refine,
+ *                      standards/search (Perplexity Sonar Pro).
+ *   Light  — 10 / 60s — everything else (≤3k output tokens).
+ *
+ * Limits are enforced per (user, route), so consuming the Heavy budget on
+ * planner/generate does not also block sub-bundle calls. The window is a
+ * sliding 60 seconds maintained by the check_rate_limit() RPC (migration
+ * 008). When this policy changes, update both this map and the RPC contract.
  */
-const RATE_LIMITED_PATHS = new Set([
-  '/api/activities/generate',
-  '/api/ai/refine',
-  '/api/ai/reflection',
-  '/api/ai/reflection-insights',
-  '/api/ai/transcribe',
-  '/api/documents/generate',
-  '/api/emergency/batch-tasks',
-  '/api/emergency/behavior-plan',
-  '/api/emergency/calming-strategies',
-  '/api/emergency/conference-kit',
-  '/api/emergency/coverage',
-  '/api/emergency/data-meeting',
-  '/api/emergency/incident',
-  '/api/emergency/medical',
-  '/api/emergency/pacing',
-  '/api/emergency/pacing-triage',
-  '/api/emergency/parent-email',
-  '/api/emergency/priority',
-  '/api/emergency/referral-template',
-  '/api/emergency/reset-toolkit',
-  '/api/emergency/room-reset',
-  '/api/emergency/rubric',
-  '/api/emergency/standards-filler',
-  '/api/emergency/sub-bundle',
-  '/api/emergency/sub-plans',
-  '/api/emergency/supply-list',
-  '/api/emergency/translate',
-  '/api/generate-email',
-  '/api/generate-emergency-solution',
-  '/api/generate-newsletter',
-  '/api/generate-runsheet',
-  '/api/planner/generate',
-  '/api/planner/materials',
-  '/api/planner/regenerate-day',
-  '/api/planner/regenerate-subject',
-  '/api/standards/search',
+interface RateLimit {
+  limit: number
+  windowSeconds: number
+}
+
+const HEAVY: RateLimit = { limit: 5, windowSeconds: 60 }
+const MEDIUM: RateLimit = { limit: 6, windowSeconds: 60 }
+const LIGHT: RateLimit = { limit: 10, windowSeconds: 60 }
+
+const RATE_LIMITS: ReadonlyMap<string, RateLimit> = new Map<string, RateLimit>([
+  // Heavy
+  ['/api/planner/generate', HEAVY],
+  ['/api/planner/regenerate-day', HEAVY],
+  ['/api/emergency/sub-bundle', HEAVY],
+  ['/api/ai/transcribe', HEAVY],
+
+  // Medium
+  ['/api/planner/regenerate-subject', MEDIUM],
+  ['/api/planner/materials', MEDIUM],
+  ['/api/emergency/sub-plans', MEDIUM],
+  ['/api/emergency/batch-tasks', MEDIUM],
+  ['/api/emergency/conference-kit', MEDIUM],
+  ['/api/emergency/standards-filler', MEDIUM],
+  ['/api/documents/generate', MEDIUM],
+  ['/api/generate-runsheet', MEDIUM],
+  ['/api/ai/refine', MEDIUM],
+  ['/api/standards/search', MEDIUM],
+
+  // Light
+  ['/api/activities/generate', LIGHT],
+  ['/api/ai/reflection', LIGHT],
+  ['/api/ai/reflection-insights', LIGHT],
+  ['/api/emergency/behavior-plan', LIGHT],
+  ['/api/emergency/calming-strategies', LIGHT],
+  ['/api/emergency/coverage', LIGHT],
+  ['/api/emergency/data-meeting', LIGHT],
+  ['/api/emergency/incident', LIGHT],
+  ['/api/emergency/medical', LIGHT],
+  ['/api/emergency/pacing', LIGHT],
+  ['/api/emergency/pacing-triage', LIGHT],
+  ['/api/emergency/parent-email', LIGHT],
+  ['/api/emergency/priority', LIGHT],
+  ['/api/emergency/referral-template', LIGHT],
+  ['/api/emergency/reset-toolkit', LIGHT],
+  ['/api/emergency/room-reset', LIGHT],
+  ['/api/emergency/rubric', LIGHT],
+  ['/api/emergency/supply-list', LIGHT],
+  ['/api/emergency/translate', LIGHT],
+  ['/api/generate-email', LIGHT],
+  ['/api/generate-emergency-solution', LIGHT],
+  ['/api/generate-newsletter', LIGHT],
 ])
 
 export async function updateSession(request: NextRequest) {
@@ -117,32 +147,37 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // Rate-limit AI routes: 10 POST requests per minute per user.
-  // Only applies to authenticated users hitting AI-powered endpoints.
-  if (
-    user &&
-    request.method === 'POST' &&
-    RATE_LIMITED_PATHS.has(request.nextUrl.pathname)
-  ) {
-    try {
-      const { data: allowed, error } = await supabase.rpc('check_rate_limit')
+  // Per-route tiered rate limiting for authenticated POSTs to AI endpoints.
+  // Each (user, route) has its own sliding 60-second budget per RATE_LIMITS.
+  // See migration 008_rate_limit_per_route.sql for the SECURITY DEFINER RPC.
+  if (user && request.method === 'POST') {
+    const policy = RATE_LIMITS.get(request.nextUrl.pathname)
+    if (policy) {
+      try {
+        const { data: allowed, error } = await supabase.rpc('check_rate_limit', {
+          p_route: request.nextUrl.pathname,
+          p_limit: policy.limit,
+          p_window_seconds: policy.windowSeconds,
+        })
 
-      if (error) {
-        // If the rate limit table/function doesn't exist yet, log and allow.
-        // This prevents the app from breaking before the migration is run.
-        console.error('[rate-limit] RPC error (allowing request):', error.message)
-      } else if (allowed === false) {
-        return NextResponse.json(
-          {
-            error: 'Too many requests. Please wait a moment before trying again.',
-            code: 'RATE_LIMIT_EXCEEDED',
-          },
-          { status: 429 }
-        )
+        if (error) {
+          // If the rate limit table/function doesn't exist yet (migration not
+          // applied), log and allow. This prevents the app from breaking
+          // before migrations 006 + 008 are run.
+          console.error('[rate-limit] RPC error (allowing request):', error.message)
+        } else if (allowed === false) {
+          return NextResponse.json(
+            {
+              error: 'Too many requests. Please wait a moment before trying again.',
+              code: 'RATE_LIMIT_EXCEEDED',
+            },
+            { status: 429 }
+          )
+        }
+      } catch (err) {
+        // Non-fatal: if rate limiting fails, don't block the request
+        console.error('[rate-limit] Unexpected error (allowing request):', err)
       }
-    } catch (err) {
-      // Non-fatal: if rate limiting fails, don't block the request
-      console.error('[rate-limit] Unexpected error (allowing request):', err)
     }
   }
 
