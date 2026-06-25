@@ -54,11 +54,14 @@ Required variables (full list and inline notes live in `.env.example`):
 ## Scripts
 
 ```
-npm run dev         # start the Next.js dev server on :3000
-npm run build       # production build
-npm run start       # serve the production build
-npm run lint        # next lint (ESLint)
-npm run typecheck   # tsc --noEmit (strict typecheck, no emit)
+npm run dev             # start the Next.js dev server on :3000
+npm run build           # production build
+npm run start           # serve the production build
+npm run lint            # next lint (ESLint)
+npm run typecheck       # tsc --noEmit (strict typecheck, no emit)
+npm test                # vitest (run-once) — unit tests in lib/**/__tests__
+npm run test:watch      # vitest watch mode
+npm run test:coverage   # vitest with v8 coverage
 ```
 
 Helper PowerShell scripts at the repo root:
@@ -131,6 +134,8 @@ lib/                  # server + shared utilities
   stripe/             # Stripe config + helpers
   validation/         # parseRequestBody + Zod helpers
   types/              # generated Supabase types
+  supabase/__tests__/ # vitest tests for subscription + rate-limit policy
+  ai/__tests__/       # vitest tests for usage cap
 memory/               # working notes (brand colors, conventions)
 supabase/migrations/  # SQL migrations
 middleware.ts         # auth gate + per-route rate limiting
