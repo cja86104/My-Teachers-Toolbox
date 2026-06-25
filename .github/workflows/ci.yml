@@ -1,0 +1,51 @@
+# CI for My Teachers Toolbox.
+#
+# Runs on every push to main and every PR targeting main. Mirrors the
+# Vercel build environment (Node 20) and the two checks the project
+# enforces locally: strict TypeScript typecheck and ESLint via next lint.
+#
+# Concurrency: a new commit on the same ref cancels any in-flight run for
+# that ref so the queue stays short on rapid pushes.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs on the same ref when a new commit lands.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only — we do not write to the repo, comment on PRs, or publish
+# packages from this workflow.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck + lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20 with npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies (clean, lockfile-pinned)
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
