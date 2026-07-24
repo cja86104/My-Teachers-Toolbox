@@ -3,7 +3,8 @@ export const maxDuration = 120
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
+import { toSSEResponse } from "@/lib/ai/sse";
 import {
   NEWSLETTER_SYSTEM_PROMPT,
   buildNewsletterPrompt,
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
       reminders,
     );
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       NEWSLETTER_SYSTEM_PROMPT,
       userPrompt,
       2000,
@@ -72,10 +73,10 @@ export async function POST(request: NextRequest) {
 
     await logApiUsage(user.id, "newsletter", tokens, costBreakdown.total_cost);
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       success: true,
       newsletter: response.content,
-    });
+    }));
   } catch (error) {
     console.error("Error generating newsletter:", error);
     return NextResponse.json(

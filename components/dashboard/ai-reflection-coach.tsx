@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
+import { readSSEStream } from '@/lib/ai/stream-client';
 import { 
   Mic, 
   MicOff, 
@@ -158,7 +159,8 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
     try {
       const response = await fetch('/api/ai/reflection-insights?period=30');
       if (response.ok) {
-        const data = await response.json();
+        const text = await readSSEStream(response);
+        const data = JSON.parse(text);
         setStats(data.stats || null);
         setInsights(data.insights || data.insightsSummary || '');
       }
@@ -291,7 +293,8 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         throw new Error(error.error || 'Processing failed');
       }
 
-      const data = await response.json();
+      const streamedText = await readSSEStream(response);
+      const data = JSON.parse(streamedText);
       setReflection(data.reflection);
       toast({ title: 'Reflection processed!' });
       
@@ -337,7 +340,8 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         throw new Error('Search failed');
       }
 
-      const data = await response.json();
+      const text = await readSSEStream(response);
+      const data = JSON.parse(text);
       setSearchResults(data.results || data.matches || []);
       setSearchAnswer(data.answer || '');
     } catch (error) {

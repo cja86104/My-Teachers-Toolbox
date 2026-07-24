@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -106,7 +107,7 @@ ${instruction}
 
 Return ONLY the modified content, no explanations or preamble.`
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       REFINE_SYSTEM_PROMPT,
       userPrompt,
       4000
@@ -122,11 +123,11 @@ Return ONLY the modified content, no explanations or preamble.`
 
     await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       success: true,
       content: response.content,
       usage: response.usage,
-    })
+    }))
   } catch (error) {
     console.error('Refine API error:', error)
     return NextResponse.json({ error: 'Failed to refine content' }, { status: 500 })

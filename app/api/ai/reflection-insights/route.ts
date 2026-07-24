@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { generateEmbedding } from '@/lib/ai/embeddings'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
@@ -97,7 +98,7 @@ export async function GET(request: NextRequest) {
 
         const insightsPrompt = buildInsightsSummaryPrompt(stats, recentSummaries, period)
 
-        const response = await generateWithClaude(
+        const response = await generateWithAI(
           REFLECTION_INSIGHTS_SYSTEM_PROMPT,
           insightsPrompt,
           500
@@ -120,12 +121,12 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       reflections: reflections || [],
       stats,
       insightsSummary,
       period,
-    })
+    }))
   } catch (error) {
     console.error('Insights API error:', error)
     return NextResponse.json({ error: 'Failed to fetch insights' }, { status: 500 })
@@ -185,10 +186,10 @@ export async function POST(request: NextRequest) {
     }
 
     if (!matches || matches.length === 0) {
-      return NextResponse.json({
+      return toSSEResponse(JSON.stringify({
         answer: "I couldn't find any reflections that closely match your question. Try rephrasing or searching for different keywords.",
         matches: [],
-      })
+      }))
     }
 
     // Generate synthesized answer using Claude
@@ -205,7 +206,7 @@ export async function POST(request: NextRequest) {
 
     const searchPrompt = buildSemanticSearchPrompt(query, formattedMatches)
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       SEMANTIC_SEARCH_SYSTEM_PROMPT,
       searchPrompt,
       800
@@ -221,7 +222,7 @@ export async function POST(request: NextRequest) {
 
     await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       answer: response.content,
       matches: matches.map((m: MatchReflectionRow) => ({
         id: m.id,
@@ -231,7 +232,7 @@ export async function POST(request: NextRequest) {
         mood: m.mood,
         similarity: m.similarity,
       })),
-    })
+    }))
   } catch (error) {
     console.error('Search API error:', error)
     return NextResponse.json({ error: 'Search failed' }, { status: 500 })

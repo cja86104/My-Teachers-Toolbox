@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/components/ui/use-toast'
+import { readSSEStream } from '@/lib/ai/stream-client'
 import { 
   FileText, 
   Sparkles, 
@@ -133,11 +134,13 @@ export function DocumentGenerator() {
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to generate document')
       }
+
+      const text = await readSSEStream(response)
+      const data = JSON.parse(text) as GeneratedDocument
 
       setGeneratedDoc(data)
       toast({

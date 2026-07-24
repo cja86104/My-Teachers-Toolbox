@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { generateEmbedding } from '@/lib/ai/embeddings'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
       goalContext
     )
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       REFLECTION_PROCESSING_SYSTEM_PROMPT,
       userPrompt,
       2000
@@ -170,7 +171,7 @@ export async function POST(request: NextRequest) {
 
     await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       success: true,
       reflection: {
         id: reflection.id,
@@ -185,7 +186,7 @@ export async function POST(request: NextRequest) {
         mood: reflection.mood,
       },
       followUpQuestions: processed.follow_up_questions,
-    })
+    }))
   } catch (error) {
     console.error('Reflection API error:', error)
     return NextResponse.json(

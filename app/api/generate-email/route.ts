@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
 
     const userPrompt = buildEmailPrompt(template_type, student_name, context, tone)
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       EMAIL_SYSTEM_PROMPT,
       userPrompt,
       1500
@@ -116,10 +117,10 @@ export async function POST(request: NextRequest) {
 
     await logApiUsage(user.id, 'document_generation', tokens, costBreakdown.total_cost)
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       success: true,
       email: emailData,
-    })
+    }))
   } catch (error) {
     console.error('Error generating email:', error)
     return NextResponse.json(

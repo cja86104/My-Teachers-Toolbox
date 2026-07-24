@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
 import { Sparkles, Save, Star, Copy, Trash2, Undo2, Eye, X } from 'lucide-react'
+import { readSSEStream, parseStreamedJSON } from '@/lib/ai/stream-client'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
 import {
   Dialog,
@@ -98,9 +99,10 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
 
       if (!response.ok) throw new Error('Failed to generate')
 
-      const data = await response.json()
-      setGeneratedActivity(data.activity)
-      setOriginalActivity(data.activity)
+      const text = await readSSEStream(response)
+      const activity = parseStreamedJSON<Activity>(text)
+      setGeneratedActivity(activity)
+      setOriginalActivity(activity)
 
       toast({
         title: 'Activity Generated!',

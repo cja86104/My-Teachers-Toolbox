@@ -14,6 +14,8 @@ import { PacingGuide } from './pacing-guide'
 
 import { PriorityPlanner } from './priority-planner'
 
+import { readSSEStream, parseStreamedJSON } from '@/lib/ai/stream-client'
+
 interface QuickPlanLesson {
   subject: string
   objective: string
@@ -133,11 +135,9 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error('Failed to generate')
 
-
-
-      const data = await response.json()
-
-      setQuickPlan(data.plans)
+      const text = await readSSEStream(response)
+      const plans = parseStreamedJSON<QuickPlan>(text)
+      setQuickPlan(plans)
 
 
 

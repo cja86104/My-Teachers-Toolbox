@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 
 const POSTRequestSchema = z.object({
   material: z.string().min(1).max(500),
@@ -175,12 +176,12 @@ Analyze what this material should be and generate the complete, ready-to-print v
 
     const html = renderMaterial(materialData, gradeLevel, subject)
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       success: true,
       material: materialData,
       html,
       filename: `${materialData.title?.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() || 'material'}.html`,
-    })
+    }))
   } catch (error) {
     console.error('Material generation error:', error)
     return NextResponse.json({ error: 'Failed to generate material' }, { status: 500 })

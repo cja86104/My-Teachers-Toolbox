@@ -3,7 +3,8 @@ export const maxDuration = 120
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
+import { toSSEResponse } from "@/lib/ai/sse";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
@@ -151,10 +152,10 @@ ${curriculumSection}
 Create 4 different, ready-to-use activities.${curriculumSection ? " Use standards from the teacher's curriculum context above." : ""}`;
 
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 4000);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 4000);
     const activityPlan = parseAIResponse<ActivityPlan>(response.content);
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       suggestions: activityPlan.suggestions,
       standard_alignment: activityPlan.standard_alignment,
       quick_assessments: activityPlan.quick_formative_assessments,
@@ -164,7 +165,7 @@ Create 4 different, ready-to-use activities.${curriculumSection ? " Use standard
       },
       curriculum_used: curriculumSection.length > 0,
       usage: response.usage,
-    });
+    }));
   } catch (error) {
     return handleAPIError(error);
   }

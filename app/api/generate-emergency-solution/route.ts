@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { logApiUsage } from '@/lib/ai/usage'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
 
     const userPrompt = buildEmergencyPrompt(scenario, context, grade_level)
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       EMERGENCY_SYSTEM_PROMPT,
       userPrompt,
       2000

@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server"
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { parseRequestBody } from "@/lib/validation/request";
 
@@ -103,7 +103,7 @@ ${tone ? `Desired Tone: ${tone}` : ""}
 
 Create a professional, ready-to-send email.`;
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 2500);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500);
 
     type EmailObj = {
       email?: {

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { Calendar, Loader2, Copy } from "lucide-react";
+import { readSSEStream } from "@/lib/ai/stream-client";
 import {
   Select,
   SelectContent,
@@ -87,7 +88,8 @@ export function PacingGuide({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
+      const text = await readSSEStream(response);
+      const data = JSON.parse(text) as { guide: PacingGuide; curriculum_used: boolean };
       setGuide(data.guide);
 
       toast({

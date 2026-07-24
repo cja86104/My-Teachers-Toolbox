@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { ClipboardList, Loader2, Copy, Download } from "lucide-react";
+import { readSSEStream, parseStreamedJSON } from "@/lib/ai/stream-client";
 import {
   Select,
   SelectContent,
@@ -71,8 +72,9 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
-      setPlan(data.plan);
+      const text = await readSSEStream(response);
+      const plan = parseStreamedJSON<BehaviorPlan>(text);
+      setPlan(plan);
 
       toast({
         title: "Behavior Plan Generated!",

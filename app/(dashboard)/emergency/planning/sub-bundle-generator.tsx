@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { Package, Sparkles, FileDown } from "lucide-react";
+import { readSSEStream } from "@/lib/ai/stream-client";
 import {
   Select,
   SelectContent,
@@ -51,7 +52,8 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
+      const text = await readSSEStream(response);
+      const data = JSON.parse(text) as { bundle: string };
       setBundle(data.bundle);
 
       toast({

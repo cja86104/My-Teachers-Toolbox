@@ -2,13 +2,13 @@ export const maxDuration = 120
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
-import { generateSimple } from '@/lib/ai/deepseek'
+import { generateStreamSimple } from '@/lib/ai/deepseek'
+import { toSSEStreamResponse } from '@/lib/ai/sse'
 
 
 
@@ -110,23 +110,9 @@ Format as JSON:
 
 
 
-    const message = await generateSimple(prompt, 3000)
+    const textStream = await generateStreamSimple(prompt, 3000)
 
-
-
-    const content = message.content
-
-    if (!content) {
-
-      throw new Error('Unexpected response type')
-
-    }
-
-
-
-    const plan = parseAIResponse(content)
-
-    return NextResponse.json({ plan })
+    return toSSEStreamResponse(textStream)
 
   } catch (error) {
 

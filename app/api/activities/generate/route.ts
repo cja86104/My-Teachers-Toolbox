@@ -5,7 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server"
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
-import { generateSimple } from "@/lib/ai/deepseek";
+import { generateStreamSimple } from "@/lib/ai/deepseek";
+import { toSSEStreamResponse } from "@/lib/ai/sse";
 
 const POSTRequestSchema = z.object({
   grade_level: z.string().min(1).max(100),
@@ -65,19 +66,9 @@ Format as JSON:
 
 Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level}.`;
 
-    const message = await generateSimple(prompt, 1500);
+    const textStream = await generateStreamSimple(prompt, 1500);
 
-    const responseText = message.content;
-
-    // Parse JSON from response
-    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error("Failed to parse activity from AI response");
-    }
-
-    const activity = JSON.parse(jsonMatch[0]);
-
-    return NextResponse.json({ activity });
+    return toSSEStreamResponse(textStream);
   } catch (error) {
     console.error("Activity generation error:", error);
     return NextResponse.json(
