@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { parseRequestBody } from '@/lib/validation/request'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
 
 export const maxDuration = 60
 
@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
   const prompt = buildPrompt(tool, grade, topic)
 
   try {
-    const result = await generateWithClaude(DEMO_SYSTEM_PROMPT, prompt, 900)
+    const result = await generateWithAI(DEMO_SYSTEM_PROMPT, prompt, 900)
     return NextResponse.json(
       { output: result.content.trim() },
       { headers: CORS },
