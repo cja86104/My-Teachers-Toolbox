@@ -2742,6 +2742,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_anon_rate_limit: {
+        Args: {
+          p_daily_limit: number
+          p_ip_hash: string
+          p_limit: number
+          p_route: string
+          p_window_seconds: number
+        }
+        Returns: string
+      }
       check_rate_limit:
         | {
             Args: { p_max_requests?: number; p_window_seconds?: number }

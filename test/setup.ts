@@ -6,3 +6,4 @@
 // the Stripe/Supabase clients they import are either unused or mocked.
 process.env.STRIPE_SECRET_KEY ||= 'sk_test_vitest_placeholder'
 process.env.NEXT_PUBLIC_APP_URL ||= 'http://localhost:3000'
+process.env.DEMO_IP_HASH_SALT ||= 'vitest_placeholder_salt'

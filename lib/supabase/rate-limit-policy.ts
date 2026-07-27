@@ -30,6 +30,35 @@ export const HEAVY: RateLimit = { limit: 5, windowSeconds: 60 }
 export const MEDIUM: RateLimit = { limit: 6, windowSeconds: 60 }
 export const LIGHT: RateLimit = { limit: 10, windowSeconds: 60 }
 
+/**
+ * Anonymous rate limit for the public demo endpoint (/api/demo/generate).
+ *
+ * Enforced in the route handler, NOT by the middleware's RATE_LIMITS map
+ * below. That map is only consulted inside `if (user && ...)`, and its
+ * backing RPC denies callers with no auth.uid(), so it can never apply to
+ * anonymous demo traffic. The demo uses check_anon_rate_limit() instead
+ * (supabase/migrations/009_anon_rate_limit.sql), keyed on a salted hash of
+ * the client IP.
+ *
+ * Two ceilings, both required:
+ *
+ *   DEMO_ANON       — per-IP sliding window. 3/60s. The modal disables its
+ *                     Generate button while a request is in flight, so a real
+ *                     visitor tops out around 2-3 generations a minute even
+ *                     clicking as fast as the UI allows.
+ *
+ *   DEMO_ANON_DAILY — global ceiling across every IP, per rolling 24h. Per-IP
+ *                     limiting does nothing against a rotating-IP or
+ *                     distributed script, so this is the control that actually
+ *                     bounds the OpenRouter bill. At the route's 900-token
+ *                     output cap plus roughly 400 tokens of prompt, 500
+ *                     generations is on the order of 650k tokens/day worst
+ *                     case. Raise it if legitimate demo traffic ever gets
+ *                     close; the endpoint returns a clear 429 at the ceiling.
+ */
+export const DEMO_ANON: RateLimit = { limit: 3, windowSeconds: 60 }
+export const DEMO_ANON_DAILY_LIMIT = 500
+
 export const RATE_LIMITS: ReadonlyMap<string, RateLimit> = new Map<string, RateLimit>([
   // Heavy
   ['/api/planner/generate', HEAVY],

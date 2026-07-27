@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { parseRequestBody } from '@/lib/validation/request'
 import { generateWithAI } from '@/lib/ai/deepseek'
+import { getClientIp } from '@/lib/utils/client-ip'
+import {
+  checkAnonRateLimit,
+  type AnonRateLimitVerdict,
+} from '@/lib/supabase/anon-rate-limit'
+import { DEMO_ANON, DEMO_ANON_DAILY_LIMIT } from '@/lib/supabase/rate-limit-policy'
 
 export const maxDuration = 60
 
@@ -9,6 +15,45 @@ const CORS: HeadersInit = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+}
+
+// Must match the p_route value the limiter buckets on. Hard-coded rather than
+// read from the request so a proxy rewrite can never split one endpoint across
+// two buckets.
+const DEMO_ROUTE = '/api/demo/generate'
+
+/**
+ * Maps a non-allow verdict to a client response.
+ *
+ * `unavailable` is a 503, not a 429: the visitor did nothing wrong, the check
+ * itself failed. Distinguishing them keeps the modal's message honest and
+ * makes the two cases separable in logs.
+ */
+function denied(verdict: Exclude<AnonRateLimitVerdict, 'allow'>): NextResponse {
+  if (verdict === 'ip_limited') {
+    return NextResponse.json(
+      { error: "You've reached the demo limit. Wait a moment and try again." },
+      {
+        status: 429,
+        headers: { ...CORS, 'Retry-After': String(DEMO_ANON.windowSeconds) },
+      },
+    )
+  }
+
+  if (verdict === 'daily_limited') {
+    return NextResponse.json(
+      {
+        error:
+          "The free demo has hit today's limit. Start a free trial for unlimited use.",
+      },
+      { status: 429, headers: { ...CORS, 'Retry-After': '3600' } },
+    )
+  }
+
+  return NextResponse.json(
+    { error: 'The demo is temporarily unavailable. Please try again shortly.' },
+    { status: 503, headers: { ...CORS, 'Retry-After': '30' } },
+  )
 }
 
 const RequestSchema = z.object({
@@ -138,6 +183,21 @@ export async function POST(request: NextRequest) {
       { error: 'Invalid request.' },
       { status: 400, headers: CORS },
     )
+  }
+
+  // Enforced after validation (so malformed requests never consume budget) and
+  // before generateWithAI (so a denial never bills OpenRouter). This endpoint is
+  // in publicPaths, meaning the authenticated per-route limiter in
+  // lib/supabase/middleware.ts never sees it — this is its only ceiling.
+  const verdict = await checkAnonRateLimit({
+    clientIp: getClientIp(request.headers),
+    route: DEMO_ROUTE,
+    perIp: DEMO_ANON,
+    dailyLimit: DEMO_ANON_DAILY_LIMIT,
+  })
+
+  if (verdict !== 'allow') {
+    return denied(verdict)
   }
 
   const { tool, grade, topic } = body

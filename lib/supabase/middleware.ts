@@ -58,6 +58,9 @@ export async function updateSession(request: NextRequest) {
     '/contact',
     '/refund',
     '/parents',           // Parent-facing marketing landing page — public, no auth required
+    '/schools',           // School/district marketing landing page — public, no auth required
+    '/help',              // Public help centre — linked from the marketing footer
+    '/api/demo',          // Anonymous landing-page demo endpoint — no session by design
   ]
   
   const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))

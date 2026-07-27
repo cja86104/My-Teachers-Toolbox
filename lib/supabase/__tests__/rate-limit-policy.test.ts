@@ -4,6 +4,8 @@ import {
   MEDIUM,
   LIGHT,
   RATE_LIMITS,
+  DEMO_ANON,
+  DEMO_ANON_DAILY_LIMIT,
 } from '@/lib/supabase/rate-limit-policy'
 
 describe('rate-limit tier constants', () => {
@@ -111,5 +113,39 @@ describe('RATE_LIMITS map — tier assignments', () => {
     expect(RATE_LIMITS.get('/api/some/route/not/in/the/map')).toBeUndefined()
     expect(RATE_LIMITS.get('/')).toBeUndefined()
     expect(RATE_LIMITS.get('/dashboard')).toBeUndefined()
+  })
+})
+
+describe('anonymous demo policy', () => {
+  it('per-IP window is 3 requests per 60s', () => {
+    expect(DEMO_ANON).toEqual({ limit: 3, windowSeconds: 60 })
+  })
+
+  it('global daily ceiling is 500', () => {
+    expect(DEMO_ANON_DAILY_LIMIT).toBe(500)
+  })
+
+  it('is tighter per-window than any authenticated tier', () => {
+    // The demo is unauthenticated and therefore the cheapest surface to
+    // abuse. If a future edit ever loosens it past a logged-in tier, the
+    // anonymous path has become the path of least resistance.
+    expect(DEMO_ANON.limit).toBeLessThan(HEAVY.limit)
+  })
+
+  it('daily ceiling exceeds what one IP could spend in a day', () => {
+    // Sanity check that the two ceilings are not inverted: a single IP
+    // saturating its per-IP budget for a full day must not be capable of
+    // exhausting the global budget on its own, or the global cap would be
+    // doing nothing except making the per-IP cap redundant.
+    const windowsPerDay = 86400 / DEMO_ANON.windowSeconds
+    expect(DEMO_ANON.limit * windowsPerDay).toBeGreaterThan(DEMO_ANON_DAILY_LIMIT)
+  })
+
+  it('is NOT in the middleware RATE_LIMITS map', () => {
+    // RATE_LIMITS is only consulted inside `if (user && ...)` in
+    // lib/supabase/middleware.ts, and check_rate_limit() denies callers with
+    // no auth.uid(). Adding the demo route there would be silently useless
+    // for the anonymous traffic it is meant to govern.
+    expect(RATE_LIMITS.get('/api/demo/generate')).toBeUndefined()
   })
 })

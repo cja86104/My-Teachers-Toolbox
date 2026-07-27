@@ -40,7 +40,11 @@ const TOOLS: Tool[] = [
 ]
 
 const GRADES = ['K', '1st', '2nd', '3rd', '4th', '5th']
-const DEMO_API = 'https://myteacherstoolbox.com/api/demo/generate'
+// Same-origin: this modal only ever renders inside the Next app (app/landing-page.tsx),
+// so a relative path keeps localhost and preview deploys hitting their own API rather
+// than production. The standalone Vite landing template calls the absolute URL instead —
+// that is why /api/demo/generate still sets CORS headers.
+const DEMO_API = '/api/demo/generate'
 
 type Stage = 'form' | 'thinking' | 'typing' | 'done'
 
