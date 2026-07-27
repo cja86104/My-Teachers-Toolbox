@@ -4,13 +4,13 @@ export const maxDuration = 120
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { parseAIResponse } from '@/lib/api-utils'
 
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
-import { generateSimple } from '@/lib/ai/deepseek'
+import { generateStreamSimple } from '@/lib/ai/deepseek'
+import { toSSEStreamResponse } from '@/lib/ai/sse'
 
 const SYSTEM_PROMPT = `You are an expert substitute teacher plan creator for elementary classrooms.
 
@@ -48,32 +48,6 @@ Output format: Return ONLY valid JSON with this structure:
 }
 
 IMPORTANT: Set fields to null if no relevant information was provided. Do NOT invent content.`
-
-interface LessonPlan {
-  subject: string
-  objective: string
-  instructions: string
-  materials: string
-  duration: string
-  assessment: string
-}
-
-interface SubPlans {
-  morningRoutine: string | null
-  lessonPlans: LessonPlan[]
-  transitions: string | null
-  lunchInfo: string | null
-  recessInfo: string | null
-  specialsInfo: string | null
-  afternoonRoutine: string | null
-  emergencyContacts: string | null
-  medicalAlerts: string | null
-  studentNeeds: string | null
-  classroomManagement: string | null
-  technology: string | null
-  dutyAssignments: string | null
-  additionalNotes: string | null
-}
 
 const POSTRequestSchema = z.object({
   // Basic Info
@@ -313,15 +287,8 @@ Generate complete lesson plans for the subjects listed.
 
     const prompt = `${SYSTEM_PROMPT}\n\n${userMessage}`
 
-    const message = await generateSimple(prompt, 4500)
-
-    const content = message.content
-    if (!content) {
-      throw new Error('Unexpected response type')
-    }
-
-    const plans = parseAIResponse<SubPlans>(content)
-    return NextResponse.json({ plans })
+    const textStream = await generateStreamSimple(prompt, 4500)
+    return toSSEStreamResponse(textStream)
   } catch (error) {
     console.error('Sub plans error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

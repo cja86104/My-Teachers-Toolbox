@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { Target, Sparkles } from "lucide-react";
+import { readSSEStream } from "@/lib/ai/stream-client";
 import {
   Select,
   SelectContent,
@@ -66,7 +67,8 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
+      const text = await readSSEStream(response);
+      const data = JSON.parse(text) as { suggestions: ActivitySuggestion[] };
       setSuggestions(data.suggestions);
 
       toast({

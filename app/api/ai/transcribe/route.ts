@@ -38,12 +38,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file size (max 25MB)
+    // Validate MIME type — only formats Groq's Whisper API accepts
+    const ALLOWED_MIME_TYPES = [
+      'audio/mpeg',
+      'audio/mp4',
+      'audio/wav',
+      'audio/webm',
+      'audio/ogg',
+      'audio/flac',
+      'audio/x-m4a',
+    ];
+    if (!ALLOWED_MIME_TYPES.includes(audioFile.type)) {
+      return NextResponse.json(
+        { error: 'Unsupported audio format' },
+        { status: 400 }
+      );
+    }
+
+    // Validate file size (max 25MB — Groq's Whisper hard limit)
     const MAX_SIZE = 25 * 1024 * 1024; // 25MB
     if (audioFile.size > MAX_SIZE) {
       return NextResponse.json(
-        { error: 'Audio file too large. Maximum size is 25MB.' },
-        { status: 400 }
+        { error: 'Audio file exceeds 25 MB limit' },
+        { status: 413 }
       );
     }
 

@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/use-toast'
 import { LoadingSpinner } from '@/components/shared/loading-spinner'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
 import { Sparkles, Copy, Download, Undo2 } from 'lucide-react'
+import { readSSEStream } from '@/lib/ai/stream-client'
 
 export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
   const [weekStartDate, setWeekStartDate] = useState('')
@@ -46,11 +47,13 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to generate newsletter')
       }
+
+      const text = await readSSEStream(response)
+      const data = JSON.parse(text) as { newsletter: string }
 
       setNewsletter(data.newsletter)
       setOriginalNewsletter(data.newsletter)

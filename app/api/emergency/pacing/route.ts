@@ -5,7 +5,8 @@ import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { parseRequestBody } from '@/lib/validation/request'
 
@@ -101,7 +102,7 @@ Format as JSON:
 }`
 
 
-    const response = await generateWithClaude(PACING_SYSTEM_PROMPT, prompt, 3000)
+    const response = await generateWithAI(PACING_SYSTEM_PROMPT, prompt, 3000)
 
     const content = response.content || ''
     if (!content) {
@@ -110,10 +111,10 @@ Format as JSON:
 
     const guide = parseAIResponse(content)
 
-    return NextResponse.json({ 
+    return toSSEResponse(JSON.stringify({
       guide,
       curriculum_used: curriculumSection.length > 0,
-    })
+    }))
   } catch (error) {
     console.error('Pacing guide error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

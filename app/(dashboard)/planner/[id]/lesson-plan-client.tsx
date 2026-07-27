@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { PrintSettingsDialog, PrintSettings } from './print-settings-dialog'
 import { CloudSaveDialog } from './cloud-save-dialog'
+import { readSSEStream } from '@/lib/ai/stream-client'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
 import type { Tables, Json } from '@/lib/types/database'
 
@@ -272,11 +273,13 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to generate material')
       }
+
+      const text = await readSSEStream(response)
+      const data = JSON.parse(text) as { html: string; filename?: string }
 
       // Open in new tab for easy printing (better UX than download)
       const blob = new Blob([data.html], { type: 'text/html' })

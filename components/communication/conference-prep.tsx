@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/components/ui/use-toast'
 import { Sparkles, Copy, Download, RefreshCw, Users, FileText, CheckCircle } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { readSSEStream, parseStreamedJSON } from '@/lib/ai/stream-client'
 
 interface Student {
   id: string
@@ -63,14 +64,20 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to generate conference prep')
       }
 
+      const text = await readSSEStream(response)
+      const data = parseStreamedJSON<ConferenceData | string>(text)
+
       // Format the conference notes - handle various response structures
-      const conferenceData = data.conference || data.guide || data
+      const conferenceData = (typeof data === 'object' && data && ('conference' in data || 'guide' in data))
+        ? (data as { conference?: ConferenceData; guide?: ConferenceData }).conference ??
+          (data as { conference?: ConferenceData; guide?: ConferenceData }).guide ??
+          data
+        : data
       if (!conferenceData) {
         throw new Error('No conference data received')
       }

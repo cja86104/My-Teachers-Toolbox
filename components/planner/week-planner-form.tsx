@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
 import { Plus, Sparkles, Trash2, ChevronDown, ChevronUp } from 'lucide-react'
+import { readSSEStream } from '@/lib/ai/stream-client'
 import {
   Select,
   SelectContent,
@@ -201,11 +202,13 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to generate lesson plan')
       }
+
+      const text = await readSSEStream(response)
+      const data = JSON.parse(text) as { lesson_plan_id: string }
 
       toast({
         title: 'Success!',

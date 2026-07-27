@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
+import { readSSEStream } from '@/lib/ai/stream-client'
 
 interface RefineToolbarProps {
   content: string
@@ -94,11 +95,13 @@ export function RefineToolbar({
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to refine content')
       }
+
+      const text = await readSSEStream(response)
+      const data = JSON.parse(text) as { content: string }
 
       onContentUpdate(data.content)
       toast({

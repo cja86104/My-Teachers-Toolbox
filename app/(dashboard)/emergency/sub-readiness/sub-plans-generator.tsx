@@ -41,6 +41,7 @@ import {
   Info
 } from "lucide-react";
 import { jsPDF } from "jspdf";
+import { readSSEStream, parseStreamedJSON } from "@/lib/ai/stream-client";
 
 interface Profile {
   grade_level: string | null;
@@ -237,8 +238,9 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
-      setPlans(data.plans);
+      const text = await readSSEStream(response);
+      const plans = parseStreamedJSON<SubPlans>(text);
+      setPlans(plans);
 
       toast({
         title: "Sub Plans Generated!",

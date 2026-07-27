@@ -344,6 +344,19 @@ export async function generateStreamWithAI(
   });
 }
 
-// Backward-compatible aliases — preserve names used by existing API routes.
-export const generateWithClaude = generateWithAI;
-export const generateStreamWithClaude = generateStreamWithAI;
+// Streaming counterpart to generateSimple — same default system prompt,
+// yields a ReadableStream<string> of content chunks instead of a single
+// awaited AIResponse. Used by routes that stream raw AI output straight
+// through to the client with no server-side post-processing.
+export async function generateStreamSimple(
+  userMessage: string,
+  maxTokens: number = 4000,
+  temperature?: number
+): Promise<ReadableStream<string>> {
+  return generateStreamWithAI(
+    "You are a helpful assistant. Always respond with valid JSON when the user requests JSON format.",
+    userMessage,
+    maxTokens,
+    temperature
+  );
+}

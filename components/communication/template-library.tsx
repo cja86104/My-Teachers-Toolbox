@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/components/ui/use-toast'
 import { Mail, Copy, Sparkles, Send, RefreshCw } from 'lucide-react'
+import { readSSEStream } from '@/lib/ai/stream-client'
 import type { Tables } from '@/lib/types/database'
 
 type Template = Tables<'communication_templates'>
@@ -188,11 +189,13 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
         }),
       })
 
-      const data = await response.json()
-
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to generate email')
       }
+
+      const text = await readSSEStream(response)
+      const data = JSON.parse(text) as { email: { subject: string; body: string } }
 
       setSelectedTemplate({
         id: 'generated',

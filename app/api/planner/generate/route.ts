@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
-import { generateWithClaude } from '@/lib/ai/deepseek'
+import { generateWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { buildWeekPlannerPrompt } from '@/lib/ai/prompts/week-planner'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { createLessonPlan } from '@/lib/database/mutations'
@@ -208,7 +209,7 @@ export async function POST(request: NextRequest) {
       Math.max(3000, totalSubjectInstances * 2000 + populatedDays.length * 500),
     )
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       WEEK_PLANNER_SYSTEM_PROMPT,
       userPrompt,
       maxTokens,
@@ -472,7 +473,7 @@ export async function POST(request: NextRequest) {
 
     await logApiUsage(user.id, 'lesson_plan', tokens, costBreakdown.total_cost)
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       success: true,
       lesson_plan_id: lessonPlanId,
       days_saved: aiDays.length,
@@ -484,7 +485,7 @@ export async function POST(request: NextRequest) {
         cache_creation_tokens: response.usage.cache_creation_input_tokens || 0,
         cost_usd: costBreakdown.total_cost,
       },
-    })
+    }))
   } catch (error) {
     console.error('Error generating lesson plan:', error)
     return NextResponse.json(

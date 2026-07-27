@@ -3,7 +3,7 @@ export const maxDuration = 120
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
 import {
   RUNSHEET_SYSTEM_PROMPT,
   buildRunsheetPrompt,
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
 
     const userPrompt = buildRunsheetPrompt(dailyLesson, schoolSchedule);
 
-    const response = await generateWithClaude(
+    const response = await generateWithAI(
       RUNSHEET_SYSTEM_PROMPT,
       userPrompt,
       4000,

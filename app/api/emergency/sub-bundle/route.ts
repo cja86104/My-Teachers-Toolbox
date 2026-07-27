@@ -3,7 +3,8 @@ export const maxDuration = 120
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
+import { toSSEResponse } from "@/lib/ai/sse";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -184,7 +185,7 @@ ${attention_signal ? `Attention Signal: ${attention_signal}` : ""}
 
 Create a complete, minute-by-minute sub plan.`;
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 6000);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 6000);
     const subPlan = parseAIResponse<SubPlan>(response.content);
 
     // Generate formatted text version
@@ -215,11 +216,11 @@ Create a complete, minute-by-minute sub plan.`;
 
     bundle += `\n${"=".repeat(60)}\n${subPlan.thank_you_note}\n`;
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       bundle,
       structured_plan: subPlan,
       usage: response.usage,
-    });
+    }));
   } catch (error) {
     return handleAPIError(error);
   }

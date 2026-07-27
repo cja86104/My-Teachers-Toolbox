@@ -3,7 +3,8 @@ export const maxDuration = 120
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
+import { toSSEResponse } from "@/lib/ai/sse";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
@@ -158,7 +159,7 @@ Return ONLY valid JSON (no markdown):
 }`;
 
 
-    const response = await generateWithClaude(REGENERATE_SYSTEM_PROMPT, prompt, 8000);
+    const response = await generateWithAI(REGENERATE_SYSTEM_PROMPT, prompt, 8000);
 
     const { data: dayData, response: aiInvalid } = parseAndValidateAIResponse(
       response.content || "",
@@ -200,10 +201,10 @@ Return ONLY valid JSON (no markdown):
       }
     }
 
-    return NextResponse.json({ 
+    return toSSEResponse(JSON.stringify({
       success: true,
       curriculum_used: curriculumSection.length > 0,
-    });
+    }));
   } catch (error) {
     console.error("Regenerate day error:", error);
     return NextResponse.json(

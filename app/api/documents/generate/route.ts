@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 import { generateJSONWithAI } from '@/lib/ai/deepseek'
+import { toSSEResponse } from '@/lib/ai/sse'
 import { parseAIResponse } from '@/lib/api-utils'
 
 const POSTRequestSchema = z.object({
@@ -154,7 +155,7 @@ Make it complete and ready to print.`
     const data = parseAIResponse<Record<string, unknown>>(content)
     const processingTime = Date.now() - startTime
 
-    return NextResponse.json({
+    return toSSEResponse(JSON.stringify({
       ...data,
       usage: {
         input_tokens: response.usage.input_tokens,
@@ -163,7 +164,7 @@ Make it complete and ready to print.`
         cache_read_input_tokens: response.usage.cache_read_input_tokens,
         processing_time_ms: processingTime,
       }
-    })
+    }))
 
   } catch (error) {
     console.error('Document generation error:', error)

@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { Grid3X3, Loader2, Copy, Download } from "lucide-react";
+import { readSSEStream } from "@/lib/ai/stream-client";
 import {
   Select,
   SelectContent,
@@ -74,7 +75,8 @@ export function RubricGenerator({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
+      const text = await readSSEStream(response);
+      const data = JSON.parse(text) as { rubric: Rubric; curriculum_used: boolean };
       setRubric(data.rubric);
 
       toast({

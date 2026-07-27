@@ -3,7 +3,7 @@ export const maxDuration = 120
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateWithClaude } from "@/lib/ai/deepseek";
+import { generateWithAI } from "@/lib/ai/deepseek";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -87,7 +87,7 @@ ${formality ? `Formality Level: ${formality}` : "Formality Level: Semi-formal (p
 
 Provide an accurate, culturally appropriate translation.`;
 
-    const response = await generateWithClaude(SYSTEM_PROMPT, userMessage, 2500);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500);
     const translation = parseAIResponse(response.content);
 
     return NextResponse.json({

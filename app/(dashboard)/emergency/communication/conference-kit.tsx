@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { Users, Loader2, Copy, Download } from "lucide-react";
+import { readSSEStream, parseStreamedJSON } from "@/lib/ai/stream-client";
 import {
   Select,
   SelectContent,
@@ -70,8 +71,9 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
 
       if (!response.ok) throw new Error("Failed to generate");
 
-      const data = await response.json();
-      setGuide(data.guide);
+      const text = await readSSEStream(response);
+      const guide = parseStreamedJSON<ConferenceGuide>(text);
+      setGuide(guide);
 
       toast({
         title: "Conference Kit Generated!",
