@@ -34,7 +34,7 @@ const COLUMNS: Column[] = [
       { label: 'Our story', href: '#hero' },
       { label: 'For schools', href: 'https://myteacherstoolbox.com/schools' },
       { label: 'Help centre', href: 'https://myteacherstoolbox.com/help' },
-      { label: 'chris@allencodeco.com', href: 'mailto:chris@allencodeco.com' },
+      { label: 'Contact', href: 'mailto:chris@allencodeco.com' },
     ],
   },
 ]
