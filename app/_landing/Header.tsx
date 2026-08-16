@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { Menu, X, ArrowRight } from 'lucide-react'
 import Logo from './Logo'
@@ -68,6 +69,12 @@ export default function Header({ onScrollTo, onOpenDemo }: HeaderProps) {
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/login"
+              className="rounded-lg px-2 py-2.5 text-[13px] font-semibold text-slate-300 transition-colors duration-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              Sign in
+            </Link>
             <button
               onClick={onOpenDemo}
               className="rounded-lg border border-white/15 px-4 py-2.5 text-[13px] font-semibold text-slate-200 transition-all duration-300 hover:border-sky-400/70 hover:text-white hover:shadow-[0_0_0_1px_rgba(56,189,248,0.35),0_10px_30px_-12px_rgba(56,189,248,0.5)]"
@@ -130,6 +137,13 @@ export default function Header({ onScrollTo, onOpenDemo }: HeaderProps) {
             >
               Start Free — No Card Needed
             </button>
+            <Link
+              href="/login"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-4 py-2 text-center text-sm font-semibold text-slate-300 transition-colors duration-200 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            >
+              Sign in
+            </Link>
           </div>
         </motion.div>
       )}
