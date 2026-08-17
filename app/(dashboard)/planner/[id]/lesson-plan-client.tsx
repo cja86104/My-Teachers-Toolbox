@@ -21,6 +21,7 @@ import { CloudSaveDialog } from './cloud-save-dialog'
 import { readSSEStream } from '@/lib/ai/stream-client'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
 import type { Tables, Json } from '@/lib/types/database'
+import { useDemoGate } from '@/components/demo/demo-locked-provider'
 
 type LessonPlan = Tables<'lesson_plans'>
 type SubjectLesson = Tables<'subject_lessons'>
@@ -167,6 +168,7 @@ function canGenerateMaterial(material: string): boolean {
 export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: LessonPlanClientProps) {
   const router = useRouter()
   const { toast } = useToast()
+  const { isDemo, showDemoLocked } = useDemoGate()
   
   // Mutable state for lessons so refinements can update them
   const [lessons, setLessons] = useState(dailyLessons)
@@ -385,6 +387,18 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   }
 
   const handlePrint = (settings: PrintSettings) => {
+    // window.print() runs entirely in the browser, so the server never sees
+    // it and the demo write block cannot apply. Printing the plan produces
+    // the same take-home artefact as the blocked PDF export, so it is gated
+    // the same way.
+    if (isDemo) {
+      showDemoLocked(
+        'Printing is turned off in the live demo. Start your free trial to ' +
+          'print and export your week plans.',
+      )
+      return
+    }
+
     // Queue print for after the expand-all state changes have committed and
     // the browser has laid out + painted (see the effect below). The previous
     // implementation used setTimeout(100) which was fragile on large plans —

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, ArrowRight, Play, Minus, Plus, ShieldCheck, Sparkles } from 'lucide-react'
+import { Check, ArrowRight, Minus, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import Reveal from './Reveal'
 
 interface Plan {
@@ -123,11 +123,7 @@ function FaqRow({ item, open, onToggle }: FaqItemProps) {
   )
 }
 
-interface PricingProps {
-  onOpenDemo: () => void
-}
-
-export default function Pricing({ onOpenDemo }: PricingProps) {
+export default function Pricing() {
   const [openFaq, setOpenFaq] = useState(0)
 
   return (
@@ -202,13 +198,6 @@ export default function Pricing({ onOpenDemo }: PricingProps) {
               <span className="font-semibold text-slate-200">No credit card required — your 14-day trial is completely free.</span>{' '}
               Teacher-owned, teacher-built. We never train models on your students&apos; data and we never sell it — not to anyone, not ever.
             </p>
-            <button
-              onClick={onOpenDemo}
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-[12.5px] font-semibold text-slate-200 transition-colors hover:border-sky-400/70 hover:text-white"
-            >
-              <Play className="h-3.5 w-3.5 text-sky-400" />
-              Try the demo
-            </button>
           </div>
         </Reveal>
 

@@ -143,10 +143,16 @@ export function isDemoAccount(userId: string | null | undefined): boolean {
 /**
  * Returns the configured demo account ID, or throws.
  *
- * Use this anywhere the demo genuinely cannot proceed without the fence being
- * live — above all the `/demo` entry route, which must refuse to mint a
- * session rather than create one the middleware allowlist will not recognise.
- * That refusal is what makes `isDemoAccount()`'s never-throw contract safe.
+ * For non-request contexts — the nightly data-wipe job (§8), provisioning and
+ * maintenance scripts — where there is no visitor to redirect and a loud crash
+ * is the correct outcome. A wipe job that silently no-ops because the ID is
+ * missing is worse than one that fails the run.
+ *
+ * Request handlers should use `getDemoConfig()` instead and branch on the
+ * result: `app/api/demo/start/route.ts` needs the same refusal semantics — it
+ * will not mint a session the middleware allowlist cannot recognise — but owes
+ * the visitor a page rather than a 500, and needs `accountId` from the same
+ * read to assert the credentials authenticated the account we actually fenced.
  */
 export function requireDemoAccountId(): string {
   const config = getDemoConfig()
@@ -190,8 +196,8 @@ export function demoLockedResponse(): NextResponse {
     {
       error: DEMO_LOCKED_CODE,
       message:
-        'Saving, exporting and downloading are turned off in the live demo. ' +
-        'Start your free trial to create and keep your own work.',
+        'Saving, editing, exporting and regenerating are turned off in the ' +
+        'live demo. Start your free trial to create and keep your own work.',
     },
     { status: 403 },
   )

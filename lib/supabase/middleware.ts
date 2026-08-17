@@ -2,6 +2,8 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { CookieOptions } from '@supabase/ssr'
 import { RATE_LIMITS } from '@/lib/supabase/rate-limit-policy'
+import { isDemoAccount, demoLockedResponse } from '@/lib/supabase/demo'
+import { checkDemoAccess, isDemoWriteBlocked, DEMO_BLOCKED_CODE } from '@/lib/demo/policy'
 
 interface CookieToSet {
   name: string
@@ -60,7 +62,8 @@ export async function updateSession(request: NextRequest) {
     '/parents',           // Parent-facing marketing landing page — public, no auth required
     '/schools',           // School/district marketing landing page — public, no auth required
     '/help',              // Public help centre — linked from the marketing footer
-    '/api/demo',          // Anonymous landing-page demo endpoint — no session by design
+    '/api/demo',          // Demo entry/exit routes + the legacy landing-page endpoint — no session by design
+    '/demo',              // Public live-demo hub — browsable without a session (§9)
   ]
   
   const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))
@@ -72,9 +75,70 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // ── Public demo security boundary (§5) ────────────────────────────────────
+  // Every demo visitor is authenticated as one shared account that
+  // requireActiveSubscription() treats as 'admin', so without this the demo
+  // would be an unrestricted login to a real account: /settings/subscription,
+  // /api/account/delete, /api/teams/grade/[id]/invite and /api/stripe/checkout
+  // are all reachable by an authenticated user.
+  //
+  // Placed before the /login redirect below and deliberately NOT gated on
+  // isPublicPath — several public routes are dangerous for this account
+  // specifically. /api/auth/complete-signup would overwrite the demo profile;
+  // /api/auth/activate-trial would stamp trial fields on it. Both are public
+  // by design for real signups and must still be denied here.
+  //
+  // The policy is default-deny and lives in lib/demo/policy.ts.
+  if (user && isDemoAccount(user.id)) {
+    const decision = checkDemoAccess(request.nextUrl.pathname)
+
+    if (decision.kind === 'block_api') {
+      // JSON, never a redirect. These paths are reached by fetch(), and a 307
+      // to an HTML page surfaces as an unreadable JSON parse error rather than
+      // something the client can act on.
+      return NextResponse.json(
+        {
+          error: DEMO_BLOCKED_CODE,
+          message: 'This feature is not part of the live demo.',
+        },
+        { status: 403 },
+      )
+    }
+
+    if (decision.kind === 'redirect_exit') {
+      // Conversion intent — clear the shared session first, or the visitor
+      // bounces off the "already authenticated" redirect below and can never
+      // reach the signup form.
+      const url = request.nextUrl.clone()
+      url.pathname = '/api/demo/exit-to-signup'
+      url.search = `?next=${encodeURIComponent(decision.next)}`
+      return NextResponse.redirect(url)
+    }
+
+    if (decision.kind === 'redirect_hub') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/demo'
+      url.search = ''
+      return NextResponse.redirect(url)
+    }
+
+    // Reachable route, forbidden action (§6). Save, rename, delete and export
+    // return the structured demo_locked 403 that the UI renders as a trial
+    // CTA. Runs after the allowlist so it only ever has to reason about paths
+    // the demo is meant to use.
+    //
+    // A hidden button is not a control: this fires regardless of what the
+    // client sent, so calling /api/planner/export/[id] directly gets the same
+    // answer as clicking Export PDF.
+    if (isDemoWriteBlocked(request.nextUrl.pathname, request.method)) {
+      return demoLockedResponse()
+    }
+  }
+
   if (user && (request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/signup')) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
+    url.search = ''
     return NextResponse.redirect(url)
   }
 

@@ -13,6 +13,8 @@ import { logApiUsage, requireUsageAvailable } from '@/lib/ai/usage'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
+import { isDemoAccount } from '@/lib/supabase/demo'
+import { recordOwnedPlanId } from '@/lib/demo/plan-ownership'
 
 // System prompt for the week-planner builder. The week-planner.ts
 // userPrompt is detailed and self-contained; the system message here
@@ -235,6 +237,19 @@ export async function POST(request: NextRequest) {
 
     if (!lessonPlanId) {
       throw new Error('Failed to create lesson plan')
+    }
+
+    // Public demo: every visitor is the same Supabase user, so this row would
+    // otherwise appear in the next visitor's /planner list and be openable by
+    // them. Recording the id against this browser is what keeps one visitor's
+    // generated week private to them (lib/demo/plan-ownership.ts).
+    //
+    // Deliberately not wrapped in try/catch: if the ownership cookie cannot be
+    // written, the visitor has a plan they will never be able to open, and a
+    // 500 they can retry is a better outcome than a plan that silently
+    // vanishes. Real users are unaffected — this branch never runs for them.
+    if (isDemoAccount(user.id)) {
+      await recordOwnedPlanId(lessonPlanId)
     }
 
     // ── Persist days and subject lessons ─────────────────────────────────

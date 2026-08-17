@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 import { readSSEStream, parseStreamedJSON } from "@/lib/ai/stream-client";
+import { useDemoGate } from "@/components/demo/demo-locked-provider";
 
 interface Profile {
   grade_level: string | null;
@@ -170,6 +171,7 @@ const BATHROOM_POLICIES = [
 
 export function SubPlansGenerator({ profile }: { profile: Profile }) {
   const { toast } = useToast();
+  const { isDemo, showDemoLocked } = useDemoGate();
   const [loading, setLoading] = useState(false);
   const [plans, setPlans] = useState<SubPlans | null>(null);
   
@@ -334,6 +336,19 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
   const exportToPDF = () => {
     if (!plans) return;
+
+    // This PDF is built entirely in the browser with jsPDF — no request is
+    // made, so neither the demo write block in lib/demo/policy.ts nor the
+    // fetch interceptor can see it. Without this guard a demo visitor
+    // downloads the complete sub plan, which is the one thing the demo is
+    // meant to hold back. Copy to clipboard deliberately stays open.
+    if (isDemo) {
+      showDemoLocked(
+        "Downloading is turned off in the live demo. Start your free trial " +
+          "to export sub plans as PDFs you can hand to a substitute.",
+      );
+      return;
+    }
 
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();

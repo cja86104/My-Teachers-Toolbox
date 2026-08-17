@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
-import { Timer, ArrowRight, Play } from 'lucide-react'
+import { Timer, ArrowRight } from 'lucide-react'
 import Reveal from './Reveal'
 
 interface Task {
@@ -67,11 +67,7 @@ function Bar({ label, hours, ratio, tone = 'slate' }: BarProps) {
   )
 }
 
-interface TimeMathProps {
-  onOpenDemo: () => void
-}
-
-export default function TimeMath({ onOpenDemo }: TimeMathProps) {
+export default function TimeMath() {
   const [counts, setCounts] = useState<Record<string, number>>(() =>
     TASKS.reduce<Record<string, number>>((acc, t) => ({ ...acc, [t.id]: t.start }), {})
   )
@@ -212,13 +208,6 @@ export default function TimeMath({ onOpenDemo }: TimeMathProps) {
                   Claim those hours — Free
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </a>
-                <button
-                  onClick={onOpenDemo}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.03] px-6 py-3.5 text-[14px] font-semibold text-slate-100 transition-all duration-300 hover:border-sky-400/70 hover:bg-white/[0.06]"
-                >
-                  <Play className="h-4 w-4 text-sky-400" />
-                  Watch it happen
-                </button>
               </div>
             </div>
           </div>

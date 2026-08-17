@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect, notFound } from "next/navigation";
 import LessonPlanClient from "./lesson-plan-client";
+import { isDemoAccount } from "@/lib/supabase/demo";
+import { demoOwnsPlan } from "@/lib/demo/plan-ownership";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -29,6 +31,16 @@ export default async function LessonPlanPage({ params }: PageProps) {
   }
 
   if (lessonPlan.user_id !== user.id) {
+    notFound();
+  }
+
+  // Public demo: the user_id check above is the real ownership guard for
+  // normal users, but every demo visitor IS that user, so it passes for all of
+  // them. A demo visitor may only open a plan their own browser generated —
+  // otherwise pasting any plan id would expose another visitor's week.
+  // notFound() rather than a redirect, so an unowned id is indistinguishable
+  // from one that does not exist.
+  if (isDemoAccount(user.id) && !(await demoOwnsPlan(id))) {
     notFound();
   }
 

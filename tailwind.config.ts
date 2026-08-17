@@ -1,4 +1,10 @@
 import type { Config } from "tailwindcss";
+// Imported rather than require()'d. This file uses ESM syntax (the `import`
+// above, the `export default` below), so Node 20.19+/22.12+ — which load
+// require()'d files with ESM syntax through the ESM loader — evaluate it as a
+// module, where `require` is not defined. That threw a ReferenceError inside
+// PostCSS on every page compile. An import works under every Node version.
+import tailwindcssAnimate from "tailwindcss-animate";
 
 const config = {
   darkMode: ["class"],
@@ -89,7 +95,7 @@ const config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 } satisfies Config;
 
 export default config;

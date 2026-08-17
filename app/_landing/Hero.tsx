@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowRight, Play, Clock3 } from 'lucide-react'
+import { ArrowRight, Play, Clock3, Check } from 'lucide-react'
 
 const STATS = [
   { value: '< 90 sec', label: 'First result' },
@@ -52,7 +52,7 @@ export default function Hero({ onOpenDemo, onScrollTo }: HeroProps) {
 
       <motion.div
         style={{ y: textY }}
-        className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-1 items-center px-5 pb-16 pt-32 sm:px-8 lg:pb-24 lg:pt-28"
+        className="relative z-10 mx-auto flex w-full max-w-[1320px] flex-1 flex-col items-start gap-12 px-5 pb-16 pt-32 sm:px-8 lg:flex-row lg:items-center lg:gap-10 lg:pb-24 lg:pt-28"
       >
         <div className="w-full max-w-[680px] lg:max-w-[46%]">
           <motion.p
@@ -98,13 +98,6 @@ export default function Hero({ onOpenDemo, onScrollTo }: HeroProps) {
               Start Free — No Card Needed
               <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />
             </button>
-            <button
-              onClick={onOpenDemo}
-              className="group inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.03] px-7 py-4 text-[15px] font-semibold text-slate-100 backdrop-blur transition-all duration-300 hover:border-sky-400/80 hover:bg-white/[0.06] hover:shadow-[0_0_0_1px_rgba(56,189,248,0.45),0_18px_44px_-18px_rgba(56,189,248,0.6)]"
-            >
-              <Play className="h-4 w-4 text-sky-400" />
-              See What It Does
-            </button>
           </motion.div>
 
           <motion.div
@@ -138,6 +131,77 @@ export default function Hero({ onOpenDemo, onScrollTo }: HeroProps) {
             Average first result: under 90 seconds.
           </motion.p>
         </div>
+
+        {/*
+          Live-demo panel.
+
+          Sits in the right-hand half of the hero, which the background image
+          otherwise owns outright. Deliberately orange rather than the sky-blue
+          used everywhere else on this page: the demo is the single highest
+          intent action a visiting teacher can take, and it should not read as
+          just another secondary button.
+
+          Stacks under the copy below `lg`, where there is no right-hand space
+          to occupy — so it is never hidden from phone traffic.
+        */}
+        <motion.aside
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full lg:flex lg:flex-1 lg:justify-end"
+        >
+          <div className="relative w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0a0f1e]/70 p-7 backdrop-blur-xl sm:p-8 lg:max-w-[440px]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[#f97316]/25 blur-[90px]"
+            />
+
+            <div className="relative">
+              <p className="wide-kern flex items-center gap-3 text-[11px] font-semibold uppercase text-[#fb923c]">
+                <span className="h-px w-8 bg-[#f97316]/70" />
+                The live demo
+              </p>
+
+              <h2 className="font-display mt-5 text-[30px] leading-[1.05] text-white sm:text-[34px]">
+                You want to see exactly what
+                <span className="block text-[#fb923c]">you&apos;re paying for.</span>
+              </h2>
+
+              <p className="mt-5 text-[15px] leading-relaxed text-slate-300">
+                Fair. So this isn&apos;t a watered-down teaser with three fake
+                tools — it&apos;s the real app. The same pages, the same AI, the
+                same output a paying teacher gets. Type in your own grade and
+                subject and watch it work.
+              </p>
+
+              <ul className="mt-6 space-y-2.5">
+                {[
+                  'Every tool, running live — not a video',
+                  'Your inputs, real results',
+                  'No signup, no card, no install',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-[14px] text-slate-300">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#fb923c]" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                onClick={onOpenDemo}
+                className="group mt-7 inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#f97316] px-7 py-4 text-[16px] font-semibold text-white ring-1 ring-inset ring-white/20 transition-all duration-300 hover:bg-[#ea580c] hover:shadow-[0_20px_50px_-16px_rgba(249,115,22,0.95)]"
+              >
+                <Play className="h-[18px] w-[18px]" />
+                Open the Live Demo
+                <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+
+              <p className="mt-4 text-center text-[12.5px] text-slate-500">
+                Saving, exporting and printing unlock with your free trial.
+              </p>
+            </div>
+          </div>
+        </motion.aside>
       </motion.div>
     </section>
   )
