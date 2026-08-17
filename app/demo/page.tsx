@@ -97,9 +97,6 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
             >
               Start your 14-day free trial
             </Link>
-            <span className="text-sm text-slate-500">
-              Used by teachers in 46 countries
-            </span>
           </div>
         </header>
 

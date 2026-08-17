@@ -14,18 +14,21 @@ interface Step {
 const STEPS: Step[] = [
   {
     n: '01',
-    title: 'Choose a tool',
-    lines: ['Pick from 20+ purpose-built tools for K–5 teachers.', 'No setup, no learning curve.'],
+    title: 'Sign up and set up your classroom',
+    lines: [
+      'Your grade, your subjects, how your day runs. About five minutes, once.',
+      'No credit card.',
+    ],
     align: 'lg:mr-auto lg:text-left',
     width: 'lg:max-w-[440px]',
     offset: 'lg:ml-0',
   },
   {
     n: '02',
-    title: 'Tell it what you need',
+    title: 'Pick any of 40+ tools',
     lines: [
-      'Type what you\'re teaching, your grade level, and any special requirements.',
-      'Plain English.',
+      'Sub plans, parent emails, rubrics, a full week of lessons \u2014 all built for K\u20135.',
+      'No setup, no learning curve.',
     ],
     align: 'lg:text-left',
     width: 'lg:max-w-[440px]',
