@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
@@ -91,13 +91,31 @@ describe('requireActiveSubscription', () => {
     })
 
     it('allows just inside the 3-day grace window', async () => {
-      const client = makeSupabaseStub({
-        subscription_status: 'past_due',
-        trial_ends_at: null,
-        // 1 ms before the cutoff — still inside the window.
-        payment_failed_at: isoAgo(GRACE_MS - 1),
-      })
-      expect(await requireActiveSubscription(client, 'u1')).toBeNull()
+      // The clock must be frozen for this case. `isoAgo(GRACE_MS - 1)` stamps
+      // payment_failed_at at `now - GRACE_MS + 1`, and the production check is
+      //   Date.now() - failedAt < GRACE_MS
+      // which reduces to `elapsed < 1`, where `elapsed` is the real time
+      // between building the fixture and the comparison inside the function.
+      // Against a live clock that is a sub-millisecond race the test loses
+      // whenever the machine is busy — and when it does pass, it passes by
+      // luck rather than by asserting anything. Freezing time makes the 1 ms
+      // boundary an actual boundary, which is what this case is here to check.
+      // The neighbouring cases at exactly GRACE_MS and beyond do not need this:
+      // elapsed time only pushes them further outside the window, so their
+      // expected "blocked" result is stable either way.
+      vi.useFakeTimers()
+      try {
+        vi.setSystemTime(new Date('2026-01-15T12:00:00.000Z'))
+        const client = makeSupabaseStub({
+          subscription_status: 'past_due',
+          trial_ends_at: null,
+          // 1 ms before the cutoff — still inside the window.
+          payment_failed_at: isoAgo(GRACE_MS - 1),
+        })
+        expect(await requireActiveSubscription(client, 'u1')).toBeNull()
+      } finally {
+        vi.useRealTimers()
+      }
     })
 
     it('blocks exactly at the 3-day cutoff (strict < comparison)', async () => {
