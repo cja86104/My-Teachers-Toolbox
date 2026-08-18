@@ -170,8 +170,7 @@ export default function Hero({ onOpenDemo, onScrollTo }: HeroProps) {
               <p className="mt-5 text-[15px] leading-relaxed text-slate-300">
                 Fair. So this isn&apos;t a watered-down teaser with three fake
                 tools — it&apos;s the real app. The same pages, the same AI, the
-                same output a paying teacher gets. Type in your own grade and
-                subject and watch it work.
+                same output a paying teacher gets.
               </p>
 
               <ul className="mt-6 space-y-2.5">
