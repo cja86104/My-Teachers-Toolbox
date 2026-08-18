@@ -28,7 +28,7 @@ const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: BarChart },
   { name: 'Week Planner', href: '/planner', icon: Calendar },
   { name: 'Curriculum Map', href: '/curriculum', icon: Map },
-  { name: 'Activity Library', href: '/activities', icon: Library },
+  { name: 'Activity Generator', href: '/activities', icon: Library },
   { name: 'Emergency Tools', href: '/emergency', icon: AlertCircle },
   { name: 'Communication', href: '/communication', icon: MessageSquare },
   { name: 'Standards', href: '/standards', icon: BookMarked },

@@ -41,7 +41,7 @@ const NAV_CRUMBS: BreadcrumbEntry[] = [
   { href: '/dashboard', section: 'Workspace', page: 'Dashboard' },
   { href: '/planner', section: 'Workspace', page: 'Week Planner' },
   { href: '/curriculum', section: 'Workspace', page: 'Curriculum Map' },
-  { href: '/activities', section: 'Workspace', page: 'Activity Library' },
+  { href: '/activities', section: 'Workspace', page: 'Activity Generator' },
   { href: '/emergency', section: 'Tools', page: 'Emergency Tools' },
   { href: '/communication', section: 'Tools', page: 'Communication' },
   { href: '/standards', section: 'Tools', page: 'Standards' },

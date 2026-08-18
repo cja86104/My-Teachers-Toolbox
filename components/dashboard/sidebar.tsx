@@ -39,7 +39,7 @@ const navGroups: NavGroup[] = [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
       { name: 'Week Planner', href: '/planner', icon: CalendarDays },
       { name: 'Curriculum Map', href: '/curriculum', icon: Map },
-      { name: 'Activity Library', href: '/activities', icon: Library },
+      { name: 'Activity Generator', href: '/activities', icon: Library },
     ],
   },
   {
