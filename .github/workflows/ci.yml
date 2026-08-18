@@ -1,54 +1,70 @@
-# CI for My Teachers Toolbox.
+# Line-ending policy for My Teachers Toolbox.
 #
-# Runs on every push to main and every PR targeting main. Mirrors the
-# Vercel build environment (Node 20) and the two checks the project
-# enforces locally: strict TypeScript typecheck and ESLint via next lint.
+# WHY THIS FILE EXISTS
+#   Without it, every clone obeys whatever `core.autocrlf` happens to be set to
+#   on that machine. Git for Windows installs with `core.autocrlf=true`, so a
+#   Windows checkout rewrites LF to CRLF in the working tree — which is why
+#   GitHub warns "this file uses 'LF' line endings, but Git is configured to
+#   convert them to 'CRLF' the next time the file is checked out", and why
+#   ~330 files showed as modified with zero content change.
 #
-# Concurrency: a new commit on the same ref cancels any in-flight run for
-# that ref so the queue stays short on rapid pushes.
+#   .gitattributes takes precedence over core.autocrlf, on every machine and in
+#   CI, so the policy stops depending on local configuration.
+#
+# WHAT IT DOES
+#   `text=auto` — Git decides what is text and normalises it to LF in the
+#   repository, which is what the repo already stores.
+#   `eol=lf`    — text files are also checked OUT as LF, so the working tree
+#   matches the repository and diffs stay empty.
+#
+# ONE-TIME STEP
+#   Adding this file does not rewrite what is already staged. After committing
+#   it, run once:
+#       git add --renormalize .
+#       git commit -m "chore: renormalise line endings"
+#
+# The explicit rules below are not redundant with text=auto: they cover cases
+# where auto-detection is either wrong or where the platform genuinely needs
+# CRLF.
 
-name: CI
+* text=auto eol=lf
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+# ── Windows-native scripts ───────────────────────────────────────────────────
+# These are executed by cmd.exe / PowerShell rather than by Node, and the
+# classic shells have historically mis-parsed LF-only batch files. Left as CRLF
+# because there is no benefit to changing them and a real risk if we do.
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
 
-# Cancel in-progress runs on the same ref when a new commit lands.
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# ── Shell scripts must stay LF ───────────────────────────────────────────────
+# A CRLF shebang line makes a script unrunnable on Linux — the interpreter path
+# ends up with a trailing \r. Relevant for anything CI executes.
+*.sh    text eol=lf
 
-# Read-only — we do not write to the repo, comment on PRs, or publish
-# packages from this workflow.
-permissions:
-  contents: read
+# ── Binary: never touched, never diffed as text ──────────────────────────────
+# Newline translation corrupts these outright.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.avif  binary
+*.pdf   binary
+*.zip   binary
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
+*.mp4   binary
+*.webm  binary
 
-jobs:
-  verify:
-    name: Typecheck + lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+# ── SVG is text, but should not be line-diffed noisily ───────────────────────
+*.svg   text eol=lf
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node 20 with npm cache
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies (clean, lockfile-pinned)
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Tests
-        run: npm test
+# ── Lockfiles: LF, and collapsed in review ───────────────────────────────────
+# `linguist-generated` hides them from GitHub's diff view by default; they are
+# machine-written and reviewing them line by line is noise.
+package-lock.json text eol=lf linguist-generated=true
