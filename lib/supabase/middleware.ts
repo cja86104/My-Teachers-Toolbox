@@ -71,6 +71,11 @@ export async function updateSession(request: NextRequest) {
     '/help',              // Public help centre — linked from the marketing footer
     '/api/demo',          // Demo entry/exit routes + the legacy landing-page endpoint — no session by design
     '/demo',              // Public live-demo hub — browsable without a session (§9)
+    '/api/cron',          // Scheduled jobs. No session by definition — a cron has
+                          // no user. Authenticated instead by the CRON_SECRET
+                          // bearer token the route itself checks; without this
+                          // entry the request is redirected to /login and the
+                          // job silently never runs.
   ]
   
   const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))

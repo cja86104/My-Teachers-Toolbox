@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils/cn'
+import { useDemoGate } from '@/components/demo/demo-locked-provider'
+import { DEMO_HUB_PATH, getDemoSection } from '@/lib/demo/sections'
 import {
   BookOpen,
   Calendar,
@@ -36,9 +38,63 @@ const navigation = [
   { name: 'Settings', href: '/settings', icon: Settings },
 ]
 
+/**
+ * Demo-session nav, mirroring components/dashboard/sidebar.tsx.
+ *
+ * This list has to exist separately because mobile-nav keeps its own copy of
+ * the navigation array — but the hrefs are read from lib/demo/sections.ts, so
+ * the two cannot disagree about where a demo section lives. Presentation only;
+ * lib/demo/policy.ts is what actually refuses the hidden paths.
+ */
+const DEMO_NAV_SLUGS: readonly string[] = [
+  'planner',
+  'activities',
+  'standards',
+  'sub-readiness',
+  'communication',
+  'planning',
+  'coverage',
+  'sel',
+  'management',
+  'assessment',
+]
+
+const DEMO_NAV_ICONS: Record<string, React.ElementType> = {
+  planner: Calendar,
+  activities: Library,
+  standards: BookMarked,
+  'sub-readiness': FileText,
+  communication: MessageSquare,
+  planning: Map,
+  coverage: Calendar,
+  sel: Users,
+  management: AlertCircle,
+  assessment: BookMarked,
+}
+
+function buildDemoNavigation() {
+  const items: Array<{ name: string; href: string; icon: React.ElementType }> = [
+    { name: 'All tools', href: DEMO_HUB_PATH, icon: BarChart },
+  ]
+
+  for (const slug of DEMO_NAV_SLUGS) {
+    const section = getDemoSection(slug)
+    if (!section) continue
+    items.push({
+      name: section.title,
+      href: section.path,
+      icon: DEMO_NAV_ICONS[slug] ?? AlertCircle,
+    })
+  }
+
+  return items
+}
+
 export function MobileNav() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+  const { isDemo } = useDemoGate()
+  const items = isDemo ? buildDemoNavigation() : navigation
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -60,7 +116,7 @@ export function MobileNav() {
           </div>
           <nav className="flex-1 overflow-y-auto px-4 py-4">
             <ul className="space-y-1">
-              {navigation.map((item) => {
+              {items.map((item) => {
                 const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
                 return (
                   <li key={item.name}>

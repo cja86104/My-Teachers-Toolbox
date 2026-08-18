@@ -16,7 +16,7 @@ const STEPS: Step[] = [
     n: '01',
     title: 'Sign up and set up your classroom',
     lines: [
-      'Your grade, your subjects, how your day runs. About five minutes, once.',
+      'Your name, password, grade level and school name. Takes about five minutes.',
       'No credit card.',
     ],
     align: 'lg:mr-auto lg:text-left',

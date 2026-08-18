@@ -14,6 +14,7 @@ import {
 import { LogOut, Settings, Search, User as UserIcon } from 'lucide-react'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { MobileNav } from '@/components/dashboard/mobile-nav'
+import { useDemoGate } from '@/components/demo/demo-locked-provider'
 
 interface UserProfile {
   id: string
@@ -63,9 +64,26 @@ export function Header({ user, profile }: HeaderProps) {
   const pathname = usePathname()
   const supabase = createClient()
   const { section, page } = useBreadcrumb(pathname)
+  const { isDemo } = useDemoGate()
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut()
+    // A demo visitor leaving is a conversion moment, not a logout. Route them
+    // through the exit helper so the shared session is cleared server-side and
+    // they land on /signup rather than /login.
+    if (isDemo) {
+      window.location.href = '/api/demo/exit-to-signup?next=/signup'
+      return
+    }
+
+    // scope: 'local', not the supabase-js default of 'global'.
+    //
+    // 'global' terminates every session the user has on every device. That is
+    // rarely what someone clicking "Log out" on one laptop means, and on the
+    // shared public demo account it would be an incident: one visitor would
+    // sign out every other visitor mid-demo. This call runs in the browser
+    // straight to Supabase, so no server-side guard can catch it — the scope
+    // has to be correct here.
+    await supabase.auth.signOut({ scope: 'local' })
     router.push('/login')
     router.refresh()
   }
@@ -106,7 +124,7 @@ export function Header({ user, profile }: HeaderProps) {
         <div className="flex items-center gap-2">
 
           {/* Pro / Trial badge */}
-          {isPro && (
+          {!isDemo && isPro && (
             isTrialing ? (
               <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">
                 Trial
@@ -126,6 +144,20 @@ export function Header({ user, profile }: HeaderProps) {
             )
           )}
 
+          {/* Live-demo banner (§5 UX companion). Orange against this header's
+              navy so it reads as a different kind of control from the rest,
+              and it is the only always-visible route out of the demo. */}
+          {isDemo && (
+            <a
+              href="/api/demo/exit-to-signup?next=/signup"
+              className="inline-flex items-center gap-2 rounded-full bg-[#f97316] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#ea580c]"
+            >
+              <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
+              <span className="hidden sm:inline">Live Demo — </span>
+              Start your free trial
+            </a>
+          )}
+
           {/* Search */}
           <button
             aria-label="Search"
@@ -134,10 +166,14 @@ export function Header({ user, profile }: HeaderProps) {
             <Search className="h-4 w-4" />
           </button>
 
-          {/* Notification bell */}
-          <NotificationBell
-            triggerClassName="h-8 w-8 rounded-lg bg-[#1e3a5f] text-white hover:bg-[#2a4f7a] hover:text-white"
-          />
+          {/* Notification bell. Hidden in the demo: /api/notifications is not
+              on the allowlist, so it would fetch, get a 403 and render an
+              empty tray for no reason. */}
+          {!isDemo && (
+            <NotificationBell
+              triggerClassName="h-8 w-8 rounded-lg bg-[#1e3a5f] text-white hover:bg-[#2a4f7a] hover:text-white"
+            />
+          )}
 
           {/* Avatar / account menu */}
           <DropdownMenu>
@@ -161,18 +197,22 @@ export function Header({ user, profile }: HeaderProps) {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push('/settings/profile')}>
-                <UserIcon className="mr-2 h-4 w-4" />
-                <span>Profile</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/settings')}>
-                <Settings className="mr-2 h-4 w-4" />
-                <span>Settings</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              {!isDemo && (
+                <>
+                  <DropdownMenuItem onClick={() => router.push('/settings/profile')}>
+                    <UserIcon className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push('/settings')}>
+                    <Settings className="mr-2 h-4 w-4" />
+                    <span>Settings</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DropdownMenuItem onClick={handleSignOut}>
                 <LogOut className="mr-2 h-4 w-4" />
-                <span>Log out</span>
+                <span>{isDemo ? 'Exit demo' : 'Log out'}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
