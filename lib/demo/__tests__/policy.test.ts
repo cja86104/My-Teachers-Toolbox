@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { checkDemoAccess, isDemoWriteBlocked } from '@/lib/demo/policy'
+import {
+  checkDemoAccess,
+  isDemoWriteBlocked,
+  shouldMeterDemoRequest,
+} from '@/lib/demo/policy'
 import { DEMO_SECTIONS } from '@/lib/demo/sections'
 
 /**
@@ -322,6 +326,75 @@ describe('isDemoWriteBlocked', () => {
       // where the generate button should be.
       expect(isDemoWriteBlocked('/api/activities', 'POST')).toBe(true)
       expect(isDemoWriteBlocked('/api/activities/generate', 'POST')).toBe(false)
+    })
+  })
+})
+
+/**
+ * §7 metering. The predicate is derived from the two gates above rather than
+ * listed, so these cases pin the derivation itself — particularly that it
+ * cannot meter something already refused (which would let a visitor spend the
+ * shared weekly budget on requests that never reach a model).
+ */
+describe('shouldMeterDemoRequest', () => {
+  describe('AI generation is metered', () => {
+    const metered = [
+      '/api/emergency/sub-plans',
+      '/api/emergency/parent-email',
+      '/api/emergency/conference-kit',
+      '/api/emergency/rubric',
+      '/api/emergency/behavior-plan',
+      '/api/emergency/calming-strategies',
+      '/api/emergency/sub-bundle',
+      '/api/standards/search',
+      '/api/ai/refine',
+      '/api/activities/generate',
+      '/api/planner/generate',
+      '/api/planner/materials',
+    ]
+
+    for (const path of metered) {
+      it(`meters POST ${path}`, () => {
+        expect(shouldMeterDemoRequest(path, 'POST')).toBe(true)
+      })
+    }
+  })
+
+  describe('nothing else is metered', () => {
+    it('never meters a GET — no generation route in this app is a GET', () => {
+      expect(shouldMeterDemoRequest('/api/emergency/rubric', 'GET')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/activities', 'GET')).toBe(false)
+    })
+
+    it('never meters a page navigation', () => {
+      expect(shouldMeterDemoRequest('/planner', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/emergency/sub-readiness', 'POST')).toBe(false)
+    })
+
+    it('does not meter entering or leaving the demo', () => {
+      // Otherwise clicking hub cards would spend the weekly budget without a
+      // single model call.
+      expect(shouldMeterDemoRequest('/api/demo/start', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/demo/exit-to-signup', 'POST')).toBe(false)
+    })
+
+    it('does not meter an action the write block already refuses', () => {
+      // check_demo_usage records as it allows, so metering a refused request
+      // would charge the shared budget for something that never ran.
+      expect(shouldMeterDemoRequest('/api/activities', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/planner/update-day', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/planner/regenerate-day', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/emergency/parent-contacts', 'POST')).toBe(false)
+    })
+
+    it('does not meter a path the allowlist blocks', () => {
+      expect(shouldMeterDemoRequest('/api/account/delete', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/stripe/checkout', 'POST')).toBe(false)
+      expect(shouldMeterDemoRequest('/api/ai/transcribe', 'POST')).toBe(false)
+    })
+
+    it('is case-insensitive about the method and tolerates a trailing slash', () => {
+      expect(shouldMeterDemoRequest('/api/emergency/rubric/', 'post')).toBe(true)
     })
   })
 })

@@ -59,6 +59,43 @@ export const LIGHT: RateLimit = { limit: 10, windowSeconds: 60 }
 export const DEMO_ANON: RateLimit = { limit: 3, windowSeconds: 60 }
 export const DEMO_ANON_DAILY_LIMIT = 500
 
+/**
+ * Usage caps for the public live demo at /demo (§7).
+ *
+ * Distinct from DEMO_ANON above, which belongs to the retired landing-page
+ * modal and its anonymous /api/demo/generate endpoint. These apply to
+ * authenticated demo traffic — every visitor sharing the Demo Teacher account
+ * — and are enforced by check_demo_usage()
+ * (supabase/migrations/010_demo_usage_caps.sql) via lib/demo/usage-caps.ts.
+ *
+ * Two ceilings, checked in this order:
+ *
+ *   DEMO_PER_IP        — 12 generations per 10 minutes from one client, across
+ *                        all tools rather than per route. A teacher working
+ *                        through the hub tries a handful of tools and never
+ *                        approaches this; a script hits it in seconds. Checked
+ *                        FIRST on purpose: because the weekly budget is shared,
+ *                        letting one abusive client drain it would show every
+ *                        later visitor a capacity screen. Stopping them at
+ *                        their own ceiling keeps the demo working for everyone
+ *                        else.
+ *
+ *   DEMO_WEEKLY_LIMIT  — 1500 allowed generations for the whole demo account
+ *                        per rolling 7 days. This is the control that actually
+ *                        bounds the OpenRouter bill; per-IP limits do nothing
+ *                        against rotating IPs.
+ *
+ * Sizing the weekly number: routes range from ~3k output tokens (most tools)
+ * to 16k (planner/generate), with roughly 1-2k of prompt each. At a ~4.5k
+ * average that is on the order of 7M tokens per week worst case, and the real
+ * figure will be well under it because the planner is one call among many.
+ * Raise or lower this single constant once you have a week of real numbers —
+ * nothing else needs to change, and the endpoint returns a clear 429 with the
+ * capacity screen at the ceiling rather than failing oddly.
+ */
+export const DEMO_PER_IP: RateLimit = { limit: 12, windowSeconds: 600 }
+export const DEMO_WEEKLY_LIMIT = 1500
+
 export const RATE_LIMITS: ReadonlyMap<string, RateLimit> = new Map<string, RateLimit>([
   // Heavy
   ['/api/planner/generate', HEAVY],

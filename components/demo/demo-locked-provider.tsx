@@ -60,18 +60,36 @@ import { Button } from '@/components/ui/button'
  */
 
 const DEMO_LOCKED_CODE = 'demo_locked'
+const DEMO_CAPACITY_CODE = 'demo_capacity'
 
-interface DemoLockedPayload {
+/**
+ * Titles by code. The body text always comes from the server, so wording can
+ * change server-side without a redeploy of this component; only the heading is
+ * decided here, because the two situations are genuinely different and a
+ * visitor who is over the weekly cap should not be told saving is off.
+ */
+const TITLES: Record<string, string> = {
+  [DEMO_LOCKED_CODE]: 'Available with a free trial',
+  [DEMO_CAPACITY_CODE]: 'The live demo is busy right now',
+}
+
+interface DemoNoticePayload {
   readonly error: string
   readonly message: string
 }
 
-function isDemoLockedPayload(value: unknown): value is DemoLockedPayload {
+function isDemoNoticePayload(value: unknown): value is DemoNoticePayload {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as { error?: unknown; message?: unknown }
+  if (typeof candidate.message !== 'string') return false
   return (
-    candidate.error === DEMO_LOCKED_CODE && typeof candidate.message === 'string'
+    candidate.error === DEMO_LOCKED_CODE || candidate.error === DEMO_CAPACITY_CODE
   )
+}
+
+interface DemoNotice {
+  readonly title: string
+  readonly message: string
 }
 
 const DEFAULT_LOCKED_MESSAGE =
@@ -115,7 +133,7 @@ interface DemoLockedProviderProps {
 
 export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProps) {
   const router = useRouter()
-  const [message, setMessage] = useState<string | null>(null)
+  const [notice, setNotice] = useState<DemoNotice | null>(null)
 
   useEffect(() => {
     if (!enabled) return
@@ -130,7 +148,8 @@ export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProp
 
       // Cheap early exit: almost every response leaves here untouched, so the
       // body is never read and streaming responses are never disturbed.
-      if (response.status !== 403) return response
+      // 403 is a blocked action (§6); 429 is a usage cap (§7).
+      if (response.status !== 403 && response.status !== 429) return response
 
       // Read the clone, never the original — consuming the real body would
       // break the caller in the case where this turns out not to be ours.
@@ -141,9 +160,12 @@ export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProp
         return response
       }
 
-      if (!isDemoLockedPayload(payload)) return response
+      if (!isDemoNoticePayload(payload)) return response
 
-      setMessage(payload.message)
+      setNotice({
+        title: TITLES[payload.error] ?? TITLES[DEMO_LOCKED_CODE],
+        message: payload.message,
+      })
       return new Promise<Response>(() => {})
     }
 
@@ -160,7 +182,7 @@ export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProp
   }, [])
 
   const keepExploring = useCallback(() => {
-    setMessage(null)
+    setNotice(null)
     // Clears the loading state left behind by the parked fetch above.
     router.refresh()
   }, [router])
@@ -168,7 +190,10 @@ export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProp
   const showDemoLocked = useCallback(
     (customMessage?: string) => {
       if (!enabled) return
-      setMessage(customMessage ?? DEFAULT_LOCKED_MESSAGE)
+      setNotice({
+        title: TITLES[DEMO_LOCKED_CODE],
+        message: customMessage ?? DEFAULT_LOCKED_MESSAGE,
+      })
     },
     [enabled],
   )
@@ -182,7 +207,7 @@ export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProp
     <DemoGateContext.Provider value={gate}>
       {children}
 
-      <Dialog open={message !== null}>
+      <Dialog open={notice !== null}>
         <DialogContent
           className="sm:max-w-md"
           // No close button, and clicks outside or Escape do not dismiss.
@@ -192,9 +217,11 @@ export function DemoLockedProvider({ enabled, children }: DemoLockedProviderProp
           onEscapeKeyDown={(event) => event.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Available with a free trial</DialogTitle>
+            <DialogTitle>
+              {notice?.title ?? TITLES[DEMO_LOCKED_CODE]}
+            </DialogTitle>
             <DialogDescription>
-              {message ?? DEFAULT_LOCKED_MESSAGE}
+              {notice?.message ?? DEFAULT_LOCKED_MESSAGE}
             </DialogDescription>
           </DialogHeader>
 

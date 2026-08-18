@@ -3,7 +3,14 @@ import { NextResponse, type NextRequest } from 'next/server'
 import type { CookieOptions } from '@supabase/ssr'
 import { RATE_LIMITS } from '@/lib/supabase/rate-limit-policy'
 import { isDemoAccount, demoLockedResponse } from '@/lib/supabase/demo'
-import { checkDemoAccess, isDemoWriteBlocked, DEMO_BLOCKED_CODE } from '@/lib/demo/policy'
+import {
+  checkDemoAccess,
+  isDemoWriteBlocked,
+  shouldMeterDemoRequest,
+  DEMO_BLOCKED_CODE,
+} from '@/lib/demo/policy'
+import { checkDemoUsage, demoCapacityResponse } from '@/lib/demo/usage-caps'
+import { getClientIp } from '@/lib/utils/client-ip'
 
 interface CookieToSet {
   name: string
@@ -132,6 +139,23 @@ export async function updateSession(request: NextRequest) {
     // answer as clicking Export PDF.
     if (isDemoWriteBlocked(request.nextUrl.pathname, request.method)) {
       return demoLockedResponse()
+    }
+
+    // Usage caps (§7). Last of the demo gates, and deliberately so: it is the
+    // only one that WRITES (check_demo_usage records the request as it allows
+    // it), so it must not run for a request another gate would have refused.
+    // Otherwise a visitor hammering a blocked Save button would spend the
+    // shared weekly budget without ever reaching a model.
+    if (shouldMeterDemoRequest(request.nextUrl.pathname, request.method)) {
+      const verdict = await checkDemoUsage({
+        supabase,
+        clientIp: getClientIp(request.headers),
+        route: request.nextUrl.pathname,
+      })
+
+      if (verdict !== 'allow') {
+        return demoCapacityResponse(verdict)
+      }
     }
   }
 

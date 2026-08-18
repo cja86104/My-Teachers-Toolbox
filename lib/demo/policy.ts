@@ -197,6 +197,13 @@ function isUnder(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
+/** Strips a trailing slash so '/planner/' and '/planner' cannot disagree. */
+function normalisePath(rawPathname: string): string {
+  return rawPathname.length > 1 && rawPathname.endsWith('/')
+    ? rawPathname.slice(0, -1)
+    : rawPathname
+}
+
 /** Section page paths, derived from the one canonical list in sections.ts. */
 const SECTION_PATHS: readonly string[] = DEMO_SECTIONS.map((s) => s.path)
 
@@ -207,11 +214,7 @@ const SECTION_PATHS: readonly string[] = DEMO_SECTIONS.map((s) => s.path)
  * opinion about anyone else.
  */
 export function checkDemoAccess(rawPathname: string): DemoAccessDecision {
-  // Normalise a trailing slash so '/planner/' and '/planner' cannot disagree.
-  const pathname =
-    rawPathname.length > 1 && rawPathname.endsWith('/')
-      ? rawPathname.slice(0, -1)
-      : rawPathname
+  const pathname = normalisePath(rawPathname)
 
   // Next normalises dot segments before middleware runs, so this should be
   // unreachable. It is here because if that ever stops being true, the failure
@@ -341,11 +344,7 @@ const DEMO_BLOCKED_WRITES: readonly DemoWriteRule[] = [
  * Save", not a generic error.
  */
 export function isDemoWriteBlocked(rawPathname: string, method: string): boolean {
-  const pathname =
-    rawPathname.length > 1 && rawPathname.endsWith('/')
-      ? rawPathname.slice(0, -1)
-      : rawPathname
-
+  const pathname = normalisePath(rawPathname)
   const upperMethod = method.toUpperCase()
 
   return DEMO_BLOCKED_WRITES.some((rule) => {
@@ -354,4 +353,35 @@ export function isDemoWriteBlocked(rawPathname: string, method: string): boolean
       ? pathname === rule.path
       : isUnder(pathname, rule.path)
   })
+}
+
+/**
+ * True when this demo request should consume usage budget (§7).
+ *
+ * Derived rather than listed. A route is metered when all of the following
+ * hold, which is exactly the set that can reach an AI provider:
+ *
+ *   - it is a POST (every generation route in this app is)
+ *   - it is under /api
+ *   - it is NOT under /api/demo — entering or leaving the demo costs no AI, and
+ *     metering it would let a visitor exhaust the budget by clicking hub cards
+ *   - the path allowlist permits it
+ *   - the write/export block does not already refuse it
+ *
+ * Deriving it means a newly allowlisted AI route is metered automatically, with
+ * no second list to remember. The cost of the derivation being slightly wide —
+ * a POST that happens not to call a model — is one extra row in demo_usage_log,
+ * which is harmless. The cost of a missed route would be unmetered spend.
+ */
+export function shouldMeterDemoRequest(rawPathname: string, method: string): boolean {
+  if (method.toUpperCase() !== 'POST') return false
+
+  const pathname = normalisePath(rawPathname)
+
+  if (!pathname.startsWith('/api')) return false
+  if (isUnder(pathname, '/api/demo')) return false
+  if (checkDemoAccess(pathname).kind !== 'allow') return false
+  if (isDemoWriteBlocked(pathname, method)) return false
+
+  return true
 }
