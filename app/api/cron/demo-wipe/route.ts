@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { timingSafeEqual } from 'node:crypto'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireDemoAccountId } from '@/lib/supabase/demo'
+import type { Database } from '@/lib/types/database'
 
 /**
  * GET /api/cron/demo-wipe — nightly cleanup of the shared demo account (§8).
@@ -56,8 +57,17 @@ export const dynamic = 'force-dynamic'
  *
  * If sample content is ever seeded onto the demo account, it will be deleted by
  * this job. Seeded rows would need an exemption here first.
+ *
+ * TYPING: `as const satisfies readonly PublicTableName[]`, not
+ * `readonly string[]`. The generated Supabase client types `.from()` to the
+ * union of real table names, so a widened `string` does not compile. `as const`
+ * keeps the literals so `.eq('user_id', ...)` can be checked against the actual
+ * columns, and `satisfies` makes a typo here a build error rather than a
+ * runtime failure at 3am when nobody is watching the cron log.
  */
-const USER_SCOPED_TABLES: readonly string[] = [
+type PublicTableName = keyof Database['public']['Tables']
+
+const USER_SCOPED_TABLES = [
   'activities',
   'sub_feedback',
   'sub_readiness_settings',
@@ -66,7 +76,7 @@ const USER_SCOPED_TABLES: readonly string[] = [
   'parent_contacts',
   'communication_logs',
   'incidents',
-]
+] as const satisfies readonly PublicTableName[]
 
 interface WipeResult {
   table: string
