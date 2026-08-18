@@ -164,6 +164,28 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
+  // ── Do not let an authenticated page survive a session change ─────────────
+  // `no-store` on every authenticated response, for one specific reason: it is
+  // what stops the browser putting these pages in the back-forward cache.
+  //
+  // Without it, a page rendered under one identity stays restorable by the
+  // Back and Forward buttons after that identity is gone. The demo makes this
+  // easy to hit — leave the demo, sign into a real account, press Forward, and
+  // the browser hands back the demo page it kept in memory. The reverse is the
+  // one that actually matters: a teacher signs out on a shared classroom
+  // computer and the next person presses Back onto their still-rendered pages.
+  //
+  // Chrome and Firefox both decline to bfcache a response carrying no-store,
+  // so this closes both directions. Applied to authenticated responses only —
+  // the public marketing and blog pages stay cacheable, which is where caching
+  // is actually worth something.
+  if (user) {
+    supabaseResponse.headers.set(
+      'Cache-Control',
+      'no-store, no-cache, must-revalidate',
+    )
+  }
+
   if (user && (request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/signup')) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'

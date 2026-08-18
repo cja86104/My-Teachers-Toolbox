@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,6 @@ export function SignupForm() {
   const [fullName, setFullName] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const { toast } = useToast();
   const supabase = createClient();
 
@@ -139,8 +137,10 @@ export function SignupForm() {
         title: "Welcome!",
         description: "Account created successfully.",
       });
-      router.push("/onboarding");
-      router.refresh();
+      // Hard navigation for the same reason as components/auth/login-form.tsx:
+      // the session identity has changed, and a soft transition can reuse
+      // Router Cache entries fetched under the previous one.
+      window.location.assign("/onboarding");
     } catch (err) {
       console.error("[signup] Unexpected error:", err);
       toast({

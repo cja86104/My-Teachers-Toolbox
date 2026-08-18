@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,6 @@ function LoginFormInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const { toast } = useToast();
   const supabase = createClient();
 
@@ -69,8 +68,16 @@ function LoginFormInner() {
         description: "Logged in successfully",
       });
 
-      router.push("/dashboard");
-      router.refresh();
+      // Hard navigation, not router.push + router.refresh.
+      //
+      // The identity just changed. A soft transition keeps the client Router
+      // Cache, which may hold RSC payloads fetched as whoever was signed in a
+      // moment ago — in practice the public demo account, since the demo's
+      // trial CTA sends visitors straight here. The symptom is landing on a
+      // demo page after signing in and having to press Back to reach your own
+      // account. A full document load discards that cache and fetches
+      // /dashboard against the new session.
+      window.location.assign("/dashboard");
     } catch (error) {
       toast({
         title: "Error",
