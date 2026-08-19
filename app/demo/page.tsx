@@ -63,6 +63,51 @@ const STATUS_MESSAGES: Record<string, { title: string; body: string }> = {
   },
 }
 
+/**
+ * Parts of the product the demo does not reach.
+ *
+ * Every entry corresponds to a real destination in the signed-in sidebar
+ * (components/dashboard/sidebar.tsx) or to an Emergency category present in
+ * app/(dashboard)/emergency/emergency-client.tsx but absent from
+ * lib/demo/sections.ts. Descriptions are taken from what each feature
+ * actually does, not from marketing copy — the same rule the section cards
+ * follow. Adding a section to the demo means removing it from here.
+ */
+const NOT_IN_DEMO: ReadonlyArray<{ title: string; body: string }> = [
+  {
+    title: 'Dashboard & AI Reflection Coach',
+    body:
+      'Talk or type through how the day went and get it turned into concrete ' +
+      'things to try tomorrow, tracked against goals you set.',
+  },
+  {
+    title: 'Grade team sharing',
+    body:
+      'Share resources with your grade-level team, comment on them, and copy ' +
+      'a colleague’s plan straight into your own planner.',
+  },
+  {
+    title: 'Curriculum Map & document upload',
+    body:
+      'Upload your district’s standards and pacing guides so everything ' +
+      'generated afterwards is aligned to them.',
+  },
+  {
+    title: 'Full parent communication',
+    body:
+      'Newsletter generator, conference prep, a running communication log, ' +
+      'and a parent portal.',
+  },
+  {
+    title: 'Tech Tutorials',
+    body: 'Find video walkthroughs for the classroom technology you use.',
+  },
+  {
+    title: 'Three more Emergency categories',
+    body: 'Student Safety & Medical, Logistics & Materials, and Time Savers.',
+  },
+]
+
 interface DemoHubPageProps {
   readonly searchParams: Promise<{ status?: string }>
 }
@@ -155,6 +200,63 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
               </Link>
             </li>
           ))}
+          {/*
+            The grid leaves two empty cells on desktop (10 sections across three
+            columns). Rather than leave a hole, this panel answers the question
+            the demo itself creates: a visitor who has only seen these ten cards
+            has no way to know what the paid product also contains, and may
+            reasonably assume the demo IS the product.
+
+            Every feature named here is real and reachable from the signed-in
+            sidebar — Dashboard, Curriculum Map, Documents, Communication, Team
+            and Tutorials — plus the three Emergency categories the demo
+            allowlist deliberately excludes. No counts, no invented tools.
+          */}
+          <li className="sm:col-span-2">
+            <div className="flex h-full flex-col rounded-xl border border-[#1e3a5f] bg-[#1e3a5f] p-6 shadow-sm">
+              <h2 className="text-lg font-semibold text-white">
+                This is a slice of the app, not all of it
+              </h2>
+
+              <p className="mt-2 text-sm text-white/75">
+                The ten tools above are real and fully working. These are
+                part of the product too, and are not in the demo:
+              </p>
+
+              <ul className="mt-4 grid flex-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                {NOT_IN_DEMO.map((item) => (
+                  <li key={item.title} className="flex gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f97316]"
+                    />
+                    <span className="text-sm text-white/85">
+                      <strong className="font-semibold text-white">
+                        {item.title}
+                      </strong>{' '}
+                      — {item.body}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-5 border-t border-white/20 pt-4 text-sm text-white/85">
+                In here, saving, exporting, printing and regenerating are
+                switched off.{' '}
+                <strong className="font-semibold text-white">
+                  On the free trial every one of them is on
+                </strong>{' '}
+                — 14 days, no card.
+              </p>
+
+              <Link
+                href="/signup"
+                className="mt-4 inline-flex w-fit items-center rounded-lg bg-[#f97316] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#ea580c] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e3a5f]"
+              >
+                Start your 14-day free trial
+              </Link>
+            </div>
+          </li>
         </ul>
 
         <footer className="mt-14 border-t border-[#1e3a5f]/30 pt-6">
