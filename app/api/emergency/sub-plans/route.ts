@@ -10,6 +10,7 @@ import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
 import { generateStreamSimple } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { toSSEStreamResponse } from '@/lib/ai/sse'
 
 const SYSTEM_PROMPT = `You are an expert substitute teacher plan creator for elementary classrooms.
@@ -287,7 +288,19 @@ Generate complete lesson plans for the subjects listed.
 
     const prompt = `${SYSTEM_PROMPT}\n\n${userMessage}`
 
-    const textStream = await generateStreamSimple(prompt, 4500)
+    // Streamed generations report usage in OpenRouter's final SSE chunk,
+    // which generateStreamWithAI awaits before closing the stream. Passing
+    // this callback is the only way these four routes get into api_usage at
+    // all — until usage accounting was enabled they had no token data to
+    // log. The explicit undefined is the unset temperature argument.
+    const textStream = await generateStreamSimple(prompt, 4500, undefined, (usage) =>
+      recordAIUsage({
+        userId: user.id,
+        actionType: 'document_generation',
+        usage,
+        route: '/api/emergency/sub-plans',
+      }),
+    )
     return toSSEStreamResponse(textStream)
   } catch (error) {
     console.error('Sub plans error:', error)

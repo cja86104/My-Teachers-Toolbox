@@ -207,7 +207,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
 
   return (
     <Tabs defaultValue="prepare" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-2 bg-white/60 backdrop-blur-sm border border-slate-200/50 p-1 rounded-lg">
+      <TabsList className="grid w-full grid-cols-2 border border-[#1e3a5f] p-1 rounded-lg">
         <TabsTrigger value="prepare" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
           <FileText className="h-4 w-4 mr-2" />
           Prepare Notes
@@ -221,7 +221,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
       <TabsContent value="prepare">
         <div className="grid md:grid-cols-2 gap-6">
           <div className="space-y-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">Student Information</CardTitle>
                 <CardDescription className="text-slate-600">
@@ -341,7 +341,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
           </div>
 
           <div className="space-y-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
@@ -356,7 +356,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
                         variant="outline"
                         size="sm"
                         onClick={handleCopy}
-                        className="border-slate-200 text-slate-700 hover:bg-slate-100"
+                        className=" text-slate-700"
                       >
                         <Copy className="h-4 w-4 mr-1" />
                         Copy
@@ -365,7 +365,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
                         variant="outline"
                         size="sm"
                         onClick={handleDownload}
-                        className="border-slate-200 text-slate-700 hover:bg-slate-100"
+                        className=" text-slate-700"
                       >
                         <Download className="h-4 w-4 mr-1" />
                         Download
@@ -395,7 +395,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
       </TabsContent>
 
       <TabsContent value="checklist">
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-slate-900">📋 Conference Day Checklist</CardTitle>
             <CardDescription className="text-slate-600">

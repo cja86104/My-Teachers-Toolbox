@@ -169,7 +169,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
   return (
     <div className="space-y-6">
       {/* Search Form */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-blue-500" />
@@ -289,7 +289,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
       {result && (
         <div className="space-y-4">
           {/* Results Header */}
-          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-200">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
             <CardContent className="py-4">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
@@ -303,7 +303,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
                     variant="outline"
                     size="sm"
                     onClick={handleCopyAll}
-                    className="border-blue-300 text-blue-700 hover:bg-blue-100"
+                    className=" text-blue-700 hover:bg-blue-100"
                   >
                     <Copy className="h-4 w-4 mr-2" />
                     Copy All
@@ -335,7 +335,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
           {result.standards && result.standards.length > 0 ? (
             <div className="space-y-3">
               {result.standards.map((standard, index) => (
-                <Card key={index} className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-md transition-shadow">
+                <Card key={index} className="bg-white/60 backdrop-blur-sm hover:shadow-md transition-shadow">
                   <CardContent className="py-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="space-y-2 flex-1">
@@ -407,7 +407,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
               ))}
             </div>
           ) : (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardContent className="py-12 text-center">
                 <Search className="h-12 w-12 mx-auto mb-4 text-slate-300" />
                 <p className="text-slate-600">No standards found for your search criteria.</p>
@@ -420,7 +420,7 @@ export function StandardsSearch({ defaultState, defaultGradeLevel }: StandardsSe
 
       {/* Empty State */}
       {!result && !loading && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <BookOpen className="h-12 w-12 mx-auto mb-4 text-slate-300" />
             <h3 className="text-lg font-medium text-slate-700 mb-2">Search for Standards</h3>

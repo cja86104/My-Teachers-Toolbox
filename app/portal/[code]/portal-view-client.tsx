@@ -187,7 +187,7 @@ export function PortalViewClient({ code }: { code: string }) {
 
         {/* Tabs */}
         <Tabs defaultValue="all">
-          <TabsList className="bg-white/60">
+          <TabsList>
             <TabsTrigger value="all">All Updates</TabsTrigger>
             {portal.show_newsletters && newsletters.length > 0 && (
               <TabsTrigger value="newsletters">

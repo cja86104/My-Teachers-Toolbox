@@ -119,7 +119,7 @@ export function QuickWins({ profile }: { profile: Profile }) {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-300">
+        <Card className="bg-gradient-to-br from-blue-50 to-sky-50">
           <CardHeader>
             <CardTitle className="text-slate-900 flex items-center gap-2">
               <Clock className="h-5 w-5 text-blue-600" />
@@ -170,7 +170,7 @@ export function QuickWins({ profile }: { profile: Profile }) {
         </Card>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             🏆 Systems That Save Hours

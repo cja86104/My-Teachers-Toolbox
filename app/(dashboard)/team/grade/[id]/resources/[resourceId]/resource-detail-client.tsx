@@ -477,7 +477,6 @@ export function ResourceDetailClient({
           <Button
             variant="outline"
             onClick={handleCopyToPlanner}
-            className="bg-white border-slate-300 text-slate-900 hover:bg-slate-100"
           >
             <Copy className="h-4 w-4 mr-2" />
             Copy Content
@@ -497,7 +496,7 @@ export function ResourceDetailClient({
       </div>
 
       {/* Resource Card */}
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="space-y-2">
@@ -547,7 +546,7 @@ export function ResourceDetailClient({
       </Card>
 
       {/* Comments Section */}
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
             <MessageSquare className="h-5 w-5" />
@@ -572,7 +571,7 @@ export function ResourceDetailClient({
               size="sm"
               onClick={handleSubmitComment}
               disabled={!newComment.trim() || submitting}
-              className="absolute bottom-2 right-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+              className="absolute bottom-2 right-2 bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
             >
               <Send className="h-4 w-4" />
             </Button>
@@ -656,7 +655,7 @@ export function ResourceDetailClient({
                           <Button
                             size="sm"
                             onClick={() => handleEditComment(comment.id)}
-                            className="bg-green-600 hover:bg-green-700 text-white"
+                            className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                           >
                             <CheckCircle className="h-4 w-4 mr-1" />
                             Save

@@ -26,7 +26,7 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Link href="/team/grade">
-          <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200 hover:shadow-xl transition-all cursor-pointer h-full">
+          <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 hover:shadow-xl transition-all cursor-pointer h-full">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500">
@@ -65,7 +65,7 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
         </Link>
 
         <Link href="/team/students">
-          <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200 hover:shadow-xl transition-all cursor-pointer h-full">
+          <Card className="bg-gradient-to-br from-blue-50 to-sky-50 hover:shadow-xl transition-all cursor-pointer h-full">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500 to-sky-500">
@@ -105,7 +105,7 @@ export function TeamDashboard({ profile }: { profile: Profile }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
               <Bell className="h-5 w-5" />

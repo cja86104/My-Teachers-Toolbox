@@ -11,12 +11,24 @@ export const MODEL = "deepseek/deepseek-chat";
 
 export interface AIResponse {
   content: string;
-  usage: {
-    input_tokens: number;
-    output_tokens: number;
-    cache_creation_input_tokens: number;
-    cache_read_input_tokens: number;
-  };
+  usage: AIUsage;
+}
+
+// Token counts plus, when OpenRouter reports it, the real dollar amount that
+// provider charged for the call.
+//
+// `cost_usd` is OpenRouter's own figure, not an estimate. It is null when the
+// upstream response omitted it (older providers, or a request that failed
+// before accounting ran), in which case callers fall back to
+// lib/utils/cost-calculator.ts. Preferring the reported number matters because
+// the calculator is pinned to one provider's rates while PROVIDER_ORDER can
+// fall through to novita or fireworks, which price differently.
+export interface AIUsage {
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_input_tokens: number;
+  cache_read_input_tokens: number;
+  cost_usd: number | null;
 }
 
 interface ChatMessage {
@@ -29,6 +41,13 @@ interface ProviderRoutingPreferences {
   allow_fallbacks: boolean;
 }
 
+// OpenRouter's usage-accounting opt-in. Without it the API returns no usage
+// object on streaming responses at all, which is why streamed routes had no
+// cost data to log. See https://openrouter.ai/docs/use-cases/usage-accounting
+interface UsageAccountingPreference {
+  include: boolean;
+}
+
 interface ChatCompletionRequestBody {
   model: string;
   max_tokens: number;
@@ -36,6 +55,7 @@ interface ChatCompletionRequestBody {
   temperature?: number;
   messages: ChatMessage[];
   provider: ProviderRoutingPreferences;
+  usage: UsageAccountingPreference;
 }
 
 interface RequestController {
@@ -69,22 +89,50 @@ function extractMessageContent(payload: unknown): string {
   return readString(message, "content") ?? "";
 }
 
-function extractUsage(payload: unknown): AIResponse["usage"] {
-  const empty: AIResponse["usage"] = {
+function emptyUsage(): AIUsage {
+  return {
     input_tokens: 0,
     output_tokens: 0,
     cache_creation_input_tokens: 0,
     cache_read_input_tokens: 0,
+    cost_usd: null,
   };
-  if (!isRecord(payload)) return empty;
+}
+
+// Reads OpenRouter's optional numeric fields without coercing a missing value
+// to 0 — a cost of 0 and an unreported cost are different facts, and logging
+// the second as the first would understate spend silently.
+function readOptionalNumber(
+  source: Record<string, unknown>,
+  key: string
+): number | null {
+  const v = source[key];
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+function extractUsage(payload: unknown): AIUsage {
+  if (!isRecord(payload)) return emptyUsage();
   const usage = payload["usage"];
-  if (!isRecord(usage)) return empty;
+  if (!isRecord(usage)) return emptyUsage();
+
+  // OpenRouter nests the cache-hit count under prompt_tokens_details when the
+  // provider reports one.
+  const details = usage["prompt_tokens_details"];
+  const cachedTokens = isRecord(details) ? readNumber(details, "cached_tokens") : 0;
+
   return {
     input_tokens: readNumber(usage, "prompt_tokens"),
     output_tokens: readNumber(usage, "completion_tokens"),
     cache_creation_input_tokens: 0,
-    cache_read_input_tokens: 0,
+    cache_read_input_tokens: cachedTokens,
+    cost_usd: readOptionalNumber(usage, "cost"),
   };
+}
+
+// True when an SSE chunk is the trailing usage-accounting message. OpenRouter
+// sends it as the last data event before [DONE], with an empty choices array.
+function hasUsagePayload(payload: unknown): boolean {
+  return isRecord(payload) && isRecord(payload["usage"]);
 }
 
 function extractDeltaContent(payload: unknown): string {
@@ -130,6 +178,7 @@ function buildRequestBody(
       order: PROVIDER_ORDER,
       allow_fallbacks: true,
     },
+    usage: { include: true },
   };
   if (typeof temperature === "number") {
     body.temperature = temperature;
@@ -258,11 +307,18 @@ export async function generateSimple(
   );
 }
 
+// Invoked once, after the last content chunk, with whatever usage OpenRouter
+// reported for the call. Awaited before the stream closes so a logging write
+// cannot be cut short by the serverless runtime tearing down the invocation
+// once the response completes.
+export type UsageReporter = (usage: AIUsage) => void | Promise<void>;
+
 export async function generateStreamWithAI(
   systemPrompt: string,
   userMessage: string,
   maxTokens: number = 4000,
-  temperature?: number
+  temperature?: number,
+  onUsage?: UsageReporter
 ): Promise<ReadableStream<string>> {
   const ctl = startRequestTimeout();
   const body = buildRequestBody(systemPrompt, userMessage, maxTokens, true, temperature);
@@ -280,6 +336,7 @@ export async function generateStreamWithAI(
       const decoder = new TextDecoder();
       let buffer = "";
       let finished = false;
+      let observedUsage: AIUsage | null = null;
 
       try {
         while (!finished) {
@@ -302,6 +359,14 @@ export async function generateStreamWithAI(
               }
               try {
                 const parsed: unknown = JSON.parse(data);
+
+                // The usage-accounting chunk carries an empty choices array,
+                // so it yields no delta and is safe to inspect alongside
+                // ordinary content chunks rather than in a separate branch.
+                if (hasUsagePayload(parsed)) {
+                  observedUsage = extractUsage(parsed);
+                }
+
                 const piece = extractDeltaContent(parsed);
                 if (piece.length > 0) {
                   controller.enqueue(piece);
@@ -319,6 +384,26 @@ export async function generateStreamWithAI(
             separatorIndex = buffer.indexOf("\n\n");
           }
         }
+
+        // Reported before close(), not after. Once the stream closes the
+        // response is complete and the platform is free to reclaim the
+        // invocation, which would drop an in-flight usage write. The client
+        // has already received every content token at this point, so the only
+        // cost is one insert's worth of delay on end-of-stream.
+        // Called even when the provider reported nothing, passing zeroed
+        // counts. A logged row with 0 tokens is a visible signal that
+        // accounting was missing for that call; skipping the call entirely
+        // would hide the same fact as an absent row, which is exactly the
+        // blind spot this change exists to remove.
+        if (onUsage) {
+          try {
+            await onUsage(observedUsage ?? emptyUsage());
+          } catch (usageError) {
+            // Never let logging break a completed generation.
+            console.error("OpenRouter stream usage reporter failed:", usageError);
+          }
+        }
+
         controller.close();
       } catch (error) {
         console.error("OpenRouter stream read error:", error);
@@ -351,12 +436,14 @@ export async function generateStreamWithAI(
 export async function generateStreamSimple(
   userMessage: string,
   maxTokens: number = 4000,
-  temperature?: number
+  temperature?: number,
+  onUsage?: UsageReporter
 ): Promise<ReadableStream<string>> {
   return generateStreamWithAI(
     "You are a helpful assistant. Always respond with valid JSON when the user requests JSON format.",
     userMessage,
     maxTokens,
-    temperature
+    temperature,
+    onUsage
   );
 }

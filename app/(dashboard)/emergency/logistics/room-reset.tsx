@@ -119,7 +119,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -162,7 +162,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
             {checklist.map((section, sectionIndex) => (
               <Card
                 key={sectionIndex}
-                className="bg-white/60 backdrop-blur-sm border-slate-200"
+                className="bg-white/60 backdrop-blur-sm"
               >
                 <CardHeader>
                   <CardTitle className="text-slate-900 flex items-center gap-2">

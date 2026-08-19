@@ -4,7 +4,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getLessonLimit } from '@/lib/stripe/config'
 import type { Database, Json } from '@/lib/types/database'
-import type { TokenUsage } from '@/lib/utils/cost-calculator'
+import type { AIUsage } from '@/lib/ai/deepseek'
+import {
+  DEFAULT_MODEL,
+  resolveCostUsd,
+  type TokenUsage,
+} from '@/lib/utils/cost-calculator'
 
 /**
  * Single source of truth for the action_type column's allowed values.
@@ -87,6 +92,61 @@ export async function logApiUsage(
   } catch (err) {
     console.error('logApiUsage: unexpected failure:', err)
   }
+}
+
+/**
+ * Adapt the shape lib/ai/deepseek.ts returns to the shape the cost calculator
+ * and the api_usage table expect. The two differ only in the cache field
+ * names, which is exactly the kind of mismatch worth doing in one place
+ * instead of in every route.
+ */
+export function toTokenUsage(usage: AIUsage): TokenUsage {
+  return {
+    input_tokens: usage.input_tokens,
+    output_tokens: usage.output_tokens,
+    cache_creation_tokens: usage.cache_creation_input_tokens,
+    cache_read_tokens: usage.cache_read_input_tokens,
+    cost_usd: usage.cost_usd,
+  }
+}
+
+/**
+ * Record one AI generation. This is the call every AI route should make.
+ *
+ * It exists because the alternative — repeating the token-mapping,
+ * cost-calculation and logApiUsage sequence in each of 30+ route files — is
+ * how the coverage gap happened in the first place: 8 routes had it, 27 did
+ * not, and api_usage silently under-reported real spend for months.
+ *
+ * `route` is the API path, stored in usage_tracking.metadata. action_type is
+ * deliberately kept to the five existing values so no CHECK constraint on
+ * usage_tracking / api_usage can reject a row (those tables predate the repo's
+ * migrations, so their constraints are not visible here, and logApiUsage
+ * swallows write errors — a rejected insert would vanish silently). Per-tool
+ * breakdown therefore comes from metadata->>'route', not from action_type.
+ *
+ * `model` defaults to DeepSeek. Pass it explicitly for any route on a
+ * different model — /api/standards/search runs perplexity/sonar-pro at roughly
+ * twenty times the cost per call, and recording it at DeepSeek rates would
+ * understate the single most expensive route in the product.
+ */
+export async function recordAIUsage(params: {
+  userId: string
+  actionType: ActionType
+  usage: AIUsage
+  route: string
+  model?: string
+}): Promise<void> {
+  const tokens = toTokenUsage(params.usage)
+  const model = params.model ?? DEFAULT_MODEL
+
+  await logApiUsage(
+    params.userId,
+    params.actionType,
+    tokens,
+    resolveCostUsd(tokens, model),
+    { route: params.route, model },
+  )
 }
 
 /**

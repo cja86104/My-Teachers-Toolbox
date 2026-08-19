@@ -7,6 +7,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 
 import { generateSimple } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
@@ -315,6 +316,17 @@ Format as JSON:
 
 
     const message = await generateSimple(prompt, 4000)
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: message.usage,
+      route: '/api/emergency/batch-tasks',
+    })
 
 
 

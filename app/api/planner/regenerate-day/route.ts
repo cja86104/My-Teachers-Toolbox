@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithAI } from "@/lib/ai/deepseek";
+import { recordAIUsage } from "@/lib/ai/usage";
 import { toSSEResponse } from "@/lib/ai/sse";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
@@ -160,6 +161,17 @@ Return ONLY valid JSON (no markdown):
 
 
     const response = await generateWithAI(REGENERATE_SYSTEM_PROMPT, prompt, 8000);
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: "document_generation",
+      usage: response.usage,
+      route: "/api/planner/regenerate-day",
+    });
 
     const { data: dayData, response: aiInvalid } = parseAndValidateAIResponse(
       response.content || "",

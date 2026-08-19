@@ -135,7 +135,7 @@ export function BatchTasks({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={generating || !taskType}
-            className="w-full bg-yellow-600 hover:bg-yellow-700"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {generating ? (
               <>
@@ -153,7 +153,7 @@ export function BatchTasks({ profile }: { profile: Profile }) {
       </Card>
 
       {results.length > 0 && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-slate-900">Generated Results</CardTitle>
           </CardHeader>

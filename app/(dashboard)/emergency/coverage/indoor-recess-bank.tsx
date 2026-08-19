@@ -486,7 +486,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
       </div>
 
       {filteredActivities.length === 0 && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardContent className="py-12 text-center">
             <CloudRain className="h-12 w-12 text-slate-400 mx-auto mb-4" />
 

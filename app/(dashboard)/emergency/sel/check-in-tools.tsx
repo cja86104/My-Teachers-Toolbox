@@ -312,7 +312,7 @@ export function CheckInTools({ profile }: { profile: Profile }) {
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200">
+        <Card className="bg-gradient-to-br from-blue-50 to-cyan-50">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900 text-lg">

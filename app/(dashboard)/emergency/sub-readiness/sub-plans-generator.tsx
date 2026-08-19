@@ -481,7 +481,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <FileText className="h-5 w-5 text-blue-500" />
@@ -1076,7 +1076,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
           {plans.lessonPlans.map((lesson, index) => (
             <Card
               key={index}
-              className="bg-white/60 backdrop-blur-sm border-blue-300/50"
+              className="bg-white/60 backdrop-blur-sm"
             >
               <CardHeader>
                 <CardTitle className="text-slate-900">
@@ -1214,7 +1214,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Technology */}
           {plans.technology && (
-            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   💻 Technology
@@ -1246,7 +1246,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Additional Notes */}
           {plans.additionalNotes && (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   📌 Additional Notes

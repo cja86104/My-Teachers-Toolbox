@@ -134,18 +134,6 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           color: #1e293b;
         }
 
-        .section-link {
-          font-size: 0.85rem;
-          color: #2563eb;
-          text-decoration: none;
-          font-weight: 600;
-          background: none;
-          border: none;
-          cursor: pointer;
-        }
-
-        .section-link:hover { text-decoration: underline; }
-
         /* ============ QUICK ACCESS ============ */
         .quick-access {
           display: flex;
@@ -164,7 +152,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           gap: 0.75rem;
           text-decoration: none;
           color: #1e293b;
-          border: 1px solid #e5e5e5;
+          border: 1px solid #1e3a5f;
           box-shadow: 0 1px 3px rgba(0,0,0,0.06);
           transition: all 0.3s ease;
           cursor: pointer;
@@ -211,7 +199,7 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           background: #ffffff;
           border-radius: 16px;
           padding: 1.5rem;
-          border: 1px solid #e5e5e5;
+          border: 1px solid #1e3a5f;
           box-shadow: 0 1px 3px rgba(0,0,0,0.06);
           transition: all 0.3s ease;
           cursor: pointer;
@@ -304,9 +292,9 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
           font-weight: 500;
           padding: 0.3rem 0.6rem;
           background: #f8fafc;
-          border: 1px solid #e5e5e5;
+          border: 1px solid #1e3a5f;
           border-radius: 100px;
-          color: #64748b;
+          color: #0f172a;
         }
 
         /* ============ RESPONSIVE ============ */
@@ -333,7 +321,6 @@ export function EmergencyClient({ profile }: EmergencyClientProps) {
         {/* Quick Access */}
         <div className="section-header">
           <h2 className="section-title">⚡ Quick Access</h2>
-          <button className="section-link">Customize →</button>
         </div>
         <div className="quick-access">
           {quickAccessItems.map((item) => (

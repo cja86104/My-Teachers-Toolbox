@@ -287,7 +287,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
       </div>
 
       <Tabs defaultValue="incident" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 bg-white/60 backdrop-blur-sm border border-slate-200/50 p-1 rounded-lg">
+        <TabsList className="grid w-full grid-cols-3 border border-[#1e3a5f] p-1 rounded-lg">
           <TabsTrigger value="incident" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
             <AlertTriangle className="h-4 w-4 mr-2" />
             Incident Report
@@ -322,7 +322,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={copyAllProcedures} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
+                    <Button variant="outline" onClick={copyAllProcedures} className=" text-slate-700 hover:bg-blue-50">
                       <Copy className="h-4 w-4 mr-2" />
                       Copy All
                     </Button>
@@ -361,7 +361,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
               })}
             </div>
 
-            <Card className="bg-blue-50 border-blue-300">
+            <Card className="bg-blue-50">
               <CardHeader>
                 <CardTitle className="text-slate-900">📞 Important Contacts</CardTitle>
                 <CardDescription className="text-slate-600">

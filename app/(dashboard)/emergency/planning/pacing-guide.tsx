@@ -130,7 +130,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Pacing Guide Generator
@@ -219,7 +219,7 @@ export function PacingGuide({ profile }: { profile: Profile }) {
             {guide.weeklyBreakdown.map((week, index) => (
               <Card
                 key={index}
-                className="bg-white/60 backdrop-blur-sm border-blue-200"
+                className="bg-white/60 backdrop-blur-sm"
               >
                 <CardHeader>
                   <CardTitle className="text-slate-900">{week.week}</CardTitle>

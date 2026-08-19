@@ -127,7 +127,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {showForm ? (
             <>
@@ -144,7 +144,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">
               Coverage Assignment
@@ -241,7 +241,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
+                className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
               >
                 {loading ? (
                   <>Saving...</>
@@ -258,7 +258,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
       ) : (
         <div className="space-y-4">
           {assignments.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+            <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
               <CardContent className="py-12 text-center">
                 <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">
@@ -269,7 +269,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-slate-900"
+                  className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                 >
                   Log First Assignment
                 </Button>
@@ -279,7 +279,7 @@ export function CoverageOrganizer({ profile }: { profile: Profile }) {
             assignments.map((assignment) => (
               <Card
                 key={assignment.id}
-                className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900"
+                className="bg-white/60 backdrop-blur-sm text-slate-900"
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">

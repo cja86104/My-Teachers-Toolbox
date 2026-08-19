@@ -155,7 +155,7 @@ export function QuickWins({ profile }: { profile: Profile }) {
           return (
             <Card
               key={win.id}
-              className={`bg-white/60 backdrop-blur-sm border-slate-200 transition-all cursor-pointer hover:shadow-md ${
+              className={`bg-white/60 backdrop-blur-sm transition-all cursor-pointer hover:shadow-md ${
                 isCompleted ? 'opacity-60' : ''
               }`}
               onClick={() => toggleComplete(win.id)}

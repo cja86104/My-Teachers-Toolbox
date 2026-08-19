@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithAI } from "@/lib/ai/deepseek";
+import { recordAIUsage } from "@/lib/ai/usage";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -88,6 +89,17 @@ ${formality ? `Formality Level: ${formality}` : "Formality Level: Semi-formal (p
 Provide an accurate, culturally appropriate translation.`;
 
     const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500);
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: "document_generation",
+      usage: response.usage,
+      route: "/api/emergency/translate",
+    });
     const translation = parseAIResponse(response.content);
 
     return NextResponse.json({

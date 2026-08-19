@@ -321,7 +321,7 @@ export function EditLessonPlanClient({
         {editedLessons.map((day) => (
           <Card
             key={day.id}
-            className="bg-white/60 backdrop-blur-sm border-blue-300/50"
+            className="bg-white/60 backdrop-blur-sm"
           >
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -355,7 +355,7 @@ export function EditLessonPlanClient({
               </div>
 
               {day.subjects.map((subject) => (
-                <Card key={subject.id} className="bg-white border-blue-300/50">
+                <Card key={subject.id} className="bg-white">
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-lg text-slate-900">

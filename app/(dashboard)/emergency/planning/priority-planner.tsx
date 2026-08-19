@@ -119,7 +119,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Priority Planner</CardTitle>
           <CardDescription className="text-slate-900">
@@ -195,7 +195,7 @@ export function PriorityPlanner({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 🔴 MUST DO - Non-Negotiable

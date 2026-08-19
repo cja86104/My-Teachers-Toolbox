@@ -178,7 +178,7 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -208,7 +208,7 @@ export function ConferenceKit({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📋 Conference Agenda

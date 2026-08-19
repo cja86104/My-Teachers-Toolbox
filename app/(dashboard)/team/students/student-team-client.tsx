@@ -217,7 +217,7 @@ export function StudentTeamClient({
           <p className="text-slate-900">Loading students...</p>
         </div>
       ) : students.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardContent className="py-12 text-center">
             <UserCheck className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
@@ -240,7 +240,7 @@ export function StudentTeamClient({
           {students.map((student) => (
             <Card
               key={student.id}
-              className="bg-white/60 backdrop-blur-sm border-blue-200 hover:shadow-lg transition-all cursor-pointer text-slate-900"
+              className="bg-white/60 backdrop-blur-sm hover:shadow-lg transition-all cursor-pointer text-slate-900"
               onClick={() => router.push(`/team/students/${student.id}`)}
             >
               <CardHeader>

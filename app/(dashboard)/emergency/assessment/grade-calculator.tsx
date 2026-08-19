@@ -286,7 +286,7 @@ export function GradeCalculator({ profile }: { profile: Profile }) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Grading Scale Reference

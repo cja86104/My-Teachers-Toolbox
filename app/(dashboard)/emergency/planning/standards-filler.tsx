@@ -95,7 +95,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
         </p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Standard to Cover</CardTitle>
         </CardHeader>

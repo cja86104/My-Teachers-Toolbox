@@ -92,7 +92,7 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Parent Email Generator
@@ -188,7 +188,7 @@ export function EmailTemplates({ profile }: { profile: Profile }) {
       </Card>
 
       {email && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">Generated Email</CardTitle>

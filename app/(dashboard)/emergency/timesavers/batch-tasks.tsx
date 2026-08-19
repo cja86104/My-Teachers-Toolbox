@@ -154,7 +154,7 @@ export function BatchTasks({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -187,7 +187,7 @@ export function BatchTasks({ profile }: { profile: Profile }) {
           {outputs.map((output, index) => (
             <Card
               key={index}
-              className="bg-white/60 backdrop-blur-sm border-slate-200"
+              className="bg-white/60 backdrop-blur-sm"
             >
               <CardHeader>
                 <div className="flex justify-between items-center">

@@ -112,7 +112,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
   return (
     <div className="grid md:grid-cols-2 gap-6">
       <div className="space-y-6">
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-slate-900">Newsletter Details</CardTitle>
             <CardDescription className="text-slate-600">
@@ -189,7 +189,7 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
       </div>
 
       <div className="space-y-6">
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-slate-900">Preview</CardTitle>
             <CardDescription className="text-slate-600">
@@ -225,11 +225,11 @@ export function NewsletterBuilder({ gradeLevel }: { gradeLevel?: string }) {
                   </pre>
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={handleCopy} variant="outline" className="flex-1 bg-white border-slate-300 text-slate-900 hover:bg-slate-100">
+                  <Button onClick={handleCopy} variant="outline" className="flex-1">
                     <Copy className="mr-2 h-4 w-4" />
                     Copy
                   </Button>
-                  <Button onClick={handleDownload} variant="outline" className="flex-1 bg-white border-slate-300 text-slate-900 hover:bg-slate-100">
+                  <Button onClick={handleDownload} variant="outline" className="flex-1">
                     <Download className="mr-2 h-4 w-4" />
                     Download
                   </Button>

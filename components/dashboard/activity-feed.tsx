@@ -173,7 +173,7 @@ export function ActivityFeed({
 
   if (isLoading) {
     return (
-      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+      <Card className="bg-white/80 backdrop-blur-sm">
         {showHeader && (
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
@@ -193,7 +193,7 @@ export function ActivityFeed({
 
   if (error) {
     return (
-      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+      <Card className="bg-white/80 backdrop-blur-sm">
         {showHeader && (
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
@@ -210,7 +210,7 @@ export function ActivityFeed({
   }
 
   return (
-    <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+    <Card className="bg-white/80 backdrop-blur-sm">
       {showHeader && (
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">

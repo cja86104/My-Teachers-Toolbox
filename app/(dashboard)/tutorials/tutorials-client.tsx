@@ -119,7 +119,7 @@ export default function TutorialsClient() {
       />
 
       {/* Search Section */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Search className="h-5 w-5 text-blue-500" />
@@ -177,7 +177,7 @@ export default function TutorialsClient() {
 
       {/* Loading */}
       {loading && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <RefreshCw className="h-8 w-8 animate-spin text-blue-500 mx-auto mb-4" />
             <p className="text-slate-600">Generating search links...</p>
@@ -209,7 +209,7 @@ export default function TutorialsClient() {
             {suggestions.map((suggestion, index) => (
               <Card 
                 key={index} 
-                className="bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 transition-all cursor-pointer group"
+                className="bg-white hover:shadow-lg hover: transition-all cursor-pointer group"
                 onClick={() => openLink(suggestion.url)}
               >
                 <CardContent className="py-4">
@@ -236,7 +236,7 @@ export default function TutorialsClient() {
 
       {/* Empty state */}
       {!loading && suggestions.length === 0 && (
-        <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
+        <Card className="bg-gradient-to-br from-blue-50 to-sky-50">
           <CardContent className="py-12 text-center">
             <Video className="h-12 w-12 text-blue-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">

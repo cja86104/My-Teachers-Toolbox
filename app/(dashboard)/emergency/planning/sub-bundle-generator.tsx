@@ -92,7 +92,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         </p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Plan Details</CardTitle>
         </CardHeader>
@@ -185,7 +185,7 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
       </Card>
 
       {bundle && (
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">
@@ -195,7 +195,6 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
                 onClick={handleDownload}
                 variant="outline"
                 size="sm"
-                className="border-blue-300"
               >
                 <FileDown className="h-4 w-4 mr-2" />
                 Download

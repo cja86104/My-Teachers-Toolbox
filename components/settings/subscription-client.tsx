@@ -199,7 +199,7 @@ function SubscriptionClientInner() {
   return (
     <div className="space-y-6">
       {/* Current Plan Status */}
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Current Plan</CardTitle>
           <CardDescription className="text-slate-600">
@@ -236,7 +236,6 @@ function SubscriptionClientInner() {
               variant="outline"
               onClick={handleManageBilling}
               disabled={portalLoading}
-              className="bg-white border-slate-300 text-slate-900 hover:bg-slate-100"
             >
               {portalLoading ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -251,7 +250,7 @@ function SubscriptionClientInner() {
 
       {/* Usage Stats */}
       {usageData && (
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-slate-900 flex items-center gap-2">
               <Zap className="h-5 w-5" />
@@ -319,7 +318,7 @@ function SubscriptionClientInner() {
           <Card 
             key={plan.tier} 
             className={`bg-white/60 backdrop-blur-sm relative ${
-              plan.popular ? 'border-blue-400 border-2' : 'border-blue-300/50'
+              plan.popular ? 'border-2' : ''
             }`}
           >
             {plan.popular && (
@@ -350,7 +349,7 @@ function SubscriptionClientInner() {
                 className={`w-full ${
                   plan.popular 
                     ? 'bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white' 
-                    : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-100'
+                    : ''
                 }`}
                 variant={plan.popular ? 'default' : 'outline'}
                 disabled={currentTier === plan.tier && isActive || checkoutLoading !== null}
@@ -376,7 +375,7 @@ function SubscriptionClientInner() {
       </div>
 
       {/* Billing History */}
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Billing History</CardTitle>
           <CardDescription className="text-slate-600">

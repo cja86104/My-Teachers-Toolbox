@@ -6,6 +6,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { generateWithAI } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { toSSEResponse } from '@/lib/ai/sse'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -103,6 +104,17 @@ Format as JSON:
 
 
     const response = await generateWithAI(PACING_SYSTEM_PROMPT, prompt, 3000)
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: response.usage,
+      route: '/api/emergency/pacing',
+    })
 
     const content = response.content || ''
     if (!content) {

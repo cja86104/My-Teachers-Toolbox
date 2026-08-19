@@ -46,12 +46,12 @@ interface DashboardClientProps {
 
 // Shared class strings for the dashboard's quick-action cards.
 const CARD_BASE =
-  'group bg-white rounded-xl px-4 py-3 flex items-center gap-3 border border-[#c8d8ea] ' +
+  'group bg-white rounded-xl px-5 py-4 flex items-center gap-4 border border-[#1e3a5f] ' +
   'transition-all no-underline text-inherit ' +
   'hover:border-blue-500 hover:shadow-[0_4px_12px_rgba(59,130,246,0.15)] hover:-translate-y-0.5 ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2'
 
-const CARD_ICON_BASE = 'w-9 h-9 rounded-lg flex items-center justify-center shrink-0'
+const CARD_ICON_BASE = 'w-11 h-11 rounded-lg flex items-center justify-center shrink-0'
 
 const CARD_ARROW_BASE =
   'ml-auto text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-blue-500'
@@ -115,7 +115,7 @@ export function DashboardClient({
         .reflection-coach-wrapper {
           background: white;
           border-radius: 0.75rem;
-          border: 1px solid #c8d8ea;
+          border: 1px solid #1e3a5f;
           overflow: hidden;
         }
 
@@ -139,12 +139,12 @@ export function DashboardClient({
         }
 
         .reflection-coach-wrapper [class*='CardHeader'] {
-          padding: 0.5rem 0.875rem !important;
-          border-bottom: 1px solid #e2ebf5 !important;
+          padding: 0.875rem 1.25rem !important;
+          border-bottom: 1px solid #e2e8f0 !important;
         }
 
         .reflection-coach-wrapper [class*='CardTitle'] {
-          font-size: 0.8125rem !important;
+          font-size: 0.9375rem !important;
           font-weight: 600 !important;
           color: #0f172a !important;
         }
@@ -156,7 +156,7 @@ export function DashboardClient({
         }
 
         .reflection-coach-wrapper [class*='CardDescription'] {
-          font-size: 0.6875rem !important;
+          font-size: 0.8125rem !important;
           color: #64748b !important;
         }
 
@@ -168,7 +168,7 @@ export function DashboardClient({
           background: #1e3a5f !important;
           padding: 0.375rem 0.75rem !important;
           border-radius: 0.375rem !important;
-          font-size: 0.75rem !important;
+          font-size: 0.875rem !important;
         }
 
         .reflection-coach-wrapper button[class*='border-blue-300']:not([class*='bg-blue']) {
@@ -176,7 +176,7 @@ export function DashboardClient({
           border: none !important;
           padding: 0.375rem 0.75rem !important;
           border-radius: 0.375rem !important;
-          font-size: 0.75rem !important;
+          font-size: 0.875rem !important;
           color: #64748b !important;
         }
 
@@ -196,11 +196,11 @@ export function DashboardClient({
         }
 
         .reflection-coach-wrapper button[class*='h-24'] span {
-          font-size: 0.75rem !important;
+          font-size: 0.875rem !important;
         }
 
         .reflection-coach-wrapper button[class*='ghost'] {
-          font-size: 0.6875rem !important;
+          font-size: 0.8125rem !important;
           color: #64748b !important;
           padding: 0.25rem 0 !important;
         }
@@ -208,14 +208,14 @@ export function DashboardClient({
         .reflection-coach-wrapper textarea,
         .reflection-coach-wrapper [class*='Textarea'] {
           min-height: 4rem !important;
-          font-size: 0.8125rem !important;
+          font-size: 0.9375rem !important;
           padding: 0.5rem 0.75rem !important;
         }
 
         .card-wrapper {
           background: white;
           border-radius: 0.75rem;
-          border: 1px solid #c8d8ea;
+          border: 1px solid #1e3a5f;
           overflow: hidden;
         }
 
@@ -233,20 +233,20 @@ export function DashboardClient({
 
         .card-wrapper [class*='CardHeader'],
         .card-wrapper-inner [class*='CardHeader'] {
-          padding: 0.5rem 0.875rem !important;
-          border-bottom: 1px solid #e2ebf5 !important;
+          padding: 0.875rem 1.25rem !important;
+          border-bottom: 1px solid #e2e8f0 !important;
         }
 
         .card-wrapper [class*='CardTitle'],
         .card-wrapper-inner [class*='CardTitle'] {
-          font-size: 0.8125rem !important;
+          font-size: 0.9375rem !important;
           font-weight: 600 !important;
           color: #0f172a !important;
         }
 
         .card-wrapper [class*='CardContent'],
         .card-wrapper-inner [class*='CardContent'] {
-          padding: 0.5rem 0.875rem !important;
+          padding: 0.875rem 1.25rem !important;
         }
 
         .card-wrapper [class*='rounded-lg'][class*='border'],
@@ -254,8 +254,8 @@ export function DashboardClient({
           background: #f8fafc !important;
           border: none !important;
           border-radius: 0.375rem !important;
-          padding: 0.375rem 0.625rem !important;
-          font-size: 0.8125rem !important;
+          padding: 0.625rem 0.875rem !important;
+          font-size: 0.9375rem !important;
         }
 
         .card-wrapper [class*='rounded-lg'][class*='border']:hover,
@@ -264,21 +264,21 @@ export function DashboardClient({
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto space-y-4">
+      <div className="max-w-7xl mx-auto space-y-6">
 
         {/* ── Welcome Banner ── */}
-        <div className="bg-[#1e3a5f] rounded-xl px-5 py-3.5 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
+        <div className="bg-[#1e3a5f] rounded-xl px-6 py-6 flex items-center justify-between gap-5 max-sm:flex-col max-sm:items-start">
           <div>
-            <h1 className="text-[15px] font-medium text-white mb-0.5">
+            <h1 className="text-3xl font-bold text-white mb-1.5">
               {greeting}, {firstName}
             </h1>
-            <p className="text-[12px] text-white/65">
+            <p className="text-base text-white/70">
               Week {weekNum} · {planLabel} · {reflectionLabel}
             </p>
           </div>
           <Link
             href="/planner"
-            className="flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e3a5f] shrink-0"
+            className="flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e3a5f] shrink-0"
           >
             <Calendar size={13} aria-hidden="true" />
             View this week
@@ -286,65 +286,65 @@ export function DashboardClient({
         </div>
 
         {/* ── Stat Cards ── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {/* Total plans */}
-          <div className="bg-white rounded-lg border border-[#c8d8ea] px-3 py-2.5 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
-              <FileText size={14} aria-hidden="true" />
+          <div className="bg-white rounded-lg border border-[#1e3a5f] px-5 py-4 flex items-center gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+              <FileText size={20} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="text-lg font-semibold text-[#0f2744] leading-none">{totalPlans}</div>
-              <div className="text-[11px] text-[#5a7a9a] mt-0.5 truncate">Total plans</div>
+              <div className="text-2xl font-semibold text-slate-900 leading-none">{totalPlans}</div>
+              <div className="text-sm text-slate-600 mt-1 truncate">Total plans</div>
             </div>
           </div>
 
           {/* Plans this month */}
-          <div className="bg-white rounded-lg border border-[#c8d8ea] px-3 py-2.5 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
-              <CalendarCheck size={14} aria-hidden="true" />
+          <div className="bg-white rounded-lg border border-[#1e3a5f] px-5 py-4 flex items-center gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
+              <CalendarCheck size={20} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="text-lg font-semibold text-[#0f2744] leading-none">{plansThisMonth}</div>
-              <div className="text-[11px] text-[#5a7a9a] mt-0.5 truncate">This month</div>
+              <div className="text-2xl font-semibold text-slate-900 leading-none">{plansThisMonth}</div>
+              <div className="text-sm text-slate-600 mt-1 truncate">This month</div>
             </div>
           </div>
 
           {/* Reflections */}
-          <div className="bg-white rounded-lg border border-[#c8d8ea] px-3 py-2.5 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-              <TrendingUp size={14} aria-hidden="true" />
+          <div className="bg-white rounded-lg border border-[#1e3a5f] px-5 py-4 flex items-center gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+              <TrendingUp size={20} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="text-lg font-semibold text-[#0f2744] leading-none">{reflectionStats.totalReflections}</div>
-              <div className="text-[11px] text-[#5a7a9a] mt-0.5 truncate">Reflections</div>
+              <div className="text-2xl font-semibold text-slate-900 leading-none">{reflectionStats.totalReflections}</div>
+              <div className="text-sm text-slate-600 mt-1 truncate">Reflections</div>
             </div>
           </div>
 
           {/* Topics */}
-          <div className="bg-white rounded-lg border border-[#c8d8ea] px-3 py-2.5 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-              <Sparkles size={14} aria-hidden="true" />
+          <div className="bg-white rounded-lg border border-[#1e3a5f] px-5 py-4 flex items-center gap-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+              <Sparkles size={20} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="text-lg font-semibold text-[#0f2744] leading-none">{reflectionStats.topicsCount}</div>
-              <div className="text-[11px] text-[#5a7a9a] mt-0.5 truncate">Topics covered</div>
+              <div className="text-2xl font-semibold text-slate-900 leading-none">{reflectionStats.topicsCount}</div>
+              <div className="text-sm text-slate-600 mt-1 truncate">Topics covered</div>
             </div>
           </div>
         </div>
 
         {/* ── Main Grid ── */}
-        <div className="grid gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid gap-6 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px]">
 
           {/* ── Left Column ── */}
-          <div className="flex flex-col gap-4 min-w-0">
+          <div className="flex flex-col gap-6 min-w-0">
 
             {/* District Standards Banner */}
-            <div className="bg-[#1e3a5f] rounded-xl px-5 py-3 flex items-center justify-between gap-4 max-md:flex-col max-md:text-center">
+            <div className="bg-[#1e3a5f] rounded-xl px-6 py-5 flex items-center justify-between gap-5 max-md:flex-col max-md:text-center">
               <div>
-                <h2 className="text-[13px] font-semibold text-white mb-0.5">
+                <h2 className="text-lg font-semibold text-white mb-1">
                   Works With YOUR District Standards
                 </h2>
-                <p className="text-[12px] text-white/70">
+                <p className="text-sm text-white/70">
                   Upload standards → AI creates compliant lesson plans, sub plans, IEPs automatically
                 </p>
               </div>
@@ -353,7 +353,7 @@ export function DashboardClient({
                   <TooltipTrigger asChild>
                     <Link
                       href="/documents?tab=curriculum"
-                      className="bg-white text-[#1e3a5f] px-4 py-2 rounded-lg text-[12px] font-semibold flex items-center gap-1.5 transition-all shadow-md shrink-0 hover:bg-slate-50 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e3a5f]"
+                      className="bg-white text-[#1e3a5f] px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all shadow-md shrink-0 hover:bg-slate-50 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1e3a5f]"
                     >
                       <Upload size={13} aria-hidden="true" />
                       Align With My District
@@ -378,69 +378,69 @@ export function DashboardClient({
             </div>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Link href="/planner" className={CARD_BASE}>
                 <div className={`${CARD_ICON_BASE} bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700`}>
-                  <Calendar size={18} aria-hidden="true" />
+                  <Calendar size={22} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[13px] font-semibold text-slate-900 mb-0.5">Weekly Planner</h3>
-                  <p className="text-[12px] text-slate-500">Plan and organize your week</p>
+                  <h3 className="text-base font-semibold text-slate-900 mb-1">Weekly Planner</h3>
+                  <p className="text-sm text-slate-600">Plan and organize your week</p>
                 </div>
                 <span aria-hidden="true" className={CARD_ARROW_BASE}>→</span>
               </Link>
 
               <Link href="/communication" className={CARD_BASE}>
                 <div className={`${CARD_ICON_BASE} bg-gradient-to-br from-sky-100 to-sky-200 text-sky-700`}>
-                  <MessageSquare size={18} aria-hidden="true" />
+                  <MessageSquare size={22} aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-[13px] font-semibold text-slate-900 mb-0.5">Parent Communication</h3>
-                  <p className="text-[12px] text-slate-500">Messages, updates & newsletters</p>
+                  <h3 className="text-base font-semibold text-slate-900 mb-1">Parent Communication</h3>
+                  <p className="text-sm text-slate-600">Messages, updates & newsletters</p>
                 </div>
                 <span aria-hidden="true" className={CARD_ARROW_BASE}>→</span>
               </Link>
 
               <Link href="/planner/new" className={CARD_BASE}>
                 <div className={`${CARD_ICON_BASE} bg-gradient-to-br from-blue-100 to-blue-200 text-blue-700`}>
-                  <Plus size={18} aria-hidden="true" />
+                  <Plus size={22} aria-hidden="true" />
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-semibold text-slate-900 mb-0.5">New Lesson Plan</h4>
-                  <p className="text-[12px] text-slate-500">Generate AI lesson plan for the week</p>
+                  <h4 className="text-base font-semibold text-slate-900 mb-1">New Lesson Plan</h4>
+                  <p className="text-sm text-slate-600">Generate AI lesson plan for the week</p>
                 </div>
                 <span aria-hidden="true" className={CARD_ARROW_BASE}>→</span>
               </Link>
 
               <Link href="/activities" className={CARD_BASE}>
                 <div className={`${CARD_ICON_BASE} bg-gradient-to-br from-sky-100 to-sky-200 text-sky-700`}>
-                  <Package size={18} aria-hidden="true" />
+                  <Package size={22} aria-hidden="true" />
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-semibold text-slate-900 mb-0.5">Browse Activities</h4>
-                  <p className="text-[12px] text-slate-500">Find bell ringers, brain breaks, and more</p>
+                  <h4 className="text-base font-semibold text-slate-900 mb-1">Browse Activities</h4>
+                  <p className="text-sm text-slate-600">Find bell ringers, brain breaks, and more</p>
                 </div>
                 <span aria-hidden="true" className={CARD_ARROW_BASE}>→</span>
               </Link>
 
               <Link href="/emergency" className={CARD_BASE}>
                 <div className={`${CARD_ICON_BASE} bg-gradient-to-br from-red-100 to-red-200 text-red-600`}>
-                  <AlertTriangle size={18} aria-hidden="true" />
+                  <AlertTriangle size={22} aria-hidden="true" />
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-semibold text-slate-900 mb-0.5">Emergency Help</h4>
-                  <p className="text-[12px] text-slate-500">Quick solutions for classroom issues</p>
+                  <h4 className="text-base font-semibold text-slate-900 mb-1">Emergency Help</h4>
+                  <p className="text-sm text-slate-600">Quick solutions for classroom issues</p>
                 </div>
                 <span aria-hidden="true" className={CARD_ARROW_BASE}>→</span>
               </Link>
 
               <Link href="/team" className={CARD_BASE}>
                 <div className={`${CARD_ICON_BASE} bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-700`}>
-                  <Users size={18} aria-hidden="true" />
+                  <Users size={22} aria-hidden="true" />
                 </div>
                 <div>
-                  <h4 className="text-[13px] font-semibold text-slate-900 mb-0.5">Team Collaboration</h4>
-                  <p className="text-[12px] text-slate-500">Share plans with grade-level team</p>
+                  <h4 className="text-base font-semibold text-slate-900 mb-1">Team Collaboration</h4>
+                  <p className="text-sm text-slate-600">Share plans with grade-level team</p>
                 </div>
                 <span aria-hidden="true" className={CARD_ARROW_BASE}>→</span>
               </Link>
@@ -448,45 +448,45 @@ export function DashboardClient({
           </div>
 
           {/* ── Right Column ── */}
-          <div className="flex flex-col gap-4 min-w-0">
+          <div className="flex flex-col gap-6 min-w-0">
 
             {/* Quick Access Panel */}
-            <div className="bg-white rounded-xl border border-[#c8d8ea] overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#e2ebf5]">
-                <h3 className="text-[13px] font-medium text-[#0f2744]">Quick access</h3>
+            <div className="bg-white rounded-xl border border-[#1e3a5f] overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+                <h3 className="text-base font-semibold text-slate-900">Quick access</h3>
               </div>
-              <div className="grid grid-cols-2 gap-2 p-3">
+              <div className="grid grid-cols-2 gap-3 p-4">
                 {QUICK_ACCESS.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="flex items-center gap-2 rounded-lg border border-[#c8d8ea] bg-[#f0f6fc] px-2.5 py-2 transition-colors hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 no-underline"
+                    className="flex items-center gap-2 rounded-lg border border-[#1e3a5f] bg-[#f0f6fc] px-3 py-2.5 transition-colors hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 no-underline"
                   >
-                    <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${item.bg}`}>
-                      <item.icon size={12} className="text-white" aria-hidden="true" />
+                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${item.bg}`}>
+                      <item.icon size={16} className="text-white" aria-hidden="true" />
                     </div>
-                    <span className="text-[12px] font-medium text-[#0f2744]">{item.label}</span>
+                    <span className="text-sm font-medium text-slate-900">{item.label}</span>
                   </Link>
                 ))}
               </div>
             </div>
 
             {/* Recent Plans — collapsible */}
-            <div className="bg-white rounded-xl border border-[#c8d8ea] overflow-hidden">
+            <div className="bg-white rounded-xl border border-[#1e3a5f] overflow-hidden">
               <button
                 onClick={() => setPlansOpen(prev => !prev)}
-                className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-[#f5f9fd] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#f5f9fd] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                 aria-expanded={plansOpen}
               >
-                <span className="text-[13px] font-medium text-[#0f2744]">Recent lesson plans</span>
+                <span className="text-base font-semibold text-slate-900">Recent lesson plans</span>
                 <ChevronDown
                   size={14}
-                  className={`text-[#5a7a9a] transition-transform duration-200 ${plansOpen ? 'rotate-180' : ''}`}
+                  className={`text-slate-600 transition-transform duration-200 ${plansOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
               </button>
               {plansOpen && (
-                <div className="border-t border-[#e2ebf5] card-wrapper-inner">
+                <div className="border-t border-slate-200 card-wrapper-inner">
                   <RecentPlans plans={lessonPlans} />
                 </div>
               )}

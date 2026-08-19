@@ -222,7 +222,7 @@ export function IncidentReport({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📝 Detailed Description
@@ -235,7 +235,7 @@ export function IncidentReport({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 👥 Students Involved
@@ -274,7 +274,7 @@ export function IncidentReport({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📞 Parent Notification

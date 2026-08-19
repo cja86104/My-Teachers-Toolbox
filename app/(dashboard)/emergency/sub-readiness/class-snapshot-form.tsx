@@ -99,7 +99,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Student Information</CardTitle>
         </CardHeader>
@@ -151,7 +151,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
             type="button"
             variant="outline"
             onClick={addStudent}
-            className="w-full border-blue-300 text-blue-700 hover:bg-blue-50"
+            className="w-full text-blue-700 hover:bg-blue-50"
           >
             <Plus className="h-4 w-4 mr-2" />
             Add Student
@@ -159,7 +159,7 @@ export function ClassSnapshotForm({ profile }: ClassSnapshotFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Classroom Details</CardTitle>
         </CardHeader>

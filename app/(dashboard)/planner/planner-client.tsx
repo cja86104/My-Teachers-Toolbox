@@ -60,7 +60,7 @@ export default function PlannerClient({ lessonPlans }: PlannerClientProps) {
           {lessonPlans.map((plan) => (
             <Card
               key={plan.id}
-              className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg hover:shadow-xl transition-shadow cursor-pointer text-slate-900"
+              className="bg-white/60 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow cursor-pointer text-slate-900"
               onClick={() => handleViewPlan(plan.id)}
             >
               <CardHeader>

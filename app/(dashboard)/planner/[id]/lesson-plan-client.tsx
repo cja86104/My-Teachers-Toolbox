@@ -437,14 +437,12 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           <Button
             variant="outline"
             onClick={expandAll}
-            className="border-slate-300 bg-white text-slate-900"
           >
             Expand All
           </Button>
           <Button
             variant="outline"
             onClick={collapseAll}
-            className="border-slate-300 bg-white text-slate-900"
           >
             Collapse All
           </Button>
@@ -460,7 +458,6 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="border-slate-300 bg-white text-slate-900"
               >
                 <Download className="h-4 w-4 mr-2" />
                 Download
@@ -515,7 +512,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         {sortedDailyLessons.map((day) => (
           <Card 
             key={day.id}
-            className={`bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg overflow-hidden print:break-inside-avoid print:shadow-none print:border print:border-gray-300 ${
+            className={`bg-white/60 backdrop-blur-sm shadow-lg overflow-hidden print:break-inside-avoid print:shadow-none print:border print: ${
               printSettings.blackAndWhite ? 'print-bw' : ''
             } ${
               printSettings.compactMode ? 'print-compact' : ''
@@ -577,7 +574,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                   {day.subjects.map((subject) => (
                     <Card 
                       key={subject.id}
-                      className="bg-white border-blue-300/50 print:break-inside-avoid print:border print:border-gray-300"
+                      className="bg-white print:break-inside-avoid print:border print:"
                     >
                       <CardHeader
                         className="cursor-pointer hover:bg-blue-50/30 transition-colors print:cursor-default print:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 rounded-t-lg"

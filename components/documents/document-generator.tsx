@@ -311,7 +311,7 @@ export function DocumentGenerator() {
   return (
     <div className="space-y-6">
       {/* Generator Form */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-blue-500" />
@@ -462,7 +462,7 @@ export function DocumentGenerator() {
 
       {/* Generated Document Preview */}
       {generatedDoc && (
-        <Card className="bg-white border-slate-200">
+        <Card className="bg-white">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -532,7 +532,7 @@ export function DocumentGenerator() {
 
       {/* Helpful Note */}
       {!generatedDoc && !loading && (
-        <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-200">
+        <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
           <CardContent className="py-4">
             <p className="text-sm text-slate-700">
               <strong>Tip:</strong> Need lesson plans, parent emails, or sub plans? Those have dedicated sections in the sidebar with more powerful features!

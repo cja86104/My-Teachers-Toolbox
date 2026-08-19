@@ -474,7 +474,7 @@ export function StudentDetailClient({
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-blue-700" />
@@ -488,7 +488,7 @@ export function StudentDetailClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2">
               <Target className="h-5 w-5 text-blue-600" />
@@ -516,7 +516,7 @@ export function StudentDetailClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="pt-6">
             <div className="flex items-center gap-2">
               <CheckSquare className="h-5 w-5 text-blue-700" />
@@ -545,7 +545,7 @@ export function StudentDetailClient({
         <TabsContent value="overview" className="space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             {/* Team Members */}
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <CardTitle className="text-slate-900">Team Members</CardTitle>
@@ -553,7 +553,7 @@ export function StudentDetailClient({
                     <DialogTrigger asChild>
                       <Button
                         size="sm"
-                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                        className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                       >
                         <UserPlus className="h-4 w-4 mr-1" />
                         Add
@@ -647,7 +647,7 @@ export function StudentDetailClient({
             </Card>
 
             {/* Recent Notes */}
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <CardTitle className="text-slate-900">Recent Notes</CardTitle>
@@ -655,7 +655,7 @@ export function StudentDetailClient({
                     <DialogTrigger asChild>
                       <Button
                         size="sm"
-                        className="bg-green-600 hover:bg-green-700 text-white"
+                        className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                       >
                         <Plus className="h-4 w-4 mr-1" />
                         Add
@@ -756,7 +756,7 @@ export function StudentDetailClient({
 
         {/* Goals Tab - Building next */}
         <TabsContent value="goals">
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <CardTitle className="text-slate-900">
@@ -764,7 +764,7 @@ export function StudentDetailClient({
                 </CardTitle>
                 <Dialog open={addGoalOpen} onOpenChange={setAddGoalOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                       <Plus className="h-4 w-4 mr-2" />
                       Add Goal
                     </Button>
@@ -839,7 +839,7 @@ export function StudentDetailClient({
               ) : (
                 <div className="space-y-4">
                   {goals.map((goal) => (
-                    <Card key={goal.id} className="border-slate-200">
+                    <Card key={goal.id} className="">
                       <CardContent className="pt-6">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex-1">
@@ -898,13 +898,13 @@ export function StudentDetailClient({
 
         {/* Notes Tab */}
         <TabsContent value="notes">
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <CardTitle className="text-slate-900">All Notes</CardTitle>
                 <Button
                   onClick={() => setAddNoteOpen(true)}
-                  className="bg-green-600 hover:bg-green-700 text-white"
+                  className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Add Note
@@ -924,7 +924,7 @@ export function StudentDetailClient({
               ) : (
                 <div className="space-y-3">
                   {notes.map((note) => (
-                    <Card key={note.id} className="border-slate-200">
+                    <Card key={note.id} className="">
                       <CardContent className="pt-6">
                         <div className="flex items-start justify-between mb-2">
                           <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded">
@@ -952,7 +952,7 @@ export function StudentDetailClient({
 
         {/* Communications Tab */}
         <TabsContent value="communications">
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <CardTitle className="text-slate-900">
@@ -960,7 +960,7 @@ export function StudentDetailClient({
                 </CardTitle>
                 <Dialog open={addCommOpen} onOpenChange={setAddCommOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                       <Plus className="h-4 w-4 mr-2" />
                       Log Communication
                     </Button>
@@ -1051,7 +1051,7 @@ export function StudentDetailClient({
               ) : (
                 <div className="space-y-3">
                   {communications.map((comm) => (
-                    <Card key={comm.id} className="border-slate-200">
+                    <Card key={comm.id} className="">
                       <CardContent className="pt-6">
                         <div className="flex items-start justify-between mb-2">
                           <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
@@ -1085,13 +1085,13 @@ export function StudentDetailClient({
 
         {/* Action Items Tab */}
         <TabsContent value="actions">
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <div className="flex justify-between items-center">
                 <CardTitle className="text-slate-900">Action Items</CardTitle>
                 <Dialog open={addActionOpen} onOpenChange={setAddActionOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                       <Plus className="h-4 w-4 mr-2" />
                       Create Action
                     </Button>
@@ -1159,7 +1159,7 @@ export function StudentDetailClient({
               ) : (
                 <div className="space-y-3">
                   {actionItems.map((action) => (
-                    <Card key={action.id} className="border-slate-200">
+                    <Card key={action.id} className="">
                       <CardContent className="pt-6">
                         <div className="flex items-start justify-between mb-2">
                           <span

@@ -82,7 +82,7 @@ export function ProfileForm({ profile, userId }: ProfileFormProps) {
   }
 
   return (
-    <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+    <Card className="bg-white/60 backdrop-blur-sm">
       <CardHeader>
         <div className="flex items-center gap-2">
           <User className="h-5 w-5 text-slate-700" />

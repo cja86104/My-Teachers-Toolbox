@@ -52,7 +52,7 @@ export function SubjectInput({
   };
 
   return (
-    <Card className="bg-white/40 border-slate-300/50 text-slate-900">
+    <Card className="bg-white/40 text-slate-900">
       <CardContent className="pt-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 grid grid-cols-3 gap-4">

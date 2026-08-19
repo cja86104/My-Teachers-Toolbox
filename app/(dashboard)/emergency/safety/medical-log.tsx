@@ -112,7 +112,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Medical/Health Log</CardTitle>
           <CardDescription className="text-slate-900">
@@ -230,7 +230,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📋 Incident Summary
@@ -243,7 +243,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 👁️ Student Presentation
@@ -267,7 +267,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📞 Parent Communication
@@ -293,7 +293,7 @@ export function MedicalLog({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 💡 Recommendations

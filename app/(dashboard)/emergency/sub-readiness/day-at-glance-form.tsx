@@ -102,7 +102,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -184,7 +184,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Emergency Procedures</CardTitle>
         </CardHeader>
@@ -204,7 +204,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Backup Lesson Plan</CardTitle>
         </CardHeader>
@@ -224,7 +224,7 @@ export function DayAtGlanceForm({ profile }: DayAtGlanceFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Important Contacts</CardTitle>
         </CardHeader>

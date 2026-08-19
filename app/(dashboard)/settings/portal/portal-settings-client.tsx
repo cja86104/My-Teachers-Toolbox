@@ -332,7 +332,7 @@ export function PortalSettingsClient({
           </div>
         </div>
 
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -419,7 +419,7 @@ export function PortalSettingsClient({
             </div>
 
             {posts.length === 0 ? (
-              <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+              <Card className="bg-white/60 backdrop-blur-sm">
                 <CardContent className="py-12 text-center">
                   <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-slate-900 mb-2">No Posts Yet</h3>
@@ -429,7 +429,7 @@ export function PortalSettingsClient({
             ) : (
               <div className="space-y-3">
                 {posts.map(post => (
-                  <Card key={post.id} className="bg-white/60 backdrop-blur-sm border-slate-200">
+                  <Card key={post.id} className="bg-white/60 backdrop-blur-sm">
                     <CardContent className="py-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3">
@@ -459,7 +459,7 @@ export function PortalSettingsClient({
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-4 mt-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-lg">Portal Settings</CardTitle>
               </CardHeader>
@@ -573,7 +573,7 @@ export function PortalSettingsClient({
       </div>
 
       {portals.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <Users className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Parent Portals Yet</h3>
@@ -589,7 +589,7 @@ export function PortalSettingsClient({
           {portals.map(portal => (
             <Card
               key={portal.id}
-              className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-lg transition-all cursor-pointer"
+              className="bg-white/60 backdrop-blur-sm hover:shadow-lg transition-all cursor-pointer"
               onClick={() => { setSelectedPortal(portal); loadPortalPosts(portal.id); }}
             >
               <CardHeader>

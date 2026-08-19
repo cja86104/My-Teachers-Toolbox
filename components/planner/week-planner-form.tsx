@@ -231,7 +231,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6 pb-24">
       {/* Basic Info */}
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg">
+      <Card className="bg-white/60 backdrop-blur-sm shadow-lg">
         <CardHeader>
           <CardTitle className="text-slate-900">Basic Information</CardTitle>
           <CardDescription className="text-slate-600">
@@ -274,7 +274,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
         {dayPlans.map((dayPlan, dayIndex) => (
           <Card 
             key={dayPlan.day}
-            className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg"
+            className="bg-white/60 backdrop-blur-sm shadow-lg"
           >
             <CardHeader 
               className="cursor-pointer hover:bg-blue-50/30 transition-colors"
@@ -338,7 +338,7 @@ export function WeekPlannerForm({ profile }: WeekPlannerFormProps) {
                 )}
 
                 {dayPlan.subjects.map((subject, subjectIndex) => (
-                  <Card key={subject.id} className="bg-white border-blue-300/50">
+                  <Card key={subject.id} className="bg-white">
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg text-slate-900">

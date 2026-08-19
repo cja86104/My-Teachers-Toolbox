@@ -7,6 +7,7 @@ import OpenAI from 'openai'
 import { parseAIResponse } from '@/lib/api-utils'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
+import { recordAIUsage } from '@/lib/ai/usage'
 
 const POSTRequestSchema = z.object({
   state: z.string().min(1).max(100),
@@ -185,6 +186,32 @@ Find and return the most current, accurate standards with their official codes. 
           content: userMessage
         }
       ],
+    })
+
+    // perplexity/sonar-pro, not DeepSeek. At $3/$15 per million tokens against
+    // DeepSeek's $0.32/$0.89 this is by some distance the most expensive route
+    // in the product — roughly $0.06 a call versus $0.003 — so the model is
+    // named explicitly and priced from MODEL_PRICING. Recording it at the
+    // default rate would understate this route by about twentyfold.
+    //
+    // Logged before the empty-content check below: a response we could not use
+    // was still billed, and dropping it here is exactly how spend goes missing.
+    //
+    // cost_usd is null because this route calls OpenRouter through the OpenAI
+    // SDK, which does not send the usage-accounting flag that makes OpenRouter
+    // return its own cost figure. The rate table is the source of truth here.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: {
+        input_tokens: response.usage?.prompt_tokens ?? 0,
+        output_tokens: response.usage?.completion_tokens ?? 0,
+        cache_creation_input_tokens: 0,
+        cache_read_input_tokens: 0,
+        cost_usd: null,
+      },
+      route: '/api/standards/search',
+      model: 'perplexity/sonar-pro',
     })
 
     const content = response.choices[0]?.message?.content || ''

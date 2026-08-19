@@ -209,7 +209,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 sticky top-6 text-slate-900">
+          <Card className="bg-white/60 backdrop-blur-sm sticky top-6 text-slate-900">
             <CardHeader>
               <CardTitle className="text-slate-900">Activity Settings</CardTitle>
             </CardHeader>
@@ -313,7 +313,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
 
         <div className="lg:col-span-2 space-y-6">
           {generatedActivity && (
-            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+            <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div>
@@ -333,8 +333,8 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                   <div className="flex gap-2">
                     <Button
                       onClick={handleSave}
+                      className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                       size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-slate-900"
                     >
                       <Save className="h-4 w-4 mr-1" />
                       Save
@@ -343,7 +343,6 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                       onClick={handleGenerateSimilar}
                       size="sm"
                       variant="outline"
-                      className="border-blue-300"
                     >
                       <Copy className="h-4 w-4 mr-1" />
                       Similar
@@ -423,7 +422,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
           <div>
             <h2 className="text-2xl font-bold text-slate-900 mb-4">📚 Saved Activities</h2>
             {!Array.isArray(savedActivities) || savedActivities.length === 0 ? (
-              <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+              <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
                 <CardContent className="py-12 text-center">
                   <Star className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-slate-900 mb-2">No Saved Activities Yet</h3>
@@ -435,7 +434,7 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {savedActivities.map((activity) => (
-                  <Card key={activity.id} className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-lg transition-shadow text-slate-900">
+                  <Card key={activity.id} className="bg-white/60 backdrop-blur-sm hover:shadow-lg transition-shadow text-slate-900">
                     <CardHeader>
                       <div className="flex justify-between items-start">
                         <div>

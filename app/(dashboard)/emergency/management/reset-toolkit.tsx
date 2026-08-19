@@ -105,7 +105,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Classroom Reset Toolkit
@@ -174,7 +174,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 🚨 IMMEDIATE - Do This NOW
@@ -197,7 +197,7 @@ export function ResetToolkit({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-300">
+          <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
             <CardHeader>
               <CardTitle className="text-slate-900">📅 THIS WEEK</CardTitle>
             </CardHeader>

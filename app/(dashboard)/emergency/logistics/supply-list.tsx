@@ -234,7 +234,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
       </Card>
 
       {supplyList.length > 0 && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <div className="flex justify-between items-center">
               <div>
@@ -244,15 +244,15 @@ export function SupplyLists({ profile }: { profile: Profile }) {
                 </CardDescription>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={addCategory} className="bg-white border-slate-300 text-slate-700 hover:bg-amber-50">
+                <Button size="sm" variant="outline" onClick={addCategory} className=" text-slate-700 hover:bg-amber-50">
                   <Plus className="h-4 w-4 mr-1" />
                   Add Category
                 </Button>
-                <Button size="sm" variant="outline" onClick={copyList} className="bg-white border-slate-300 text-slate-700 hover:bg-amber-50">
+                <Button size="sm" variant="outline" onClick={copyList} className=" text-slate-700 hover:bg-amber-50">
                   <Copy className="h-4 w-4 mr-1" />
                   Copy
                 </Button>
-                <Button size="sm" variant="outline" className="bg-white border-slate-300 text-slate-700 hover:bg-amber-50">
+                <Button size="sm" variant="outline" className=" text-slate-700 hover:bg-amber-50">
                   <Download className="h-4 w-4 mr-1" />
                   PDF
                 </Button>
@@ -262,7 +262,7 @@ export function SupplyLists({ profile }: { profile: Profile }) {
           <CardContent>
             <div className="grid md:grid-cols-2 gap-6">
               {supplyList.map((category, categoryIndex) => (
-                <Card key={categoryIndex} className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
+                <Card key={categoryIndex} className="bg-gradient-to-br from-blue-50 to-sky-50">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       {editingCategory === categoryIndex ? (

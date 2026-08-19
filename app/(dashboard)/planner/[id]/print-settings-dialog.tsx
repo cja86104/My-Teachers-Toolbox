@@ -45,7 +45,6 @@ export function PrintSettingsDialog({ onPrint }: PrintSettingsDialogProps) {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="border-slate-300 bg-white text-slate-900"
         >
           <Printer className="h-4 w-4 mr-2" />
           Print

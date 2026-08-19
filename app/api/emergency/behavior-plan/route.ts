@@ -8,6 +8,7 @@ import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
 import { generateStreamSimple } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { toSSEStreamResponse } from '@/lib/ai/sse'
 
 
@@ -110,7 +111,19 @@ Format as JSON:
 
 
 
-    const textStream = await generateStreamSimple(prompt, 3000)
+    // Streamed generations report usage in OpenRouter's final SSE chunk,
+    // which generateStreamWithAI awaits before closing the stream. Passing
+    // this callback is the only way these four routes get into api_usage at
+    // all — until usage accounting was enabled they had no token data to
+    // log. The explicit undefined is the unset temperature argument.
+    const textStream = await generateStreamSimple(prompt, 3000, undefined, (usage) =>
+      recordAIUsage({
+        userId: user.id,
+        actionType: 'document_generation',
+        usage,
+        route: '/api/emergency/behavior-plan',
+      }),
+    )
 
     return toSSEStreamResponse(textStream)
 

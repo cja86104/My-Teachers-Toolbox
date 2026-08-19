@@ -194,7 +194,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white">
+                <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                   <Plus className="h-4 w-4 mr-2" />
                   New Reminder
                 </Button>
@@ -300,14 +300,14 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
       </Card>
 
       {loading ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-cyan-500" />
             <p className="text-slate-600">Loading reminders...</p>
           </CardContent>
         </Card>
       ) : reminders.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <Bell className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
@@ -327,7 +327,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
           {reminders.map((reminder) => (
             <Card
               key={reminder.id}
-              className={`bg-white/60 backdrop-blur-sm border-slate-200 ${!reminder.is_active ? "opacity-60" : ""}`}
+              className={`bg-white/60 backdrop-blur-sm ${!reminder.is_active ? "opacity-60" : ""}`}
             >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">

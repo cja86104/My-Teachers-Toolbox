@@ -350,7 +350,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
           </Dialog>
         </div>
 
-        <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+        <Card className="bg-white/80 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-slate-900">{selectedMap.name}</CardTitle>
             <CardDescription className="text-slate-600">
@@ -429,7 +429,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
 
         {/* Standards Coverage */}
         {selectedMap.curriculum_units && selectedMap.curriculum_units.length > 0 && (
-          <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/80 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                 <Target className="h-5 w-5 text-blue-500" />
@@ -517,7 +517,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
       </div>
 
       {maps.length === 0 ? (
-        <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+        <Card className="bg-white/80 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <Map className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">No Curriculum Maps Yet</h3>
@@ -533,7 +533,7 @@ export function CurriculumClient({ userId, defaultGrade }: { userId: string; def
           {maps.map(map => (
             <Card
               key={map.id}
-              className="bg-white/80 backdrop-blur-sm border-blue-200 hover:shadow-lg transition-all cursor-pointer group"
+              className="bg-white/80 backdrop-blur-sm hover:shadow-lg transition-all cursor-pointer group"
               onClick={() => loadMapDetails(map.id)}
             >
               <CardHeader>

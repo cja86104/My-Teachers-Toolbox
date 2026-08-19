@@ -28,7 +28,7 @@ export function RecentPlans({ plans }: RecentPlansProps) {
 
   if (plans.length === 0) {
     return (
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg">
+      <Card className="bg-white/60 backdrop-blur-sm shadow-lg">
         <CardHeader>
           <CardTitle className="text-slate-900">Recent Lesson Plans</CardTitle>
           <CardDescription className="text-slate-600">
@@ -59,7 +59,7 @@ export function RecentPlans({ plans }: RecentPlansProps) {
   }
 
   return (
-    <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 shadow-lg">
+    <Card className="bg-white/60 backdrop-blur-sm shadow-lg">
       <CardHeader>
         <CardTitle className="text-slate-900">Recent Lesson Plans</CardTitle>
         <CardDescription className="text-slate-600">

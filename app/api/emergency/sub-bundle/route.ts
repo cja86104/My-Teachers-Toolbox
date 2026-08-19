@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithAI } from "@/lib/ai/deepseek";
+import { recordAIUsage } from "@/lib/ai/usage";
 import { toSSEResponse } from "@/lib/ai/sse";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
@@ -186,6 +187,17 @@ ${attention_signal ? `Attention Signal: ${attention_signal}` : ""}
 Create a complete, minute-by-minute sub plan.`;
 
     const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 6000);
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: "document_generation",
+      usage: response.usage,
+      route: "/api/emergency/sub-bundle",
+    });
     const subPlan = parseAIResponse<SubPlan>(response.content);
 
     // Generate formatted text version

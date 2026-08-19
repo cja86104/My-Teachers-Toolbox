@@ -404,7 +404,7 @@ export function IncidentLogForm({ profile }: { profile: Profile }) {
               <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
             </div>
           ) : incidents.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardContent className="py-12 text-center">
                 <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">

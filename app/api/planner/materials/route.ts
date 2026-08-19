@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 import { generateWithAI } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { toSSEResponse } from '@/lib/ai/sse'
 
 const POSTRequestSchema = z.object({
@@ -148,6 +149,17 @@ Objectives: ${objectives?.join(', ') || 'Practice and reinforcement'}
 Analyze what this material should be and generate the complete, ready-to-print version. Return ONLY valid JSON.`
 
     const response = await generateWithAI(systemPrompt, userMessage, 4000, 0.7)
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: response.usage,
+      route: '/api/planner/materials',
+    })
 
     const textContent = response.content
     if (!textContent) {

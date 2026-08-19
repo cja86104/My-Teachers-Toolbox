@@ -123,7 +123,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
         </div>
         <Button
           onClick={() => setShowForm(!showForm)}
-          className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-slate-900"
+          className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
         >
           {showForm ? (
             <>
@@ -250,7 +250,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
               <Button
                 onClick={handleSubmit}
                 disabled={loading}
-                className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-slate-900"
+                className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
               >
                 {loading ? (
                   <>Saving...</>
@@ -267,7 +267,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
       ) : (
         <div className="space-y-4">
           {changes.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+            <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
               <CardContent className="py-12 text-center">
                 <Calendar className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">
@@ -278,7 +278,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
                 </p>
                 <Button
                   onClick={() => setShowForm(true)}
-                  className="bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-slate-900"
+                  className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                 >
                   Log First Change
                 </Button>

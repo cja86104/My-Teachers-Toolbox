@@ -323,7 +323,7 @@ export function AllergyCards({ profile }: { profile: Profile }) {
           type="button"
           variant="outline"
           onClick={addStudent}
-          className="w-full bg-white border-blue-300 text-slate-700 hover:bg-blue-50"
+          className="w-full text-slate-700 hover:bg-blue-50"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Another Student

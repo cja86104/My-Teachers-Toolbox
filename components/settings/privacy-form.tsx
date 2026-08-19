@@ -215,7 +215,7 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Key className="h-5 w-5 text-slate-700" />
@@ -277,7 +277,7 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Your Data</CardTitle>
           <CardDescription className="text-slate-600">
@@ -293,7 +293,6 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
             <Button 
               variant="outline" 
               onClick={handleExportData}
-              className="bg-white border-slate-300 text-slate-900 hover:bg-slate-100"
             >
               Export Data
             </Button>

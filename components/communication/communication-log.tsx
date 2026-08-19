@@ -268,7 +268,7 @@ export function CommunicationLog({ logs: initialLogs, students, userId }: Commun
       )}
 
       {/* Logs List */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Communication History</CardTitle>
           <CardDescription className="text-slate-600">

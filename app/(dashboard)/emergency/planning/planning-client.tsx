@@ -293,7 +293,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
       <Tabs defaultValue="priority" className="space-y-6">
 
-        <TabsList className="grid w-full grid-cols-3 bg-white/60 backdrop-blur-sm border border-slate-200/50 p-1 rounded-lg">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border border-[#1e3a5f] p-1 rounded-lg">
 
           <TabsTrigger value="priority" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
 
@@ -367,7 +367,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
           <div className="space-y-6">
 
-            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
 
               <CardHeader>
 
@@ -564,7 +564,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
 
 
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
 
               <CardHeader>
 
@@ -584,7 +584,7 @@ export function PlanningClient({ profile }: { profile: Profile }) {
 
                   {quickPlanTemplates.map((template, index) => (
 
-                    <Card key={index} className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
+                    <Card key={index} className="bg-gradient-to-br from-blue-50 to-sky-50">
 
                       <CardHeader>
 

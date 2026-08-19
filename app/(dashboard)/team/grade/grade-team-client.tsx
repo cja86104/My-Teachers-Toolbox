@@ -298,7 +298,7 @@ export function GradeTeamDetailClient({
         <div className="flex gap-2">
           <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" className="border-blue-300">
+              <Button variant="outline">
                 <Users className="h-4 w-4 mr-2" />
                 Invite
               </Button>
@@ -329,7 +329,7 @@ export function GradeTeamDetailClient({
 
           <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white">
+              <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                 <Plus className="h-4 w-4 mr-2" />
                 Share Resource
               </Button>
@@ -425,7 +425,7 @@ export function GradeTeamDetailClient({
 
         <TabsContent value="resources" className="space-y-4">
           {resources.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardContent className="py-12 text-center">
                 <Share2 className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">No Resources Yet</h3>
@@ -434,7 +434,7 @@ export function GradeTeamDetailClient({
                 </p>
                 <Button
                   onClick={() => setShareDialogOpen(true)}
-                  className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+                  className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Share First Resource
@@ -444,7 +444,7 @@ export function GradeTeamDetailClient({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {resources.map((resource) => (
-                <Card key={resource.id} className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-lg transition-all">
+                <Card key={resource.id} className="bg-white/60 backdrop-blur-sm hover:shadow-lg transition-all">
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -482,7 +482,7 @@ export function GradeTeamDetailClient({
                       <Button
                         size="sm"
                         onClick={() => handleCopyToPlanner(resource.id)}
-                        className="bg-green-600 hover:bg-green-700 text-white"
+                        className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
                       >
                         <Copy className="h-4 w-4 mr-1" />
                         Copy
@@ -504,7 +504,7 @@ export function GradeTeamDetailClient({
         <TabsContent value="members" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {members.map((member) => (
-              <Card key={member.id} className="bg-white/60 backdrop-blur-sm border-slate-200">
+              <Card key={member.id} className="bg-white/60 backdrop-blur-sm">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">
@@ -529,7 +529,7 @@ export function GradeTeamDetailClient({
         </TabsContent>
 
         <TabsContent value="activity" className="space-y-4">
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardContent className="pt-6">
               <ActivityFeed teamId={teamId} limit={20} showHeader={false} />
             </CardContent>
@@ -709,7 +709,7 @@ export function GradeTeamClient({
       </div>
 
       {teams.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Users className="h-12 w-12 text-slate-400 mb-4" />
             <h3 className="text-lg font-medium text-slate-900 mb-2">No teams yet</h3>
@@ -727,7 +727,7 @@ export function GradeTeamClient({
           {teams.map((team) => (
             <Card 
               key={team.id} 
-              className="bg-white/60 backdrop-blur-sm border-slate-200 hover:shadow-md transition-shadow cursor-pointer"
+              className="bg-white/60 backdrop-blur-sm hover:shadow-md transition-shadow cursor-pointer"
               onClick={() => router.push(`/team/grade/${team.id}`)}
             >
               <CardHeader>

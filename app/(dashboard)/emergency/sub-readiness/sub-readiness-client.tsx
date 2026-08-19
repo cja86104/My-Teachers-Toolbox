@@ -330,7 +330,7 @@ export function SubReadinessClient({ profile }: { profile: Profile }) {
       </div>
 
       <Tabs defaultValue="subplans" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 bg-white/60 backdrop-blur-sm border border-slate-200/50 p-1 rounded-lg">
+        <TabsList className="grid w-full grid-cols-3 border border-[#1e3a5f] p-1 rounded-lg">
           <TabsTrigger value="subplans" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
             <FileText className="h-4 w-4 mr-2" />
             Sub Plans
@@ -351,7 +351,7 @@ export function SubReadinessClient({ profile }: { profile: Profile }) {
 
         <TabsContent value="procedures">
           <div className="space-y-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <div>
@@ -361,7 +361,7 @@ export function SubReadinessClient({ profile }: { profile: Profile }) {
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={copyAllProcedures} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
+                    <Button variant="outline" onClick={copyAllProcedures} className=" text-slate-700 hover:bg-blue-50">
                       <Copy className="h-4 w-4 mr-2" />
                       Copy All
                     </Button>
@@ -414,7 +414,7 @@ export function SubReadinessClient({ profile }: { profile: Profile }) {
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={addActivity} className="bg-white border-blue-300 text-slate-700 hover:bg-blue-50">
+                    <Button variant="outline" onClick={addActivity} className=" text-slate-700 hover:bg-blue-50">
                       <Plus className="h-4 w-4 mr-2" />
                       Add Activity
                     </Button>
@@ -429,7 +429,7 @@ export function SubReadinessClient({ profile }: { profile: Profile }) {
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {activities.map((activity, index) => (
-                <Card key={index} className="bg-white/60 backdrop-blur-sm border-slate-200 group">
+                <Card key={index} className="bg-white/60 backdrop-blur-sm group">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <Input

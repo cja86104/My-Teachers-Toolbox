@@ -234,7 +234,7 @@ export function MyCurriculum() {
   return (
     <div className="space-y-6">
       {/* Upload Section */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Upload className="h-5 w-5 text-blue-500" />
@@ -370,7 +370,7 @@ export function MyCurriculum() {
       </Card>
 
       {/* Documents List */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <FolderOpen className="h-5 w-5 text-blue-500" />
@@ -448,7 +448,7 @@ export function MyCurriculum() {
       </Card>
 
       {/* How It Works */}
-      <Card className="bg-gradient-to-r from-blue-50 to-sky-50 border-blue-200">
+      <Card className="bg-gradient-to-r from-blue-50 to-sky-50">
         <CardHeader>
           <CardTitle className="text-slate-900 text-lg">How Curriculum Documents Work</CardTitle>
         </CardHeader>

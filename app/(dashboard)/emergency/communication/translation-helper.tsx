@@ -156,7 +156,7 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Translation Helper</CardTitle>
           <CardDescription className="text-slate-600">
@@ -234,11 +234,11 @@ export function TranslationHelper({ profile }: { profile: Profile }) {
       </Card>
 
       {translationResult && translatedText && (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
             <div className="flex justify-between items-center">
               <CardTitle className="text-slate-900">Translation</CardTitle>
-              <Button variant="outline" onClick={copyToClipboard} className="bg-white border-slate-300 text-slate-700 hover:bg-blue-50">
+              <Button variant="outline" onClick={copyToClipboard} className=" text-slate-700 hover:bg-blue-50">
                 <Copy className="h-4 w-4 mr-2" />
                 Copy
               </Button>

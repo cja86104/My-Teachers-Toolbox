@@ -355,7 +355,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   // If not pro, show upgrade prompt
   if (!isPro) {
     return (
-      <Card className="bg-white border-slate-200">
+      <Card className="bg-white">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
             <Sparkles className="h-5 w-5 text-blue-500" />
@@ -411,7 +411,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
   return (
     <div className="space-y-6">
       {/* Main Recording Card */}
-      <Card className="bg-white border-slate-200">
+      <Card className="bg-white">
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
             <Sparkles className="h-3.5 w-3.5 text-blue-500" />
@@ -625,7 +625,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       {/* Processing Indicator */}
       {isProcessing && (
-        <Card className="bg-blue-50 border-blue-200">
+        <Card className="bg-blue-50">
           <CardContent className="py-8">
             <div className="flex flex-col items-center gap-4">
               <Loader2 className="h-8 w-8 text-blue-500 animate-spin" />
@@ -638,7 +638,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
       {/* Processed Reflection Results */}
       {reflection && (
-        <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+        <Card className="bg-white/80 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-slate-900">
               <MessageSquare className="h-5 w-5 text-blue-500" />
@@ -749,7 +749,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       )}
 
       {/* Insights Card */}
-      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+      <Card className="bg-white/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
             <TrendingUp className="h-5 w-5 text-blue-500" />
@@ -807,7 +807,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
       </Card>
 
       {/* Search Card */}
-      <Card className="bg-white/80 backdrop-blur-sm border-blue-200">
+      <Card className="bg-white/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-slate-900">
             <Search className="h-5 w-5 text-blue-500" />

@@ -80,11 +80,11 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
             Live demo
           </span>
 
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
             This is the real My Teachers Toolbox
           </h1>
 
-          <p className="mt-3 max-w-2xl text-base text-slate-600 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base text-slate-700 sm:text-lg">
             Not a video, not a mock-up. Pick any tool below and you land in the
             actual app, generating real output with real AI. No signup, no card.
             Saving, exporting and printing are the only things turned off.
@@ -112,7 +112,7 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
           </div>
         )}
 
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {DEMO_SECTIONS.map((section) => (
             <li key={section.slug}>
               {/*
@@ -124,11 +124,11 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
               <Link
                 href={`/api/demo/start?section=${section.slug}`}
                 prefetch={false}
-                className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#f97316] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
+                className="flex h-full flex-col rounded-xl border border-[#1e3a5f] bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-[#f97316] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316] focus-visible:ring-offset-2"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl ring-1 ring-inset ring-black/10"
                   style={{ backgroundColor: section.accent }}
                 >
                   {section.icon}
@@ -146,7 +146,7 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
                   {section.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+                      className="rounded-full border border-[#1e3a5f] bg-[#f8fafc] px-2.5 py-1 text-xs font-medium text-slate-900"
                     >
                       {tag}
                     </span>
@@ -157,7 +157,7 @@ export default async function DemoHubPage({ searchParams }: DemoHubPageProps) {
           ))}
         </ul>
 
-        <footer className="mt-12 border-t border-slate-200 pt-6">
+        <footer className="mt-14 border-t border-[#1e3a5f]/30 pt-6">
           <p className="text-sm text-slate-600">
             Everything you generate in the demo is yours to copy. To save,
             export or print it,{' '}

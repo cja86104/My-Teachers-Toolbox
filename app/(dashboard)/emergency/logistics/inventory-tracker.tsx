@@ -210,7 +210,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -237,7 +237,7 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
         </CardHeader>
         <CardContent className="space-y-6">
           {isAdding && (
-            <Card className="bg-slate-50/50 border-slate-200/50">
+            <Card className="bg-slate-50/50">
               <CardContent className="pt-6 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">

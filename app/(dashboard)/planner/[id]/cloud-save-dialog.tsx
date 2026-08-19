@@ -61,7 +61,6 @@ export function CloudSaveDialog({
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="border-slate-300 bg-white text-slate-900"
         >
           <Cloud className="h-4 w-4 mr-2" />
           Save to Cloud

@@ -250,7 +250,7 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white">
+                <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                   <Plus className="h-4 w-4 mr-2" />
                   Log Contact
                 </Button>
@@ -423,14 +423,14 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
       )}
 
       {loading ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-green-500" />
             <p className="text-slate-900">Loading contacts...</p>
           </CardContent>
         </Card>
       ) : contacts.length === 0 ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+        <Card className="bg-white/60 backdrop-blur-sm">
           <CardContent className="py-12 text-center">
             <Phone className="h-12 w-12 text-slate-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-slate-900 mb-2">
@@ -450,7 +450,7 @@ export function ParentContactTracker({ profile }: { profile: Profile }) {
           {contacts.map((contact) => (
             <Card
               key={contact.id}
-              className={`bg-white/60 backdrop-blur-sm border-slate-200 ${contact.follow_up_needed ? "border-l-4 border-l-yellow-400" : ""}`}
+              className={`bg-white/60 backdrop-blur-sm ${contact.follow_up_needed ? "border-l-4 border-l-yellow-400" : ""}`}
             >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">

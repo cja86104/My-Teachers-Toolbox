@@ -164,7 +164,7 @@ export function ContactTracker() {
             </div>
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-slate-900">
+                <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                   <Plus className="h-4 w-4 mr-2" />
                   Log Contact
                 </Button>
@@ -312,7 +312,7 @@ export function ContactTracker() {
           ) : (
             <div className="space-y-3">
               {contacts.map((contact) => (
-                <Card key={contact.id} className="border-slate-200">
+                <Card key={contact.id} className="">
                   <CardContent className="pt-6">
                     <div className="flex justify-between items-start mb-3">
                       <div>

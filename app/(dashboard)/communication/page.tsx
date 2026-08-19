@@ -62,7 +62,7 @@ export default async function CommunicationPage() {
 
       <div className="grid md:grid-cols-2 gap-6">
         {sections.map((section) => (
-          <Card key={section.title} className="hover:shadow-lg transition-shadow bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card key={section.title} className="hover:shadow-lg transition-shadow bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <div className={`w-12 h-12 rounded-lg ${section.bgColor} flex items-center justify-center mb-4`}>
                 <section.icon className={`h-6 w-6 ${section.color}`} />
@@ -79,7 +79,7 @@ export default async function CommunicationPage() {
         ))}
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">💡 Parent Communication Best Practices</CardTitle>
         </CardHeader>

@@ -233,7 +233,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
   return (
     <div className="space-y-6">
       {/* AI Email Generator */}
-      <Card className="bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200">
+      <Card className="bg-gradient-to-br from-blue-50 to-sky-50">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-blue-500" />
@@ -301,7 +301,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
       </Card>
 
       {/* Filter and Template List */}
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Email Templates</CardTitle>
           <CardDescription className="text-slate-600">
@@ -329,7 +329,7 @@ export function TemplateLibrary({ templates, userId }: TemplateLibraryProps) {
               return (
                 <Card
                   key={template.id}
-                  className="cursor-pointer hover:shadow-md transition-shadow bg-white border-slate-200"
+                  className="cursor-pointer hover:shadow-md transition-shadow bg-white"
                   onClick={() => handleSelectTemplate(template)}
                 >
                   <CardContent className="p-4">

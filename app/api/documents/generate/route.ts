@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 import { generateJSONWithAI } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { toSSEResponse } from '@/lib/ai/sse'
 import { parseAIResponse } from '@/lib/api-utils'
 
@@ -146,6 +147,17 @@ ${specific_details ? `Specific requirements: ${specific_details}` : ''}
 Make it complete and ready to print.`
 
     const response = await generateJSONWithAI(systemPrompt, userMessage, 4096)
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: response.usage,
+      route: '/api/documents/generate',
+    })
 
     const content = response.content
     if (!content) {

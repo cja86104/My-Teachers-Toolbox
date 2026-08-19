@@ -112,7 +112,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Data Meeting Prep</CardTitle>
           <CardDescription className="text-slate-900">
@@ -183,7 +183,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
           <Button
             onClick={handleGenerate}
             disabled={loading}
-            className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+            className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white"
           >
             {loading ? (
               <>
@@ -209,7 +209,7 @@ export function DataMeetingPrep({ profile }: { profile: Profile }) {
             </Button>
           </div>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">📊 Key Findings</CardTitle>
             </CardHeader>

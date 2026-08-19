@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { generateWithAI } from "@/lib/ai/deepseek";
+import { recordAIUsage } from "@/lib/ai/usage";
 import { toSSEResponse } from "@/lib/ai/sse";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { getCurriculumContext } from "@/lib/database/curriculum";
@@ -153,6 +154,17 @@ Create 4 different, ready-to-use activities.${curriculumSection ? " Use standard
 
 
     const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 4000);
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: "document_generation",
+      usage: response.usage,
+      route: "/api/emergency/standards-filler",
+    });
     const activityPlan = parseAIResponse<ActivityPlan>(response.content);
 
     return toSSEResponse(JSON.stringify({

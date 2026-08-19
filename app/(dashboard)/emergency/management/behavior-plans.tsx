@@ -115,7 +115,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Behavior Intervention Plan Generator
@@ -242,7 +242,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📚 Teaching Strategies
@@ -266,7 +266,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
           </Card>
 
           <div className="grid md:grid-cols-2 gap-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   🏆 Reinforcement Plan
@@ -279,7 +279,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
               </CardContent>
             </Card>
 
-            <Card className="bg-white/60 backdrop-blur-sm border-blue-200">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   ⚖️ Consequence Plan
@@ -293,7 +293,7 @@ export function BehaviorPlans({ profile }: { profile: Profile }) {
             </Card>
           </div>
 
-          <Card className="bg-white/60 backdrop-blur-sm border-slate-200">
+          <Card className="bg-white/60 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="text-slate-900">
                 📊 Data Tracking Method

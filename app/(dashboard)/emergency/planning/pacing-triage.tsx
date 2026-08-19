@@ -105,7 +105,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Current Situation</CardTitle>
         </CardHeader>
@@ -210,7 +210,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
       </Card>
 
       {suggestions && (
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">
               📋 Pacing Recommendations

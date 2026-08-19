@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server"
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { generateWithAI } from "@/lib/ai/deepseek";
+import { recordAIUsage } from "@/lib/ai/usage";
 import { handleAPIError, parseAIResponse } from "@/lib/api-utils";
 import { parseRequestBody } from "@/lib/validation/request";
 
@@ -104,6 +105,17 @@ ${tone ? `Desired Tone: ${tone}` : ""}
 Create a professional, ready-to-send email.`;
 
     const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500);
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: "document_generation",
+      usage: response.usage,
+      route: "/api/emergency/parent-email",
+    });
 
     type EmailObj = {
       email?: {

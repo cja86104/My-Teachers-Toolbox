@@ -11,6 +11,7 @@ import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
 import { generateSimple } from '@/lib/ai/deepseek'
+import { recordAIUsage } from '@/lib/ai/usage'
 
 interface Strategy {
   title: string
@@ -85,6 +86,17 @@ Format as JSON:
 Provide exactly 3 strategies.`
 
     const message = await generateSimple(prompt, 2000)
+
+    // Cost/usage audit trail. Recorded immediately after the call because
+    // the OpenRouter bill is incurred here — a parse failure further down
+    // does not make the spend disappear, and must not hide it from
+    // api_usage. recordAIUsage never throws.
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: message.usage,
+      route: '/api/emergency/calming-strategies',
+    })
 
     const content = message.content
     if (!content) {

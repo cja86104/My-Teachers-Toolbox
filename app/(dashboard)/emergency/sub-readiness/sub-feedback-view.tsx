@@ -136,7 +136,7 @@ export function SubFeedbackView() {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">
               Submit Sub Feedback
@@ -255,7 +255,7 @@ export function SubFeedbackView() {
       ) : (
         <div className="space-y-4">
           {feedbackList.length === 0 ? (
-            <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+            <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
               <CardContent className="py-12 text-center">
                 <MessageSquare className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">
@@ -276,7 +276,7 @@ export function SubFeedbackView() {
             feedbackList.map((feedback) => (
               <Card
                 key={feedback.id}
-                className="bg-white/60 backdrop-blur-sm border-blue-300/50 text-slate-900"
+                className="bg-white/60 backdrop-blur-sm text-slate-900"
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">

@@ -190,7 +190,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-slate-900">
+                <Button className="bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white">
                   <Plus className="h-4 w-4 mr-2" />
                   New Reminder
                 </Button>
@@ -327,7 +327,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
           {reminders.map((reminder) => (
             <Card
               key={reminder.id}
-              className={`border-slate-200 ${!reminder.is_active ? "opacity-60" : ""}`}
+              className={` ${!reminder.is_active ? "opacity-60" : ""}`}
             >
               <CardContent className="pt-6">
                 <div className="flex items-start justify-between">
@@ -378,7 +378,7 @@ export function AutomatedReminders({ profile }: { profile: Profile }) {
         </div>
       )}
 
-      <Card className="bg-white/60 backdrop-blur-sm border-slate-200 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Popular Reminder Templates
