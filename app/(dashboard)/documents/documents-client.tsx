@@ -46,7 +46,7 @@ export function DocumentsClient({ profile }: DocumentsClientProps) {
       />
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-6">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 mb-6">
           <TabsTrigger
             value="generator"
             className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:text-blue-600"

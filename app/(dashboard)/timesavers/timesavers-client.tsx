@@ -22,7 +22,7 @@ export function TimesaversClient({ profile }: { profile: Profile }) {
       </div>
 
       <Tabs defaultValue="reminders" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3">
           <TabsTrigger value="reminders">
             <Bell className="h-4 w-4 mr-2" />
             Auto Reminders

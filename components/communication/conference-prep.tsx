@@ -207,7 +207,7 @@ export function ConferencePrep({ gradeLevel, students, userId }: ConferencePrepP
 
   return (
     <Tabs defaultValue="prepare" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-2 border border-[#1e3a5f] p-1 rounded-lg">
+      <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 border border-[#1e3a5f] p-1 rounded-lg">
         <TabsTrigger value="prepare" className="text-slate-700 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm">
           <FileText className="h-4 w-4 mr-2" />
           Prepare Notes
