@@ -91,7 +91,7 @@ export function RoomReset({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Room Reset Checklist</CardTitle>
           <CardDescription className="text-slate-900">

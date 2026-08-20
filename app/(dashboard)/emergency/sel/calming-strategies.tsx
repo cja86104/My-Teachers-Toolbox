@@ -74,7 +74,7 @@ export function CalmingStrategies({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-teal-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">
             Calming Strategy Generator

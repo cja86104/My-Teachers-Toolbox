@@ -1058,7 +1058,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Morning Routine */}
           {plans.morningRoutine && (
-            <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   🌅 Morning Routine
@@ -1116,7 +1116,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Transitions */}
           {plans.transitions && (
-            <Card className="bg-white/60 backdrop-blur-sm border-yellow-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">🔄 Transitions</CardTitle>
               </CardHeader>
@@ -1132,7 +1132,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
           {(plans.lunchInfo || plans.recessInfo || plans.specialsInfo) && (
             <div className="grid md:grid-cols-3 gap-4">
               {plans.lunchInfo && (
-                <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+                <Card className="bg-white/60 backdrop-blur-sm">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-slate-900 text-base">🍽️ Lunch</CardTitle>
                   </CardHeader>
@@ -1142,7 +1142,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
                 </Card>
               )}
               {plans.recessInfo && (
-                <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
+                <Card className="bg-white/60 backdrop-blur-sm">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-slate-900 text-base">🏃 Recess</CardTitle>
                   </CardHeader>
@@ -1152,7 +1152,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
                 </Card>
               )}
               {plans.specialsInfo && (
-                <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+                <Card className="bg-white/60 backdrop-blur-sm">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-slate-900 text-base">🎨 Specials</CardTitle>
                   </CardHeader>
@@ -1166,7 +1166,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Afternoon/Dismissal */}
           {plans.afternoonRoutine && (
-            <Card className="bg-white/60 backdrop-blur-sm border-orange-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   🌇 Afternoon / Dismissal
@@ -1198,7 +1198,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Classroom Management */}
           {plans.classroomManagement && (
-            <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   🛡️ Classroom Management
@@ -1230,7 +1230,7 @@ export function SubPlansGenerator({ profile }: { profile: Profile }) {
 
           {/* Duty Assignments */}
           {plans.dutyAssignments && (
-            <Card className="bg-white/60 backdrop-blur-sm border-yellow-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle className="text-slate-900">
                   📝 Duty Assignments

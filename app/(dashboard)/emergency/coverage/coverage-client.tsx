@@ -321,7 +321,7 @@ export function CoverageClient({ profile }: { profile: Profile }) {
 
         <TabsContent value="duties">
           <div className="space-y-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-green-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <div>

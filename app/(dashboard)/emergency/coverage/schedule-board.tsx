@@ -140,7 +140,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
       </div>
 
       {showForm ? (
-        <Card className="bg-white/60 backdrop-blur-sm border-teal-300/50 text-slate-900">
+        <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
           <CardHeader>
             <CardTitle className="text-slate-900">Schedule Change</CardTitle>
           </CardHeader>
@@ -288,7 +288,7 @@ export function ScheduleBoard({ profile }: { profile: Profile }) {
             changes.map((change) => (
               <Card
                 key={change.id}
-                className="bg-white/60 backdrop-blur-sm border-teal-300/50 text-slate-900"
+                className="bg-white/60 backdrop-blur-sm text-slate-900"
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">

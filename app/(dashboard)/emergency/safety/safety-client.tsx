@@ -312,7 +312,7 @@ export function SafetyClient({ profile }: { profile: Profile }) {
 
         <TabsContent value="emergency">
           <div className="space-y-6">
-            <Card className="bg-white/60 backdrop-blur-sm border-red-300/50">
+            <Card className="bg-white/60 backdrop-blur-sm">
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <div>

@@ -350,7 +350,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
         </p>
       </div>
 
-      <Card className="bg-white/60 backdrop-blur-sm border-cyan-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <CardTitle className="text-slate-900">Filter Activities</CardTitle>
         </CardHeader>
@@ -421,7 +421,7 @@ export function IndoorRecessBank({ profile }: { profile: Profile }) {
         {filteredActivities.map((activity) => (
           <Card
             key={activity.id}
-            className="bg-white/60 backdrop-blur-sm border-cyan-300/50 hover:shadow-lg transition-shadow text-slate-900"
+            className="bg-white/60 backdrop-blur-sm hover:shadow-lg transition-shadow text-slate-900"
           >
             <CardHeader>
               <div className="flex justify-between items-start">

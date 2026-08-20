@@ -66,14 +66,31 @@ export function InventoryTracker({ profile }: { profile: Profile }) {
   const loadInventory = useCallback(async () => {
     try {
       const response = await fetch("/api/emergency/inventory");
-      if (!response.ok) throw new Error("Failed to fetch");
+
+      if (!response.ok) {
+        // Surface what actually went wrong rather than collapsing every
+        // failure into one message. The route replies with a JSON { error }
+        // body, and the status separates a signed-out session (401) or a
+        // subscription gate (403) from a genuine server fault (500) — which
+        // for this table is most often a missing row-level-security policy,
+        // not an absent record. An empty inventory is a 200 with [].
+        const detail = await response
+          .json()
+          .then((body: { error?: string }) => body?.error)
+          .catch(() => undefined);
+        throw new Error(
+          `${response.status} ${response.statusText}${detail ? ` — ${detail}` : ""}`,
+        );
+      }
+
       const data = await response.json();
       setInventory(data);
     } catch (error) {
-      console.error("Failed to load inventory:", error);
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error("Failed to load inventory:", reason);
       toast({
-        title: "Error",
-        description: "Could not load inventory. Please refresh.",
+        title: "Could not load inventory",
+        description: reason,
         variant: "destructive",
       });
     } finally {

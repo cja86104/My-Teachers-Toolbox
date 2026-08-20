@@ -91,7 +91,7 @@ export function BatchTasks({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-yellow-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <div className="flex items-center gap-2">
             <Zap className="h-5 w-5 text-yellow-600" />

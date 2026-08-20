@@ -22,6 +22,26 @@ interface Profile {
   grade_level: string | null;
 }
 
+/**
+ * The Subject Focus options.
+ *
+ * `value` is what the <Select> stores; `label` is what gets sent to the model.
+ * They are deliberately different: the raw values are snake_case tokens
+ * ("social_studies") and this string is interpolated straight into a natural
+ * language prompt, where the human label reads correctly.
+ *
+ * "any" carries no focus at all, so it is omitted from the request rather than
+ * sent as the literal word "any".
+ */
+const SUBJECT_OPTIONS = [
+  { value: 'any', label: 'Any (Generic Day)' },
+  { value: 'math', label: 'Math' },
+  { value: 'reading', label: 'Reading/ELA' },
+  { value: 'science', label: 'Science' },
+  { value: 'social_studies', label: 'Social Studies' },
+  { value: 'review', label: 'Review Day' },
+] as const
+
 export function SubBundleGenerator({ profile }: { profile: Profile }) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -41,10 +61,13 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || "Elementary",
           date,
-          subject,
-          topic,
+          subjects:
+            subject === 'any'
+              ? undefined
+              : SUBJECT_OPTIONS.find((o) => o.value === subject)?.label,
+          topics: topic || undefined,
           materials,
           special_instructions: specialInstructions,
         }),
@@ -114,16 +137,15 @@ export function SubBundleGenerator({ profile }: { profile: Profile }) {
                 Subject Focus (Optional)
               </Label>
               <Select value={subject} onValueChange={setSubject}>
-                <SelectTrigger aria-label="Number of Days" className="bg-white/60 border-blue-300/50 text-slate-900">
+                <SelectTrigger aria-label="Subject Focus" className="bg-white/60 border-blue-300/50 text-slate-900">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="any">Any (Generic Day)</SelectItem>
-                  <SelectItem value="math">Math</SelectItem>
-                  <SelectItem value="reading">Reading/ELA</SelectItem>
-                  <SelectItem value="science">Science</SelectItem>
-                  <SelectItem value="social_studies">Social Studies</SelectItem>
-                  <SelectItem value="review">Review Day</SelectItem>
+                  {SUBJECT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

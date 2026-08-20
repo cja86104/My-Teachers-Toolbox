@@ -129,7 +129,7 @@ export function CheckInTools({ profile }: { profile: Profile }) {
   return (
     <div className="space-y-6">
       {/* Mood Check-In */}
-      <Card className="bg-white/60 backdrop-blur-sm border-pink-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900 flex items-center gap-2">
             <Heart className="h-5 w-5 text-pink-500" />
@@ -172,7 +172,7 @@ export function CheckInTools({ profile }: { profile: Profile }) {
       </Card>
 
       {/* Feelings Wheel */}
-      <Card className="bg-white/60 backdrop-blur-sm border-purple-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="text-slate-900">Feelings Wheel</CardTitle>
           <CardDescription className="text-slate-900">
@@ -380,7 +380,7 @@ export function CheckInTools({ profile }: { profile: Profile }) {
       </div>
 
       {/* Sentence Starters */}
-      <Card className="bg-white/60 backdrop-blur-sm border-teal-300/50">
+      <Card className="bg-white/60 backdrop-blur-sm">
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>

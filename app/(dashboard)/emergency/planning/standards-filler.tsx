@@ -57,10 +57,10 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || "Elementary",
           subject,
           standard,
-          time_available: parseInt(timeAvailable),
+          time_available: timeAvailable,
           constraints,
         }),
       });
@@ -182,7 +182,7 @@ export function StandardsFiller({ profile }: { profile: Profile }) {
           {suggestions.map((activity, index) => (
             <Card
               key={index}
-              className="bg-white/60 backdrop-blur-sm border-red-300/50 text-slate-900"
+              className="bg-white/60 backdrop-blur-sm text-slate-900"
             >
               <CardHeader>
                 <CardTitle className="text-lg text-slate-900">

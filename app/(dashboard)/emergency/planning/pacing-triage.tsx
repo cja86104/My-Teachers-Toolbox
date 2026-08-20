@@ -50,7 +50,7 @@ export function PacingTriage({ profile }: { profile: Profile }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          grade_level: profile.grade_level,
+          grade_level: profile.grade_level || "Elementary",
           subject,
           unit,
           days_remaining: parseInt(daysRemaining),

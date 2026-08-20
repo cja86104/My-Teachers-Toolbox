@@ -149,7 +149,7 @@ export function ContactTracker() {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/60 backdrop-blur-sm border-green-300/50 text-slate-900">
+      <Card className="bg-white/60 backdrop-blur-sm text-slate-900">
         <CardHeader>
           <div className="flex justify-between items-center">
             <div>
