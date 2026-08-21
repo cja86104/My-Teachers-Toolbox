@@ -15,6 +15,7 @@ import { LogOut, Settings, Search, User as UserIcon } from 'lucide-react'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { MobileNav } from '@/components/dashboard/mobile-nav'
 import { useDemoGate } from '@/components/demo/demo-locked-provider'
+import { hasFullAccess } from '@/lib/stripe/plan'
 
 interface UserProfile {
   id: string
@@ -24,6 +25,7 @@ interface UserProfile {
   school_name: string | null
   subscription_tier: string | null
   subscription_status: string | null
+  trial_ends_at: string | null
 }
 
 interface HeaderProps {
@@ -98,13 +100,12 @@ export function Header({ user, profile }: HeaderProps) {
     user.email?.[0].toUpperCase() ??
     'U'
 
-  const isPro =
-    profile?.subscription_tier === 'professional' &&
-    (profile?.subscription_status === 'active' ||
-      profile?.subscription_status === 'trialing')
+  // There is one plan, so there is no tier worth badging — every subscriber
+  // has the same access. The only status worth surfacing in the header is an
+  // in-progress trial, where the countdown actually tells the teacher something.
   const isTrialing =
-    profile?.subscription_tier === 'professional' &&
-    profile?.subscription_status === 'trialing'
+    profile?.subscription_status === 'trialing' &&
+    hasFullAccess(profile?.subscription_status, profile?.trial_ends_at)
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
@@ -123,25 +124,12 @@ export function Header({ user, profile }: HeaderProps) {
         {/* Right — controls */}
         <div className="flex items-center gap-2">
 
-          {/* Pro / Trial badge */}
-          {!isDemo && isPro && (
-            isTrialing ? (
-              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">
-                Trial
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#1e3a5f] px-3 py-1 text-xs font-medium text-white">
-                <svg
-                  className="h-3 w-3"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  aria-hidden="true"
-                >
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                </svg>
-                Pro
-              </span>
-            )
+          {/* Trial badge. No tier badge any more: monthly and yearly are the
+              same product, so a subscribed teacher has nothing to distinguish. */}
+          {!isDemo && isTrialing && (
+            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">
+              Trial
+            </span>
           )}
 
           {/* Live-demo banner (§5 UX companion). Orange against this header's

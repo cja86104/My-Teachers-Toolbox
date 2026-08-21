@@ -1,4 +1,8 @@
 import Stripe from 'stripe'
+import {
+  BILLING_OPTIONS,
+  type BillingInterval,
+} from '@/lib/stripe/plan'
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing STRIPE_SECRET_KEY environment variable')
@@ -8,58 +12,55 @@ if (!process.env.NEXT_PUBLIC_APP_URL) {
   throw new Error('Missing NEXT_PUBLIC_APP_URL environment variable')
 }
 
+// Captured into locals so the narrowing below is unambiguous to TypeScript
+// and so a missing price ID fails at boot with a named error rather than
+// surfacing as a confusing Stripe "No such price" at checkout time.
+const monthlyPriceId = process.env.STRIPE_MTTMONTHLY_PRICE_ID
+const yearlyPriceId = process.env.STRIPE_MTTYEARLY_PRICE_ID
+
+if (!monthlyPriceId) {
+  throw new Error('Missing STRIPE_MTTMONTHLY_PRICE_ID environment variable')
+}
+
+if (!yearlyPriceId) {
+  throw new Error('Missing STRIPE_MTTYEARLY_PRICE_ID environment variable')
+}
+
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: '2025-02-24.acacia',
   typescript: true,
 })
 
-// Pricing configuration - UPDATE THESE WITH YOUR ACTUAL STRIPE PRICE IDs
-export const PLANS = {
-  essential: {
-    name: 'Essential',
-    priceId: process.env.STRIPE_ESSENTIAL_PRICE_ID || 'price_essential',
-    price: 1999, // $19.99 in cents
-    lessonLimit: 20,
-    features: [
-      'Up to 20 AI lesson plans/month',
-      'Full Emergency Toolkit access',
-      'Standards search & alignment',
-      'Newsletter & email builder',
-      'PDF exports',
-      'Tech tutorials library',
-    ],
-  },
-  professional: {
-    name: 'Professional',
-    priceId: process.env.STRIPE_PROFESSIONAL_PRICE_ID || 'price_professional',
-    price: 2999, // $29.99 in cents
-    lessonLimit: -1, // Unlimited
-    features: [
-      'Unlimited AI lesson plans',
-      'Everything in Essential, plus:',
-      'Student team collaboration',
-      'Grade team resource sharing',
-      'Downloadable materials generation',
-      'AI activity library',
-      'Conference prep tools',
-      'Priority support',
-    ],
-  },
-} as const
+/**
+ * Live Stripe price IDs for the one product, keyed by billing interval.
+ *
+ * Display data (amounts, labels, feature list) lives in lib/stripe/plan.ts
+ * so client components can read it; only the price IDs are server-side.
+ */
+export const PRICE_IDS: Record<BillingInterval, string> = {
+  monthly: monthlyPriceId,
+  yearly: yearlyPriceId,
+}
 
-export type PlanTier = keyof typeof PLANS
-
-export function getPlanByPriceId(priceId: string): PlanTier | null {
-  for (const [tier, plan] of Object.entries(PLANS)) {
-    if (plan.priceId === priceId) {
-      return tier as PlanTier
+/**
+ * Resolve a Stripe price ID back to its billing interval.
+ *
+ * Returns null for any price ID this deployment doesn't sell — most often an
+ * archived price from the retired two-tier model, still attached to a
+ * subscription that predates the pricing change. Callers must NOT read that
+ * null as "unpaid": access is decided by subscription status, never by
+ * whether we still recognise the price the customer is on.
+ */
+export function getIntervalByPriceId(priceId: string): BillingInterval | null {
+  for (const interval of Object.keys(PRICE_IDS) as BillingInterval[]) {
+    if (PRICE_IDS[interval] === priceId) {
+      return interval
     }
   }
   return null
 }
 
-export function getLessonLimit(tier: string): number {
-  if (tier === 'professional') return -1
-  if (tier === 'essential') return PLANS.essential.lessonLimit
-  return -1 // Trial users get unlimited during trial period
+/** Amount charged for one billing period, in cents. */
+export function getAmountCents(interval: BillingInterval): number {
+  return BILLING_OPTIONS[interval].amountCents
 }

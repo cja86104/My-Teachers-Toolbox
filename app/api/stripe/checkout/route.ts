@@ -2,17 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { stripe, PLANS, PlanTier } from '@/lib/stripe/config'
+import { stripe, PRICE_IDS } from '@/lib/stripe/config'
+import { BILLING_INTERVALS, PAID_TIER } from '@/lib/stripe/plan'
 import { parseRequestBody } from '@/lib/validation/request'
 
-// Derive the enum directly from PLANS so adding a tier in lib/stripe/config.ts
-// keeps this schema in sync without a manual edit here. The tuple cast is the
-// standard idiom for lifting Object.keys() (string[]) into the non-empty tuple
-// shape that z.enum() requires; it is legitimate narrowing, not a suppression.
-const TIER_KEYS = Object.keys(PLANS) as [PlanTier, ...PlanTier[]]
-
+// One product, two billing intervals. The request picks a cadence, not a
+// tier — monthly and yearly unlock identical access.
 const CheckoutSchema = z.object({
-  tier: z.enum(TIER_KEYS),
+  interval: z.enum(BILLING_INTERVALS),
 })
 
 export async function POST(request: NextRequest) {
@@ -29,9 +26,9 @@ export async function POST(request: NextRequest) {
       CheckoutSchema,
     )
     if (invalid) return invalid
-    const { tier } = body
+    const { interval } = body
 
-    const plan = PLANS[tier]
+    const priceId = PRICE_IDS[interval]
     const adminClient = createAdminClient()
 
     // Get or create Stripe customer
@@ -44,13 +41,14 @@ export async function POST(request: NextRequest) {
 
     let customerId = profile?.stripe_customer_id
 
-    // Prevent duplicate subscription creation — tier changes must go through the billing portal
+    // Prevent duplicate subscription creation — switching between monthly and
+    // yearly must go through the billing portal so Stripe prorates correctly.
     if (
       profile?.subscription_id &&
       (profile.subscription_status === 'active' || profile.subscription_status === 'trialing')
     ) {
       return NextResponse.json(
-        { error: 'You already have an active subscription. Use the billing portal to change plans.' },
+        { error: 'You already have an active subscription. Use the billing portal to switch between monthly and yearly.' },
         { status: 409 }
       )
     }
@@ -84,7 +82,7 @@ export async function POST(request: NextRequest) {
       payment_method_types: ['card'],
       line_items: [
         {
-          price: plan.priceId,
+          price: priceId,
           quantity: 1,
         },
       ],
@@ -92,14 +90,16 @@ export async function POST(request: NextRequest) {
         ...(!alreadyTrialed ? { trial_period_days: 14 } : {}),
         metadata: {
           supabase_user_id: user.id,
-          tier: tier,
+          tier: PAID_TIER,
+          billing_interval: interval,
         },
       },
       success_url: `${process.env.NEXT_PUBLIC_APP_URL}/settings/subscription?success=true`,
       cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/settings/subscription?canceled=true`,
       metadata: {
         supabase_user_id: user.id,
-        tier: tier,
+        tier: PAID_TIER,
+        billing_interval: interval,
       },
     })
 

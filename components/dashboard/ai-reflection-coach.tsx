@@ -32,7 +32,12 @@ import {
 } from 'lucide-react';
 
 interface AIReflectionCoachProps {
-  isPro: boolean;
+  /**
+   * Whether this teacher is subscribed (or trialing) at all. There is one
+   * plan, so this is never a question of tier — monthly and yearly customers
+   * both get the coach.
+   */
+  hasAccess: boolean;
   userId: string;
 }
 
@@ -92,7 +97,7 @@ function getTagsStat(stats: ReflectionStats | null): string[] {
   return (stats.common_tags ?? stats.commonTags ?? []) as string[];
 }
 
-export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
+export function AIReflectionCoach({ hasAccess, userId }: AIReflectionCoachProps) {
   const { toast } = useToast();
 
   // Recording state
@@ -136,11 +141,11 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
 
   // Load goals on mount
   useEffect(() => {
-    if (isPro) {
+    if (hasAccess) {
       fetchGoals();
       fetchInsights();
     }
-  }, [isPro]);
+  }, [hasAccess]);
 
   const fetchGoals = async () => {
     try {
@@ -352,8 +357,8 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
     }
   };
 
-  // If not pro, show upgrade prompt
-  if (!isPro) {
+  // Not subscribed (and not trialing) — show the subscribe prompt.
+  if (!hasAccess) {
     return (
       <Card className="bg-white">
         <CardHeader>
@@ -362,7 +367,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             AI Reflection Coach
             <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700">
               <Lock className="h-3 w-3 mr-1" />
-              Pro
+              Locked
             </Badge>
           </CardTitle>
           <CardDescription className="text-slate-700">
@@ -372,7 +377,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
         <CardContent>
           <div className="space-y-4">
             <p className="text-sm text-slate-600">
-              Upgrade to Pro to unlock AI-powered reflection coaching:
+              Subscribe to unlock AI-powered reflection coaching:
             </p>
             <ul className="text-sm text-slate-600 space-y-2">
               <li className="flex items-center gap-2">
@@ -394,7 +399,7 @@ export function AIReflectionCoach({ isPro, userId }: AIReflectionCoachProps) {
             </ul>
             <Link href="/settings/subscription" className="block">
               <Button className="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600">
-                Upgrade to Pro
+                See subscription options
               </Button>
             </Link>
           </div>

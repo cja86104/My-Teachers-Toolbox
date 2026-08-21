@@ -27,6 +27,10 @@ import { MetadataRoute } from 'next'
 
 // Keep this list in sync with actual blog page files under app/blog/
 const blogPosts = [
+  'first-two-weeks-of-school-checklist-elementary',
+  'how-to-email-parents-about-behavior',
+  'parent-teacher-conference-prep-checklist',
+  'what-to-do-when-a-lesson-falls-apart',
   'free-weekly-lesson-plan-template-elementary',
   'how-to-write-sub-plans-fast',
   'classroom-management-strategies-elementary',

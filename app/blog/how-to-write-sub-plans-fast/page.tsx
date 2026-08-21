@@ -315,9 +315,9 @@ export default function SubPlansPost() {
         <h2>More Planning Resources</h2>
 
         <ul>
-          <li><Link href="/blog/emergency-sub-plans-template">Emergency Sub Plans That Actually Work</Link></li>
+          <li><Link href="/blog/first-two-weeks-of-school-checklist-elementary">The First Two Weeks: A K–5 Setup Checklist</Link></li>
           <li><Link href="/blog/free-weekly-lesson-plan-template-elementary">Free Weekly Lesson Plan Template</Link></li>
-          <li><Link href="/blog/teacher-time-saving-hacks">Teacher Time-Saving Hacks</Link></li>
+          <li><Link href="/blog/what-to-do-when-a-lesson-falls-apart">What to Do When a Lesson Falls Apart Halfway Through</Link></li>
         </ul>
 
         {/* Author */}

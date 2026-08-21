@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { BILLING_OPTIONS, YEARLY_SAVINGS_CENTS, formatCents } from '@/lib/stripe/plan'
 
 export default function ParentsLandingPage() {
   const [scrolled, setScrolled] = useState(false)
@@ -1172,46 +1173,53 @@ export default function ParentsLandingPage() {
         </section>
 
         {/* ── PRICING ── */}
+        {/* One plan, two billing cadences. The feature list is repeated in both
+            cards on purpose — seeing it twice, identical, is the clearest way to
+            say that yearly buys nothing extra beyond a lower price. */}
         <section id="pricing" className="section reveal">
           <div className="section-eyebrow">Pricing</div>
           <h2 className="section-heading">Simple, honest <em>pricing.</em></h2>
           <p className="section-body">
+            One plan, two ways to pay — and they include exactly the same thing.
             Try everything free for 14 days. No credit card needed. No surprises.
           </p>
           <div className="pricing-grid">
             <div className="pricing-card">
-              <h3>Essential</h3>
+              <h3>Monthly</h3>
               <div className="pricing-price">
-                <span className="price-amount">$19.99</span>
+                <span className="price-amount">{BILLING_OPTIONS.monthly.price}</span>
                 <span className="price-period">/month</span>
               </div>
               <div className="pricing-trial">Start with a 14-day free trial</div>
               <ul className="pricing-features">
-                <li>Up to 20 AI activity plans/month</li>
+                <li>Unlimited AI activity plans</li>
                 <li>Full activity &amp; learning library</li>
                 <li>Standards search &amp; alignment</li>
-                <li>Newsletter &amp; email builder</li>
-                <li>PDF exports</li>
                 <li>Social-emotional tools</li>
+                <li>Downloadable materials &amp; PDF exports</li>
+                <li>Newsletter &amp; email builder</li>
+                <li>Translation tools</li>
+                <li>Priority support</li>
               </ul>
               <Link href="/signup" className="btn-pricing secondary">
                 Start Free Trial
               </Link>
             </div>
             <div className="pricing-card featured">
-              <div className="pricing-badge">Most Popular</div>
-              <h3>Professional</h3>
+              <div className="pricing-badge">Save {formatCents(YEARLY_SAVINGS_CENTS)}</div>
+              <h3>Yearly</h3>
               <div className="pricing-price">
-                <span className="price-amount">$29.99</span>
-                <span className="price-period">/month</span>
+                <span className="price-amount">{BILLING_OPTIONS.yearly.price}</span>
+                <span className="price-period">/year</span>
               </div>
               <div className="pricing-trial">Start with a 14-day free trial</div>
               <ul className="pricing-features">
                 <li>Unlimited AI activity plans</li>
-                <li>Everything in Essential, plus:</li>
-                <li>Conference prep tools</li>
-                <li>Downloadable materials</li>
-                <li>AI activity library</li>
+                <li>Full activity &amp; learning library</li>
+                <li>Standards search &amp; alignment</li>
+                <li>Social-emotional tools</li>
+                <li>Downloadable materials &amp; PDF exports</li>
+                <li>Newsletter &amp; email builder</li>
                 <li>Translation tools</li>
                 <li>Priority support</li>
               </ul>
@@ -1220,6 +1228,10 @@ export default function ParentsLandingPage() {
               </Link>
             </div>
           </div>
+          <p className="section-body">
+            Yearly costs {formatCents(YEARLY_SAVINGS_CENTS)} less than twelve monthly
+            payments — handy if you&apos;d rather not pay through the summer.
+          </p>
         </section>
 
         {/* ── FAQ ── */}

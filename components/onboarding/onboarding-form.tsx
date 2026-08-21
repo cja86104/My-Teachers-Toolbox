@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
+import { PAID_TIER } from "@/lib/stripe/plan";
 
 interface OnboardingFormProps {
   profile: {
@@ -83,7 +84,7 @@ export function OnboardingForm({ profile }: OnboardingFormProps) {
       const trialFields = needsTrial
         ? {
             subscription_status: 'trialing',
-            subscription_tier: 'professional',
+            subscription_tier: PAID_TIER,
             trial_ends_at: new Date(
               Date.now() + 14 * 24 * 60 * 60 * 1000
             ).toISOString(),

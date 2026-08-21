@@ -41,8 +41,8 @@ export default function RefundPolicyPage() {
             </p>
             <ul>
               <li>First-time subscribers only</li>
-              <li>Both Essential ($19.99/month) and Professional ($29.99/month) plans</li>
-              <li>The first month's payment only</li>
+              <li>Both billing intervals — $10.00/month and $69.00/year</li>
+              <li>Your first payment only</li>
             </ul>
 
             <h2>How to Request a Refund</h2>

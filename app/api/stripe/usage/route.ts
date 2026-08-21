@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { getLessonLimit } from '@/lib/stripe/config'
 import { isActionType, type ActionType } from '@/lib/ai/usage'
 
+/**
+ * Usage read for the subscription settings page.
+ *
+ * There is one plan and it is unlimited, so nothing here is a quota — these
+ * counters exist purely so a teacher can see what they've used this period.
+ * No caps are returned and none are enforced anywhere downstream.
+ */
 export async function GET(request: NextRequest) {
   try {
     const supabase = await createClient()
@@ -22,7 +28,6 @@ export async function GET(request: NextRequest) {
       .single()
 
     const tier = profile?.subscription_tier || 'free'
-    const limit = getLessonLimit(tier)
 
     const periodStart = profile?.subscription_period_end
       ? new Date(new Date(profile.subscription_period_end).getTime() - 30 * 24 * 60 * 60 * 1000)
@@ -69,21 +74,12 @@ export async function GET(request: NextRequest) {
       tier,
       status: profile?.subscription_status || 'trialing',
       usage,
-      limits: {
-        lesson_plan: limit,
-        newsletter: -1,
-        activity: -1,
-        ai_refinement: -1,
-        document_generation: -1,
-      },
       periodStart: periodStart.toISOString(),
       periodEnd: profile?.subscription_period_end || null,
       isTrialing,
       trialEndsAt,
       trialDaysLeft,
       alreadyTrialed,
-      canCreateLessonPlan: limit === -1 || usage.lesson_plan < limit,
-      lessonPlansRemaining: limit === -1 ? -1 : Math.max(0, limit - usage.lesson_plan),
       billingHistory: billingData || [],
     })
   } catch (error) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { stripe, getPlanByPriceId } from '@/lib/stripe/config'
+import { stripe } from '@/lib/stripe/config'
+import { PAID_TIER, PLAN_NAME } from '@/lib/stripe/plan'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Stripe from 'stripe'
 import type { Json, TablesUpdate } from '@/lib/types/database'
@@ -110,9 +111,8 @@ export async function POST(request: NextRequest) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
         const userId = session.metadata?.supabase_user_id
-        const tier = session.metadata?.tier
 
-        if (userId && tier) {
+        if (userId) {
           // Retrieve the subscription to get the real status (may be 'trialing', not 'active')
           const subscriptionId = session.subscription as string
           const subscription = await stripe.subscriptions.retrieve(subscriptionId)
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
             .update({
               // FIX #6: use actual Stripe status rather than hardcoding 'active'
               subscription_status: subscription.status,
-              subscription_tier: tier,
+              subscription_tier: PAID_TIER,
               subscription_id: subscriptionId,
               subscription_period_end: new Date(
                 resolveSubscriptionPeriodEnd(subscription) * 1000
@@ -139,8 +139,8 @@ export async function POST(request: NextRequest) {
             user_id: userId,
             type: 'system',
             title: isTrialing
-              ? `Your 14-day trial has started!`
-              : `Welcome to ${tier.charAt(0).toUpperCase() + tier.slice(1)}!`,
+              ? 'Your 14-day trial has started!'
+              : `Welcome to ${PLAN_NAME}!`,
             message: isTrialing
               ? 'Your free trial is active. Enjoy full access for 14 days!'
               : 'Your subscription is now active. Enjoy all the features!',
@@ -161,15 +161,26 @@ export async function POST(request: NextRequest) {
           .single()
 
         if (profile) {
-          const priceId = subscription.items.data[0]?.price.id
-          const tier = priceId ? getPlanByPriceId(priceId) : null
           const isTrialing = subscription.status === 'trialing'
+
+          // Access follows the subscription's STATUS, never its price ID.
+          // There is only one product now, so any live subscription means
+          // full access. Resolving the tier from the price would silently
+          // drop customers still on an archived price from the retired
+          // two-tier model down to 'free' on their next subscription update,
+          // even though they are paying. past_due is included here because
+          // lib/supabase/subscription.ts owns the 3-day grace window and
+          // needs the tier intact to apply it.
+          const hasAccess =
+            subscription.status === 'active' ||
+            subscription.status === 'trialing' ||
+            subscription.status === 'past_due'
 
           await adminClient
             .from('profiles')
             .update({
               subscription_status: subscription.status,
-              subscription_tier: tier || 'free',
+              subscription_tier: hasAccess ? PAID_TIER : 'free',
               subscription_id: subscription.id,
               subscription_period_end: new Date(
                 resolveSubscriptionPeriodEnd(subscription) * 1000
@@ -257,7 +268,7 @@ export async function POST(request: NextRequest) {
               amount_cents: invoice.amount_paid,
               currency: invoice.currency,
               status: 'paid',
-              tier: profile.subscription_tier || 'essential',
+              tier: profile.subscription_tier || PAID_TIER,
               period_start: invoice.period_start ? new Date(invoice.period_start * 1000).toISOString() : null,
               period_end: invoice.period_end ? new Date(invoice.period_end * 1000).toISOString() : null,
             },

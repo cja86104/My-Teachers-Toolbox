@@ -6,13 +6,21 @@ import Logo from './Logo.jsx'
 
 const COLUMNS = [
   {
+    // Titles mirror DEMO_SECTIONS in the Next app (lib/demo/sections.ts), which
+    // is the real source of truth. This template is a standalone Vite design
+    // source with no access to that module, so they are copied verbatim here.
     title: 'The Toolbox',
     links: [
-      { label: 'Lesson plans', id: 'tools' },
-      { label: 'Worksheets', id: 'tools' },
-      { label: 'Reading level adapter', id: 'tools' },
-      { label: 'Parent communication', id: 'tools' },
-      { label: 'Assessments', id: 'tools' },
+      { label: 'Sub Readiness', id: 'tools' },
+      { label: 'Parent Communication', id: 'tools' },
+      { label: 'Planning Triage', id: 'tools' },
+      { label: 'Coverage & Schedule', id: 'tools' },
+      { label: 'SEL & Student Support', id: 'tools' },
+      { label: 'Classroom Management', id: 'tools' },
+      { label: 'Assessment Crunch', id: 'tools' },
+      { label: 'Weekly Planner', id: 'tools' },
+      { label: 'Activities Generator', id: 'tools' },
+      { label: 'Standards', id: 'tools' },
     ],
   },
   {

@@ -284,8 +284,8 @@ export default function IndoorRecessPost() {
 
         <ul>
           <li><Link href="/blog/classroom-management-strategies-elementary">Classroom Management Strategies That Actually Work</Link></li>
-          <li><Link href="/blog/transition-activities-elementary">Transition Activities That Keep Kids Quiet</Link></li>
-          <li><Link href="/blog/emergency-sub-plans-template">Emergency Sub Plans Template</Link></li>
+          <li><Link href="/blog/first-two-weeks-of-school-checklist-elementary">The First Two Weeks: A K–5 Setup Checklist</Link></li>
+          <li><Link href="/blog/how-to-write-sub-plans-fast">How to Write Sub Plans in 15 Minutes</Link></li>
         </ul>
 
         {/* Author */}

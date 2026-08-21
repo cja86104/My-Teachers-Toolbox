@@ -38,7 +38,7 @@ interface DashboardClientProps {
   totalPlans: number
   plansThisMonth: number
   lessonPlans: LessonPlan[]
-  isPro: boolean
+  hasAccess: boolean
   userId: string
   reflectionStats: ReflectionStats
   userName: string | null
@@ -83,7 +83,7 @@ export function DashboardClient({
   totalPlans,
   plansThisMonth,
   lessonPlans,
-  isPro,
+  hasAccess,
   userId,
   reflectionStats,
   userName,
@@ -374,7 +374,7 @@ export function DashboardClient({
 
             {/* AI Reflection Coach */}
             <div className="reflection-coach-wrapper">
-              <AIReflectionCoach isPro={isPro} userId={userId} />
+              <AIReflectionCoach hasAccess={hasAccess} userId={userId} />
             </div>
 
             {/* Quick Actions */}

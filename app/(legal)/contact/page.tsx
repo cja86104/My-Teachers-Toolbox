@@ -49,10 +49,10 @@ export default function ContactPage() {
               </div>
               <h2 className="text-xl font-bold text-slate-900 mb-2">Response Time</h2>
               <p className="text-slate-600 mb-2">
-                <strong>Professional subscribers:</strong> Within 24 hours
+                <strong>Subscribers:</strong> Within 24 hours
               </p>
               <p className="text-slate-600">
-                <strong>Essential subscribers:</strong> Within 48 hours
+                <strong>Free trials &amp; general enquiries:</strong> Within 48 hours
               </p>
               <p className="text-sm text-slate-500 mt-4">
                 Monday - Friday, 9am - 5pm EST

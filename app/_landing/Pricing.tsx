@@ -4,60 +4,32 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ArrowRight, Minus, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import Reveal from './Reveal'
+import {
+  BILLING_INTERVALS,
+  BILLING_OPTIONS,
+  PLAN_FEATURES,
+  YEARLY_SAVINGS_CENTS,
+  formatCents,
+  type BillingInterval,
+} from '@/lib/stripe/plan'
 
-interface Plan {
-  id: string
-  name: string
-  tagline: string
-  monthly: number
-  priceNote: string
-  cta: string
-  href: string
-  highlight?: boolean
-  badge?: string
-  features: string[]
+const SIGNUP_HREF = 'https://myteacherstoolbox.com/signup'
+
+/**
+ * Marketing copy for each billing cadence. The prices themselves come from
+ * lib/stripe/plan.ts so this page can never drift from what Stripe charges;
+ * only the sales framing lives here.
+ */
+const INTERVAL_COPY: Record<BillingInterval, { tagline: string; note: string }> = {
+  monthly: {
+    tagline: 'Month to month. Stop whenever you want.',
+    note: 'Billed monthly · cancel anytime',
+  },
+  yearly: {
+    tagline: 'For teachers who would rather not pay through the summer.',
+    note: 'Billed once a year · cancel anytime',
+  },
 }
-
-const PLANS: Plan[] = [
-  {
-    id: 'essential',
-    name: 'Essential',
-    tagline: 'For the teacher who needs a real head start.',
-    monthly: 19.99,
-    priceNote: 'per month',
-    cta: 'Start Free Trial',
-    href: 'https://myteacherstoolbox.com/signup',
-    features: [
-      'Up to 20 AI lesson plans per month',
-      'Full Emergency Toolkit',
-      'Standards search & alignment',
-      'Newsletter & email builder',
-      'PDF exports',
-      'Tech tutorials library',
-    ],
-  },
-  {
-    id: 'professional',
-    name: 'Professional',
-    tagline: 'For the teacher who wants their evenings back.',
-    monthly: 29.99,
-    priceNote: 'per month',
-    highlight: true,
-    badge: 'Most Popular',
-    cta: 'Start Free Trial',
-    href: 'https://myteacherstoolbox.com/signup',
-    features: [
-      'Unlimited AI lesson plans',
-      'Everything in Essential, plus:',
-      'Student team collaboration',
-      'Grade team resource sharing',
-      'Downloadable materials generation',
-      'AI activity library',
-      'Conference prep tools',
-      'Priority support',
-    ],
-  },
-]
 
 interface FaqItem {
   q: string
@@ -65,6 +37,10 @@ interface FaqItem {
 }
 
 const FAQ: FaqItem[] = [
+  {
+    q: 'Should I pay monthly or yearly?',
+    a: `Whichever suits your year. They are the same product — every feature, no limits, on both. Yearly works out at ${formatCents(YEARLY_SAVINGS_CENTS)} less than twelve monthly payments, which is why most teachers pick it: you are not paying through July and August for a classroom you are not standing in.`,
+  },
   {
     q: 'Will it sound like a robot wrote it?',
     a: 'It is tuned on real K–5 materials, so output arrives in teacher voice — objectives, timings, sentence stems, warm parent notes. And everything is editable before you print or hit send.',
@@ -79,7 +55,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: 'Can I cancel?',
-    a: 'One click in settings, no email required. Cancel inside 30 days on any paid plan and we refund it in full — no form, no questions.',
+    a: 'One click in settings, no email required. Cancel inside 30 days of your first payment and we refund it in full — no form, no questions.',
   },
 ]
 
@@ -138,61 +114,85 @@ export default function Pricing() {
             Less per month than you&apos;ve already spent on your classroom this week.
           </h2>
           <p className="mt-5 text-[16px] leading-relaxed text-slate-400">
-            Start with a 14-day free trial. No card required. Cancel anytime.
+            One plan. Everything in it. Pay monthly or yearly — the only thing that
+            changes is how often you&apos;re billed. Start with a 14-day free trial,
+            no card required.
           </p>
         </Reveal>
 
+        {/* Two cadences, one product. */}
         <div className="mt-14 grid grid-cols-1 items-start gap-6 lg:mx-auto lg:max-w-3xl lg:grid-cols-2">
-          {PLANS.map((plan, i) => (
-            <Reveal key={plan.id} y={44} delay={0.08 * i} amount={0.2} className="h-full">
-              <div
-                className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all duration-300 sm:p-8 ${
-                  plan.highlight
-                    ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.13] to-white/[0.02] shadow-[0_50px_100px_-50px_rgba(14,165,233,0.65)] lg:-mt-6 lg:pb-10 lg:pt-10'
-                    : 'border-white/10 bg-white/[0.03] hover:border-white/20'
-                }`}
-              >
-                {plan.badge && (
-                  <span className="absolute -top-3 left-7 inline-flex items-center gap-1.5 rounded-full bg-sky-500 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_10px_26px_-10px_rgba(14,165,233,1)]">
-                    <Sparkles className="h-3 w-3" />
-                    {plan.badge}
-                  </span>
-                )}
-                <h3 className="font-display text-[20px] text-white">{plan.name}</h3>
-                <p className="mt-2 min-h-[40px] max-w-[30ch] text-[13.5px] leading-snug text-slate-400">{plan.tagline}</p>
-                <div className="mt-7 flex items-end gap-2">
-                  <span className="font-display tight-kern text-[48px] leading-none text-white">
-                    ${plan.monthly.toFixed(2)}
-                  </span>
-                  <span className="pb-1.5 text-[12.5px] font-medium text-slate-400">{plan.priceNote}</span>
-                </div>
-                <p className="mt-2.5 text-[11.5px] text-slate-500">14-day free trial · cancel anytime</p>
-                <ul className="mt-7 flex-1 space-y-3 border-t border-white/10 pt-7">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex gap-2.5 text-[13.5px] leading-snug text-slate-300">
-                      <Check className={`mt-[3px] h-3.5 w-3.5 shrink-0 ${plan.highlight ? 'text-sky-300' : 'text-sky-500'}`} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <a
-                  href={plan.href}
-                  className={`group mt-8 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-[14px] font-semibold transition-all duration-300 ${
-                    plan.highlight
-                      ? 'bg-sky-500 text-white ring-1 ring-inset ring-white/20 hover:bg-sky-400 hover:shadow-[0_22px_54px_-18px_rgba(14,165,233,0.95)]'
-                      : 'border border-white/20 bg-white/[0.03] text-slate-100 hover:border-sky-400/70 hover:bg-white/[0.07]'
+          {BILLING_INTERVALS.map((interval, i) => {
+            const option = BILLING_OPTIONS[interval]
+            const copy = INTERVAL_COPY[interval]
+            const highlight = interval === 'yearly'
+            return (
+              <Reveal key={interval} y={44} delay={0.08 * i} amount={0.2} className="h-full">
+                <div
+                  className={`relative flex h-full flex-col rounded-2xl border p-7 transition-all duration-300 sm:p-8 ${
+                    highlight
+                      ? 'border-sky-400/45 bg-gradient-to-b from-sky-500/[0.13] to-white/[0.02] shadow-[0_50px_100px_-50px_rgba(14,165,233,0.65)] lg:-mt-6 lg:pb-10 lg:pt-10'
+                      : 'border-white/10 bg-white/[0.03] hover:border-white/20'
                   }`}
                 >
-                  {plan.cta}
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </a>
-              </div>
-            </Reveal>
-          ))}
+                  {highlight && (
+                    <span className="absolute -top-3 left-7 inline-flex items-center gap-1.5 rounded-full bg-sky-500 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_10px_26px_-10px_rgba(14,165,233,1)]">
+                      <Sparkles className="h-3 w-3" />
+                      Save {formatCents(YEARLY_SAVINGS_CENTS)}
+                    </span>
+                  )}
+                  <h3 className="font-display text-[20px] capitalize text-white">{interval}</h3>
+                  <p className="mt-2 min-h-[40px] max-w-[30ch] text-[13.5px] leading-snug text-slate-400">
+                    {copy.tagline}
+                  </p>
+                  <div className="mt-7 flex items-end gap-2">
+                    <span className="font-display tight-kern text-[48px] leading-none text-white">
+                      {option.price}
+                    </span>
+                    <span className="pb-1.5 text-[12.5px] font-medium text-slate-400">
+                      {option.period}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-[11.5px] text-slate-500">
+                    14-day free trial · {copy.note}
+                  </p>
+                  <div className="flex-1" />
+                  <a
+                    href={SIGNUP_HREF}
+                    className={`group mt-8 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-[14px] font-semibold transition-all duration-300 ${
+                      highlight
+                        ? 'bg-sky-500 text-white ring-1 ring-inset ring-white/20 hover:bg-sky-400 hover:shadow-[0_22px_54px_-18px_rgba(14,165,233,0.95)]'
+                        : 'border border-white/20 bg-white/[0.03] text-slate-100 hover:border-sky-400/70 hover:bg-white/[0.07]'
+                    }`}
+                  >
+                    Start Free Trial
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </a>
+                </div>
+              </Reveal>
+            )
+          })}
         </div>
 
+        {/* One feature list, because there is only one plan to describe. */}
+        <Reveal y={28} delay={0.1}>
+          <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-white/10 bg-white/[0.03] px-7 py-7 sm:px-9">
+            <p className="font-display text-[16px] text-white">
+              Everything is included, on both:
+            </p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              {PLAN_FEATURES.map((feature) => (
+                <li key={feature} className="flex gap-2.5 text-[13.5px] leading-snug text-slate-300">
+                  <Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-sky-400" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+
         <Reveal y={24} delay={0.1}>
-          <div className="mx-auto mt-12 flex max-w-3xl flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-5 text-center sm:flex-row sm:text-left">
+          <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-5 text-center sm:flex-row sm:text-left">
             <ShieldCheck className="h-6 w-6 shrink-0 text-sky-400" />
             <p className="text-[13.5px] leading-relaxed text-slate-400">
               <span className="font-semibold text-slate-200">No credit card required — your 14-day trial is completely free.</span>{' '}

@@ -2,22 +2,36 @@
 
 import { ArrowRight, BookOpen } from 'lucide-react'
 import Logo from './Logo'
+import { DEMO_SECTIONS } from '@/lib/demo/sections'
 
 interface Column {
   title: string
   links: Array<{ label: string; id?: string; href?: string }>
 }
 
+/**
+ * The Toolbox column is derived from lib/demo/sections.ts — the same list the
+ * Showcase tiles render, the /demo hub renders, and the middleware allowlist is
+ * built from.
+ *
+ * It used to be a hardcoded five, left over from the retired DemoModal era, and
+ * it had drifted into advertising tools the product does not have ("Worksheets",
+ * "Reading level adapter"). Deriving it means this column can only ever name
+ * sections that really exist and are really reachable in the demo — the same
+ * guarantee Showcase.tsx documents for its tiles.
+ *
+ * Each entry scrolls to the Showcase section rather than linking to
+ * /api/demo/start, so a footer click never opens a demo session.
+ */
+const TOOLBOX_LINKS: Column['links'] = DEMO_SECTIONS.map((section) => ({
+  label: section.title,
+  id: 'tools',
+}))
+
 const COLUMNS: Column[] = [
   {
     title: 'The Toolbox',
-    links: [
-      { label: 'Lesson plans', id: 'tools' },
-      { label: 'Worksheets', id: 'tools' },
-      { label: 'Reading level adapter', id: 'tools' },
-      { label: 'Parent communication', id: 'tools' },
-      { label: 'Assessments', id: 'tools' },
-    ],
+    links: TOOLBOX_LINKS,
   },
   {
     title: 'Learn',

@@ -56,12 +56,16 @@ const faqs = [
     category: "Pricing & Billing",
     questions: [
       {
-        q: "What's the difference between Essential and Professional?",
-        a: "Essential ($19.99/month) gives you 20 AI lesson plans per month plus full access to emergency tools, standards search, and newsletters. Professional ($29.99/month) gives you unlimited lesson plans plus team collaboration, student tracking, and priority support."
+        q: "How many plans are there?",
+        a: "One. Everyone gets everything — unlimited lesson plans, the full Emergency Toolkit, team collaboration, priority support, all of it. The only choice you make is how often you're billed: $10 a month, or $69 a year for exactly the same access."
       },
       {
-        q: "Can I change my plan later?",
-        a: "Yes! You can upgrade or downgrade at any time through your account settings. Changes take effect at your next billing cycle."
+        q: "Should I pay monthly or yearly?",
+        a: "Yearly saves you $51 against twelve monthly payments, and it's there for a specific reason: plenty of teachers don't want to pay through July and August. Paying for the year up front means you're not deciding whether to cancel every summer. Monthly is there if you'd rather stay flexible."
+      },
+      {
+        q: "Can I switch between monthly and yearly?",
+        a: "Yes! Switch at any time from Settings → Subscription, which opens your billing portal. Stripe prorates the difference automatically, and your access never changes because both give you the same thing."
       },
       {
         q: "Do you offer school or district pricing?",
@@ -82,7 +86,7 @@ const faqs = [
       },
       {
         q: "How does team collaboration work?",
-        a: "With Professional, you can create Grade Teams to share lesson plans and resources with colleagues, and Student Teams to collaborate with specialists on individual students. Everything stays private unless you choose to share."
+        a: "You can create Grade Teams to share lesson plans and resources with colleagues, and Student Teams to collaborate with specialists on individual students. Everything stays private unless you choose to share."
       },
       {
         q: "Can I export my lesson plans?",
@@ -116,7 +120,7 @@ const faqs = [
     questions: [
       {
         q: "How do I get help?",
-        a: "Email us at support@myteacherstoolbox.com. Professional subscribers get priority support with responses within 24 hours. We also have tutorials built into the app."
+        a: "Email us at support@myteacherstoolbox.com. Subscribers get priority support with responses within 24 hours. We also have tutorials built into the app."
       },
       {
         q: "Do you offer training?",

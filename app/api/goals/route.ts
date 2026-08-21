@@ -85,21 +85,9 @@ export async function POST(request: NextRequest) {
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
 
-    // Professional-tier feature. requireActiveSubscription above already
-    // validates the status (active / trialing / legacy past_due grace);
-    // here we only need to check the tier.
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier')
-      .eq('id', user.id)
-      .single()
-
-    if (profile?.subscription_tier !== 'professional') {
-      return NextResponse.json(
-        { error: 'Professional subscription required' },
-        { status: 403 }
-      )
-    }
+    // No tier check. There is one plan and it includes goals, so
+    // requireActiveSubscription above is the whole gate — subscribed or
+    // trialing gets in, nobody else does.
 
     const { data: body, response: invalid } = await parseRequestBody(request, POSTSchema)
     if (invalid) return invalid

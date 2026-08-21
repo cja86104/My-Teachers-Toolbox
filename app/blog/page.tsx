@@ -8,6 +8,38 @@ export const metadata: Metadata = {
 
 const posts = [
   {
+    slug: 'first-two-weeks-of-school-checklist-elementary',
+    title: 'The First Two Weeks: A K–5 Setup Checklist You Can Actually Finish',
+    description: 'Most back-to-school checklists have 80 items and make you feel worse. This one has the things that actually matter in the first ten days, in the order you need them.',
+    date: 'August 20, 2026',
+    category: 'Classroom Management',
+    readTime: '8 min read',
+  },
+  {
+    slug: 'how-to-email-parents-about-behavior',
+    title: 'How to Email a Parent About Behavior Without It Blowing Up',
+    description: 'A four-part structure for the email you have rewritten six times at 9pm, plus three worked examples and the four things you should never put in writing.',
+    date: 'August 19, 2026',
+    category: 'Parent Communication',
+    readTime: '7 min read',
+  },
+  {
+    slug: 'parent-teacher-conference-prep-checklist',
+    title: 'Parent-Teacher Conference Prep in 20 Minutes',
+    description: 'A batch method for prepping a whole class of conferences in one sitting, a one-page card for each child, and a 15-minute script that keeps you on time.',
+    date: 'August 18, 2026',
+    category: 'Parent Communication',
+    readTime: '6 min read',
+  },
+  {
+    slug: 'what-to-do-when-a-lesson-falls-apart',
+    title: 'What to Do When a Lesson Falls Apart Halfway Through',
+    description: 'A 30-second diagnosis for why a lesson is dying, three fixes that work in the moment, and the rule for what to cut when you are out of time.',
+    date: 'August 17, 2026',
+    category: 'Time Savers',
+    readTime: '6 min read',
+  },
+  {
     slug: 'indoor-recess-ideas-no-prep',
     title: '25 Indoor Recess Ideas That Require Zero Prep',
     description: 'Stuck inside with 25 energetic kids? These no-prep indoor recess activities will save your sanity on rainy days.',

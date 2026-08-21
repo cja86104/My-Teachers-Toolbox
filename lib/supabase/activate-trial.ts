@@ -1,5 +1,6 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { PAID_TIER } from '@/lib/stripe/plan'
 
 /**
  * Idempotently activates a 14-day free trial for a user.
@@ -52,7 +53,7 @@ export async function activateTrialForUser(
     .from('profiles')
     .update({
       subscription_status: 'trialing',
-      subscription_tier: 'professional',
+      subscription_tier: PAID_TIER,
       trial_ends_at: trialEndsAt,
       updated_at: new Date().toISOString(),
     })

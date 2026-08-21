@@ -341,8 +341,8 @@ export default function ClassroomManagementPost() {
 
         <ul>
           <li><Link href="/blog/indoor-recess-ideas-no-prep">25 Indoor Recess Ideas (No Prep)</Link></li>
-          <li><Link href="/blog/morning-routine-checklist-elementary">Morning Routine Checklist</Link></li>
-          <li><Link href="/blog/transition-activities-elementary">Transition Activities That Keep Kids Quiet</Link></li>
+          <li><Link href="/blog/first-two-weeks-of-school-checklist-elementary">The First Two Weeks: A K–5 Setup Checklist</Link></li>
+          <li><Link href="/blog/what-to-do-when-a-lesson-falls-apart">What to Do When a Lesson Falls Apart Halfway Through</Link></li>
         </ul>
 
         {/* Author */}

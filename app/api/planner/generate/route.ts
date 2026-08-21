@@ -9,7 +9,7 @@ import { toSSEResponse } from '@/lib/ai/sse'
 import { buildWeekPlannerPrompt } from '@/lib/ai/prompts/week-planner'
 import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { createLessonPlan } from '@/lib/database/mutations'
-import { logApiUsage, requireUsageAvailable } from '@/lib/ai/usage'
+import { logApiUsage } from '@/lib/ai/usage'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -143,9 +143,6 @@ export async function POST(request: NextRequest) {
 
     const subscriptionBlock = await requireActiveSubscription(supabase, user.id)
     if (subscriptionBlock) return subscriptionBlock
-
-    const usageBlock = await requireUsageAvailable(supabase, user.id, 'lesson_plan')
-    if (usageBlock) return usageBlock
 
     const { data: body, response: invalid } = await parseRequestBody(
       request,

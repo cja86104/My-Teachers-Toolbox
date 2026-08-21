@@ -69,15 +69,19 @@ export default function TermsOfServicePage() {
             </p>
 
             <h3>4.2 Subscription Plans</h3>
-            <p>We offer the following subscription plans:</p>
+            <p>
+              We offer a single subscription plan, Full Access, at two billing intervals.
+              Both include every feature of the Service with no usage limits — the only
+              difference between them is how often you are billed:
+            </p>
             <ul>
-              <li><strong>Essential Plan:</strong> $19.99/month - Includes up to 20 AI lesson plans per month and access to core features</li>
-              <li><strong>Professional Plan:</strong> $29.99/month - Includes unlimited AI lesson plans and access to all features</li>
+              <li><strong>Monthly:</strong> $10.00 per month</li>
+              <li><strong>Yearly:</strong> $69.00 per year</li>
             </ul>
 
             <h3>4.3 Billing</h3>
             <p>
-              Subscriptions are billed in advance on a monthly basis. Your subscription will automatically 
+              Subscriptions are billed in advance for the billing interval you choose, monthly or yearly. Your subscription will automatically 
               renew at the end of each billing period unless you cancel before the renewal date.
             </p>
 

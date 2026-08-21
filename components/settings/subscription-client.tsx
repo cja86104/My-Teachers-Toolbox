@@ -5,16 +5,23 @@ import { useSearchParams } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import { useToast } from '@/components/ui/use-toast'
-import { 
-  CreditCard, 
-  Check, 
-  Sparkles, 
-  Loader2, 
+import {
+  BILLING_INTERVALS,
+  BILLING_OPTIONS,
+  PLAN_FEATURES,
+  PLAN_NAME,
+  YEARLY_SAVINGS_CENTS,
+  formatCents,
+  type BillingInterval,
+} from '@/lib/stripe/plan'
+import {
+  CreditCard,
+  Check,
+  Sparkles,
+  Loader2,
   ExternalLink,
-  AlertCircle,
-  Zap
+  Zap,
 } from 'lucide-react'
 
 interface UsageData {
@@ -27,15 +34,10 @@ interface UsageData {
     ai_refinement: number
     document_generation: number
   }
-  limits: {
-    lesson_plan: number
-  }
   periodEnd: string | null
   isTrialing: boolean
   trialDaysLeft: number
   alreadyTrialed: boolean
-  canCreateLessonPlan: boolean
-  lessonPlansRemaining: number
 }
 
 interface BillingHistory {
@@ -45,40 +47,6 @@ interface BillingHistory {
   tier: string
   created_at: string
 }
-
-const plans = [
-  {
-    name: 'Essential',
-    price: '$19.99',
-    period: '/month',
-    features: [
-      'Up to 20 AI lesson plans/month',
-      'Full Emergency Toolkit access',
-      'Standards search & alignment',
-      'Newsletter & email builder',
-      'PDF exports',
-      'Tech tutorials library',
-    ],
-    tier: 'essential',
-  },
-  {
-    name: 'Professional',
-    price: '$29.99',
-    period: '/month',
-    features: [
-      'Unlimited AI lesson plans',
-      'Everything in Essential, plus:',
-      'Student team collaboration',
-      'Grade team resource sharing',
-      'Downloadable materials generation',
-      'AI activity library',
-      'Conference prep tools',
-      'Priority support',
-    ],
-    tier: 'professional',
-    popular: true,
-  },
-]
 
 // Separate component for Stripe return URL params — requires Suspense boundary
 function StripeReturnHandler() {
@@ -108,7 +76,7 @@ function StripeReturnHandler() {
 function SubscriptionClientInner() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(true)
-  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null)
+  const [checkoutLoading, setCheckoutLoading] = useState<BillingInterval | null>(null)
   const [portalLoading, setPortalLoading] = useState(false)
   const [usageData, setUsageData] = useState<UsageData | null>(null)
   const [billingHistory, setBillingHistory] = useState<BillingHistory[]>([])
@@ -132,13 +100,13 @@ function SubscriptionClientInner() {
     }
   }
 
-  const handleCheckout = async (tier: string) => {
-    setCheckoutLoading(tier)
+  const handleCheckout = async (interval: BillingInterval) => {
+    setCheckoutLoading(interval)
     try {
       const response = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier }),
+        body: JSON.stringify({ interval }),
       })
 
       const data = await response.json()
@@ -192,9 +160,9 @@ function SubscriptionClientInner() {
     )
   }
 
-  const currentTier = usageData?.tier || 'free'
   const isActive = usageData?.status === 'active'
   const isTrialing = usageData?.isTrialing
+  const isSubscribed = isActive || isTrialing
 
   return (
     <div className="space-y-6">
@@ -209,46 +177,49 @@ function SubscriptionClientInner() {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-lg font-semibold text-slate-900 capitalize">
-                {currentTier === 'free' ? 'Free Trial' : currentTier}
+              <p className="text-lg font-semibold text-slate-900">
+                {isSubscribed ? PLAN_NAME : 'No active subscription'}
               </p>
               <p className="text-sm text-slate-600">
-                {isActive 
-                  ? 'Your subscription is active' 
-                  : isTrialing 
-                    ? `${usageData?.trialDaysLeft} days left in trial`
-                    : 'Upgrade to unlock all features'}
+                {isActive
+                  ? 'Your subscription is active'
+                  : isTrialing
+                    ? `${usageData?.trialDaysLeft} days left in your free trial`
+                    : 'Subscribe below to unlock everything'}
               </p>
             </div>
             <Badge className={
-              isActive 
-                ? 'bg-green-100 text-green-800' 
-                : isTrialing 
-                  ? 'bg-blue-100 text-blue-800'
-                  : 'bg-blue-100 text-blue-800'
+              isActive
+                ? 'bg-green-100 text-green-800'
+                : 'bg-blue-100 text-blue-800'
             }>
               {isActive ? 'Active' : isTrialing ? 'Trial' : 'Inactive'}
             </Badge>
           </div>
 
-          {(isActive || isTrialing) && (
-            <Button
-              variant="outline"
-              onClick={handleManageBilling}
-              disabled={portalLoading}
-            >
-              {portalLoading ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <ExternalLink className="h-4 w-4 mr-2" />
-              )}
-              Manage Billing
-            </Button>
+          {isSubscribed && (
+            <>
+              <Button
+                variant="outline"
+                onClick={handleManageBilling}
+                disabled={portalLoading}
+              >
+                {portalLoading ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                )}
+                Manage Billing
+              </Button>
+              <p className="text-xs text-slate-500">
+                Switch between monthly and yearly billing, update your card, or cancel — all in the billing portal.
+              </p>
+            </>
           )}
         </CardContent>
       </Card>
 
-      {/* Usage Stats */}
+      {/* Usage Stats — counters only. Every plan is unlimited; nothing here is a cap. */}
       {usageData && (
         <Card className="bg-white/60 backdrop-blur-sm">
           <CardHeader>
@@ -257,40 +228,17 @@ function SubscriptionClientInner() {
               Usage This Period
             </CardTitle>
             <CardDescription className="text-slate-600">
-              {usageData.periodEnd 
+              {usageData.periodEnd
                 ? `Resets on ${new Date(usageData.periodEnd).toLocaleDateString()}`
                 : 'Resets at the start of next month'}
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-slate-700">AI Lesson Plans</span>
-                <span className="text-sm text-slate-600">
-                  {usageData.usage.lesson_plan} / {usageData.limits.lesson_plan === -1 ? '∞' : usageData.limits.lesson_plan}
-                </span>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              <div>
+                <p className="text-xs text-slate-500">Lesson Plans</p>
+                <p className="text-lg font-semibold text-slate-900">{usageData.usage.lesson_plan}</p>
               </div>
-              {usageData.limits.lesson_plan !== -1 && (
-                <Progress 
-                  value={(usageData.usage.lesson_plan / usageData.limits.lesson_plan) * 100} 
-                  className="h-2"
-                />
-              )}
-              {usageData.limits.lesson_plan !== -1 && usageData.lessonPlansRemaining <= 3 && usageData.lessonPlansRemaining > 0 && (
-                <p className="text-xs text-blue-600 mt-1 flex items-center gap-1">
-                  <AlertCircle className="h-3 w-3" />
-                  Only {usageData.lessonPlansRemaining} lesson plans remaining
-                </p>
-              )}
-              {!usageData.canCreateLessonPlan && (
-                <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
-                  <AlertCircle className="h-3 w-3" />
-                  Limit reached - Upgrade for unlimited lesson plans
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-200">
               <div>
                 <p className="text-xs text-slate-500">Newsletters</p>
                 <p className="text-lg font-semibold text-slate-900">{usageData.usage.newsletter}</p>
@@ -308,71 +256,97 @@ function SubscriptionClientInner() {
                 <p className="text-lg font-semibold text-slate-900">{usageData.usage.document_generation}</p>
               </div>
             </div>
+            <p className="mt-4 border-t border-slate-200 pt-3 text-xs text-slate-500">
+              Everything is unlimited — these are here so you can see what you&apos;ve used, not to cap you.
+            </p>
           </CardContent>
         </Card>
       )}
 
-      {/* Plan Options */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {plans.map((plan) => (
-          <Card 
-            key={plan.tier} 
-            className={`bg-white/60 backdrop-blur-sm relative ${
-              plan.popular ? 'border-2' : ''
-            }`}
-          >
-            {plan.popular && (
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                <Badge className="bg-gradient-to-r from-blue-500 to-sky-500 text-white">
-                  <Sparkles className="h-3 w-3 mr-1" />
-                  Best Value
-                </Badge>
-              </div>
-            )}
-            <CardHeader>
-              <CardTitle className="text-slate-900">{plan.name}</CardTitle>
-              <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold text-slate-900">{plan.price}</span>
-                <span className="text-slate-600">{plan.period}</span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-2">
-                {plan.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              <Button 
-                className={`w-full ${
-                  plan.popular 
-                    ? 'bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white' 
-                    : ''
-                }`}
-                variant={plan.popular ? 'default' : 'outline'}
-                disabled={currentTier === plan.tier && isActive || checkoutLoading !== null}
-                onClick={() => handleCheckout(plan.tier)}
-              >
-                {checkoutLoading === plan.tier ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                ) : null}
-                {currentTier === plan.tier && isActive
-                  ? 'Current Plan'
-                  : usageData?.alreadyTrialed
-                    ? 'Subscribe'
-                    : 'Start 14-Day Free Trial'}
-              </Button>
-              {!usageData?.alreadyTrialed && (
-                <p className="text-xs text-center text-slate-500">
-                  No charge until trial ends
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* Billing options. One product, two cadences — the features are identical. */}
+      <Card className="bg-white/60 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="text-slate-900">
+            {isSubscribed ? PLAN_NAME : `Get ${PLAN_NAME}`}
+          </CardTitle>
+          <CardDescription className="text-slate-600">
+            Pay monthly or yearly — you get exactly the same product either way.
+            Yearly is there for teachers who&apos;d rather not pay through the summer.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {BILLING_INTERVALS.map((interval) => {
+              const option = BILLING_OPTIONS[interval]
+              const isYearly = interval === 'yearly'
+              return (
+                <div
+                  key={interval}
+                  className={`relative rounded-xl border bg-white/70 p-5 ${
+                    isYearly ? 'border-2 border-blue-500' : 'border-slate-200'
+                  }`}
+                >
+                  {isYearly && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                      <Badge className="bg-gradient-to-r from-blue-500 to-sky-500 text-white">
+                        <Sparkles className="mr-1 h-3 w-3" />
+                        Save {formatCents(YEARLY_SAVINGS_CENTS)}
+                      </Badge>
+                    </div>
+                  )}
+                  <p className="text-sm font-medium capitalize text-slate-700">{interval}</p>
+                  <div className="mt-1 flex items-baseline gap-1">
+                    <span className="text-3xl font-bold text-slate-900">{option.price}</span>
+                    <span className="text-slate-600">{option.period}</span>
+                  </div>
+                  <p className="mt-2 min-h-[40px] text-xs leading-relaxed text-slate-500">
+                    {option.description}
+                  </p>
+                  <Button
+                    className={`mt-4 w-full ${
+                      isYearly
+                        ? 'bg-gradient-to-r from-blue-500 to-sky-500 text-white hover:from-blue-600 hover:to-sky-600'
+                        : ''
+                    }`}
+                    variant={isYearly ? 'default' : 'outline'}
+                    disabled={isSubscribed || checkoutLoading !== null}
+                    onClick={() => handleCheckout(interval)}
+                  >
+                    {checkoutLoading === interval ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : null}
+                    {isSubscribed
+                      ? 'Manage in billing portal'
+                      : usageData?.alreadyTrialed
+                        ? `Subscribe ${option.price}${option.period}`
+                        : 'Start 14-Day Free Trial'}
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
+
+          {!usageData?.alreadyTrialed && !isSubscribed && (
+            <p className="text-center text-xs text-slate-500">
+              No charge until your trial ends. Cancel any time before then and you pay nothing.
+            </p>
+          )}
+
+          <div className="border-t border-slate-200 pt-5">
+            <p className="mb-3 text-sm font-medium text-slate-900">
+              Everything is included on both:
+            </p>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {PLAN_FEATURES.map((feature) => (
+                <li key={feature} className="flex items-start gap-2 text-sm text-slate-700">
+                  <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Billing History */}
       <Card className="bg-white/60 backdrop-blur-sm">
@@ -394,7 +368,10 @@ function SubscriptionClientInner() {
               {billingHistory.map((item) => (
                 <div key={item.id} className="flex items-center justify-between p-3 bg-white/40 rounded-lg">
                   <div>
-                    <p className="font-medium text-slate-900 capitalize">{item.tier} Plan</p>
+                    {/* Rendered as the plan name rather than the stored tier, so
+                        invoices from the retired two-tier model don't surface
+                        plan names that no longer exist. */}
+                    <p className="font-medium text-slate-900">{PLAN_NAME}</p>
                     <p className="text-sm text-slate-600">
                       {new Date(item.created_at).toLocaleDateString()}
                     </p>
@@ -404,8 +381,8 @@ function SubscriptionClientInner() {
                       ${(item.amount_cents / 100).toFixed(2)}
                     </p>
                     <Badge className={
-                      item.status === 'paid' 
-                        ? 'bg-green-100 text-green-800' 
+                      item.status === 'paid'
+                        ? 'bg-green-100 text-green-800'
                         : 'bg-yellow-100 text-yellow-800'
                     }>
                       {item.status}

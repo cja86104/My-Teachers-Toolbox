@@ -20,6 +20,7 @@ import {
 import type { User } from '@supabase/supabase-js'
 import { useDemoGate } from '@/components/demo/demo-locked-provider'
 import { DEMO_HUB_PATH, getDemoSection } from '@/lib/demo/sections'
+import { hasFullAccess, PLAN_NAME } from '@/lib/stripe/plan'
 
 interface NavItem {
   name: string
@@ -135,7 +136,8 @@ function buildDemoNavGroups(): NavGroup[] {
 interface UserProfile {
   full_name: string | null
   grade_level: string | null
-  subscription_tier: string | null
+  subscription_status: string | null
+  trial_ends_at: string | null
 }
 
 interface SidebarProps {
@@ -161,12 +163,13 @@ export function Sidebar({ user, profile }: SidebarProps) {
   const displayName = profile?.full_name ?? user?.email ?? 'Teacher'
 
   const gradeLabel = profile?.grade_level ? `Grade ${profile.grade_level}` : 'Teacher'
-  const tierLabel =
-    profile?.subscription_tier === 'professional'
-      ? 'Pro'
-      : profile?.subscription_tier === 'free'
-        ? 'Free'
-        : ''
+  // One plan means there is no tier to name here — only whether this teacher
+  // is subscribed, still in their trial, or neither.
+  const tierLabel = profile?.subscription_status === 'trialing'
+    ? 'Trial'
+    : hasFullAccess(profile?.subscription_status, profile?.trial_ends_at)
+      ? PLAN_NAME
+      : 'Free'
   const footerMeta = isDemo
     ? 'Live demo'
     : [gradeLabel, tierLabel].filter(Boolean).join(' · ')

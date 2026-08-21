@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import ParentsLandingPage from './parents-landing-page'
+import { BILLING_OPTIONS } from '@/lib/stripe/plan'
 
 const BASE_URL = 'https://myteacherstoolbox.com'
 const PAGE_URL = `${BASE_URL}/parents`
@@ -97,14 +98,27 @@ const structuredData = {
     name: 'My Teachers Toolbox',
     url: BASE_URL,
   },
-  offers: {
-    '@type': 'Offer',
-    price: '19.99',
-    priceCurrency: 'USD',
-    priceValidUntil: '2027-12-31',
-    availability: 'https://schema.org/InStock',
-    description: '14-day free trial, then $19.99/month. No credit card required to start.',
-  },
+  // One plan sold at two billing intervals, so schema.org gets two Offer
+  // entries rather than one. Amounts are derived from the shared plan module
+  // so the structured data can never drift from what Stripe actually charges.
+  offers: [
+    {
+      '@type': 'Offer',
+      price: (BILLING_OPTIONS.monthly.amountCents / 100).toFixed(2),
+      priceCurrency: 'USD',
+      priceValidUntil: '2027-12-31',
+      availability: 'https://schema.org/InStock',
+      description: `14-day free trial, then ${BILLING_OPTIONS.monthly.price}/month. No credit card required to start.`,
+    },
+    {
+      '@type': 'Offer',
+      price: (BILLING_OPTIONS.yearly.amountCents / 100).toFixed(2),
+      priceCurrency: 'USD',
+      priceValidUntil: '2027-12-31',
+      availability: 'https://schema.org/InStock',
+      description: `14-day free trial, then ${BILLING_OPTIONS.yearly.price}/year for the same full access. No credit card required to start.`,
+    },
+  ],
 }
 
 export default function ParentsPage() {

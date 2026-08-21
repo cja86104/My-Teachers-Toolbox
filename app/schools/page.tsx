@@ -124,8 +124,9 @@ export default function SchoolsPage() {
         <div className="rounded-2xl bg-white border border-slate-100 shadow-sm px-8 py-10 mb-8">
           <h2 className="text-[22px] font-bold text-slate-900 mb-2">Pricing</h2>
           <p className="text-slate-600 text-[15px] mb-6">
-            Individual teacher subscriptions are $19.99/month (Essential) or $29.99/month
-            (Professional). Both include a 14-day free trial with no credit card required.
+            Individual teacher subscriptions are one plan: $10/month or $69/year for the
+            same full access — there are no tiers and nothing is held back on either.
+            Both include a 14-day free trial with no credit card required.
           </p>
           <p className="text-slate-600 text-[15px]">
             For school-wide or district licensing, contact me directly. Volume pricing is available

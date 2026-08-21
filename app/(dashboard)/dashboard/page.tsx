@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { DashboardClient } from './dashboard-client'
+import { hasFullAccess } from '@/lib/stripe/plan'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -16,14 +17,17 @@ export default async function DashboardPage() {
   // Fetch profile to check subscription and get display name
   const { data: profile } = await supabase
     .from('profiles')
-    .select('subscription_tier, subscription_status, full_name, grade_level')
+    .select('subscription_status, trial_ends_at, full_name, grade_level')
     .eq('id', user.id)
     .single()
 
-  // Trialing Professional users get full Pro access during their trial
-  const isPro =
-    profile?.subscription_tier === 'professional' &&
-    (profile?.subscription_status === 'active' || profile?.subscription_status === 'trialing')
+  // One plan, so the only question is whether this teacher is subscribed or
+  // trialing at all — never which plan they are on. This drives what the UI
+  // renders; every API route still runs requireActiveSubscription for real.
+  const hasAccess = hasFullAccess(
+    profile?.subscription_status,
+    profile?.trial_ends_at,
+  )
 
   // Get total count of all lesson plans
   const { count: totalPlans } = await supabase
@@ -65,7 +69,7 @@ export default async function DashboardPage() {
       totalPlans={totalPlans || 0}
       plansThisMonth={plansThisMonth || 0}
       lessonPlans={lessonPlans || []}
-      isPro={isPro}
+      hasAccess={hasAccess}
       userId={user.id}
       reflectionStats={reflectionStats}
       userName={profile?.full_name ?? null}
