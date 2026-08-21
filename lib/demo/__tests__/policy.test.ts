@@ -240,7 +240,7 @@ describe('checkDemoAccess', () => {
     })
 
     it('allows the public marketing and legal surface', () => {
-      for (const path of ['/privacy', '/terms', '/faq', '/contact', '/refund', '/help', '/blog/some-post']) {
+      for (const path of ['/privacy', '/terms', '/faq', '/contact', '/refund', '/help', '/blog/some-post', '/student-data', '/our-story', '/accessibility']) {
         expect(checkDemoAccess(path)).toEqual({ kind: 'allow' })
       }
     })

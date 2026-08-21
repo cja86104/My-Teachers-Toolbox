@@ -69,6 +69,11 @@ export async function updateSession(request: NextRequest) {
     '/parents',           // Parent-facing marketing landing page — public, no auth required
     '/schools',           // School/district marketing landing page — public, no auth required
     '/help',              // Public help centre — linked from the marketing footer
+    '/student-data',      // Student Data Policy — linked from the primary nav. A teacher
+                          // deciding whether to trust us with student information must be
+                          // able to read this BEFORE creating an account.
+    '/our-story',         // Public "about" page — linked from the marketing footer
+    '/accessibility',     // Accessibility statement — must be reachable without a session
     '/api/demo',          // Demo entry/exit routes + the legacy landing-page endpoint — no session by design
     '/demo',              // Public live-demo hub — browsable without a session (§9)
     '/api/cron',          // Scheduled jobs. No session by definition — a cron has

@@ -121,7 +121,7 @@ export default function ContactPage() {
               <Link href="/faq" className="text-blue-600 hover:text-blue-700">
                 FAQ →
               </Link>
-              <Link href="/refunds" className="text-blue-600 hover:text-blue-700">
+              <Link href="/refund" className="text-blue-600 hover:text-blue-700">
                 Refund Policy →
               </Link>
               <Link href="/privacy" className="text-blue-600 hover:text-blue-700">

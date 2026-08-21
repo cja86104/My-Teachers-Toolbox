@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import Logo from './Logo'
 import { DEMO_SECTIONS } from '@/lib/demo/sections'
@@ -45,12 +46,24 @@ const COLUMNS: Column[] = [
   {
     title: 'Company',
     links: [
-      { label: 'Our story', href: '#hero' },
-      { label: 'For schools', href: 'https://myteacherstoolbox.com/schools' },
-      { label: 'Help centre', href: 'https://myteacherstoolbox.com/help' },
+      { label: 'Our story', href: '/our-story' },
+      { label: 'For schools', href: '/schools' },
+      { label: 'Help centre', href: '/help' },
       { label: 'Contact', href: 'mailto:chris@allencodeco.com' },
     ],
   },
+]
+
+/**
+ * Bottom-row legal links. These previously all pointed at "#hero" — four
+ * labels that scrolled the visitor back to the top of the page instead of
+ * answering the question they clicked on.
+ */
+const LEGAL_LINKS = [
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'Student Data Policy', href: '/student-data' },
+  { label: 'Accessibility', href: '/accessibility' },
 ]
 
 interface FooterProps {
@@ -111,6 +124,13 @@ export default function Footer({ onScrollTo }: FooterProps) {
                       >
                         {link.label}
                       </button>
+                    ) : link.href?.startsWith('/') ? (
+                      <Link
+                        href={link.href}
+                        className="text-[14px] text-slate-400 transition-colors duration-200 hover:text-sky-300"
+                      >
+                        {link.label}
+                      </Link>
                     ) : (
                       <a
                         href={link.href}
@@ -131,10 +151,14 @@ export default function Footer({ onScrollTo }: FooterProps) {
             © {new Date().getFullYear()} My Teachers Toolbox. Built for the teachers who show up anyway.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {['Privacy', 'Terms', 'Student Data Policy', 'Accessibility'].map((l) => (
-              <a key={l} href="#hero" className="text-[12.5px] text-slate-500 transition-colors duration-200 hover:text-slate-300">
-                {l}
-              </a>
+            {LEGAL_LINKS.map((l) => (
+              <Link
+                key={l.label}
+                href={l.href}
+                className="text-[12.5px] text-slate-500 transition-colors duration-200 hover:text-slate-300"
+              >
+                {l.label}
+              </Link>
             ))}
           </div>
         </div>

@@ -65,6 +65,9 @@ const ALLOWED_PAGE_PREFIXES: readonly string[] = [
   '/help',
   '/parents',
   '/schools',
+  '/student-data',
+  '/our-story',
+  '/accessibility',
   // Next.js internals that the middleware matcher does not already exclude —
   // RSC payload fetches and, in development, the HMR socket. Blocking these
   // does not improve security (they serve no account data) and breaks the app.

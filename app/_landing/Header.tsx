@@ -6,12 +6,26 @@ import { motion, useScroll, useSpring } from 'framer-motion'
 import { Menu, X, ArrowRight } from 'lucide-react'
 import Logo from './Logo'
 
-const NAV = [
+/**
+ * Nav items are either a scroll target on this page (`id`) or a real route
+ * (`href`). Student Data is a route, and it sits in the primary nav
+ * deliberately: for a K–5 product, "what happens to my students' information"
+ * is the question a teacher wants answered before they sign up, not one they
+ * should have to hunt for in the footer.
+ */
+interface NavItem {
+  label: string
+  id?: string
+  href?: string
+}
+
+const NAV: NavItem[] = [
   { label: 'The Reality', id: 'problem' },
   { label: 'Tools', id: 'tools' },
   { label: 'How It Works', id: 'how' },
   { label: 'Teachers', id: 'teachers' },
   { label: 'Pricing', id: 'pricing' },
+  { label: 'Student Data', href: '/student-data' },
 ]
 
 interface HeaderProps {
@@ -56,16 +70,24 @@ export default function Header({ onScrollTo, onOpenDemo }: HeaderProps) {
           </button>
 
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Main">
-            {NAV.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => go(item.id)}
-                className="group relative text-[13px] font-medium uppercase tracking-[0.12em] text-slate-300 transition-colors hover:text-white"
-              >
-                {item.label}
+            {NAV.map((item) => {
+              const className =
+                'group relative text-[13px] font-medium uppercase tracking-[0.12em] text-slate-300 transition-colors hover:text-white'
+              const underline = (
                 <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-sky-400 transition-all duration-300 group-hover:w-full" />
-              </button>
-            ))}
+              )
+              return item.href ? (
+                <Link key={item.label} href={item.href} className={className}>
+                  {item.label}
+                  {underline}
+                </Link>
+              ) : (
+                <button key={item.label} onClick={() => go(item.id!)} className={className}>
+                  {item.label}
+                  {underline}
+                </button>
+              )
+            })}
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
@@ -114,15 +136,24 @@ export default function Header({ onScrollTo, onOpenDemo }: HeaderProps) {
           className="border-b border-white/10 bg-[#0a0f1e]/97 px-5 pb-6 pt-2 backdrop-blur-xl lg:hidden"
         >
           <nav className="flex flex-col divide-y divide-white/5" aria-label="Mobile">
-            {NAV.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => go(item.id)}
-                className="py-3.5 text-left text-base font-medium text-slate-200 hover:text-sky-300"
-              >
-                {item.label}
-              </button>
-            ))}
+            {NAV.map((item) => {
+              const className =
+                'py-3.5 text-left text-base font-medium text-slate-200 hover:text-sky-300'
+              return item.href ? (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className={className}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <button key={item.label} onClick={() => go(item.id!)} className={className}>
+                  {item.label}
+                </button>
+              )
+            })}
           </nav>
           <div className="mt-5 flex flex-col gap-3">
             <button

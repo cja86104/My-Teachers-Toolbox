@@ -45,7 +45,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#features" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
+                <Link href="/#tools" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Features
                 </Link>
               </li>
@@ -65,7 +65,7 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <Link href="/refunds" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
+                <Link href="/refund" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Refund Policy
                 </Link>
               </li>
@@ -95,8 +95,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/refunds" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
+                <Link href="/refund" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
                   Refund Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/student-data" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
+                  Student Data Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/accessibility" className="text-slate-600 hover:text-blue-600 text-sm transition-colors">
+                  Accessibility
                 </Link>
               </li>
             </ul>

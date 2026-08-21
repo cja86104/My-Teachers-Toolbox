@@ -26,7 +26,7 @@ export default function PrivacyPolicyPage() {
           <div className="prose prose-slate max-w-none">
             <h2>1. Introduction</h2>
             <p>
-              [Your Company Name] LLC ("Company," "we," "us," or "our") operates My Teachers Toolbox 
+              Allen Code Co LLC ("Company," "we," "us," or "our") operates My Teachers Toolbox 
               (the "Service"). This Privacy Policy explains how we collect, use, disclose, and safeguard 
               your information when you use our Service.
             </p>
@@ -78,9 +78,13 @@ export default function PrivacyPolicyPage() {
             <p>We share information with third-party service providers who perform services on our behalf:</p>
             <ul>
               <li><strong>Supabase:</strong> Database hosting and authentication</li>
-              <li><strong>Stripe:</strong> Payment processing</li>
-              <li><strong>Anthropic:</strong> AI content generation (lesson plans, newsletters, etc.)</li>
+              <li><strong>Stripe:</strong> Payment processing (no classroom or student data)</li>
               <li><strong>Vercel:</strong> Website hosting</li>
+              <li><strong>OpenRouter:</strong> Routing of AI text generation requests to the model providers below</li>
+              <li><strong>DeepSeek:</strong> AI content generation (lesson plans, newsletters, emails, Emergency Toolkit documents)</li>
+              <li><strong>Perplexity:</strong> Standards search and alignment</li>
+              <li><strong>Groq:</strong> Voice transcription, when you use a voice feature</li>
+              <li><strong>OpenAI:</strong> Text embeddings only, used to make your own saved material searchable</li>
             </ul>
             <p>
               These providers are bound by contractual obligations to keep your information confidential 
@@ -89,10 +93,18 @@ export default function PrivacyPolicyPage() {
 
             <h3>4.2 AI Processing</h3>
             <p>
-              When you use our AI features, your inputs (such as lesson plan topics, standards, and 
-              objectives) are sent to Anthropic's Claude AI for processing. Anthropic processes this 
-              data according to their privacy policy. We do not send student personally identifiable 
-              information (PII) to AI services unless you explicitly include it in your inputs.
+              When you use our AI features, the inputs you supply for that request (such as lesson plan 
+              topics, standards, and objectives) are sent to the provider handling it — in most cases 
+              DeepSeek by way of OpenRouter, Perplexity for standards search, or Groq for voice 
+              transcription. Each provider processes that data according to its own privacy policy.
+            </p>
+            <p>
+              We do not attach your student roster, your saved student records, or any other stored data 
+              to an AI request; only what that specific tool needs is sent. Student personally 
+              identifiable information (PII) therefore reaches an AI provider only if you type it into 
+              that request yourself. We do not use your content, or your students' information, to train 
+              any AI model. See our <Link href="/student-data" className="text-blue-600 hover:text-blue-700">Student Data Policy</Link> for 
+              a fuller explanation.
             </p>
 
             <h3>4.3 Team Collaboration</h3>
@@ -237,7 +249,7 @@ export default function PrivacyPolicyPage() {
             <ul>
               <li><strong>Email:</strong> support@myteacherstoolbox.com</li>
               <li><strong>Website:</strong> https://myteacherstoolbox.com</li>
-              <li><strong>Address:</strong> [Your Company Name] LLC, Winchester, VA</li>
+              <li><strong>Address:</strong> Allen Code Co LLC, Winchester, VA</li>
             </ul>
 
             <h2>14. Data Protection Officer</h2>

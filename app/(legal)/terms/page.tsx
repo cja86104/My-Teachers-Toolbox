@@ -26,7 +26,7 @@ export default function TermsOfServicePage() {
           <div className="prose prose-slate max-w-none">
             <h2>1. Agreement to Terms</h2>
             <p>
-              By accessing or using My Teachers Toolbox ("Service"), operated by [Your Company Name] LLC 
+              By accessing or using My Teachers Toolbox ("Service"), operated by Allen Code Co LLC 
               ("Company," "we," "us," or "our"), you agree to be bound by these Terms of Service ("Terms"). 
               If you do not agree to these Terms, you may not access or use the Service.
             </p>
@@ -151,7 +151,7 @@ export default function TermsOfServicePage() {
 
             <h2>8. Intellectual Property</h2>
             <p>
-              The Service, including its original content, features, and functionality, is owned by [Your Company Name] LLC 
+              The Service, including its original content, features, and functionality, is owned by Allen Code Co LLC 
               and is protected by copyright, trademark, and other intellectual property laws. You may not copy, 
               modify, distribute, sell, or lease any part of the Service without our prior written consent.
             </p>
@@ -195,7 +195,7 @@ export default function TermsOfServicePage() {
 
             <h2>12. Indemnification</h2>
             <p>
-              You agree to indemnify, defend, and hold harmless [Your Company Name] LLC and its officers, 
+              You agree to indemnify, defend, and hold harmless Allen Code Co LLC and its officers, 
               directors, employees, and agents from any claims, liabilities, damages, losses, and expenses, 
               including reasonable attorneys' fees, arising out of or in any way connected with your access 
               to or use of the Service, your violation of these Terms, or your violation of any rights of 
