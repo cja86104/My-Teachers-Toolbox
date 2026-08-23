@@ -52,12 +52,23 @@ export const metadata: Metadata = {
     title: 'My Teachers Toolbox for Parents — The Tool Teachers Use, Now in Your Hands',
     description:
       'The same AI-powered tools real K–5 teachers use every day — now available for parents. Keep learning structured, keep kids engaged, and feel confident doing it.',
+    // Explicit, not inferred — see app/page.tsx for why this is needed even
+    // though app/opengraph-image.tsx already generates the image itself.
+    images: [
+      {
+        url: `${BASE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: 'My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'My Teachers Toolbox for Parents',
     description:
       'The tool your child\'s teacher uses every day. Now you can have it too. 14-day free trial.',
+    images: [`${BASE_URL}/opengraph-image`],
   },
   robots: {
     index: true,

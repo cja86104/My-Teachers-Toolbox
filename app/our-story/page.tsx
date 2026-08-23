@@ -16,6 +16,16 @@ export const metadata: Metadata = {
     description:
       'Built by a developer and a K–5 teacher who is married to him. Every tool started as a real problem in a real classroom.',
     type: 'article',
+    // Explicit, not inferred — see app/page.tsx for why this is needed even
+    // though app/opengraph-image.tsx already generates the image itself.
+    images: [
+      {
+        url: `${BASE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: 'My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers',
+      },
+    ],
   },
 }
 

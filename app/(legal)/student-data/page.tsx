@@ -11,6 +11,16 @@ export const metadata: Metadata = {
     description:
       'What happens to student information you enter into My Teachers Toolbox — in plain language, without the legal fog.',
     type: 'article',
+    // Explicit, not inferred — see app/page.tsx for why this is needed even
+    // though app/opengraph-image.tsx already generates the image itself.
+    images: [
+      {
+        url: 'https://myteacherstoolbox.com/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers',
+      },
+    ],
   },
 }
 

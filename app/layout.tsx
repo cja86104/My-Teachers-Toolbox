@@ -45,9 +45,27 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "My Teachers Toolbox",
+    // Explicit, not inferred: Facebook's Sharing Debugger flags og:image as
+    // an "Inferred Property" warning unless an image is named directly in
+    // the resolved openGraph object — the opengraph-image.tsx file
+    // convention generates the image itself, but doesn't reliably satisfy
+    // that check on its own, so it's named here too. Pages that define
+    // their own `openGraph` object (home, /parents, /schools, /demo,
+    // /our-story, /student-data, /accessibility, every blog post) repeat
+    // this same block, because a segment's own openGraph object replaces
+    // this default rather than merging with it.
+    images: [
+      {
+        url: `${BASE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: [`${BASE_URL}/opengraph-image`],
   },
 };
 

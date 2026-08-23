@@ -37,6 +37,16 @@ export const metadata: Metadata = {
       'Try the real tools K-5 teachers use every day. No signup, no card.',
     url: `${BASE_URL}/demo`,
     type: 'website',
+    // Explicit, not inferred — see app/page.tsx for why this is needed even
+    // though app/opengraph-image.tsx already generates the image itself.
+    images: [
+      {
+        url: `${BASE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: 'My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers',
+      },
+    ],
   },
   robots: { index: true, follow: true },
 }

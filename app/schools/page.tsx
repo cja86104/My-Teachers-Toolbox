@@ -27,12 +27,23 @@ export const metadata: Metadata = {
     title: 'For School Administrators | My Teachers Toolbox',
     description:
       'Considering My Teachers Toolbox for your school or district? Request a formal recommendation letter for your purchasing committee.',
+    // Explicit, not inferred — see app/page.tsx for why this is needed even
+    // though app/opengraph-image.tsx already generates the image itself.
+    images: [
+      {
+        url: `${BASE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: 'My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'For School Administrators | My Teachers Toolbox',
     description:
       'A formal recommendation letter for your purchasing committee, plus what administrators need to know about data privacy and standards alignment.',
+    images: [`${BASE_URL}/opengraph-image`],
   },
   robots: {
     index: true,

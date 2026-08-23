@@ -85,12 +85,27 @@ export const metadata: Metadata = {
     title: 'My Teachers Toolbox — AI Lesson Planner & Survival System for New Teachers',
     description:
       'AI-powered lesson plans, sub plans, parent communication, and emergency teaching tools — built for new elementary teachers. Save 5+ hours every week.',
+    // Explicit, not inferred: Facebook's Sharing Debugger flags og:image as
+    // an "Inferred Property" warning when a page defines its own openGraph
+    // object without an images field — Next.js's opengraph-image.tsx file
+    // convention generates the image itself, but a segment's own openGraph
+    // object replaces (rather than merges with) whatever the parent layout
+    // would have contributed, so the image has to be named here explicitly.
+    images: [
+      {
+        url: `${BASE_URL}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: 'My Teachers Toolbox — AI Lesson Plans & Survival System for Teachers',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'My Teachers Toolbox — AI Lesson Planner for New Teachers',
     description:
       'Lesson plans, sub plans, parent emails — drafted in seconds. Built for new elementary teachers.',
+    images: [`${BASE_URL}/opengraph-image`],
   },
   robots: {
     index: true,
