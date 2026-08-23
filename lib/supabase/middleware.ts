@@ -81,6 +81,26 @@ export async function updateSession(request: NextRequest) {
                           // bearer token the route itself checks; without this
                           // entry the request is redirected to /login and the
                           // job silently never runs.
+
+    // Crawler/metadata endpoints — added 2026-08-23. None of these carry a
+    // user session by definition (they're fetched by bots and social-share
+    // scrapers, not signed-in visitors), and every one of them was missing
+    // from this list. Confirmed live in production: myteacherstoolbox.com/
+    // robots.txt and /sitemap.xml were both serving the /login page instead
+    // of their real content, because nothing here matched their path and
+    // the redirect below fired for every anonymous request. That almost
+    // certainly means Google has not been able to read this site's crawl
+    // rules or sitemap correctly. Same bug would have hit the newer
+    // metadata routes (og image, icons, manifest) the moment they shipped.
+    '/robots.txt',
+    '/sitemap.xml',
+    '/llms.txt',
+    '/manifest.webmanifest',
+    '/opengraph-image',
+    '/twitter-image',
+    '/apple-icon',
+    '/icon-192',
+    '/icon-512',
   ]
   
   const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))

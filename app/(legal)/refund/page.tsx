@@ -5,6 +5,9 @@ import { ArrowLeft } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Refund Policy | My Teachers Toolbox',
   description: 'Refund Policy for My Teachers Toolbox',
+  alternates: {
+    canonical: 'https://myteacherstoolbox.com/refund',
+  },
 }
 
 export default function RefundPolicyPage() {

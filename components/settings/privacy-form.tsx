@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { GoogleDriveCard } from '@/components/settings/google-drive-card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -299,6 +300,8 @@ export function PrivacyForm({ userId }: PrivacyFormProps) {
           </div>
         </CardContent>
       </Card>
+
+      <GoogleDriveCard />
 
       <Card className="bg-white/60 backdrop-blur-sm border-red-300/50">
         <CardHeader>

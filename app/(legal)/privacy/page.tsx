@@ -5,6 +5,9 @@ import { ArrowLeft } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Privacy Policy | My Teachers Toolbox',
   description: 'Privacy Policy for My Teachers Toolbox',
+  alternates: {
+    canonical: 'https://myteacherstoolbox.com/privacy',
+  },
 }
 
 export default function PrivacyPolicyPage() {
@@ -21,7 +24,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
           <h1 className="text-4xl font-bold text-slate-900 mb-2">Privacy Policy</h1>
-          <p className="text-slate-500 mb-8">Last updated: December 26, 2024</p>
+          <p className="text-slate-500 mb-8">Last updated: August 22, 2026</p>
 
           <div className="prose prose-slate max-w-none">
             <h2>1. Introduction</h2>
@@ -85,6 +88,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Perplexity:</strong> Standards search and alignment</li>
               <li><strong>Groq:</strong> Voice transcription, when you use a voice feature</li>
               <li><strong>OpenAI:</strong> Text embeddings only, used to make your own saved material searchable</li>
+              <li><strong>Google:</strong> Google Drive, and only for users who choose to connect it. A document is sent only when you save that document to your Drive. See our <Link href="/student-data" className="text-blue-600 hover:text-blue-700">Student Data Policy</Link> for the exact permission requested</li>
             </ul>
             <p>
               These providers are bound by contractual obligations to keep your information confidential 

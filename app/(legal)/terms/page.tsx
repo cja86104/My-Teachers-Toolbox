@@ -5,6 +5,9 @@ import { ArrowLeft } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Terms of Service | My Teachers Toolbox',
   description: 'Terms of Service for My Teachers Toolbox',
+  alternates: {
+    canonical: 'https://myteacherstoolbox.com/terms',
+  },
 }
 
 export default function TermsOfServicePage() {

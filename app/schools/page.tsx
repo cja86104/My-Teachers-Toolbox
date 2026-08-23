@@ -2,10 +2,69 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Mail, ShieldCheck, BookOpen, Users, Award } from 'lucide-react'
 
+const BASE_URL = 'https://myteacherstoolbox.com'
+const PAGE_URL = `${BASE_URL}/schools`
+
+/**
+ * SEO metadata for the school-administrator / purchasing-committee page.
+ *
+ * Brought up to the same level as the home and /parents pages on
+ * 2026-08-23 — it previously had only a bare title + description, with no
+ * canonical URL, Open Graph, Twitter card, robots directive, or structured
+ * data, despite being a real audience-specific entry point (B2B searches
+ * like "school lesson planning software recommendation letter").
+ */
 export const metadata: Metadata = {
   title: 'For School Administrators | My Teachers Toolbox',
   description:
     'Considering My Teachers Toolbox for your school or district? Request a formal recommendation letter for your purchasing committee.',
+  alternates: {
+    canonical: PAGE_URL,
+  },
+  openGraph: {
+    type: 'website',
+    url: PAGE_URL,
+    title: 'For School Administrators | My Teachers Toolbox',
+    description:
+      'Considering My Teachers Toolbox for your school or district? Request a formal recommendation letter for your purchasing committee.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'For School Administrators | My Teachers Toolbox',
+    description:
+      'A formal recommendation letter for your purchasing committee, plus what administrators need to know about data privacy and standards alignment.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+}
+
+/**
+ * JSON-LD structured data for the schools page.
+ *
+ * WebPage rather than a product/offer type — this page's job is to get an
+ * administrator to email for a recommendation letter, not to sell
+ * directly, so there is no `offers` block here (that would misrepresent
+ * this as a purchasable listing).
+ */
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'For School Administrators | My Teachers Toolbox',
+  description:
+    'Considering My Teachers Toolbox for your school or district? Request a formal recommendation letter for your purchasing committee.',
+  url: PAGE_URL,
+  isPartOf: {
+    '@type': 'WebSite',
+    name: 'My Teachers Toolbox',
+    url: BASE_URL,
+  },
+  about: {
+    '@type': 'SoftwareApplication',
+    name: 'My Teachers Toolbox',
+    applicationCategory: 'EducationalApplication',
+  },
 }
 
 const POINTS = [
@@ -33,6 +92,12 @@ const POINTS = [
 
 export default function SchoolsPage() {
   return (
+    <>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger -- JSON-LD structured data is a documented Next.js pattern; payload is a static, server-controlled object literal with no user input. See https://nextjs.org/docs/app/guides/json-ld
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-sky-50 to-blue-100">
       <div className="mx-auto max-w-4xl px-4 py-12">
         <Link
@@ -158,5 +223,6 @@ export default function SchoolsPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

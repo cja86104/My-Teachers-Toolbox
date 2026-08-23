@@ -97,6 +97,27 @@ export type Database = {
           },
         ]
       }
+      anon_rate_limit_log: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string
+          route: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          ip_hash: string
+          route: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          ip_hash?: string
+          route?: string
+        }
+        Relationships: []
+      }
       api_usage: {
         Row: {
           action: string
@@ -788,6 +809,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      demo_usage_log: {
+        Row: {
+          created_at: string
+          id: number
+          ip_hash: string
+          route: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          ip_hash: string
+          route: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          ip_hash?: string
+          route?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      google_drive_connections: {
+        Row: {
+          connected_at: string
+          google_account_email: string
+          granted_scope: string
+          key_version: number
+          last_used_at: string | null
+          refresh_token_auth_tag: string
+          refresh_token_ciphertext: string
+          refresh_token_iv: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          connected_at?: string
+          google_account_email: string
+          granted_scope: string
+          key_version?: number
+          last_used_at?: string | null
+          refresh_token_auth_tag: string
+          refresh_token_ciphertext: string
+          refresh_token_iv: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          connected_at?: string
+          google_account_email?: string
+          granted_scope?: string
+          key_version?: number
+          last_used_at?: string | null
+          refresh_token_auth_tag?: string
+          refresh_token_ciphertext?: string
+          refresh_token_iv?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       grade_team_members: {
         Row: {
@@ -2749,6 +2833,16 @@ export type Database = {
           p_limit: number
           p_route: string
           p_window_seconds: number
+        }
+        Returns: string
+      }
+      check_demo_usage: {
+        Args: {
+          p_ip_hash: string
+          p_ip_limit: number
+          p_ip_window_seconds: number
+          p_route: string
+          p_weekly_limit: number
         }
         Returns: string
       }

@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DocumentGenerator } from '@/components/documents/document-generator'
 import { MyCurriculum } from '@/components/documents/my-curriculum'
 import { FileText, Sparkles, Upload } from 'lucide-react'
+import { useToast } from '@/components/ui/use-toast'
 
 interface DocumentsClientProps {
   profile: ProfileRow | null
@@ -29,6 +30,57 @@ function TabParamHandler({ setActiveTab }: { setActiveTab: (tab: string) => void
   return null
 }
 
+/**
+ * Reports the outcome of a Google Drive connection attempt.
+ *
+ * /api/google/callback redirects here with ?drive=… rather than rendering its
+ * own page, because a teacher arrives back from Google by browser navigation
+ * and expects to land where she started. Same Suspense requirement as
+ * TabParamHandler above.
+ */
+function DriveReturnHandler() {
+  const searchParams = useSearchParams()
+  const { toast } = useToast()
+
+  useEffect(() => {
+    const outcome = searchParams.get('drive')
+    if (!outcome) return
+
+    const messages: Record<string, { title: string; description: string; destructive?: boolean }> = {
+      connected: {
+        title: 'Google Drive connected',
+        description: 'You can now save documents straight to your Drive.',
+      },
+      cancelled: {
+        title: 'Connection cancelled',
+        description: 'Nothing was changed. You can connect any time.',
+      },
+      scope_denied: {
+        title: 'Drive permission was not granted',
+        description:
+          'We need permission to create files in your Drive. Nothing was saved and no access was kept.',
+        destructive: true,
+      },
+      error: {
+        title: 'Could not connect Google Drive',
+        description: 'Something went wrong on the way back from Google. Please try again.',
+        destructive: true,
+      },
+    }
+
+    const message = messages[outcome]
+    if (!message) return
+
+    toast({
+      title: message.title,
+      description: message.description,
+      variant: message.destructive ? 'destructive' : undefined,
+    })
+  }, [searchParams, toast])
+
+  return null
+}
+
 export function DocumentsClient({ profile }: DocumentsClientProps) {
   const [activeTab, setActiveTab] = useState('generator')
 
@@ -37,6 +89,9 @@ export function DocumentsClient({ profile }: DocumentsClientProps) {
       {/* TabParamHandler reads useSearchParams — must live inside Suspense */}
       <Suspense fallback={null}>
         <TabParamHandler setActiveTab={setActiveTab} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DriveReturnHandler />
       </Suspense>
 
       <PageHeader

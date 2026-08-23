@@ -13,6 +13,9 @@ import {
 export const metadata: Metadata = {
   title: 'Help Center | My Teachers Toolbox',
   description: 'Answers to common questions about My Teachers Toolbox.',
+  alternates: {
+    canonical: 'https://myteacherstoolbox.com/help',
+  },
 }
 
 const SECTIONS = [

@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button'
 export const metadata: Metadata = {
   title: 'Contact Us | My Teachers Toolbox',
   description: 'Get in touch with the My Teachers Toolbox team',
+  alternates: {
+    canonical: 'https://myteacherstoolbox.com/contact',
+  },
 }
 
 export default function ContactPage() {

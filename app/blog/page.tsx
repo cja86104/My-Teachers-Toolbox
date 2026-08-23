@@ -4,6 +4,9 @@ import { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Teacher Tips & Resources Blog | My Teachers Toolbox',
   description: 'Free lesson plan templates, classroom management tips, and time-saving strategies for elementary teachers.',
+  alternates: {
+    canonical: 'https://myteacherstoolbox.com/blog',
+  },
 }
 
 const posts = [

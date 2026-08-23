@@ -33,7 +33,7 @@ export default function StudentDataPolicyPage() {
             </div>
             <h1 className="text-4xl font-bold text-slate-900">Student Data Policy</h1>
           </div>
-          <p className="text-slate-500 mb-8">Last updated: August 21, 2026</p>
+          <p className="text-slate-500 mb-8">Last updated: August 22, 2026</p>
 
           <div className="prose prose-slate max-w-none">
             <p className="lead">
@@ -92,11 +92,35 @@ export default function StudentDataPolicyPage() {
               <li><strong>Perplexity</strong> — used only for standards search and alignment.</li>
               <li><strong>Groq</strong> — voice transcription, only when you use a voice feature.</li>
               <li><strong>OpenAI</strong> — text embeddings only, used to make your own saved material searchable.</li>
+              <li><strong>Google</strong> — only if you connect Google Drive. See below.</li>
             </ul>
             <p>
               These providers are bound by contractual obligations to keep information
               confidential and to use it only to provide the service we have asked them
               for.
+            </p>
+
+            <h3>Google Drive — only if you connect it</h3>
+            <p>
+              Connecting Google Drive is optional and off by default. If you do
+              connect it, a document is sent to Google only at the moment you
+              click <strong>Save to Google Drive</strong> on that specific
+              document, so that Google can create it as an editable Google Doc
+              in your own Drive.
+            </p>
+            <p>
+              We request one narrow permission: the ability to create and manage{' '}
+              <em>files this app creates</em>. We cannot see, open or list
+              anything else in your Drive — not files you made yourself, not
+              folders shared with you by colleagues. We never read files back,
+              and connecting does not send your student records anywhere.
+            </p>
+            <p>
+              You can disconnect at any time from Settings → Privacy &amp;
+              Security. That revokes our access with Google as well as deleting
+              it here, so it also disappears from your own Google account
+              permissions page. Documents you already saved stay in your Drive —
+              they are yours.
             </p>
 
             <h2>4. What Reaches an AI Provider</h2>

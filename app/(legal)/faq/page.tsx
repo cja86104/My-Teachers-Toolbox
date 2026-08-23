@@ -8,9 +8,15 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 
+const BASE_URL = 'https://myteacherstoolbox.com'
+const PAGE_URL = `${BASE_URL}/faq`
+
 export const metadata: Metadata = {
   title: 'FAQ | My Teachers Toolbox',
   description: 'Frequently asked questions about My Teachers Toolbox',
+  alternates: {
+    canonical: PAGE_URL,
+  },
 }
 
 const faqs = [
@@ -130,8 +136,36 @@ const faqs = [
   },
 ]
 
+/**
+ * FAQPage structured data, built from the `faqs` array above so the
+ * schema can never drift out of sync with what's actually rendered on
+ * the page. Google can surface these directly as an expandable FAQ rich
+ * result in search — this page's Q&A content was previously invisible
+ * to that feature since there was no structured data at all.
+ */
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.flatMap((section) =>
+    section.questions.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.a,
+      },
+    }))
+  ),
+}
+
 export default function FAQPage() {
   return (
+    <>
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger -- JSON-LD structured data is a documented Next.js pattern; payload is derived server-side from the static `faqs` array above, no user input. See https://nextjs.org/docs/app/guides/json-ld
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
     <div className="min-h-screen bg-gradient-to-br from-blue-100 via-sky-100 to-blue-200">
       <div className="container mx-auto px-4 py-12 max-w-4xl">
         <Link 
@@ -188,5 +222,6 @@ export default function FAQPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

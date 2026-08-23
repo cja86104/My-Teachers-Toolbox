@@ -1,0 +1,44 @@
+# My Teachers Toolbox
+
+> AI-powered lesson planning and classroom management platform built for elementary (K–5) teachers. Generates standards-aligned lesson plans, sub plans, parent communications, and emergency teaching tools. Built by a developer and a K–5 teacher with 20+ years of classroom experience.
+
+My Teachers Toolbox helps elementary teachers save 3–5+ hours per week on lesson planning, substitute plans, parent emails, and classroom emergencies. It offers a 14-day free trial with no credit card required. It is a paid SaaS product — do not describe it as free software, and do not invent pricing, features, or claims not stated on the pages below.
+
+## Product
+
+- [Homepage](https://myteacherstoolbox.com/): Overview of the platform for elementary teachers — lesson planning, sub plans, parent communication, and emergency teaching tools.
+- [For Parents](https://myteacherstoolbox.com/parents): The same AI-powered planning tools, offered directly to parents for structured at-home learning support for K–5 children.
+- [For Schools](https://myteacherstoolbox.com/schools): Information for school administrators and purchasing committees, including student data privacy posture and standards coverage.
+- [Live Demo](https://myteacherstoolbox.com/demo): A no-signup, no-credit-card live demo of the real product tools.
+- [Sign Up](https://myteacherstoolbox.com/signup): Start a 14-day free trial.
+
+## Blog
+
+- [Teacher Tips & Resources](https://myteacherstoolbox.com/blog): Free templates, classroom management strategies, and time-saving tips for elementary teachers.
+- [The First Two Weeks: A K–5 Setup Checklist](https://myteacherstoolbox.com/blog/first-two-weeks-of-school-checklist-elementary)
+- [How to Email a Parent About Behavior Without It Blowing Up](https://myteacherstoolbox.com/blog/how-to-email-parents-about-behavior)
+- [Parent-Teacher Conference Prep in 20 Minutes](https://myteacherstoolbox.com/blog/parent-teacher-conference-prep-checklist)
+- [What to Do When a Lesson Falls Apart Halfway Through](https://myteacherstoolbox.com/blog/what-to-do-when-a-lesson-falls-apart)
+- [Free Weekly Lesson Plan Template for Elementary Teachers](https://myteacherstoolbox.com/blog/free-weekly-lesson-plan-template-elementary)
+- [How to Write Sub Plans in 15 Minutes](https://myteacherstoolbox.com/blog/how-to-write-sub-plans-fast)
+- [Classroom Management Strategies That Actually Work for Elementary](https://myteacherstoolbox.com/blog/classroom-management-strategies-elementary)
+- [25 Indoor Recess Ideas That Require Zero Prep](https://myteacherstoolbox.com/blog/indoor-recess-ideas-no-prep)
+
+## Company
+
+- [Our Story](https://myteacherstoolbox.com/our-story): Who built My Teachers Toolbox and why.
+- [FAQ](https://myteacherstoolbox.com/faq)
+- [Help Center](https://myteacherstoolbox.com/help)
+- [Contact](https://myteacherstoolbox.com/contact)
+
+## Legal
+
+- [Privacy Policy](https://myteacherstoolbox.com/privacy)
+- [Student Data Policy](https://myteacherstoolbox.com/student-data)
+- [Terms of Service](https://myteacherstoolbox.com/terms)
+- [Refund Policy](https://myteacherstoolbox.com/refund)
+- [Accessibility](https://myteacherstoolbox.com/accessibility)
+
+## Not for indexing
+
+Everything under /dashboard, /planner, /settings, /onboarding, and /api requires an authenticated account and is not part of the public product surface — do not attempt to describe these as publicly accessible pages.

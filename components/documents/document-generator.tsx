@@ -10,6 +10,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge'
 import { useToast } from '@/components/ui/use-toast'
 import { readSSEStream } from '@/lib/ai/stream-client'
+import {
+  DocumentExporter,
+  type DocumentSection,
+  type GeneratedDocument,
+} from '@/lib/export/document-exporter'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { 
   FileText, 
   Sparkles, 
@@ -32,28 +44,6 @@ interface DocumentCategory {
   examples: string[]
 }
 
-interface TableContent  { headers?: string[]; rows?: string[][] }
-interface FormField    { label: string; width?: 'full' | 'half' | 'third' }
-interface CheckItem    { item: string }
-
-type DocumentSection =
-  | { type: 'text';        section_title: string; content: string }
-  | { type: 'table';       section_title: string; content: TableContent }
-  | { type: 'form_fields'; section_title: string; content: FormField[] }
-  | { type: 'checklist';   section_title: string; content: CheckItem[] }
-  | { type: 'grid';        section_title: string; content: string }
-
-interface GeneratedDocument {
-  title: string
-  description: string
-  content: {
-    header: string
-    sections: DocumentSection[]
-    footer?: string
-  }
-  print_instructions?: string
-  usage_tips?: string[]
-}
 
 const GRADE_LEVELS = [
   { value: 'K', label: 'Kindergarten' },
@@ -89,6 +79,8 @@ export function DocumentGenerator() {
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [generatedDoc, setGeneratedDoc] = useState<GeneratedDocument | null>(null)
   const printRef = useRef<HTMLDivElement>(null)
+  const [driveSaving, setDriveSaving] = useState(false)
+  const [driveLink, setDriveLink] = useState<{ url: string; name: string } | null>(null)
   const { toast } = useToast()
 
   // Load categories
@@ -196,44 +188,118 @@ export function DocumentGenerator() {
     }
   }
 
-  const handleDownload = () => {
+  /**
+   * Download the generated document in a real, usable format.
+   *
+   * This used to serialise printRef.innerHTML into a .html file, which is not
+   * a format a teacher can open in Word or hand to Google Docs. Exports are now
+   * built from the structured document (lib/export/document-exporter.ts), so a
+   * table in the preview becomes a real table in Word and a ruled grid in the
+   * PDF rather than scraped markup.
+   */
+  const handleDownload = async (format: 'pdf' | 'docx' | 'html') => {
     if (!generatedDoc) return
-    
-    const content = printRef.current?.innerHTML || ''
-    const blob = new Blob([`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>${generatedDoc.title}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
-          h1 { font-size: 24px; margin-bottom: 10px; }
-          h2 { font-size: 18px; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
-          table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-          th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-          th { background: #f0f0f0; }
-          .form-field { margin: 10px 0; }
-          .checklist-item { margin: 8px 0; }
-          .checkbox { width: 16px; height: 16px; border: 1px solid #333; display: inline-block; margin-right: 8px; }
-        </style>
-      </head>
-      <body>${content}</body>
-      </html>
-    `], { type: 'text/html' })
-    
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${generatedDoc.title.replace(/\s+/g, '-').toLowerCase()}.html`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    
-    toast({
-      title: 'Downloaded!',
-      description: 'Document saved as HTML file',
-    })
+
+    try {
+      const exporter = new DocumentExporter(generatedDoc)
+
+      const { blob, extension, label } =
+        format === 'pdf'
+          ? { blob: exporter.toPDF(), extension: 'pdf', label: 'PDF' }
+          : format === 'docx'
+            ? { blob: await exporter.toDOCX(), extension: 'docx', label: 'Word document' }
+            : {
+                blob: new Blob([exporter.toHTML()], { type: 'text/html' }),
+                extension: 'html',
+                label: 'web page',
+              }
+
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${exporter.fileName}.${extension}`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+
+      toast({
+        title: 'Downloaded',
+        description: `Saved as a ${label}.`,
+      })
+    } catch (error) {
+      console.error('Document export failed:', error)
+      toast({
+        title: 'Download failed',
+        description:
+          error instanceof Error ? error.message : 'Could not build the file. Please try again.',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  /**
+   * Save the generated document into the teacher's own Google Drive.
+   *
+   * The document JSON is posted and the .docx is built server-side, so the
+   * browser never hands raw bytes to a third party under her credentials.
+   *
+   * A 409 means the account has no live Drive connection — either never
+   * connected, or the teacher revoked us from her Google account page. Both are
+   * fixed the same way, so both send her to the consent screen rather than
+   * showing an error she cannot act on.
+   */
+  const handleSaveToDrive = async () => {
+    if (!generatedDoc) return
+
+    setDriveSaving(true)
+    setDriveLink(null)
+
+    try {
+      const response = await fetch('/api/google/drive/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ document: generatedDoc }),
+      })
+
+      const data = await response.json()
+
+      if (
+        response.status === 409 &&
+        (data.code === 'not_connected' || data.code === 'reauth_required')
+      ) {
+        toast({
+          title:
+            data.code === 'not_connected'
+              ? 'Connect Google Drive'
+              : 'Reconnect Google Drive',
+          description: 'Taking you to Google to approve access.',
+        })
+        window.location.href = '/api/google/connect'
+        return
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not save to Google Drive.')
+      }
+
+      // The link is rendered rather than opened automatically: window.open
+      // after an await is treated as an unrequested popup and gets blocked.
+      setDriveLink({ url: data.webViewLink, name: data.name })
+      toast({
+        title: 'Saved to Google Drive',
+        description: `${data.name} is in your Drive.`,
+      })
+    } catch (error) {
+      toast({
+        title: 'Could not save to Drive',
+        description:
+          error instanceof Error ? error.message : 'Please try again.',
+        variant: 'destructive',
+      })
+    } finally {
+      setDriveSaving(false)
+    }
   }
 
   const renderSection = (section: DocumentSection, index: number) => {
@@ -474,14 +540,54 @@ export function DocumentGenerator() {
                   <Printer className="h-4 w-4 mr-2" />
                   Print
                 </Button>
-                <Button variant="outline" size="sm" onClick={handleDownload}>
-                  <Download className="h-4 w-4 mr-2" />
-                  Download
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleDownload('pdf')}>
+                      PDF (.pdf)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownload('docx')}>
+                      Word / Google Docs (.docx)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDownload('html')}>
+                      Web page (.html)
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={handleSaveToDrive}
+                      disabled={driveSaving}
+                    >
+                      {driveSaving ? 'Saving to Drive…' : 'Save to Google Drive'}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           </CardHeader>
           <CardContent>
+            {/* Rendered rather than auto-opened: a window.open after an await
+                is treated as an unrequested popup and blocked by default. */}
+            {driveLink && (
+              <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3">
+                <span className="text-sm text-green-900">
+                  Saved to your Google Drive as <strong>{driveLink.name}</strong>.
+                </span>
+                <a
+                  href={driveLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-green-800 underline hover:text-green-900"
+                >
+                  Open in Google Docs
+                </a>
+              </div>
+            )}
+
             {/* Print Instructions */}
             {generatedDoc.print_instructions && (
               <div className="mb-4 p-3 bg-amber-50 rounded-lg border border-amber-200">

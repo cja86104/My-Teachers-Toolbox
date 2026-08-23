@@ -47,11 +47,37 @@ export default function LessonFallsApartPost() {
     },
   }
 
+  // Matches the visible Blog › {category} breadcrumb nav below, but points
+  // the second item at this actual post URL (not the category label, which
+  // isn't a real route) so the structured data stays a valid, navigable path.
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Blog',
+        item: 'https://myteacherstoolbox.com/blog',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: post.title,
+        item: `https://myteacherstoolbox.com/blog/${post.slug}`,
+      },
+    ],
+  }
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <article className="prose prose-lg max-w-none">
         {/* Breadcrumb */}
