@@ -38,9 +38,9 @@ const BASE_URL = "https://myteacherstoolbox.com";
  */
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  title: "My Teachers Toolbox - Complete New Teacher Survival System",
+  title: "My Teachers Toolbox - Complete Teacher Survival System",
   description:
-    "AI-powered platform that guides new elementary teachers through every aspect of their overwhelming day",
+    "AI-powered platform that guides elementary teachers through every aspect of their overwhelming day",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -99,7 +99,7 @@ const organizationJsonLd = {
   url: BASE_URL,
   logo: `${BASE_URL}/icon-512`,
   description:
-    'AI-powered platform that guides new elementary teachers through every aspect of their overwhelming day',
+    'AI-powered platform that guides elementary teachers through every aspect of their overwhelming day',
 };
 
 export default function RootLayout({

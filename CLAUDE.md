@@ -39,6 +39,23 @@ Then verify: `tail -6 <file> && wc -l <file>`
 - Default button is blue. `components/ui/button.tsx`'s default variant uses `bg-blue-500 hover:bg-blue-600`. Do not override with custom gradients unless the design explicitly calls for the canonical `from-blue-500 to-sky-500` brand gradient.
 - Subscription field updates need a service-role JWT. The `profiles` table has a `prevent_profile_tampering()` trigger. For admin SQL grants, wrap in a transaction and call `SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);` first.
 
+## Marketing/SEO copy — do not reintroduce
+
+These two claims are incorrect and were removed from all titles, descriptions,
+Open Graph/Twitter tags, JSON-LD, and the share image on 2026-08-23. Do not
+add them back to any marketing or SEO copy:
+
+- **"for new teachers" / "new elementary teachers" / "first year teacher"** —
+  the product is for all elementary (K-5) teachers, not specifically new
+  ones. This framing undersold the product and was actively wrong.
+- **"used in 46 countries"** — unverified claim, removed. Only reintroduce a
+  usage-count or country-count claim once there's a real number to back it.
+
+This does not apply to genuine "new teacher" advice inside blog article body
+copy (e.g. classroom-management and first-two-weeks posts) — that's
+legitimate educational content, not a marketing claim about who the product
+is for.
+
 ## Required verification
 
 - Treat every change as production-bound.

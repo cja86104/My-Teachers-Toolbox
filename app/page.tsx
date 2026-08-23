@@ -56,19 +56,19 @@ const AUTH_CALLBACK_PARAMS = [
  */
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  title: 'My Teachers Toolbox — AI Lesson Planner & Survival System for New Teachers',
+  title: 'My Teachers Toolbox — AI Lesson Planner & Survival System for Teachers',
   description:
-    'AI-powered lesson plans, sub plans, parent communication, and emergency teaching tools — built for new elementary teachers. Save 5+ hours every week with the all-in-one toolbox that makes Monday mornings manageable.',
+    'AI-powered lesson plans, sub plans, parent communication, and emergency teaching tools — built for elementary teachers. Save 5+ hours every week with the all-in-one toolbox that makes Monday mornings manageable.',
   keywords: [
     'lesson planner for teachers',
     'AI lesson plans',
-    'new teacher resources',
+    'K-5 teacher resources',
     'elementary teacher toolkit',
     'sub plan generator',
     'parent email templates',
     'classroom management tools',
     'teacher survival kit',
-    'first year teacher help',
+    'teacher time-saving tools',
     'standards aligned lesson plans',
   ],
   authors: [{ name: 'My Teachers Toolbox' }],
@@ -82,9 +82,9 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: BASE_URL,
     siteName: 'My Teachers Toolbox',
-    title: 'My Teachers Toolbox — AI Lesson Planner & Survival System for New Teachers',
+    title: 'My Teachers Toolbox — AI Lesson Planner & Survival System for Teachers',
     description:
-      'AI-powered lesson plans, sub plans, parent communication, and emergency teaching tools — built for new elementary teachers. Save 5+ hours every week.',
+      'AI-powered lesson plans, sub plans, parent communication, and emergency teaching tools — built for elementary teachers. Save 5+ hours every week.',
     // Explicit, not inferred: Facebook's Sharing Debugger flags og:image as
     // an "Inferred Property" warning when a page defines its own openGraph
     // object without an images field — Next.js's opengraph-image.tsx file
@@ -102,9 +102,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'My Teachers Toolbox — AI Lesson Planner for New Teachers',
+    title: 'My Teachers Toolbox — AI Lesson Planner for Teachers',
     description:
-      'Lesson plans, sub plans, parent emails — drafted in seconds. Built for new elementary teachers.',
+      'Lesson plans, sub plans, parent emails — drafted in seconds. Built for elementary teachers.',
     images: [`${BASE_URL}/opengraph-image`],
   },
   robots: {
@@ -139,7 +139,7 @@ const structuredData = {
   '@type': 'SoftwareApplication',
   name: 'My Teachers Toolbox',
   description:
-    'AI-powered lesson planning and classroom management platform built for new elementary teachers. Generate lesson plans, sub plans, parent communications, and assessment tools.',
+    'AI-powered lesson planning and classroom management platform built for elementary teachers. Generate lesson plans, sub plans, parent communications, and assessment tools.',
   url: BASE_URL,
   applicationCategory: 'EducationalApplication',
   operatingSystem: 'Web',
