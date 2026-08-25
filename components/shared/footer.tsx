@@ -58,7 +58,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <a 
-                  href="mailto:support@myteacherstoolbox.com" 
+                  href="mailto:chris@allencodeco.com" 
                   className="text-slate-600 hover:text-blue-600 text-sm transition-colors"
                 >
                   Contact Us
