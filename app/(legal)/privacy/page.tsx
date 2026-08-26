@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="bg-white rounded-2xl shadow-xl p-8 md:p-12">
           <h1 className="text-4xl font-bold text-slate-900 mb-2">Privacy Policy</h1>
-          <p className="text-slate-500 mb-8">Last updated: August 22, 2026</p>
+          <p className="text-slate-500 mb-8">Last updated: August 26, 2026</p>
 
           <div className="prose prose-slate max-w-none">
             <h2>1. Introduction</h2>
@@ -131,7 +131,106 @@ export default function PrivacyPolicyPage() {
               or uses of your information.
             </p>
 
-            <h2>5. Data Retention</h2>
+
+            <h2>5. Google Drive and Google User Data</h2>
+            <p>
+              Connecting Google Drive is entirely optional. Nothing in this section
+              applies to you unless you choose to connect it, and you can disconnect at
+              any time from Settings &rarr; Privacy.
+            </p>
+
+            <h3>5.1 What We Request</h3>
+            <p>We ask Google for two permissions and no others:</p>
+            <ul>
+              <li>
+                <strong>See, edit, create and delete only the specific Google Drive files
+                you use with this app</strong> (<code>drive.file</code>). This is Google&rsquo;s
+                narrowest Drive permission. It grants access <em>only</em> to files this app
+                itself creates in your Drive. We cannot see, open, search or list any other
+                file in your Drive &mdash; not files you created yourself, and not files
+                created by any other app.
+              </li>
+              <li>
+                <strong>Your Google account email address</strong>
+                (<code>userinfo.email</code>). We request this for one reason: so we can show
+                you which Google account is connected. Without it, a teacher who connected a
+                personal account by mistake would have no way to tell.
+              </li>
+            </ul>
+
+            <h3>5.2 What We Do With It</h3>
+            <p>
+              When you choose &ldquo;Save to Google Drive&rdquo; on a document, activity or
+              week plan, our server builds that one file and uploads it to your Drive as a
+              Google Doc. The upload is the only Drive operation we ever perform. We do not
+              read files back, we do not browse your Drive, and we do not modify or delete
+              anything after it is created &mdash; the file is yours from that moment on.
+            </p>
+            <p>
+              We never send your Google user data to an AI provider, and we never use it to
+              train any model.
+            </p>
+
+            <h3>5.3 What We Store</h3>
+            <p>To keep the connection working between visits, we store:</p>
+            <ul>
+              <li>
+                <strong>Your Google refresh token, encrypted.</strong> It is encrypted with
+                AES-256-GCM before it is written to our database, using a key held only in
+                our server environment. Anyone reading the database without that key sees
+                unusable ciphertext.
+              </li>
+              <li><strong>Your Google account email address</strong>, so we can show you which account is connected.</li>
+              <li><strong>The permission you granted</strong>, and the dates you connected and last used the connection.</li>
+            </ul>
+            <p>
+              We do <strong>not</strong> store the contents of any file we create in your
+              Drive, and we keep no copy of it after the upload completes.
+            </p>
+
+            <h3>5.4 Disconnecting</h3>
+            <p>
+              Disconnecting from Settings &rarr; Privacy revokes our access with Google and
+              then deletes the stored connection, including the encrypted token. You can also
+              revoke access directly from your
+              {' '}
+              <a
+                href="https://myaccount.google.com/permissions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-700"
+              >
+                Google account permissions page
+              </a>
+              . Files already saved to your Drive are yours and are not affected &mdash;
+              disconnecting does not remove them.
+            </p>
+
+            <h3>5.5 Limited Use</h3>
+            <p>
+              My Teachers Toolbox&rsquo;s use and transfer of information received from Google
+              APIs adheres to the
+              {' '}
+              <a
+                href="https://developers.google.com/terms/api-services-user-data-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-700"
+              >
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements. Specifically, we do not transfer
+              Google user data to others except as necessary to provide or improve this
+              feature, to comply with applicable law, or as part of a merger, acquisition or
+              sale of assets with notice to you; we do not use Google user data for
+              advertising; we do not allow humans to read your Google user data unless we
+              have your affirmative agreement for specific messages, it is necessary for
+              security purposes such as investigating abuse, to comply with applicable law,
+              or the data has been aggregated and anonymised; and we do not use Google user
+              data to develop, improve or train generalised artificial intelligence or
+              machine learning models.
+            </p>
+            <h2>6. Data Retention</h2>
             <p>
               We retain your information for as long as your account is active or as needed to provide 
               you the Service. We will retain and use your information as necessary to comply with our 
@@ -142,7 +241,7 @@ export default function PrivacyPolicyPage() {
               except for information we are required to retain for legal or legitimate business purposes.
             </p>
 
-            <h2>6. Data Security</h2>
+            <h2>7. Data Security</h2>
             <p>
               We implement appropriate technical and organizational measures to protect your information 
               against unauthorized access, alteration, disclosure, or destruction. These measures include:
@@ -159,7 +258,7 @@ export default function PrivacyPolicyPage() {
               While we strive to protect your information, we cannot guarantee its absolute security.
             </p>
 
-            <h2>7. Your Rights and Choices</h2>
+            <h2>8. Your Rights and Choices</h2>
             
             <h3>7.1 Access and Update</h3>
             <p>
@@ -190,7 +289,7 @@ export default function PrivacyPolicyPage() {
               refuse cookies, but this may affect the functionality of the Service.
             </p>
 
-            <h2>8. Student Data and FERPA</h2>
+            <h2>9. Student Data and FERPA</h2>
             <p>
               If you are a teacher using our Service and input student information, you acknowledge that:
             </p>
@@ -205,7 +304,7 @@ export default function PrivacyPolicyPage() {
               We only use student data to provide the Service as directed by you.
             </p>
 
-            <h2>9. Children's Privacy</h2>
+            <h2>10. Children's Privacy</h2>
             <p>
               Our Service is designed for adult educators and is not intended for use by children under 13. 
               We do not knowingly collect personal information from children under 13. If you are a parent 
@@ -217,7 +316,7 @@ export default function PrivacyPolicyPage() {
               themselves should not create accounts or directly use the Service.
             </p>
 
-            <h2>10. California Privacy Rights</h2>
+            <h2>11. California Privacy Rights</h2>
             <p>
               If you are a California resident, you have certain rights under the California Consumer 
               Privacy Act (CCPA):
@@ -232,21 +331,21 @@ export default function PrivacyPolicyPage() {
               To exercise these rights, contact us at support@myteacherstoolbox.com.
             </p>
 
-            <h2>11. International Users</h2>
+            <h2>12. International Users</h2>
             <p>
               Our Service is hosted in the United States. If you access the Service from outside the 
               United States, please be aware that your information may be transferred to, stored, and 
               processed in the United States. By using the Service, you consent to this transfer.
             </p>
 
-            <h2>12. Changes to This Policy</h2>
+            <h2>13. Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. We will notify you of any material 
               changes by posting the new Privacy Policy on this page and updating the "Last updated" date. 
               We encourage you to review this Privacy Policy periodically.
             </p>
 
-            <h2>13. Contact Us</h2>
+            <h2>14. Contact Us</h2>
             <p>
               If you have any questions about this Privacy Policy or our data practices, please contact us:
             </p>
@@ -256,7 +355,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Address:</strong> Allen Code Co LLC, Winchester, VA</li>
             </ul>
 
-            <h2>14. Data Protection Officer</h2>
+            <h2>15. Data Protection Officer</h2>
             <p>
               For privacy-related inquiries, you may contact our designated privacy contact at 
               privacy@myteacherstoolbox.com.
