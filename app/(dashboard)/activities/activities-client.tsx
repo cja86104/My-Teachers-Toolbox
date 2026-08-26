@@ -10,6 +10,8 @@ import { useToast } from '@/components/ui/use-toast'
 import { Sparkles, Save, Star, Copy, Trash2, Undo2, Eye, X } from 'lucide-react'
 import { readSSEStream, parseStreamedJSON } from '@/lib/ai/stream-client'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
+import { DocumentSaveMenu } from '@/components/export/document-save-menu'
+import { activityToDocument } from '@/lib/export/activity-document'
 import {
   Dialog,
   DialogContent,
@@ -349,6 +351,17 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
                     </Button>
                   </div>
                 </div>
+
+                {/* Print / PDF / Word / HTML / Google Drive. The same menu the
+                    saved-activity dialog and the rest of the app use, built
+                    from the shared document shape. */}
+                <div className="flex justify-end pt-3">
+                  <DocumentSaveMenu
+                    document={activityToDocument(generatedActivity)}
+                    noun="activity"
+                    size="sm"
+                  />
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Revert button if changes made */}
@@ -520,6 +533,16 @@ export function ActivitiesClient({ profile }: { profile: Profile | null }) {
             <div>
               <h4 className="font-semibold text-slate-900 mb-1">🌟 Differentiation</h4>
               <p className="text-sm text-slate-700 whitespace-pre-line">{viewingActivity.differentiation}</p>
+            </div>
+          )}
+
+          {viewingActivity && (
+            <div className="flex justify-end border-t pt-4">
+              <DocumentSaveMenu
+                document={activityToDocument(viewingActivity)}
+                noun="activity"
+                size="sm"
+              />
             </div>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { coerceAIText } from '@/lib/export/coerce-text'
 
 /**
  * The one definition of what an Activity is, shared by the route that
@@ -60,67 +61,12 @@ export const ACTIVITY_LIMITS = {
 export const DURATION_SUFFIX = ' min'
 
 /**
- * "below_grade_level" → "Below Grade Level", "ellSupport" → "Ell Support".
- *
- * Used when the model returns an object where a paragraph was asked for, so the
- * flattened text keeps the labels rather than dropping them.
+ * Re-exported so callers that reason about an Activity find the coercion
+ * alongside the schema that applies it. The implementation lives in
+ * lib/export/coerce-text.ts because the exporters need it too and that
+ * module carries no zod import into their client bundles.
  */
-function humaniseKey(key: string): string {
-  return key
-    .replace(/[_-]+/g, ' ')
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .trim()
-    .replace(/\b\w/g, (character) => character.toUpperCase())
-}
-
-/**
- * Flattens any JSON value the model returned into the plain text the UI renders.
- *
- * Lossless by design: every leaf the model produced survives into the output.
- * Nothing is dropped, truncated or replaced with a placeholder — a teacher must
- * never be shown content the model did not write, and must never silently lose
- * content it did.
- *
- *   "Fold the plate"                     → "Fold the plate"
- *   ["Fold it", "Label it"]              → "Fold it\nLabel it"
- *   { below: "pre-cut", above: "mixed" } → "Below: pre-cut\nAbove: mixed"
- *
- * `depth` only changes the separator. Top-level lists become one item per line,
- * matching the `whitespace-pre-line` rendering the activity cards already use;
- * a list nested inside an object stays inline so a labelled line is not split
- * across several lines with its label orphaned above them.
- */
-export function coerceAIText(value: unknown, depth = 0): string {
-  if (value === null || value === undefined) return ''
-
-  if (typeof value === 'string') return value.trim()
-
-  if (typeof value === 'number' || typeof value === 'boolean') {
-    return String(value)
-  }
-
-  if (Array.isArray(value)) {
-    const parts = value
-      .map((item) => coerceAIText(item, depth + 1))
-      .filter((part) => part.length > 0)
-    return parts.join(depth === 0 ? '\n' : '; ')
-  }
-
-  if (typeof value === 'object') {
-    const parts = Object.entries(value as Record<string, unknown>)
-      .map(([key, nested]) => {
-        const text = coerceAIText(nested, depth + 1)
-        return text.length > 0 ? `${humaniseKey(key)}: ${text}` : ''
-      })
-      .filter((part) => part.length > 0)
-    return parts.join('\n')
-  }
-
-  // Unreachable for anything JSON.parse can produce. Returning '' rather than
-  // casting keeps this total without an `as any`, and an empty field fails the
-  // .min(1) below rather than passing something meaningless downstream.
-  return ''
-}
+export { coerceAIText }
 
 /**
  * A model-authored text field: coerce first, then hold it to the real bound.

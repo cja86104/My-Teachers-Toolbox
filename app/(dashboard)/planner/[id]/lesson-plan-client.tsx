@@ -17,11 +17,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { PrintSettingsDialog, PrintSettings } from './print-settings-dialog'
-import { CloudSaveDialog } from './cloud-save-dialog'
 import { readSSEStream } from '@/lib/ai/stream-client'
 import { RefineToolbar } from '@/components/ai/refine-toolbar'
 import type { Tables, Json } from '@/lib/types/database'
 import { useDemoGate } from '@/components/demo/demo-locked-provider'
+import { useSaveToDrive } from '@/components/export/use-save-to-drive'
+import { lessonPlanToDocument } from '@/lib/export/lesson-plan-document'
+import { normalizeDailyLesson } from '@/lib/export/lesson-plan-normalize'
 
 type LessonPlan = Tables<'lesson_plans'>
 type SubjectLesson = Tables<'subject_lessons'>
@@ -169,6 +171,13 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   const router = useRouter()
   const { toast } = useToast()
   const { isDemo, showDemoLocked } = useDemoGate()
+  // The same Drive save Activities and Documents use — one route, one
+  // behaviour. See components/export/use-save-to-drive.ts.
+  const {
+    saveToDrive,
+    saving: driveSaving,
+    driveLink,
+  } = useSaveToDrive('week plan')
   
   // Mutable state for lessons so refinements can update them
   const [lessons, setLessons] = useState(dailyLessons)
@@ -386,6 +395,34 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
     }
   }
 
+  /**
+   * Saves this week plan into the teacher's own Google Drive.
+   *
+   * Built from `normalizeDailyLesson`, the same normaliser
+   * /api/planner/export/[id] runs before handing the plan to LessonPlanExporter,
+   * so the Google Doc carries the same content as the Word download rather
+   * than a second interpretation of the same rows.
+   */
+  const handleSaveToDrive = () => {
+    const document = lessonPlanToDocument({
+      lessonPlan: {
+        week_start_date: lessonPlan.week_start_date,
+        grade_level: lessonPlan.grade_level,
+      },
+      dailyLessons: lessons.map((day) =>
+        normalizeDailyLesson({
+          day_of_week: day.day_of_week,
+          date: day.date,
+          morning_routine: day.morning_routine,
+          closing_routine: day.closing_routine,
+          subjects: day.subjects,
+        }),
+      ),
+    })
+
+    void saveToDrive(document)
+  }
+
   const handlePrint = (settings: PrintSettings) => {
     // window.print() runs entirely in the browser, so the server never sees
     // it and the demo write block cannot apply. Printing the plan produces
@@ -449,18 +486,13 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           
           <PrintSettingsDialog onPrint={handlePrint} />
           
-          <CloudSaveDialog 
-            lessonPlanId={lessonPlan.id}
-            weekDate={new Date(lessonPlan.week_start_date).toISOString().split('T')[0]}
-          />
-          
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
               >
                 <Download className="h-4 w-4 mr-2" />
-                Download
+                Download/Save
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -486,6 +518,13 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
               <DropdownMenuItem onClick={() => handleDownload('txt')}>
                 Plain Text (.txt)
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleSaveToDrive}
+                disabled={driveSaving}
+              >
+                {driveSaving ? 'Saving to Drive...' : 'Save to Google Drive'}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           
@@ -498,6 +537,21 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
           </Button>
         </div>
       </div>
+
+      {/* Rendered rather than opened automatically: window.open after an await
+          is treated as an unrequested popup and gets blocked. */}
+      {driveLink && (
+        <div className="flex justify-end print:hidden">
+          <a
+            href={driveLink.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 underline"
+          >
+            Open &ldquo;{driveLink.name}&rdquo; in Google Drive
+          </a>
+        </div>
+      )}
 
       {printSettings.showHeader && (
         <div className="hidden print:block print-header">
