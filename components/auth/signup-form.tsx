@@ -247,11 +247,6 @@ export function SignupForm() {
       >
         {loading ? "Creating account..." : "Create Account"}
       </Button>
-
-      <p className="text-xs text-center text-slate-500 dark:text-slate-400">
-        By creating an account, you agree to receive product updates and
-        marketing emails. You can unsubscribe at any time.
-      </p>
     </form>
   );
 }
