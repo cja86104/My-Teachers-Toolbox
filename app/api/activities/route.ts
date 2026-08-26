@@ -3,22 +3,18 @@
 export const maxDuration = 60
 
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
 
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
+import { ActivitySchema } from '@/lib/validation/activity'
 
-const POSTSchema = z.object({
-  title: z.string().min(1).max(500),
-  subject: z.string().min(1).max(200),
-  duration: z.string().min(1).max(100),
-  activity_type: z.string().min(1).max(100),
-  instructions: z.string().min(1).max(20_000),
-  materials: z.string().min(1).max(10_000),
-  assessment: z.string().min(1).max(10_000),
-  differentiation: z.string().min(1).max(10_000),
-})
+// The identical bounds this route has always enforced, now read from the one
+// definition /api/activities/generate also validates against. They were two
+// independent copies, and a generation that satisfied one could fail the
+// other — which is what surfaced as "Failed to save activity" on a card that
+// looked perfectly fine on screen.
+const POSTSchema = ActivitySchema
 
 export async function GET() {
   try {
