@@ -104,7 +104,7 @@ ${tone ? `Desired Tone: ${tone}` : ""}
 
 Create a professional, ready-to-send email.`;
 
-    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500, undefined, { tier: 'bilingual', json: true });
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -114,6 +114,7 @@ Create a professional, ready-to-send email.`;
       userId: user.id,
       actionType: "document_generation",
       usage: response.usage,
+      model: response.model,
       route: "/api/emergency/parent-email",
     });
 
@@ -145,6 +146,7 @@ Create a professional, ready-to-send email.`;
     return NextResponse.json({
       email: emailText,
       usage: response.usage,
+      model: response.model,
     });
   } catch (error) {
     return handleAPIError(error);

@@ -6,8 +6,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { generateWithAI } from '@/lib/ai/deepseek'
-import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
-import { logApiUsage } from '@/lib/ai/usage'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { parseRequestBody } from '@/lib/validation/request'
 
 const POSTRequestSchema = z.object({
@@ -93,7 +92,9 @@ export async function POST(request: NextRequest) {
     const response = await generateWithAI(
       EMERGENCY_SYSTEM_PROMPT,
       userPrompt,
-      2000
+      2000,
+      undefined,
+      { tier: 'lite', json: true },
     )
 
     let solutions: { solutions: string[] }
@@ -107,15 +108,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const tokens: TokenUsage = {
-      input_tokens: response.usage.input_tokens,
-      output_tokens: response.usage.output_tokens,
-      cache_creation_tokens: response.usage.cache_creation_input_tokens,
-      cache_read_tokens: response.usage.cache_read_input_tokens,
-    }
-    const costBreakdown = calculateCost(tokens)
-
-    await logApiUsage(user.id, 'activity', tokens, costBreakdown.total_cost)
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'activity',
+      usage: response.usage,
+      route: '/api/generate-emergency-solution',
+      model: response.model,
+    })
 
     return NextResponse.json({
       success: true,

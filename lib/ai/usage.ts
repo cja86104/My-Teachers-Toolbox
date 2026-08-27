@@ -2,11 +2,7 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { Json } from '@/lib/types/database'
 import type { AIUsage } from '@/lib/ai/deepseek'
-import {
-  DEFAULT_MODEL,
-  resolveCostUsd,
-  type TokenUsage,
-} from '@/lib/utils/cost-calculator'
+import { resolveCostUsd, type TokenUsage } from '@/lib/utils/cost-calculator'
 
 /**
  * Single source of truth for the action_type column's allowed values.
@@ -122,20 +118,25 @@ export function toTokenUsage(usage: AIUsage): TokenUsage {
  * swallows write errors — a rejected insert would vanish silently). Per-tool
  * breakdown therefore comes from metadata->>'route', not from action_type.
  *
- * `model` defaults to DeepSeek. Pass it explicitly for any route on a
- * different model — /api/standards/search runs perplexity/sonar-pro at roughly
- * twenty times the cost per call, and recording it at DeepSeek rates would
- * understate the single most expensive route in the product.
+ * `model` is required, with no default.
+ *
+ * It used to default to DeepSeek, which was safe only while every route shared
+ * one hardcoded model. Now that routes span three tiers priced up to 23x apart
+ * — deepseek-v4-flash at $0.078/Mtok input against qwen3.8-max at $2.00 — a
+ * default would silently misprice whichever tier it guessed wrong, and the
+ * under-report would look exactly like a correct row. Callers pass
+ * `response.model` (or the streaming reporter's second argument), so the value
+ * is the id that actually served the call rather than the one intended.
  */
 export async function recordAIUsage(params: {
   userId: string
   actionType: ActionType
   usage: AIUsage
   route: string
-  model?: string
+  model: string
 }): Promise<void> {
   const tokens = toTokenUsage(params.usage)
-  const model = params.model ?? DEFAULT_MODEL
+  const model = params.model
 
   await logApiUsage(
     params.userId,

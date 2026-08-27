@@ -6,8 +6,7 @@ import { parseAIResponse } from '@/lib/api-utils'
 import { createClient } from '@/lib/supabase/server'
 import { generateWithAI } from '@/lib/ai/deepseek'
 import { toSSEResponse } from '@/lib/ai/sse'
-import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
-import { logApiUsage } from '@/lib/ai/usage'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
@@ -93,7 +92,9 @@ export async function POST(request: NextRequest) {
     const response = await generateWithAI(
       EMAIL_SYSTEM_PROMPT,
       userPrompt,
-      1500
+      1500,
+      undefined,
+      { tier: 'bilingual', json: true },
     )
 
     let emailData
@@ -107,15 +108,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const tokens: TokenUsage = {
-      input_tokens: response.usage.input_tokens,
-      output_tokens: response.usage.output_tokens,
-      cache_creation_tokens: response.usage.cache_creation_input_tokens,
-      cache_read_tokens: response.usage.cache_read_input_tokens,
-    }
-    const costBreakdown = calculateCost(tokens)
-
-    await logApiUsage(user.id, 'document_generation', tokens, costBreakdown.total_cost)
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'document_generation',
+      usage: response.usage,
+      route: '/api/generate-email',
+      model: response.model,
+    })
 
     return toSSEResponse(JSON.stringify({
       success: true,

@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -148,7 +148,7 @@ Objectives: ${objectives?.join(', ') || 'Practice and reinforcement'}
 
 Analyze what this material should be and generate the complete, ready-to-print version. Return ONLY valid JSON.`
 
-    const response = await generateWithAI(systemPrompt, userMessage, 4000, 0.7)
+    const response = await generateWithAI(systemPrompt, userMessage, 4000, 0.7, { tier: 'pro' })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -158,6 +158,7 @@ Analyze what this material should be and generate the complete, ready-to-print v
       userId: user.id,
       actionType: 'document_generation',
       usage: response.usage,
+      model: response.model,
       route: '/api/planner/materials',
     })
 

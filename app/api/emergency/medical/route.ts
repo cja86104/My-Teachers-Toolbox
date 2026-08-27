@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -139,7 +139,7 @@ Format as JSON:
 
 
 
-    const message = await generateSimple(prompt, 2500)
+    const message = await generateSimple(prompt, 2500, undefined, { tier: 'pro', json: true })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -149,6 +149,7 @@ Format as JSON:
       userId: user.id,
       actionType: 'document_generation',
       usage: message.usage,
+      model: message.model,
       route: '/api/emergency/medical',
     })
 

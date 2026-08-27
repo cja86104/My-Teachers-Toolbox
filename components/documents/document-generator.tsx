@@ -118,6 +118,10 @@ export function DocumentGenerator() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           document_type: documentType,
+          // Only when a real category is selected — 'all' is the browse
+          // default and tells the server nothing. The server falls back to
+          // matching document_type when this is absent.
+          category: selectedCategory !== 'all' ? selectedCategory : undefined,
           grade_level: gradeLevel !== 'all' ? gradeLevel : undefined,
           subject: subject || undefined,
           school_name: schoolName || undefined,

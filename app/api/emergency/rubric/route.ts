@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -98,7 +98,7 @@ Format as JSON:
 }`
 
 
-    const response = await generateWithAI(RUBRIC_SYSTEM_PROMPT, prompt, 3000)
+    const response = await generateWithAI(RUBRIC_SYSTEM_PROMPT, prompt, 3000, undefined, { tier: 'pro', json: true })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -108,6 +108,7 @@ Format as JSON:
       userId: user.id,
       actionType: 'document_generation',
       usage: response.usage,
+      model: response.model,
       route: '/api/emergency/rubric',
     })
 

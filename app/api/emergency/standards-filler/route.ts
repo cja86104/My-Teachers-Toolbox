@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -153,7 +153,7 @@ ${curriculumSection}
 Create 4 different, ready-to-use activities.${curriculumSection ? " Use standards from the teacher's curriculum context above." : ""}`;
 
 
-    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 4000);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 4000, undefined, { tier: 'pro', json: true });
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -163,6 +163,7 @@ Create 4 different, ready-to-use activities.${curriculumSection ? " Use standard
       userId: user.id,
       actionType: "document_generation",
       usage: response.usage,
+      model: response.model,
       route: "/api/emergency/standards-filler",
     });
     const activityPlan = parseAIResponse<ActivityPlan>(response.content);
@@ -177,6 +178,7 @@ Create 4 different, ready-to-use activities.${curriculumSection ? " Use standard
       },
       curriculum_used: curriculumSection.length > 0,
       usage: response.usage,
+      model: response.model,
     }));
   } catch (error) {
     return handleAPIError(error);

@@ -9,8 +9,7 @@ import {
   buildRunsheetPrompt,
   type RunsheetSchedule,
 } from "@/lib/ai/prompts/runsheet-generation";
-import { calculateCost, type TokenUsage } from "@/lib/utils/cost-calculator";
-import { logApiUsage } from "@/lib/ai/usage";
+import { recordAIUsage } from "@/lib/ai/usage";
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 
@@ -92,17 +91,17 @@ export async function POST(request: NextRequest) {
       RUNSHEET_SYSTEM_PROMPT,
       userPrompt,
       4000,
+      undefined,
+      { tier: 'lite' },
     );
 
-    const tokens: TokenUsage = {
-      input_tokens: response.usage.input_tokens,
-      output_tokens: response.usage.output_tokens,
-      cache_creation_tokens: response.usage.cache_creation_input_tokens,
-      cache_read_tokens: response.usage.cache_read_input_tokens,
-    };
-    const costBreakdown = calculateCost(tokens);
-
-    await logApiUsage(user.id, "document_generation", tokens, costBreakdown.total_cost);
+    await recordAIUsage({
+      userId: user.id,
+      actionType: "document_generation",
+      usage: response.usage,
+      route: "/api/generate-runsheet",
+      model: response.model,
+    });
 
     return NextResponse.json({
       success: true,

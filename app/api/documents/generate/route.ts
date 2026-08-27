@@ -1,17 +1,35 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
-import { generateJSONWithAI } from '@/lib/ai/deepseek'
+import { generateJSONWithAI, type AITier } from '@/lib/ai/deepseek'
 import { recordAIUsage } from '@/lib/ai/usage'
 import { toSSEResponse } from '@/lib/ai/sse'
 import { parseAIResponse } from '@/lib/api-utils'
 
+const DOCUMENT_CATEGORY_KEYS = [
+  'administrative',
+  'printables',
+  'student_forms',
+  'organizers',
+  'permissions',
+  'checklists',
+  'rewards',
+  'data_tracking',
+] as const
+
+type DocumentCategoryKey = (typeof DOCUMENT_CATEGORY_KEYS)[number]
+
 const POSTRequestSchema = z.object({
   document_type: z.string().min(1).max(500),
+  // Optional because document_type is free text and the picker's category
+  // filter can be "all". When the client does know the category it is
+  // authoritative; otherwise resolveCategory falls back to matching the typed
+  // string against the example lists below.
+  category: z.enum(DOCUMENT_CATEGORY_KEYS).optional(),
   grade_level: z.string().max(100).optional(),
   subject: z.string().max(500).optional(),
   school_name: z.string().max(500).optional(),
@@ -56,6 +74,45 @@ const DOCUMENT_CATEGORIES = {
   }
 }
 
+// This one route spans three tiers, because its eight categories differ in
+// stakes rather than in shape: an IEP goal tracker and a punch card are the
+// same API call and should not be the same model.
+const CATEGORY_TIER: Record<DocumentCategoryKey, AITier> = {
+  data_tracking: 'pro',
+  permissions: 'bilingual',
+  administrative: 'lite',
+  printables: 'lite',
+  student_forms: 'lite',
+  organizers: 'lite',
+  checklists: 'lite',
+  rewards: 'lite',
+}
+
+// Resolves the tier for a request, in descending order of confidence:
+// an explicit category, then an exact match against the example documents the
+// picker offers (most documents are created by clicking one), then a default.
+//
+// The default is 'pro' rather than the majority 'lite' because the cost of
+// guessing wrong is asymmetric. Unmatched free text is as likely to be
+// "IEP goal tracker for Marcus" as it is to be a name tag, and routing
+// compliance-adjacent paperwork to the cheapest tier is the worse error.
+function resolveCategory(
+  documentType: string,
+  explicit: DocumentCategoryKey | undefined,
+): { category: DocumentCategoryKey | null; tier: AITier } {
+  if (explicit) return { category: explicit, tier: CATEGORY_TIER[explicit] }
+
+  const needle = documentType.trim().toLowerCase()
+  for (const key of DOCUMENT_CATEGORY_KEYS) {
+    const matched = DOCUMENT_CATEGORIES[key].examples.some(
+      (example) => example.toLowerCase() === needle,
+    )
+    if (matched) return { category: key, tier: CATEGORY_TIER[key] }
+  }
+
+  return { category: null, tier: 'pro' }
+}
+
 export async function POST(request: NextRequest) {
   const startTime = Date.now()
   
@@ -77,6 +134,7 @@ export async function POST(request: NextRequest) {
     if (invalid) return invalid
     const {
       document_type,
+      category,
       grade_level,
       subject,
       school_name,
@@ -146,7 +204,11 @@ ${specific_details ? `Specific requirements: ${specific_details}` : ''}
 
 Make it complete and ready to print.`
 
-    const response = await generateJSONWithAI(systemPrompt, userMessage, 4096)
+    const { tier } = resolveCategory(document_type, category)
+
+    const response = await generateJSONWithAI(systemPrompt, userMessage, 4096, undefined, {
+      tier,
+    })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -156,6 +218,7 @@ Make it complete and ready to print.`
       userId: user.id,
       actionType: 'document_generation',
       usage: response.usage,
+      model: response.model,
       route: '/api/documents/generate',
     })
 

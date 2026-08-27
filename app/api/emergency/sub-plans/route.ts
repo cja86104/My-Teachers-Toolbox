@@ -1,6 +1,6 @@
 // app/api/emergency/sub-plans/route.ts
 
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -293,13 +293,15 @@ Generate complete lesson plans for the subjects listed.
     // this callback is the only way these four routes get into api_usage at
     // all — until usage accounting was enabled they had no token data to
     // log. The explicit undefined is the unset temperature argument.
-    const textStream = await generateStreamSimple(prompt, 4500, undefined, (usage) =>
+    const textStream = await generateStreamSimple(prompt, 4500, undefined, (usage, model) =>
       recordAIUsage({
         userId: user.id,
         actionType: 'document_generation',
         usage,
         route: '/api/emergency/sub-plans',
+        model,
       }),
+      { tier: 'pro' },
     )
     return toSSEStreamResponse(textStream)
   } catch (error) {

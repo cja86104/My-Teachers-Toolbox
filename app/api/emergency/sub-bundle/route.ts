@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -186,7 +186,7 @@ ${attention_signal ? `Attention Signal: ${attention_signal}` : ""}
 
 Create a complete, minute-by-minute sub plan.`;
 
-    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 6000);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 6000, undefined, { tier: 'pro', json: true });
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -196,6 +196,7 @@ Create a complete, minute-by-minute sub plan.`;
       userId: user.id,
       actionType: "document_generation",
       usage: response.usage,
+      model: response.model,
       route: "/api/emergency/sub-bundle",
     });
     const subPlan = parseAIResponse<SubPlan>(response.content);
@@ -232,6 +233,7 @@ Create a complete, minute-by-minute sub plan.`;
       bundle,
       structured_plan: subPlan,
       usage: response.usage,
+      model: response.model,
     }));
   } catch (error) {
     return handleAPIError(error);

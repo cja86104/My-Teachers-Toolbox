@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -7,9 +7,9 @@ import { createClient } from '@/lib/supabase/server'
 import { generateWithAI } from '@/lib/ai/deepseek'
 import { toSSEResponse } from '@/lib/ai/sse'
 import { buildWeekPlannerPrompt } from '@/lib/ai/prompts/week-planner'
-import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
 import { createLessonPlan } from '@/lib/database/mutations'
-import { logApiUsage } from '@/lib/ai/usage'
+import { recordAIUsage, toTokenUsage } from '@/lib/ai/usage'
+import { resolveCostUsd } from '@/lib/utils/cost-calculator'
 import { getCurriculumContext } from '@/lib/database/curriculum'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
@@ -212,6 +212,8 @@ export async function POST(request: NextRequest) {
       WEEK_PLANNER_SYSTEM_PROMPT,
       userPrompt,
       maxTokens,
+      undefined,
+      { tier: 'pro', json: true },
     )
 
     let weekPlan: AIWeekResponse
@@ -475,15 +477,19 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const tokens: TokenUsage = {
-      input_tokens: response.usage.input_tokens,
-      output_tokens: response.usage.output_tokens,
-      cache_creation_tokens: response.usage.cache_creation_input_tokens,
-      cache_read_tokens: response.usage.cache_read_input_tokens,
-    }
-    const costBreakdown = calculateCost(tokens)
+    // Same resolver recordAIUsage uses, so the figure returned to the client
+    // is the one written to api_usage rather than a second, differently-derived
+    // estimate. It prefers OpenRouter's reported charge and falls back to the
+    // rate table for response.model.
+    const costUsd = resolveCostUsd(toTokenUsage(response.usage), response.model)
 
-    await logApiUsage(user.id, 'lesson_plan', tokens, costBreakdown.total_cost)
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'lesson_plan',
+      usage: response.usage,
+      route: '/api/planner/generate',
+      model: response.model,
+    })
 
     return toSSEResponse(JSON.stringify({
       success: true,
@@ -495,7 +501,7 @@ export async function POST(request: NextRequest) {
         output_tokens: response.usage.output_tokens,
         cache_read_tokens: response.usage.cache_read_input_tokens || 0,
         cache_creation_tokens: response.usage.cache_creation_input_tokens || 0,
-        cost_usd: costBreakdown.total_cost,
+        cost_usd: costUsd,
       },
     }))
   } catch (error) {

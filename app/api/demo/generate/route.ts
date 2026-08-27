@@ -204,7 +204,7 @@ export async function POST(request: NextRequest) {
   const prompt = buildPrompt(tool, grade, topic)
 
   try {
-    const result = await generateWithAI(DEMO_SYSTEM_PROMPT, prompt, 900)
+    const result = await generateWithAI(DEMO_SYSTEM_PROMPT, prompt, 900, undefined, { tier: 'pro' })
     return NextResponse.json(
       { output: result.content.trim() },
       { headers: CORS },

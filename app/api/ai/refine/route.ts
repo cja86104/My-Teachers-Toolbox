@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -6,8 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { generateWithAI } from '@/lib/ai/deepseek'
 import { toSSEResponse } from '@/lib/ai/sse'
-import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
-import { logApiUsage } from '@/lib/ai/usage'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { parseRequestBody } from '@/lib/validation/request'
 
 const POSTRequestSchema = z.object({
@@ -110,23 +109,24 @@ Return ONLY the modified content, no explanations or preamble.`
     const response = await generateWithAI(
       REFINE_SYSTEM_PROMPT,
       userPrompt,
-      4000
+      4000,
+      undefined,
+      { tier: 'pro' },
     )
 
-    const tokens: TokenUsage = {
-      input_tokens: response.usage.input_tokens,
-      output_tokens: response.usage.output_tokens,
-      cache_creation_tokens: response.usage.cache_creation_input_tokens,
-      cache_read_tokens: response.usage.cache_read_input_tokens,
-    }
-    const costBreakdown = calculateCost(tokens)
-
-    await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'ai_refinement',
+      usage: response.usage,
+      route: '/api/ai/refine',
+      model: response.model,
+    })
 
     return toSSEResponse(JSON.stringify({
       success: true,
       content: response.content,
       usage: response.usage,
+      model: response.model,
     }))
   } catch (error) {
     console.error('Refine API error:', error)

@@ -85,7 +85,7 @@ Format as JSON:
 
 Provide exactly 3 strategies.`
 
-    const message = await generateSimple(prompt, 2000)
+    const message = await generateSimple(prompt, 2000, undefined, { tier: 'lite', json: true })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -95,6 +95,7 @@ Provide exactly 3 strategies.`
       userId: user.id,
       actionType: 'document_generation',
       usage: message.usage,
+      model: message.model,
       route: '/api/emergency/calming-strategies',
     })
 

@@ -88,7 +88,7 @@ ${formality ? `Formality Level: ${formality}` : "Formality Level: Semi-formal (p
 
 Provide an accurate, culturally appropriate translation.`;
 
-    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500);
+    const response = await generateWithAI(SYSTEM_PROMPT, userMessage, 2500, undefined, { tier: 'bilingual', json: true });
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -98,6 +98,7 @@ Provide an accurate, culturally appropriate translation.`;
       userId: user.id,
       actionType: "document_generation",
       usage: response.usage,
+      model: response.model,
       route: "/api/emergency/translate",
     });
     const translation = parseAIResponse(response.content);
@@ -105,6 +106,7 @@ Provide an accurate, culturally appropriate translation.`;
     return NextResponse.json({
       translation,
       usage: response.usage,
+      model: response.model,
     });
   } catch (error) {
     return handleAPIError(error);

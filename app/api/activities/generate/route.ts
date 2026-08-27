@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -97,7 +97,7 @@ Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level
     // below run server-side, where it can refuse a bad response instead of
     // handing the teacher an activity that cannot be saved or refined. The
     // system prompt is identical to the one generateStreamSimple used.
-    const response = await generateSimple(prompt, 1500);
+    const response = await generateSimple(prompt, 1500, undefined, { tier: 'pro', json: true });
 
     // Logged before validation on purpose: OpenRouter has already billed for
     // this call, and a response we go on to reject must not disappear from
@@ -106,6 +106,7 @@ Keep it practical, classroom-tested, and age-appropriate for grade ${grade_level
       userId: user.id,
       actionType: "activity",
       usage: response.usage,
+      model: response.model,
       route: "/api/activities/generate",
     });
 

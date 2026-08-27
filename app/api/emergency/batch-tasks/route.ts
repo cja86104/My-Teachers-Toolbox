@@ -315,7 +315,7 @@ Format as JSON:
 
 
 
-    const message = await generateSimple(prompt, 4000)
+    const message = await generateSimple(prompt, 4000, undefined, { tier: 'lite', json: true })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -325,6 +325,7 @@ Format as JSON:
       userId: user.id,
       actionType: 'document_generation',
       usage: message.usage,
+      model: message.model,
       route: '/api/emergency/batch-tasks',
     })
 

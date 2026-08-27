@@ -103,7 +103,7 @@ Format as JSON:
 }`
 
 
-    const response = await generateWithAI(PACING_SYSTEM_PROMPT, prompt, 3000)
+    const response = await generateWithAI(PACING_SYSTEM_PROMPT, prompt, 3000, undefined, { tier: 'lite', json: true })
 
     // Cost/usage audit trail. Recorded immediately after the call because
     // the OpenRouter bill is incurred here — a parse failure further down
@@ -113,6 +113,7 @@ Format as JSON:
       userId: user.id,
       actionType: 'document_generation',
       usage: response.usage,
+      model: response.model,
       route: '/api/emergency/pacing',
     })
 

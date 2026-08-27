@@ -1,4 +1,4 @@
-export const maxDuration = 120
+export const maxDuration = 300
 
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -7,8 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { generateWithAI } from '@/lib/ai/deepseek'
 import { toSSEResponse } from '@/lib/ai/sse'
 import { generateEmbedding } from '@/lib/ai/embeddings'
-import { calculateCost, type TokenUsage } from '@/lib/utils/cost-calculator'
-import { logApiUsage } from '@/lib/ai/usage'
+import { recordAIUsage } from '@/lib/ai/usage'
 import { requireActiveSubscription } from '@/lib/supabase/subscription'
 import { parseRequestBody } from '@/lib/validation/request'
 import { parseAndValidateAIResponse } from '@/lib/validation/ai-response'
@@ -102,7 +101,9 @@ export async function POST(request: NextRequest) {
     const response = await generateWithAI(
       REFLECTION_PROCESSING_SYSTEM_PROMPT,
       userPrompt,
-      2000
+      2000,
+      undefined,
+      { tier: 'pro', json: true },
     )
 
     // Parse and validate the model's JSON output. A 502 is returned on
@@ -161,15 +162,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const tokens: TokenUsage = {
-      input_tokens: response.usage.input_tokens,
-      output_tokens: response.usage.output_tokens,
-      cache_creation_tokens: response.usage.cache_creation_input_tokens,
-      cache_read_tokens: response.usage.cache_read_input_tokens,
-    }
-    const costBreakdown = calculateCost(tokens)
-
-    await logApiUsage(user.id, 'ai_refinement', tokens, costBreakdown.total_cost)
+    await recordAIUsage({
+      userId: user.id,
+      actionType: 'ai_refinement',
+      usage: response.usage,
+      route: '/api/ai/reflection',
+      model: response.model,
+    })
 
     return toSSEResponse(JSON.stringify({
       success: true,

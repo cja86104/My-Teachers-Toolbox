@@ -39,16 +39,52 @@ interface ModelRate {
  * prefers that number — it accounts for provider fallback and any discount
  * actually applied, which a static table cannot.
  *
- * Rates verified 19 Aug 2026:
- *   deepseek/deepseek-chat  https://openrouter.ai/deepseek/deepseek-chat
- *   perplexity/sonar-pro    https://openrouter.ai/perplexity/sonar-pro
+ * Rates below were read from GET https://openrouter.ai/api/v1/models on
+ * 27 Aug 2026 and converted from per-token to per-million-token. The three
+ * tier models correspond to AITier in lib/ai/deepseek.ts; see
+ * claude/ai-model-routing-plan.md.
+ *
+ * perplexity/sonar-pro is not part of tier routing — /api/standards/search
+ * calls it through its own client — but it is priced here because
+ * recordAIUsage prices every route from this one table.
+ *
+ * A cacheWrite of 0 means the provider reported no separate write rate, which
+ * for these models means cache writes are billed at the ordinary input rate
+ * rather than being free. That understates cost only on the first call of a
+ * cached prompt, and only when OpenRouter also failed to report a real charge.
  */
 export const MODEL_PRICING = {
+  // Untiered/legacy default. 0.32/0.89 here until 27 Aug 2026; the live
+  // catalog now reports a lower input and a higher output rate.
   "deepseek/deepseek-chat": {
-    input: 0.32,
-    output: 0.89,
+    input: 0.2574,
+    output: 1.0287,
     cacheWrite: 0.0,
     cacheRead: 0.0,
+  },
+  // AITier "pro" — final authoring. Roughly 4.4x the legacy input rate and
+  // 3.3x the output rate, which is the deliberate cost of the quality move.
+  "deepseek/deepseek-v4-pro-0813": {
+    input: 1.122,
+    output: 3.366,
+    cacheWrite: 0.0,
+    cacheRead: 0.0374,
+  },
+  // AITier "lite" — high-volume single-shot. Cheaper than the model it
+  // replaces on both sides.
+  "deepseek/deepseek-v4-flash": {
+    input: 0.078,
+    output: 0.156,
+    cacheWrite: 0.0,
+    cacheRead: 0.0156,
+  },
+  // AITier "bilingual" — per-family content. The most expensive text tier, so
+  // it stays scoped to content actually addressed to a family.
+  "qwen/qwen3.8-max": {
+    input: 2.0,
+    output: 6.0,
+    cacheWrite: 2.5,
+    cacheRead: 0.25,
   },
   "perplexity/sonar-pro": {
     input: 3.0,
