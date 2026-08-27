@@ -10,6 +10,10 @@ import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
 import { parseAndValidateAIResponse, JsonSchema } from "@/lib/validation/ai-response";
+import {
+  normalizeSubjectContent,
+  subjectKey,
+} from "@/lib/validation/subject-lesson";
 
 const POSTRequestSchema = z.object({
   day_id: z.string().min(1).max(100),
@@ -38,10 +42,14 @@ const SubjectRegenerationSchema = z
   })
   .passthrough()
 
+// Routines are optional and nullable. They were required strings, so a model
+// that simply omitted `closing_routine` failed the whole day with a 502 even
+// though every subject came back fine. Absent now means "leave what the
+// teacher already had" rather than "throw the regeneration away".
 const RegeneratedDaySchema = z
   .object({
-    morning_routine: z.string(),
-    closing_routine: z.string(),
+    morning_routine: z.string().nullable().optional(),
+    closing_routine: z.string().nullable().optional(),
     subjects: z.array(SubjectRegenerationSchema),
   })
   .passthrough()
@@ -95,10 +103,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Get existing subjects for this day
+    // Ordered by created_at to match app/(dashboard)/planner/[id]/page.tsx and
+    // the edit page. Without an ORDER BY, Postgres is free to return any order
+    // — and it does change, because an updated row moves in the heap. The
+    // prompt below is built from this list, so an unstable order meant the
+    // model was asked for the day's subjects in a different sequence on every
+    // regeneration.
     const { data: existingSubjects } = await supabase
       .from("subject_lessons")
       .select("*")
-      .eq("daily_lesson_id", day_id);
+      .eq("daily_lesson_id", day_id)
+      .order("created_at", { ascending: true });
 
     if (!existingSubjects || existingSubjects.length === 0) {
       return NextResponse.json({ error: "No subjects found" }, { status: 400 });
@@ -137,7 +152,11 @@ ${curriculumSection}
 **Subjects to teach:**
 ${subjectsText}
 
-Generate detailed lesson plans for each subject with the exact same JSON structure as before.
+Generate detailed lesson plans for each subject listed above.
+
+Return exactly ${existingSubjects.length} subject(s), in the same order, and set each
+"subject" field to the subject name exactly as written above. Do not add,
+drop, rename or reorder subjects.
 
 Return ONLY valid JSON (no markdown):
 {
@@ -180,42 +199,80 @@ Return ONLY valid JSON (no markdown):
     );
     if (aiInvalid) return aiInvalid;
 
-    // Update daily lesson
-    await supabase
-      .from("daily_lessons")
-      .update({
-        morning_routine: dayData.morning_routine,
-        closing_routine: dayData.closing_routine,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", day_id);
+    // Only the routines the model actually returned. Writing `undefined` here
+    // would blank a routine the teacher wrote whenever the model left it out.
+    const dayUpdate: {
+      morning_routine?: string;
+      closing_routine?: string;
+      updated_at: string;
+    } = { updated_at: new Date().toISOString() };
+    if (typeof dayData.morning_routine === "string" && dayData.morning_routine.trim()) {
+      dayUpdate.morning_routine = dayData.morning_routine;
+    }
+    if (typeof dayData.closing_routine === "string" && dayData.closing_routine.trim()) {
+      dayUpdate.closing_routine = dayData.closing_routine;
+    }
 
-    // Update each subject
-    for (let i = 0; i < existingSubjects.length; i++) {
-      const existingSubject = existingSubjects[i];
-      const newSubject = dayData.subjects[i];
+    await supabase.from("daily_lessons").update(dayUpdate).eq("id", day_id);
 
-      if (newSubject) {
-        await supabase
-          .from("subject_lessons")
-          .update({
-            standards: newSubject.standards || null,
-            objectives: newSubject.objectives || [],
-            materials: newSubject.materials || [],
-            lesson_flow: newSubject.lesson_flow || [],
-            differentiation: newSubject.differentiation || null,
-            assessment: newSubject.assessment || null,
-            homework: newSubject.homework || null,
-            notes: newSubject.notes || null,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", existingSubject.id);
+    // ── Match by subject name, never by array position ────────────────────
+    // This loop used to pair dayData.subjects[i] with existingSubjects[i]. The
+    // schema parses `subject` off every returned item and the code ignored it,
+    // so a model that answered Reading-before-Math wrote Reading's lesson into
+    // the Math row — and the heading stayed "Math", because the name is never
+    // written back. That is the "all over the place" symptom.
+    //
+    // Names are matched case- and whitespace-insensitively. Each stored row is
+    // claimed at most once, so two returned subjects with the same name cannot
+    // both overwrite it.
+    const unclaimed = new Map<string, { id: string; subject: string }>();
+    for (const row of existingSubjects) {
+      const key = subjectKey(row.subject);
+      if (!unclaimed.has(key)) unclaimed.set(key, { id: row.id, subject: row.subject });
+    }
+
+    const updated: string[] = [];
+
+    for (const returned of dayData.subjects) {
+      const match = unclaimed.get(subjectKey(returned.subject));
+      if (!match) continue;
+      unclaimed.delete(subjectKey(returned.subject));
+
+      // Coerced into the shape POST /api/planner/update-subject accepts, so a
+      // regenerated lesson can still be edited and saved. Only fields the model
+      // actually returned are written — an omitted homework leaves the
+      // teacher's homework alone instead of blanking it.
+      const content = normalizeSubjectContent(returned);
+      const { error: updateError } = await supabase
+        .from("subject_lessons")
+        .update({ ...content, updated_at: new Date().toISOString() })
+        .eq("id", match.id);
+
+      if (updateError) {
+        console.error(
+          `[planner/regenerate-day] failed to update ${match.subject}:`,
+          updateError.message,
+        );
+        continue;
       }
+
+      updated.push(match.subject);
+    }
+
+    // Anything still unclaimed was not regenerated. Reported rather than
+    // silently left stale, so the teacher knows which subjects to retry.
+    const skipped = [...unclaimed.values()].map((row) => row.subject);
+    if (skipped.length > 0) {
+      console.warn(
+        `[planner/regenerate-day] model did not return: ${skipped.join(", ")}`,
+      );
     }
 
     return toSSEResponse(JSON.stringify({
       success: true,
       curriculum_used: curriculumSection.length > 0,
+      updated,
+      skipped,
     }));
   } catch (error) {
     console.error("Regenerate day error:", error);

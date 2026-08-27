@@ -1,39 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
+import { SubjectUpdateSchema } from "@/lib/validation/subject-lesson";
 
-const LessonFlowItemSchema = z
-  .object({
-    section: z.string().max(500).optional(),
-    duration_minutes: z.number().finite().optional(),
-    description: z.string().max(5_000).optional(),
-    teacher_actions: z.string().max(5_000).optional(),
-    student_actions: z.string().max(5_000).optional(),
-    management_tips: z.string().max(5_000).optional(),
-  })
-  .strict()
-
-const DifferentiationSchema = z
-  .record(z.string().max(100), z.string().max(5_000))
-  .refine((obj) => Object.keys(obj).length <= 20, {
-    message: "differentiation may not have more than 20 keys",
-  })
-
-const POSTRequestSchema = z.object({
-  id: z.string().min(1).max(100),
-  subject: z.string().max(500).optional(),
-  duration_minutes: z.number().finite().optional(),
-  standards: z.array(z.string().max(500)).max(50).nullable().optional(),
-  objectives: z.array(z.string().max(500)).max(50).nullable().optional(),
-  materials: z.array(z.string().max(500)).max(50).nullable().optional(),
-  lesson_flow: z.array(LessonFlowItemSchema).max(50).nullable().optional(),
-  differentiation: DifferentiationSchema.nullable().optional(),
-  assessment: z.string().max(5_000).nullable().optional(),
-  homework: z.string().max(5_000).nullable().optional(),
-  notes: z.string().max(5_000).nullable().optional(),
-})
+// The identical bounds this route has enforced since 2026-04-21, now read from
+// the one definition the regenerate routes normalise their model output
+// against. They were separate copies: Save became strict while regeneration
+// stayed open, so a regenerated subject could no longer be saved.
+const POSTRequestSchema = SubjectUpdateSchema
 
 export async function POST(request: NextRequest) {
   try {

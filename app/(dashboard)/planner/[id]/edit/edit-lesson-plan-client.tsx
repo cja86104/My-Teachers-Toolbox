@@ -146,27 +146,49 @@ export function EditLessonPlanClient({
     );
   };
 
+  /**
+   * Saves every day and every subject in the plan.
+   *
+   * Each fetch is checked. Both calls used to be awaited without looking at
+   * `response.ok`, and then an unconditional "Saved!" toast fired — so a 400
+   * from update-subject (which is what a regenerated lesson used to produce)
+   * told the teacher her week was saved when nothing had been written. A save
+   * that fails has to say so; that is the whole point of the button.
+   */
   const handleSave = async () => {
     setLoading(true);
-    try {
-      // Save daily lessons
-      for (const day of editedLessons) {
-        await fetch(`/api/planner/update-day`, {
+
+    const failed: string[] = [];
+
+    const save = async (url: string, body: unknown, label: string) => {
+      try {
+        const response = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) failed.push(label);
+      } catch {
+        failed.push(label);
+      }
+    };
+
+    try {
+      for (const day of editedLessons) {
+        await save(
+          `/api/planner/update-day`,
+          {
             id: day.id,
             morning_routine: day.morning_routine,
             closing_routine: day.closing_routine,
-          }),
-        });
+          },
+          day.day_of_week,
+        );
 
-        // Save subject lessons
         for (const subject of day.subjects) {
-          await fetch(`/api/planner/update-subject`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
+          await save(
+            `/api/planner/update-subject`,
+            {
               id: subject.id,
               subject: subject.subject,
               duration_minutes: subject.duration_minutes,
@@ -178,9 +200,20 @@ export function EditLessonPlanClient({
               assessment: subject.assessment,
               homework: subject.homework,
               notes: subject.notes,
-            }),
-          });
+            },
+            `${day.day_of_week} — ${subject.subject}`,
+          );
         }
+      }
+
+      if (failed.length > 0) {
+        // Stay on the page. Navigating away from unsaved edits would lose them.
+        toast({
+          title: "Some changes did not save",
+          description: `${failed.join(", ")}. Your edits are still here — please try again.`,
+          variant: "destructive",
+        });
+        return;
       }
 
       toast({
@@ -189,12 +222,6 @@ export function EditLessonPlanClient({
       });
 
       router.push(`/planner/${lessonPlan.id}`);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to save changes",
-        variant: "destructive",
-      });
     } finally {
       setLoading(false);
     }

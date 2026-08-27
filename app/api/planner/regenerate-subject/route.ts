@@ -9,6 +9,8 @@ import { toSSEResponse } from "@/lib/ai/sse";
 import { getCurriculumContext } from "@/lib/database/curriculum";
 import { requireActiveSubscription } from "@/lib/supabase/subscription";
 import { parseRequestBody } from "@/lib/validation/request";
+import { parseAndValidateAIResponse, JsonSchema } from "@/lib/validation/ai-response";
+import { normalizeSubjectContent } from "@/lib/validation/subject-lesson";
 
 const POSTRequestSchema = z.object({
   subject_id: z.string().min(1).max(100),
@@ -17,6 +19,30 @@ const POSTRequestSchema = z.object({
   duration_minutes: z.number().finite().optional(),
   grade_level: z.string().max(100).optional(),
 })
+
+/**
+ * The model's answer for one subject.
+ *
+ * Permissive on purpose: the jsonb fields are whatever the model produced, and
+ * `normalizeSubjectContent` below is what turns them into the shape
+ * POST /api/planner/update-subject accepts. This route previously did a bare
+ * `JSON.parse` with no validation at all and wrote the result straight to the
+ * database — which is why a regenerated subject could no longer be saved.
+ */
+const RegeneratedSubjectSchema = z
+  .object({
+    subject: z.string().optional(),
+    duration_minutes: z.number().optional(),
+    standards: JsonSchema.optional(),
+    objectives: JsonSchema.optional(),
+    materials: JsonSchema.optional(),
+    lesson_flow: JsonSchema.optional(),
+    differentiation: JsonSchema.optional(),
+    assessment: JsonSchema.optional(),
+    homework: JsonSchema.optional(),
+    notes: JsonSchema.optional(),
+  })
+  .passthrough()
 
 const REGENERATE_SYSTEM_PROMPT = `You are an expert elementary school curriculum designer. Your task is to regenerate lesson content while maintaining quality and standards alignment.
 
@@ -152,38 +178,32 @@ Return ONLY valid JSON (no markdown):
       route: "/api/planner/regenerate-subject",
     });
 
-    let subjectData;
-    try {
-      const textContent = response.content || "";
-      let jsonText = textContent.trim();
-      if (jsonText.startsWith("```json")) {
-        jsonText = jsonText.replace(/^```json\n?/, "").replace(/\n?```$/, "");
-      } else if (jsonText.startsWith("```")) {
-        jsonText = jsonText.replace(/^```\n?/, "").replace(/\n?```$/, "");
-      }
-      subjectData = JSON.parse(jsonText);
-    } catch (parseError) {
-      console.error("Failed to parse:", parseError);
+    // Was a hand-rolled fence-strip plus a bare JSON.parse. parseAndValidateAIResponse
+    // does the same fence handling, validates, and answers a malformed response
+    // with a retryable 502 rather than a 500 that reads like our bug.
+    const { data: subjectData, response: aiInvalid } = parseAndValidateAIResponse(
+      response.content || "",
+      RegeneratedSubjectSchema,
+      "planner/regenerate-subject",
+    );
+    if (aiInvalid) return aiInvalid;
+
+    // Coerced into the shape POST /api/planner/update-subject accepts, so the
+    // teacher can still edit and save what comes back. Only fields the model
+    // actually returned are written — an omitted homework leaves hers alone
+    // instead of blanking it.
+    const content = normalizeSubjectContent(subjectData);
+
+    if (Object.keys(content).length === 0) {
       return NextResponse.json(
-        { error: "Failed to parse AI response" },
-        { status: 500 },
+        { error: "The AI returned no lesson content. Please try again." },
+        { status: 502 },
       );
     }
 
-    // Update subject lesson
     const { error } = await supabase
       .from("subject_lessons")
-      .update({
-        standards: subjectData.standards || null,
-        objectives: subjectData.objectives || [],
-        materials: subjectData.materials || [],
-        lesson_flow: subjectData.lesson_flow || [],
-        differentiation: subjectData.differentiation || null,
-        assessment: subjectData.assessment || null,
-        homework: subjectData.homework || null,
-        notes: subjectData.notes || null,
-        updated_at: new Date().toISOString(),
-      })
+      .update({ ...content, updated_at: new Date().toISOString() })
       .eq("id", subject_id);
 
     if (error) {

@@ -41,7 +41,13 @@ interface LessonFlowSection {
   management_tips?: string
 }
 
-interface Differentiation {
+// A type alias, not an interface. TypeScript gives object *type aliases* an
+// implicit index signature and interfaces none (interfaces stay open to
+// declaration merging, so their shape is not final). Supabase's `Json` is
+// `{ [key: string]: Json | undefined }`, so an interface cannot be assigned
+// to it — which is what broke the build when this started being passed to
+// updateSubjectSection.
+type Differentiation = {
   below_grade_level?: string
   on_grade_level?: string
   above_grade_level?: string
@@ -220,10 +226,20 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
   // rolls back to the pre-edit snapshot if the PATCH fails. The previous
   // implementation only updated state after the API returned, which both felt
   // pessimistic and left no recovery path if the API rejected the write.
+  // `value` is the REAL value, not a JSON string. objectives/materials/
+  // standards are string[], differentiation is an object, and the text fields
+  // are plain strings — matching what the column holds and what the renderer
+  // expects. Callers used to pass JSON.stringify(...) for the jsonb fields,
+  // which put a string into local state where asStringArray()/asDifferentiation()
+  // look for an array/object. Both return empty for a string, so the section's
+  // `&&` guard went false and the whole block vanished from the page until
+  // reload — the save itself had succeeded. /api/planner/section takes either
+  // form (it only JSON.parses when it receives a string), so sending the real
+  // value is correct on both ends.
   const updateSubjectSection = async (
     subjectId: string,
     field: string,
-    newContent: string
+    value: Json
   ) => {
     const snapshot = lessons
 
@@ -232,7 +248,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
         ...day,
         subjects: day.subjects.map(subject =>
           subject.id === subjectId
-            ? { ...subject, [field]: newContent }
+            ? { ...subject, [field]: value }
             : subject
         ),
       }))
@@ -242,7 +258,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
       const response = await fetch('/api/planner/section', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subjectId, field, value: newContent }),
+        body: JSON.stringify({ subjectId, field, value }),
       })
 
       if (!response.ok) {
@@ -686,7 +702,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                     content={asStringArray(subject.objectives).join('\n')}
                                     onContentUpdate={(newContent) => {
                                       const newObjectives = newContent.split('\n').filter(line => line.trim())
-                                      updateSubjectSection(subject.id, 'objectives', JSON.stringify(newObjectives))
+                                      updateSubjectSection(subject.id, 'objectives', newObjectives)
                                     }}
                                     contentType="lesson_plan"
                                     compact
@@ -822,7 +838,7 @@ export default function LessonPlanClient({ lessonPlan, dailyLessons, userId }: L
                                         })
                                         return
                                       }
-                                      updateSubjectSection(subject.id, 'differentiation', JSON.stringify(sanitized))
+                                      updateSubjectSection(subject.id, 'differentiation', sanitized)
                                     }}
                                     contentType="lesson_plan"
                                     compact

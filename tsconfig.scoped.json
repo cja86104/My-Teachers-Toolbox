@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": [
+    "next-env.d.ts",
+    "lib/validation/subject-lesson.ts",
+    "lib/export/coerce-text.ts",
+    "app/api/planner/regenerate-day/route.ts",
+    "app/api/planner/regenerate-subject/route.ts",
+    "app/api/planner/update-subject/route.ts",
+    "app/(dashboard)/planner/[id]/lesson-plan-client.tsx",
+    "app/(dashboard)/planner/[id]/edit/edit-lesson-plan-client.tsx"
+  ]
+}
