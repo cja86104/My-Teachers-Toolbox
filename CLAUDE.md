@@ -37,7 +37,39 @@ Then verify: `tail -6 <file> && wc -l <file>`
 
 - Brand palette is blue/sky. See `memory/brand-colors.md` for the full spec, including established per-category exceptions and the list of off-brand colors that should not appear in new chrome.
 - Default button is blue. `components/ui/button.tsx`'s default variant uses `bg-blue-500 hover:bg-blue-600`. Do not override with custom gradients unless the design explicitly calls for the canonical `from-blue-500 to-sky-500` brand gradient.
-- Subscription field updates need a service-role JWT. The `profiles` table has a `prevent_profile_tampering()` trigger. For admin SQL grants, wrap in a transaction and call `SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);` first.
+- Subscription field updates need a service-role JWT. The `profiles` table has a `prevent_profile_tampering()` trigger. For admin SQL grants, wrap in a transaction and call `SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true);` first. Note the trigger blocks by explicit column list (subscription/billing fields and `id`) — a NEW column on `profiles` is user-writable and needs no trigger change.
+- AI calls pick a **tier**, never a model id. `lib/ai/deepseek.ts` owns the tier → model mapping (`pro` / `lite` / `bilingual`); `tier` is a required field so the compiler prevents a route falling back to the old hardcoded model. `recordAIUsage` requires the real `model` that served the call — the tiers are priced up to 25x apart and a wrong model id silently misreports spend. See `claude/ai-model-routing-plan.md` for which route belongs to which tier. Vision/multimodal calls do not belong in this module: `ChatMessage.content` is a plain string, not the array-of-parts shape an image or video request needs.
+
+## Localization (Spanish first) — decided 2026-08-29
+
+Full plan in `claude/language-plan.md`. Not built yet. These decisions are locked:
+
+- **One setting drives both.** `profiles.locale` sets the app interface language
+  AND the language the AI writes the teacher's working documents in. They are not
+  two preferences — nobody wants a Spanish interface generating English rubrics.
+- **Store locale codes, never display names.** `'en'` / `'es'`, not `'English'` /
+  `'Spanish'`. Catalogs key on codes; the AI prompt looks up the display name from
+  the code.
+- **Routing: prefix for marketing, cookie for the dashboard.** Marketing and legal
+  pages go under `app/[locale]/`. The 41 dashboard pages stay where they are and
+  read the locale from a cookie. **Do not move dashboard routes under a locale
+  segment** — that makes auth callbacks, Stripe return URLs and the demo's
+  browser-scoped plan ownership locale-aware, and a broken redirect there costs a
+  paying teacher their session.
+- **Library: `next-intl`.**
+- **Which Spanish:** locale code `es`, `hreflang="es-US"`, written in neutral Latin
+  American Spanish — no `vosotros`, no Spain-specific vocabulary. US elementary
+  schools serve mostly Mexican-origin families, with Central American, Puerto
+  Rican, Dominican and Cuban communities behind them.
+- **Blog article bodies stay English.** They are English-search-intent SEO assets;
+  machine translation would compete for keywords nobody searches. Blog chrome IS
+  translated. `hreflang` must never point at a Spanish page that does not exist.
+- **Family-facing language is separate and per-message.** The four Bilingual-tier
+  routes take a `recipient_language` chosen at generation time. A family's home
+  language is not the teacher's interface language. There is no family roster in
+  the schema — `parent_contacts` and `communication_logs` are contact logs, one row
+  per event, and `students` has no parent fields — and this project is not building
+  one.
 
 ## Marketing/SEO copy — do not reintroduce
 
@@ -55,6 +87,12 @@ This does not apply to genuine "new teacher" advice inside blog article body
 copy (e.g. classroom-management and first-two-weeks posts) — that's
 legitimate educational content, not a marketing claim about who the product
 is for.
+
+**This applies to translated copy too.** When the Spanish catalog is written,
+neither claim may reappear in `messages/es.json` or in any localized title,
+description, Open Graph tag or JSON-LD. A translator working from an older English
+string would reintroduce them silently, in a language that is slower to
+spot-check.
 
 ## Required verification
 

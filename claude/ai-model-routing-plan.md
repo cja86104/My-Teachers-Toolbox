@@ -1,6 +1,21 @@
 # MTT — AI Model Routing Plan (OpenRouter)
 
-Decided: 2026-08-27 · Status: **Authoring + Bilingual sections locked. Vision/upload architecture now designed — see `claude/vision-upload-plan.md` for full detail; summary below.**
+Decided: 2026-08-27 · **Status: routing SHIPPED in `eb43c69`, verified 2026-08-29** — all 35
+tiered routes resolve to the tier assigned below; typecheck, lint and 274 tests clean.
+
+The two follow-on pieces have their own documents and this one is now a record of
+the routing decision rather than a live plan:
+
+- **Localization → `claude/language-plan.md`.** Not built. Scope widened
+  2026-08-29: the teacher's language setting drives the **app interface as well as**
+  AI output (dashboard + marketing site, Spanish first). The "Language architecture"
+  section below is superseded twice over — it covered output only, and it assumed a
+  classroom entity and a family roster that do not exist in the schema.
+- **Vision / upload → `claude/vision-upload-plan.md`.** Not built. Rewritten
+  2026-08-29; supersedes `claude/mtt-vision-upload-plan.md`.
+
+Also note: `claude/known-issues-and-next-up.md`, referenced below, does not exist in
+this repo.
 
 Resolves "Still open #1 — Model quality" in `claude/known-issues-and-next-up.md`
 (single hardcoded `MODEL = "deepseek/deepseek-chat"` in `lib/ai/deepseek.ts`,
