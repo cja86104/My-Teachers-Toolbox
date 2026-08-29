@@ -207,12 +207,12 @@ assumes Gemini will accept an arbitrary hosted HTTPS URL rather than requiring
 inline base64 or a Google-native file reference. If it refuses a signed URL, the
 storage design changes and it is much cheaper to learn that now.
 *Verify: a real response for each of image, video, and PDF; the fallback path
-exercised by forcing a Gemini failure; `pnpm typecheck`.*
+exercised by forcing a Gemini failure; `npm run typecheck`.*
 
 **Section 2 — Storage and schema.**
 Migration 013 (012 belongs to the language plan; if that ships second, renumber):
 private `upload-seeds` bucket, RLS policies, `upload_analyses` table.
-`pnpm db:generate` and confirm the types land.
+Regenerate types with `.\regen-types.ps1` and confirm they land.
 *Verify: a signed upload from a test client succeeds; a second user cannot read
 the first user's object.*
 

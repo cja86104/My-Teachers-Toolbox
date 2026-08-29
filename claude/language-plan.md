@@ -70,6 +70,20 @@ something that already exists.
 
 ---
 
+## Working agreement
+
+- **npm, not pnpm.** `package-lock.json` is the lockfile. See `CLAUDE.md`.
+- **Everything on `main`.** No feature branches — Chris does the git work and
+  reviews every diff before committing.
+- **Chris runs the validation ladder** (`npm run typecheck` / `lint` / `build`,
+  `npm test`). An assistant says what to run and why; it does not run them.
+- **Nothing ships half-translated.** Sections 1-4 are infrastructure and English
+  string extraction and are designed to produce **zero user-visible change** —
+  English text moves from JSX into catalogs and renders identically. Spanish stays
+  dark until Section 5's catalog is complete and reviewed. That is what makes this
+  safe to land on main in pieces on a live product: each piece is invisible until
+  the locale list gains `es`.
+
 ## Decisions
 
 **1. Store a locale code, not a language name.** `profiles.locale` holding `'en'`
@@ -180,14 +194,72 @@ for `continue`.** This is a large project on a live product and it is exactly th
 kind of thing that goes wrong when it is rushed as one pass.
 
 **Section 1 — Spike: routing and middleware.**
-Install and pin `next-intl`. Prove the two hard parts on a throwaway branch before
-anything else is built: (a) locale middleware composed with Supabase
-`updateSession` without breaking session refresh, and (b) whichever routing option
-you pick above — for B specifically, that `i18n/request.ts` can resolve from a URL
-segment on marketing routes and from a cookie on dashboard routes.
-*Verify: log in, hit a dashboard page, hit a marketing page in both locales, and
-confirm the session survives all four. If it does not, this is where the plan
-changes — not three sections later.*
+
+Install `next-intl` (`npm install next-intl`, currently 4.14.1) and prove the two
+hard parts before anything else is built.
+
+**(a) The locale prefix will break the public-path allowlist. This is the whole
+reason Section 1 exists.**
+
+`lib/supabase/middleware.ts:106` decides whether a request may proceed without a
+session:
+
+```ts
+const isPublicPath = publicPaths.some(path => request.nextUrl.pathname.startsWith(path))
+```
+
+`publicPaths` contains `/blog`, `/privacy`, `/terms`, `/faq`, `/contact`,
+`/refund`, `/parents`, `/schools`, `/help`, `/student-data`, `/our-story`,
+`/accessibility` — every page this project is about to put behind a locale prefix.
+`/es/blog` does not start with `/blog`, so `isPublicPath` is false, and lines
+109-113 redirect the visitor to `/login`. **Every Spanish marketing URL would serve
+the login page to anonymous visitors and to Google.**
+
+This is not hypothetical. The comment at lines 85-94 of that same file documents
+this exact bug already happening in production: `robots.txt` and `sitemap.xml`
+were serving `/login` for months because nothing in this list matched their path,
+and — in the file's own words — "that almost certainly means Google has not been
+able to read this site's crawl rules or sitemap correctly." Shipping a locale
+prefix without making this matcher locale-aware repeats that bug, in the same
+file, on every translated page.
+
+The fix is small: strip the locale prefix from the pathname once, at the top of
+`updateSession`, and match everything downstream against the stripped path. What
+matters is doing it deliberately rather than discovering it in production.
+
+`isHomePage` (line 107, `pathname === '/'`) has the same problem — `/es` is the
+Spanish homepage and would not match.
+
+**(b) Which routes get the prefix — narrower than "marketing".**
+
+Prefix **only** marketing, legal and blog. Leave `/api`, `/login`, `/signup`,
+onboarding, the dashboard, `/portal` and `/demo` unprefixed.
+
+That line is drawn to avoid touching three things that are dangerous to touch:
+
+- `RATE_LIMITS.get(request.nextUrl.pathname)` (line 226) is an **exact-match** Map
+  lookup. API routes are never localized, so keeping `/api` out of the matcher
+  leaves per-route rate limiting untouched.
+- `checkDemoAccess(pathname)` and `isDemoWriteBlocked(pathname, method)` are the
+  demo security boundary. Keeping `/demo` unprefixed means the default-deny policy
+  in `lib/demo/policy.ts` needs no path changes at all. The demo renders in the
+  cookie locale.
+- The `/login` and `/signup` redirects (lines 110, 214-218) stay literal.
+
+**(c) Middleware composition.**
+`updateSession` builds its own response internally (`NextResponse.next({ request })`
+at line 22, rebuilt inside `setAll` at line 36) and returns it, so it cannot simply
+decorate a response handed to it by next-intl's middleware. Either `updateSession`
+is refactored to accept and decorate an incoming response, or next-intl's response
+headers and cookies are merged onto `supabaseResponse` before it returns. Decide
+which in this section — the auth cookies set at line 40 must survive whichever way
+it goes, or sessions silently stop refreshing.
+
+*Verify (Chris runs): log in and load a dashboard page; log out and load `/blog`,
+`/privacy` and `/es/blog`; confirm none of them redirect to `/login` and that the
+session survives the authenticated case. Also `curl` `/robots.txt` and
+`/sitemap.xml` and confirm they still return their real content, not HTML. If any
+of that fails, the plan changes here — not three sections later.*
 
 **Section 2 — Migration 012 and the locale source of truth.**
 ```sql
@@ -199,7 +271,7 @@ ALTER TABLE public.profiles
 `subscription_period_end`, `trial_ends_at`, `stripe_customer_id`, `id` — so a new
 column needs no trigger change and no service-role JWT. `PreferencesForm` already
 updates `profiles` from the browser client, which is the proof.
-Then `pnpm db:generate` and a `lib/i18n/locale.ts` helper that resolves the active
+Then regenerate types with `.\regen-types.ps1` and add a `lib/i18n/locale.ts` helper that resolves the active
 locale (profile for signed-in, cookie/`Accept-Language` otherwise) and maps code →
 display name for the AI prompt.
 *Verify: column present, existing profiles read `'en'`, a browser-client update of
@@ -213,13 +285,13 @@ readable.
 Do it **feature by feature with a typecheck between**: planner, activities,
 emergency toolkit, documents, settings, shared components. Not 41 pages in one
 pass.
-*Verify per feature: `pnpm typecheck`, `pnpm lint`, and the pages render
+*Verify per feature: `npm run typecheck`, `npm run lint`, and the pages render
 identically to before. This section must produce zero visible change in English.*
 
 **Section 4 — Extraction pass: marketing, legal, auth, onboarding.**
 Same method. Includes moving these routes under `[locale]` if you picked B, or
 finishing the move if you picked A.
-*Verify: `pnpm build`, every marketing route renders, sitemap and robots still
+*Verify: `npm run build`, every marketing route renders, sitemap and robots still
 correct.*
 
 **Section 5 — Spanish catalog.**
@@ -289,7 +361,7 @@ level, written into the same `profiles` update the form already performs. Same i
 `preferences` **jsonb blob** while `locale` is a real column, so the update payload
 needs both, not a new key inside the blob. Then `hreflang` tags, locale-aware
 `sitemap.ts` and `robots.ts`, and `<html lang>` driven by the active locale.
-*Verify: `pnpm build`, `pnpm test`, full round trip — set Spanish at onboarding,
+*Verify: `npm run build`, `npm test`, full round trip — set Spanish at onboarding,
 confirm the interface and a generated lesson plan are both Spanish without a
 redeploy. Validate hreflang against the untranslated blog articles specifically.*
 

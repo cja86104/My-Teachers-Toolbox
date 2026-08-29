@@ -111,26 +111,42 @@ spot-check.
 
 Use the narrowest useful checks first, then expand only if needed.
 
+**Chris runs this ladder himself.** An assistant working in this repo should say
+which commands to run and why, and not burn a turn running them. Report what
+changed and hand off the checks.
+
 1. Run the most direct validation for the change.
-2. Run `pnpm typecheck` for TypeScript and data-shape changes.
-3. Run `pnpm lint` for code-style or structural changes.
-4. Run `pnpm build` for changes that affect app compilation, routing, or deployability.
-5. Run `pnpm test` when unit/integration tests exist for the area changed.
-6. Run `pnpm test:e2e` for user-flow changes, auth flows, or anything that must work in the browser.
-7. If a step fails, stop and fix that failure before moving up the ladder.
+2. `npm run typecheck` for TypeScript and data-shape changes.
+3. `npm run lint` for code-style or structural changes.
+4. `npm run build` for changes that affect app compilation, routing, or deployability.
+5. `npm test` when unit/integration tests exist for the area changed.
+6. If a step fails, stop and fix that failure before moving up the ladder.
 
 ## Repo scripts
 
-This repo supports:
-- `pnpm lint`
-- `pnpm typecheck`
-- `pnpm build`
-- `pnpm start`
-- `pnpm test` if test infrastructure exists
-- `pnpm test:e2e` if Playwright exists
-- `pnpm db:generate`
-- `pnpm db:migrate`
-- `pnpm db:reset`
+**This repo uses npm, not pnpm.** `package-lock.json` is the lockfile; there is no
+`pnpm-lock.yaml` and no `packageManager` field. Running pnpm here generates a
+competing lockfile — do not.
+
+The full list of scripts that actually exist in `package.json`:
+
+- `npm run dev`
+- `npm run build`
+- `npm run start`
+- `npm run lint`
+- `npm run typecheck`
+- `npm test` (vitest run)
+- `npm run test:watch`
+- `npm run test:coverage`
+
+**There is no `db:generate`, `db:migrate`, `db:reset` or `test:e2e` script.** Those
+were listed here previously and do not exist. Supabase types are regenerated on
+Windows with `.\regen-types.ps1`, which backs up `lib/types/database.ts` and runs
+`npx supabase gen types typescript --project-id <id>`. There is no Playwright suite.
+
+Lockfile note: `package-lock.json` churns easily and Chris routinely has to drop it
+to get a commit through. Do not treat an unexpected lockfile diff as a code
+problem, and do not commit one as part of a feature change.
 
 ## Section-by-section workflow
 
