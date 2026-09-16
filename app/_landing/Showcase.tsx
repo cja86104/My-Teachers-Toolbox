@@ -30,7 +30,7 @@ import { DEMO_SECTIONS, getDemoSection, type DemoSection } from '@/lib/demo/sect
  */
 
 const tileBase =
-  'group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/40 hover:bg-white/[0.055] hover:shadow-[0_38px_80px_-38px_rgba(14,165,233,0.45)]'
+  'group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] shadow-[0_24px_60px_-40px_rgba(0,0,0,0.9)] transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/40 hover:bg-white/[0.055] hover:shadow-[0_38px_80px_-38px_rgba(14,165,233,0.45)]'
 
 /**
  * The five tiles the bento grid has room for, in layout order.

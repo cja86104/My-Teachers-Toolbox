@@ -160,7 +160,7 @@ export default function TimeMath() {
 
         <Reveal x={26} y={30} amount={0.2}>
           <div className="lg:sticky lg:top-28">
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-6 shadow-[0_44px_90px_-50px_rgba(0,0,0,0.95)] backdrop-blur-sm sm:p-8">
+            <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-6 shadow-[0_44px_90px_-50px_rgba(0,0,0,0.95)] sm:p-8">
               <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-400">
                 <Timer className="h-4 w-4" />
                 Every week you get back

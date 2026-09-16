@@ -54,7 +54,7 @@ export default function Header({ onScrollTo, onOpenDemo }: HeaderProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className={`transition-all duration-300 ${
+        className={`transition-colors duration-300 ${
           solid
             ? 'border-b border-white/10 bg-[#0a0f1e]/85 backdrop-blur-xl'
             : 'border-b border-transparent bg-transparent'
